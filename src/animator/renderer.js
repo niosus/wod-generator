@@ -61,7 +61,7 @@ const lerpAngle = (a, b, t) => {
 };
 
 const drawLimb = (ctx, limb, isLight) => {
-  const { x1, y1, jx, jy, x2, y2, width, endType, footDir, surfaceY, name, jz = 0, z2 = 0 } = limb;
+  const { x1, y1, jx, jy, x2, y2, width, endType, footDir, surfaceY, name, jz = 0, z2 = 0, soleAngle: fixedSoleAngle = null } = limb;
   const isFar = Boolean(name && name.endsWith('B'));
   const cInk = isLight ? (isFar ? '#52525b' : '#09090b') : (isFar ? '#a1a1aa' : '#fafafa');
   const cOutline = isLight ? '#ffffff' : '#09090b';
@@ -163,6 +163,8 @@ const drawLimb = (ctx, limb, isLight) => {
     let soleAngle;
     if (isPointed) {
       soleAngle = shinAngle - 0.78;
+    } else if (fixedSoleAngle != null) {
+      soleAngle = fixedSoleAngle;
     } else {
       const dir = footDir >= 0 ? 1 : -1;
       const flatAngle = dir > 0 ? 0 : Math.PI;
@@ -404,36 +406,176 @@ const drawParallettes = (ctx, pr, isLight) => {
   ctx.stroke();
 };
 
+/**
+ * Shared Concept2 flywheel shroud with perforated intake grille, spinning turbine vanes, and damper lever.
+ */
+const drawConcept2Flywheel = (ctx, cx, cy, r, spinAngle, isLight, damperAngle = -Math.PI * 0.32) => {
+  ctx.save();
+  ctx.fillStyle = resolveThemeColor('rgba(15, 23, 42, 0.88)', isLight);
+  ctx.strokeStyle = resolveThemeColor('#475569', isLight);
+  ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.save();
+  ctx.strokeStyle = resolveThemeColor('#64748b', isLight);
+  ctx.lineWidth = 1.4;
+  ctx.setLineDash([2.1, 2.3]);
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.78, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.strokeStyle = resolveThemeColor('rgba(56, 189, 248, 0.45)', isLight);
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  for (let k = 0; k < 6; k++) {
+    const a = spinAngle + (k * Math.PI * 2) / 6;
+    const ix = cx + Math.cos(a) * (r * 0.24);
+    const iy = cy + Math.sin(a) * (r * 0.24);
+    const ox = cx + Math.cos(a + 0.22) * (r * 0.72);
+    const oy = cy + Math.sin(a + 0.22) * (r * 0.72);
+    ctx.moveTo(ix, iy);
+    ctx.lineTo(ox, oy);
+  }
+  ctx.stroke();
+
+  ctx.strokeStyle = resolveThemeColor('#38bdf8', isLight);
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.87, -Math.PI * 0.72, Math.PI * 0.06);
+  ctx.stroke();
+
+  const lx1 = cx + Math.cos(damperAngle) * (r * 0.82);
+  const ly1 = cy + Math.sin(damperAngle) * (r * 0.82);
+  const lx2 = cx + Math.cos(damperAngle) * (r + 2.2);
+  const ly2 = cy + Math.sin(damperAngle) * (r + 2.2);
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(lx1, ly1);
+  ctx.lineTo(lx2, ly2);
+  ctx.stroke();
+
+  ctx.fillStyle = resolveThemeColor('#cbd5e1', isLight);
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.22, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = resolveThemeColor('#0f172a', isLight);
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+};
+
+/**
+ * Minimal side-profile PM5 screen angled directly toward the athlete.
+ */
+const drawPM5Screen = (ctx, cx, cy, faceAngle, isLight) => {
+  const nx = Math.cos(faceAngle);
+  const ny = Math.sin(faceAngle);
+  const tx = -ny;
+  const ty = nx;
+  const halfLen = 5.5;
+
+  const bx = cx - nx * 0.8;
+  const by = cy - ny * 0.8;
+  const fx = cx + nx * 1.4;
+  const fy = cy + ny * 1.4;
+
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = resolveThemeColor('#475569', isLight);
+  ctx.lineWidth = 4.2;
+  ctx.beginPath();
+  ctx.moveTo(bx - tx * halfLen, by - ty * halfLen);
+  ctx.lineTo(bx + tx * halfLen, by + ty * halfLen);
+  ctx.stroke();
+
+  ctx.strokeStyle = resolveThemeColor('#38bdf8', isLight);
+  ctx.lineWidth = 2.0;
+  ctx.beginPath();
+  ctx.moveTo(fx - tx * (halfLen - 0.8), fy - ty * (halfLen - 0.8));
+  ctx.lineTo(fx + tx * (halfLen - 0.8), fy + ty * (halfLen - 0.8));
+  ctx.stroke();
+  ctx.restore();
+};
+
+const drawCasterWheel = (ctx, cx, cy, isLight) => {
+  ctx.fillStyle = resolveThemeColor('#94a3b8', isLight);
+  ctx.strokeStyle = resolveThemeColor('#334155', isLight);
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = resolveThemeColor('#0f172a', isLight);
+  ctx.beginPath();
+  ctx.arc(cx, cy, 1.1, 0, Math.PI * 2);
+  ctx.fill();
+};
+
 const drawBikeErg = (ctx, pr, isLight) => {
-  // Concept2 BikeErg authentic silhouette:
-  // Wide front/rear stabilizer feet, heavy angled monobeam spine, enclosed drive-belt arm,
-  // telescoping seat & aero-bar posts, pivoted PM5 monitor, and low enclosed front flywheel with damper ring.
+  // Concept2 BikeErg stylized silhouette:
+  // Stabilizer feet + front caster, straight rear leg & seat tube above bottom bracket,
+  // step-through downtube, Poly-V drive belt housing, bullhorn bars, PM5 screen, and front flywheel.
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  // Floor stabilizer bar & wide front/rear feet + front caster wheel
   ctx.strokeStyle = resolveThemeColor('#334155', isLight);
   ctx.lineWidth = 4;
   ctx.beginPath();
-  ctx.moveTo(42, 166);
-  ctx.lineTo(66, 166);
-  ctx.moveTo(138, 166);
-  ctx.lineTo(164, 166);
+  ctx.moveTo(56, 166); ctx.lineTo(82, 166);
+  ctx.moveTo(134, 166); ctx.lineTo(162, 166);
   ctx.stroke();
 
   ctx.fillStyle = resolveThemeColor('#1e293b', isLight);
-  ctx.fillRect(40, 164, 12, 5);
-  ctx.fillRect(148, 164, 14, 5);
-  ctx.fillStyle = resolveThemeColor('#94a3b8', isLight);
+  ctx.fillRect(54, 164.5, 9, 4.5);
+  ctx.fillRect(150, 164.5, 11, 4.5);
+  drawCasterWheel(ctx, 163, 165.5, isLight);
+
+  const headX = 122, headY = 102;
+  const collarX = pr.crankX + (pr.seatX - pr.crankX) * 0.36;
+  const collarY = pr.crankY + (pr.seatY - pr.crankY) * 0.36;
+
+  // Far crank arm for depth
+  const p2X = pr.crankX + Math.cos(pr.theta * 2 + Math.PI) * 15;
+  const p2Y = pr.crankY + Math.sin(pr.theta * 2 + Math.PI) * 15;
+  ctx.strokeStyle = resolveThemeColor('#475569', isLight);
+  ctx.lineWidth = 2.6;
   ctx.beginPath();
-  ctx.arc(162, 164, 3.2, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.moveTo(pr.crankX, pr.crankY);
+  ctx.lineTo(p2X, p2Y);
+  ctx.stroke();
 
-  const headX = 124, headY = 108;
-  const seatPostBaseX = 78, seatPostBaseY = 134;
+  // Main Concept2 aluminum frame
+  ctx.strokeStyle = resolveThemeColor('#0f172a', isLight);
+  ctx.lineWidth = 8.5;
+  ctx.beginPath();
+  ctx.moveTo(69, 165);
+  ctx.lineTo(pr.crankX, pr.crankY);
+  ctx.lineTo(collarX, collarY);
+  ctx.moveTo(pr.crankX, pr.crankY);
+  ctx.quadraticCurveTo(106, 118, headX, headY);
+  ctx.moveTo(headX, headY + 2);
+  ctx.lineTo(148, 165);
+  ctx.stroke();
 
-  // Enclosed drive-belt arm from bottom bracket to low front flywheel
+  ctx.strokeStyle = resolveThemeColor('#334155', isLight);
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(69, 165);
+  ctx.lineTo(pr.crankX, pr.crankY);
+  ctx.lineTo(collarX, collarY);
+  ctx.moveTo(pr.crankX, pr.crankY);
+  ctx.quadraticCurveTo(106, 118, headX, headY);
+  ctx.moveTo(headX, headY + 2);
+  ctx.lineTo(148, 165);
+  ctx.stroke();
+
+  // Enclosed Poly-V drive-belt arm
   ctx.strokeStyle = resolveThemeColor('#1e293b', isLight);
   ctx.lineWidth = 10;
   ctx.beginPath();
@@ -441,126 +583,75 @@ const drawBikeErg = (ctx, pr, isLight) => {
   ctx.lineTo(pr.wheelX, pr.wheelY);
   ctx.stroke();
   ctx.strokeStyle = resolveThemeColor('#475569', isLight);
-  ctx.lineWidth = 6;
+  ctx.lineWidth = 5.5;
   ctx.beginPath();
   ctx.moveTo(pr.crankX, pr.crankY);
   ctx.lineTo(pr.wheelX, pr.wheelY);
   ctx.stroke();
 
-  // Heavy angled Concept2 monobeam main frame
-  ctx.strokeStyle = resolveThemeColor('#0f172a', isLight);
-  ctx.lineWidth = 9;
-  ctx.beginPath();
-  ctx.moveTo(54, 165);
-  ctx.lineTo(seatPostBaseX, seatPostBaseY);
-  ctx.lineTo(pr.crankX, pr.crankY);
-  ctx.lineTo(headX, headY);
-  ctx.lineTo(pr.wheelX, pr.wheelY);
-  ctx.moveTo(headX, headY + 6);
-  ctx.lineTo(152, 165);
-  ctx.stroke();
-
-  ctx.strokeStyle = resolveThemeColor('#334155', isLight);
-  ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.moveTo(54, 165);
-  ctx.lineTo(pr.crankX, pr.crankY);
-  ctx.lineTo(headX, headY);
-  ctx.lineTo(pr.wheelX, pr.wheelY);
-  ctx.stroke();
-
-  // Telescoping angled seat post + adjustment collar + contoured saddle
+  // Telescoping seat post + clamp + saddle
   ctx.strokeStyle = resolveThemeColor('#64748b', isLight);
   ctx.lineWidth = 4.5;
   ctx.beginPath();
-  ctx.moveTo(seatPostBaseX, seatPostBaseY);
+  ctx.moveTo(collarX, collarY);
   ctx.lineTo(pr.seatX, pr.seatY + 3);
   ctx.stroke();
   ctx.fillStyle = resolveThemeColor('#38bdf8', isLight);
   ctx.beginPath();
-  ctx.arc(seatPostBaseX - 3, seatPostBaseY - 5, 2.5, 0, Math.PI * 2);
+  ctx.arc(collarX, collarY, 2.3, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.strokeStyle = resolveThemeColor('#1e293b', isLight);
-  ctx.lineWidth = 5.5;
+  ctx.lineWidth = 5.2;
   ctx.beginPath();
   ctx.moveTo(pr.seatX - 11, pr.seatY + 1);
   ctx.lineTo(pr.seatX + 10, pr.seatY + 1.5);
   ctx.stroke();
   ctx.strokeStyle = resolveThemeColor('#94a3b8', isLight);
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 1.8;
   ctx.beginPath();
   ctx.moveTo(pr.seatX - 10, pr.seatY);
   ctx.lineTo(pr.seatX + 9, pr.seatY + 0.5);
   ctx.stroke();
 
-  // Telescoping front handlebar post + Concept2 multi-position bullhorn/aero bars
+  // Telescoping handlebar post + fore-aft slide + bullhorn bars
   ctx.strokeStyle = resolveThemeColor('#64748b', isLight);
   ctx.lineWidth = 4.5;
   ctx.beginPath();
   ctx.moveTo(headX, headY);
-  ctx.lineTo(pr.barX - 4, pr.barY + 4);
+  ctx.lineTo(pr.barX - 6, pr.barY + 5);
   ctx.stroke();
-
-  // Signature Concept2 curved bullhorn/aero handlebar profile (fixed, non-moving)
-  ctx.strokeStyle = resolveThemeColor('#94a3b8', isLight);
-  ctx.lineWidth = 3.8;
+  ctx.fillStyle = resolveThemeColor('#38bdf8', isLight);
   ctx.beginPath();
-  ctx.moveTo(pr.barX - 9, pr.barY + 3);
-  ctx.lineTo(pr.barX + 2, pr.barY - 1);
-  ctx.lineTo(pr.barX + 10, pr.barY - 5);
-  ctx.stroke();
+  ctx.arc(headX + 1, headY - 5, 2.2, 0, Math.PI * 2);
+  ctx.fill();
 
-  // Pivoted PM5 monitor arm & backlit screen
-  ctx.strokeStyle = resolveThemeColor('#64748b', isLight);
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.moveTo(pr.barX + 2, pr.barY - 1);
-  ctx.lineTo(pr.barX + 7, pr.barY - 13);
-  ctx.stroke();
-  ctx.fillStyle = resolveThemeColor('#0f172a', isLight);
-  ctx.strokeStyle = resolveThemeColor('#38bdf8', isLight);
-  ctx.lineWidth = 2;
-  ctx.fillRect(pr.barX + 4, pr.barY - 22, 12, 10);
-  ctx.strokeRect(pr.barX + 4, pr.barY - 22, 12, 10);
-
-  // Concept2 enclosed front-bottom flywheel housing + cyan damper ring & internal turbine blades
-  ctx.fillStyle = resolveThemeColor('rgba(15, 23, 42, 0.94)', isLight);
   ctx.strokeStyle = resolveThemeColor('#475569', isLight);
-  ctx.lineWidth = 3.5;
+  ctx.lineWidth = 3.4;
   ctx.beginPath();
-  ctx.arc(pr.wheelX, pr.wheelY, 21, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.moveTo(pr.barX - 12, pr.barY + 4);
+  ctx.lineTo(pr.barX + 2, pr.barY + 2);
   ctx.stroke();
 
-  // Signature Concept2 cyan/sky damper control arc & perforated outer ring
-  ctx.strokeStyle = resolveThemeColor('#38bdf8', isLight);
-  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = resolveThemeColor('#94a3b8', isLight);
+  ctx.lineWidth = 3.6;
   ctx.beginPath();
-  ctx.arc(pr.wheelX, pr.wheelY, 17, -Math.PI * 0.65, Math.PI * 0.15);
+  ctx.moveTo(pr.barX - 10, pr.barY + 3);
+  ctx.quadraticCurveTo(pr.barX + 1, pr.barY - 1, pr.barX + 8, pr.barY - 9);
   ctx.stroke();
 
-  ctx.strokeStyle = resolveThemeColor('rgba(56, 189, 248, 0.55)', isLight);
-  ctx.lineWidth = 1.6;
+  // Pivoted PM5 monitor arm & screen facing rider
+  ctx.strokeStyle = resolveThemeColor('#64748b', isLight);
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
-  for (let k = 0; k < 6; k++) {
-    const a = pr.theta * 4 + (k * Math.PI * 2) / 6;
-    ctx.moveTo(pr.wheelX, pr.wheelY);
-    ctx.lineTo(pr.wheelX + Math.cos(a) * 15, pr.wheelY + Math.sin(a) * 15);
-  }
+  ctx.moveTo(pr.barX + 1, pr.barY - 1);
+  ctx.lineTo(pr.barX + 6, pr.barY - 12);
   ctx.stroke();
+  drawPM5Screen(ctx, pr.barX + 6, pr.barY - 14, -2.56, isLight);
 
-  // Center flywheel hub & subtle "C2" damper pointer dot
-  ctx.fillStyle = resolveThemeColor('#cbd5e1', isLight);
-  ctx.beginPath();
-  ctx.arc(pr.wheelX, pr.wheelY, 4.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = resolveThemeColor('#0f172a', isLight);
-  ctx.beginPath();
-  ctx.arc(pr.wheelX, pr.wheelY, 2, 0, Math.PI * 2);
-  ctx.fill();
+  drawConcept2Flywheel(ctx, pr.wheelX, pr.wheelY, 20, pr.theta * 4, isLight, -Math.PI * 0.28);
 
-  // Midground bottom bracket chainring guard and rotating crank arm to pedal1
+  // Near crank ring, crank arm & flat pedal
   const p1X = pr.crankX + Math.cos(pr.theta * 2) * 15;
   const p1Y = pr.crankY + Math.sin(pr.theta * 2) * 15;
   ctx.fillStyle = resolveThemeColor('#0f172a', isLight);
@@ -570,16 +661,278 @@ const drawBikeErg = (ctx, pr, isLight) => {
   ctx.arc(pr.crankX, pr.crankY, 8.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
+
   ctx.strokeStyle = resolveThemeColor('#cbd5e1', isLight);
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(pr.crankX, pr.crankY);
   ctx.lineTo(p1X, p1Y);
   ctx.stroke();
-  ctx.fillStyle = resolveThemeColor('#f59e0b', isLight);
+
+  ctx.strokeStyle = resolveThemeColor('#1e293b', isLight);
+  ctx.lineWidth = 2.8;
   ctx.beginPath();
-  ctx.arc(pr.crankX, pr.crankY, 2.5, 0, Math.PI * 2);
+  ctx.moveTo(p1X - 4.5, p1Y + 1);
+  ctx.lineTo(p1X + 5.5, p1Y + 1);
+  ctx.stroke();
+
+  ctx.fillStyle = resolveThemeColor('#38bdf8', isLight);
+  ctx.beginPath();
+  ctx.arc(pr.crankX, pr.crankY, 2.4, 0, Math.PI * 2);
   ctx.fill();
+  ctx.restore();
+};
+
+const drawRowErg = (ctx, pr, isLight) => {
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // Rear leg A-frame & rubber floor pad
+  ctx.strokeStyle = resolveThemeColor('#334155', isLight);
+  ctx.lineWidth = 3.8;
+  ctx.beginPath();
+  ctx.moveTo(24, 153); ctx.lineTo(20, 167);
+  ctx.moveTo(29, 153); ctx.lineTo(33, 167);
+  ctx.stroke();
+  ctx.fillStyle = resolveThemeColor('#1e293b', isLight);
+  ctx.fillRect(18, 165.5, 17, 4);
+
+  // Front A-frame legs, crossbar & front caster wheel
+  ctx.strokeStyle = resolveThemeColor('#334155', isLight);
+  ctx.lineWidth = 3.8;
+  ctx.beginPath();
+  ctx.moveTo(149, 144); ctx.lineTo(140, 167);
+  ctx.moveTo(161, 138); ctx.lineTo(170, 167);
+  ctx.moveTo(143, 159); ctx.lineTo(167, 159);
+  ctx.stroke();
+  ctx.fillStyle = resolveThemeColor('#1e293b', isLight);
+  ctx.fillRect(137, 165.5, 8, 4);
+  ctx.fillRect(164, 165.5, 9, 4);
+  drawCasterWheel(ctx, 174, 165.5, isLight);
+
+  // Aluminum monorail I-beam + stainless steel seat track
+  ctx.strokeStyle = resolveThemeColor('#334155', isLight);
+  ctx.lineWidth = 4.8;
+  ctx.beginPath();
+  ctx.moveTo(20, 152);
+  ctx.lineTo(150, 152);
+  ctx.stroke();
+
+  ctx.strokeStyle = resolveThemeColor('#94a3b8', isLight);
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(20, 149.2);
+  ctx.lineTo(148, 149.2);
+  ctx.stroke();
+
+  ctx.fillStyle = resolveThemeColor('#1e293b', isLight);
+  ctx.fillRect(18, 148.5, 4, 6);
+
+  // Angled foot stretcher plate & heel cup
+  ctx.strokeStyle = resolveThemeColor('#475569', isLight);
+  ctx.lineWidth = 4.2;
+  ctx.beginPath();
+  ctx.moveTo(108, 151);
+  ctx.lineTo(119, 136);
+  ctx.stroke();
+  ctx.fillStyle = resolveThemeColor('#1e293b', isLight);
+  ctx.fillRect(104, 148.5, 8, 3);
+  ctx.fillStyle = resolveThemeColor('#38bdf8', isLight);
+  ctx.beginPath();
+  ctx.arc(113.5, 143, 1.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Sliding seat carriage + track rollers
+  ctx.fillStyle = resolveThemeColor('#cbd5e1', isLight);
+  ctx.beginPath();
+  ctx.arc(pr.hipX - 5.5, 148.4, 1.5, 0, Math.PI * 2);
+  ctx.arc(pr.hipX + 5.5, 148.4, 1.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = resolveThemeColor('#1e293b', isLight);
+  ctx.lineWidth = 4.2;
+  ctx.beginPath();
+  ctx.moveTo(pr.hipX - 9, 146);
+  ctx.lineTo(pr.hipX + 9, 146);
+  ctx.stroke();
+  ctx.strokeStyle = resolveThemeColor('#64748b', isLight);
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(pr.hipX - 8, 144.8);
+  ctx.lineTo(pr.hipX + 8, 144.8);
+  ctx.stroke();
+
+  // Front chassis neck connecting monorail to flywheel housing
+  ctx.strokeStyle = resolveThemeColor('#1e293b', isLight);
+  ctx.lineWidth = 11;
+  ctx.beginPath();
+  ctx.moveTo(147, 149);
+  ctx.lineTo(165, 124);
+  ctx.stroke();
+  ctx.strokeStyle = resolveThemeColor('#475569', isLight);
+  ctx.lineWidth = 5.5;
+  ctx.beginPath();
+  ctx.moveTo(147, 149);
+  ctx.lineTo(165, 124);
+  ctx.stroke();
+
+  drawConcept2Flywheel(ctx, 166, 123, 16.5, -(pr.theta || 0) * 4, isLight, -Math.PI * 0.62);
+
+  // PM5 monitor arm & screen facing rower
+  ctx.strokeStyle = resolveThemeColor('#64748b', isLight);
+  ctx.lineWidth = 3.2;
+  ctx.beginPath();
+  ctx.moveTo(155, 114);
+  ctx.lineTo(147, 89);
+  ctx.stroke();
+  drawPM5Screen(ctx, 146, 86, -2.96, isLight);
+
+  // Chain guide roller, taut chain & ergonomic T-handle
+  ctx.fillStyle = resolveThemeColor('#cbd5e1', isLight);
+  ctx.beginPath();
+  ctx.arc(151, 114, 2.3, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = resolveThemeColor('#94a3b8', isLight);
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(151, 114);
+  ctx.lineTo(pr.handX, pr.handY);
+  ctx.stroke();
+
+  const chainA = Math.atan2(pr.handY - 114, pr.handX - 151) + Math.PI / 2;
+  ctx.strokeStyle = resolveThemeColor('#1e293b', isLight);
+  ctx.lineWidth = 3.2;
+  ctx.beginPath();
+  ctx.moveTo(pr.handX - Math.cos(chainA) * 5, pr.handY - Math.sin(chainA) * 5);
+  ctx.lineTo(pr.handX + Math.cos(chainA) * 5, pr.handY + Math.sin(chainA) * 5);
+  ctx.stroke();
+  ctx.strokeStyle = resolveThemeColor('#cbd5e1', isLight);
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(pr.handX - Math.cos(chainA) * 3.5, pr.handY - Math.sin(chainA) * 3.5);
+  ctx.lineTo(pr.handX + Math.cos(chainA) * 3.5, pr.handY + Math.sin(chainA) * 3.5);
+  ctx.stroke();
+  ctx.restore();
+};
+
+const drawSkiErgBackground = (ctx, pr, isLight) => {
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // Freestanding floor-stand deck under the athlete's feet + caster wheel
+  ctx.fillStyle = resolveThemeColor('#1e293b', isLight);
+  ctx.fillRect(62, 166.5, 104, 3.5);
+  ctx.strokeStyle = resolveThemeColor('#64748b', isLight);
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(62, 166.5);
+  ctx.lineTo(166, 166.5);
+  ctx.stroke();
+  drawCasterWheel(ctx, 167, 165.5, isLight);
+
+  // Lower support U-bar braces
+  ctx.strokeStyle = resolveThemeColor('#475569', isLight);
+  ctx.lineWidth = 3.4;
+  ctx.beginPath();
+  ctx.moveTo(130, 166.5); ctx.lineTo(147, 134);
+  ctx.moveTo(161, 166.5); ctx.lineTo(153, 134);
+  ctx.stroke();
+
+  // Main upright column + upper mast
+  ctx.strokeStyle = resolveThemeColor('#1e293b', isLight);
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.moveTo(150, 146);
+  ctx.lineTo(150, 72);
+  ctx.stroke();
+  ctx.strokeStyle = resolveThemeColor('#475569', isLight);
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(150, 146);
+  ctx.lineTo(150, 72);
+  ctx.stroke();
+
+  ctx.strokeStyle = resolveThemeColor('#334155', isLight);
+  ctx.lineWidth = 4.6;
+  ctx.beginPath();
+  ctx.moveTo(150, 72);
+  ctx.lineTo(150, 34);
+  ctx.stroke();
+
+  // Curved upper pulley arms arching forward toward skier
+  ctx.strokeStyle = resolveThemeColor('#334155', isLight);
+  ctx.lineWidth = 4.5;
+  ctx.beginPath();
+  ctx.moveTo(150, 34);
+  ctx.quadraticCurveTo(149, 17, 135, 18);
+  ctx.stroke();
+  ctx.strokeStyle = resolveThemeColor('#94a3b8', isLight);
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(149, 33);
+  ctx.quadraticCurveTo(148, 17.5, 135, 18.2);
+  ctx.stroke();
+
+  ctx.fillStyle = resolveThemeColor('#cbd5e1', isLight);
+  ctx.beginPath();
+  ctx.arc(135, 19, 2.8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = resolveThemeColor('#38bdf8', isLight);
+  ctx.beginPath();
+  ctx.arc(135, 19, 1.1, 0, Math.PI * 2);
+  ctx.fill();
+
+  drawConcept2Flywheel(ctx, 150, 146, 16, -(pr.theta || 0) * 6, isLight, -Math.PI * 0.65);
+
+  // Mid-column PM5 screen facing skier
+  ctx.strokeStyle = resolveThemeColor('#64748b', isLight);
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(148, 78);
+  ctx.lineTo(143, 76);
+  ctx.stroke();
+  drawPM5Screen(ctx, 142, 75, -2.76, isLight);
+  ctx.restore();
+};
+
+const drawSkiErgMidground = (ctx, pr, isLight) => {
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = resolveThemeColor('#64748b', isLight);
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(137, 19);
+  ctx.lineTo(pr.handX + 2.5, pr.handY - 1);
+  ctx.stroke();
+
+  ctx.strokeStyle = resolveThemeColor('#94a3b8', isLight);
+  ctx.lineWidth = 1.9;
+  ctx.beginPath();
+  ctx.moveTo(135, 19);
+  ctx.lineTo(pr.handX, pr.handY);
+  ctx.stroke();
+
+  const ca = Math.atan2(pr.handY - 19, pr.handX - 135);
+  const hx1 = pr.handX - Math.cos(ca) * 4.5;
+  const hy1 = pr.handY - Math.sin(ca) * 4.5;
+  const hx2 = pr.handX + Math.cos(ca) * 5.5;
+  const hy2 = pr.handY + Math.sin(ca) * 5.5;
+
+  ctx.strokeStyle = resolveThemeColor('#1e293b', isLight);
+  ctx.lineWidth = 3.8;
+  ctx.beginPath();
+  ctx.moveTo(hx1, hy1);
+  ctx.lineTo(hx2, hy2);
+  ctx.stroke();
+  ctx.strokeStyle = resolveThemeColor('#cbd5e1', isLight);
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(hx1, hy1);
+  ctx.lineTo(hx2, hy2);
+  ctx.stroke();
   ctx.restore();
 };
 
@@ -757,12 +1110,7 @@ const drawBackgroundProp = (ctx, pr, frame, isLight) => {
       ctx.fillRect(pr.x + pr.w - 9, pr.y + pr.h - 4, 4, 4);
       break;
     case 'ski_erg':
-      ctx.strokeStyle = resolveThemeColor('#334155', isLight);
-      ctx.lineWidth = 4.5;
-      ctx.beginPath();
-      ctx.moveTo(148, 18);
-      ctx.lineTo(148, 170);
-      ctx.stroke();
+      drawSkiErgBackground(ctx, pr, isLight);
       break;
     case 'wall_ball_rig':
       ctx.strokeStyle = resolveThemeColor('#334155', isLight);
@@ -860,35 +1208,10 @@ const drawMidgroundProp = (ctx, pr, frame, isLight) => {
       drawBikeErg(ctx, pr, isLight);
       break;
     case 'row_erg':
-      ctx.strokeStyle = resolveThemeColor('#334155', isLight);
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(28, 152);
-      ctx.lineTo(168, 152);
-      ctx.moveTo(108, 152);
-      ctx.lineTo(116, 140);
-      ctx.moveTo(pr.hipX - 9, 148);
-      ctx.lineTo(pr.hipX + 9, 148);
-      ctx.stroke();
-      ctx.strokeStyle = resolveThemeColor('#38bdf8', isLight);
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(158, 122, 18, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.strokeStyle = resolveThemeColor('#94a3b8', isLight);
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(154, 116);
-      ctx.lineTo(pr.handX, pr.handY);
-      ctx.stroke();
+      drawRowErg(ctx, pr, isLight);
       break;
     case 'ski_erg':
-      ctx.strokeStyle = resolveThemeColor('#94a3b8', isLight);
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(146, 22);
-      ctx.lineTo(pr.handX, pr.handY);
-      ctx.stroke();
+      drawSkiErgMidground(ctx, pr, isLight);
       break;
     case 'dumbbell_far':
       drawDumbbell(ctx, pr, isLight, true);

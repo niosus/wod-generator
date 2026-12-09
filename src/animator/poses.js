@@ -29,8 +29,10 @@ function _computePose(poseType, timestamp, options = null) {
     props: []          // custom equipment / environment primitives to render
   };
 
-  const addLimb = (name, kind, x1, y1, jx, jy, x2, y2, color1, color2, width, endType = 'hand', footDir = 1, surfaceY = null, z1 = 0, jz = 0, z2 = 0, zOrder = 0) => {
-    frame.limbs.push({ name, kind, x1, y1, jx, jy, x2, y2, color1, color2, width, endType, footDir, surfaceY: surfaceY ?? frame.floorY, z1, jz, z2, zOrder });
+  const addLimb = (name, kind, x1, y1, jx, jy, x2, y2, color1, color2, width, endType = 'hand', footDir = 1, surfaceY = null, z1 = 0, jz = 0, z2 = 0, zOrder = 0, soleAngle = null) => {
+    const limb = { name, kind, x1, y1, jx, jy, x2, y2, color1, color2, width, endType, footDir, surfaceY: surfaceY ?? frame.floorY, z1, jz, z2, zOrder };
+    if (soleAngle !== null) limb.soleAngle = soleAngle;
+    frame.limbs.push(limb);
   };
 
   // ===========================================================================
@@ -2441,10 +2443,10 @@ function _computePose(poseType, timestamp, options = null) {
     frame.floorY = 170;
 
     if (poseType === 'bike_erg') {
-      const crankX = 94, crankY = 138;
-      const wheelX = 148, wheelY = 136;
-      const seatX = 62, seatY = 102;
-      const barX = 132, barY = 78;
+      const crankX = 90, crankY = 138;
+      const wheelX = 148, wheelY = 128;
+      const seatX = 77, seatY = 100;
+      const barX = 134, barY = 78;
       frame.props.push({ type: 'bike_erg', crankX, crankY, wheelX, wheelY, seatX, seatY, barX, barY, theta });
 
       const hipX = seatX + 2, hipY = seatY - 4;
@@ -2465,52 +2467,63 @@ function _computePose(poseType, timestamp, options = null) {
       addLimb('legF', 'leg', hipX, hipY, legFront.jx, legFront.jy, legFront.ex, legFront.ey, '#bef264', '#94a3b8', 6, 'foot', 1);
       addLimb('arm', 'arm', shoulderX, shoulderY, arm.jx, arm.jy, arm.ex, arm.ey, '#38bdf8', '#38bdf8', 5.2, 'hand');
     } else if (poseType === 'row_erg') {
-      // Authentic Rowing Stroke Sequencing:
-      // 0: Catch (compressed knees, forward torso lean, straight arms reaching toward cage)
-      // 1: Leg Drive (hips slide back while torso holds forward lean and arms stay straight)
-      // 2: Finish (legs extended, slight layback, elbows row handle to lower ribs)
-      // 3: Arms & Body Recovery (arms extend forward & torso rocks over before knees re-compress)
-      const rowKF = [
-        { hx: 98, spine: -1.22, wx: 136, wy: 114 },
-        { hx: 68, spine: -1.42, wx: 112, wy: 114 },
-        { hx: 52, spine: -1.84, wx: 58, wy: 112 },
-        { hx: 76, spine: -1.32, wx: 116, wy: 114 }
+      // Continuous C^1 Catmull-Rom rowing cycle (no recovery pause):
+      // Athletic catch compression (stretched arms, slight heel lift around pinned toe)
+      // -> Leg drive (heel plants flat, hips drive back, arms stay long)
+      // -> Finish (legs extended, slight layback, handle to lower ribs) -> Fluid recovery
+      const rowPts = [
+        { hx: 74, spine: -1.04, wx: 142, wy: 114, fa: -0.78 },
+        { hx: 58, spine: -1.16, wx: 120, wy: 114, fa: -0.94 },
+        { hx: 46, spine: -1.84, wx: 52,  wy: 112, fa: -0.94 },
+        { hx: 48, spine: -1.42, wx: 98,  wy: 114, fa: -0.94 },
+        { hx: 59, spine: -1.18, wx: 123, wy: 114, fa: -0.92 },
+        { hx: 68, spine: -1.07, wx: 136, wy: 114, fa: -0.84 }
       ];
-      const st = this.sampleKeyframes(rowKF, normT);
-      const ankleX = 112, ankleY = 148;
+      const st = this.sampleSpline(rowPts, normT);
+      const toeX = 114.2, toeY = 139.5; // fixed ball/toe contact on the angled footplate
+      const footAngle = st.fa;
+      const ankleX = toeX - Math.cos(footAngle) * 10.5;
+      const ankleY = toeY - Math.sin(footAngle) * 10.5;
       const hipX = st.hx, hipY = 144;
 
       frame.torso = this.torsoFromHip(hipX, hipY, st.spine, 1, 0.12);
       const { shoulderX, shoulderY } = frame.torso;
 
-      frame.props.push({ type: 'row_erg', handX: st.wx, handY: st.wy, hipX, hipY });
+      frame.props.push({ type: 'row_erg', handX: st.wx, handY: st.wy, hipX, hipY, theta });
 
       const legBack = this.solveIK(hipX - 2, hipY, ankleX - 2, ankleY, L_THIGH, L_SHIN, -1);
       const legFront = this.solveIK(hipX, hipY, ankleX, ankleY, L_THIGH, L_SHIN, -1);
       const arm = this.solveIK(shoulderX, shoulderY, st.wx, st.wy, L_UPPER_ARM, L_FOREARM, 1);
 
-      addLimb('legB', 'leg', hipX - 2, hipY, legBack.jx, legBack.jy, legBack.ex, legBack.ey, '#64748b', '#475569', 5.4, 'foot', 1);
-      addLimb('legF', 'leg', hipX, hipY, legFront.jx, legFront.jy, legFront.ex, legFront.ey, '#bef264', '#94a3b8', 6, 'foot', 1);
+      addLimb('legB', 'leg', hipX - 2, hipY, legBack.jx, legBack.jy, legBack.ex, legBack.ey, '#64748b', '#475569', 5.4, 'foot', 1, null, 0, 0, 0, 0, footAngle);
+      addLimb('legF', 'leg', hipX, hipY, legFront.jx, legFront.jy, legFront.ex, legFront.ey, '#bef264', '#94a3b8', 6, 'foot', 1, null, 0, 0, 0, 0, footAngle);
       addLimb('arm', 'arm', shoulderX, shoulderY, arm.jx, arm.jy, arm.ex, arm.ey, '#38bdf8', '#38bdf8', 5.2, 'hand');
     } else {
-      // SKIERG
-      const ankleX = 88, ankleY = 166;
-      const hipX = this.lerp(86, 70, p);
-      const hipY = this.lerp(104, 120, p);
-      const spineAngle = this.lerp(-1.50, -0.75, p);
-      frame.torso = this.torsoFromHip(hipX, hipY, spineAngle, 1, 0.10);
+      // SKIERG: 50 spm cadence (1200ms/stroke); explosive 450ms long-arm pull-down, brisk 750ms bent-arm recovery
+      const skiT = (normT * 2) % 1;
+      const skiPts = [
+        { hx: 82,   hy: 104,   spine: -1.46, wx: 118, wy: 34 },
+        { hx: 75,   hy: 111,   spine: -1.15, wx: 134, wy: 84 },
+        { hx: 68,   hy: 118,   spine: -0.82, wx: 112, wy: 120 },
+        { hx: 66,   hy: 120,   spine: -0.76, wx: 88,  wy: 133 },
+        { hx: 69,   hy: 117,   spine: -0.92, wx: 102, wy: 114 },
+        { hx: 74,   hy: 112,   spine: -1.12, wx: 112, wy: 82 },
+        { hx: 79,   hy: 107,   spine: -1.30, wx: 114, wy: 56 },
+        { hx: 81.5, hy: 104.5, spine: -1.42, wx: 116, wy: 40 }
+      ];
+      const st = this.sampleSpline(skiPts, skiT);
+      const ankleX = 84, ankleY = 166;
+      frame.torso = this.torsoFromHip(st.hx, st.hy, st.spine, 1, 0.10);
       const { shoulderX, shoulderY } = frame.torso;
 
-      const handX = this.lerp(116, 86, p);
-      const handY = this.lerp(36, 134, p);
-      frame.props.push({ type: 'ski_erg', handX, handY });
+      frame.props.push({ type: 'ski_erg', handX: st.wx, handY: st.wy, theta });
 
-      const legBack = this.solveIK(hipX - 2, hipY, ankleX - 2, ankleY, L_THIGH, L_SHIN, -1);
-      const legFront = this.solveIK(hipX, hipY, ankleX, ankleY, L_THIGH, L_SHIN, -1);
-      const arm = this.solveIK(shoulderX, shoulderY, handX, handY, L_UPPER_ARM, L_FOREARM, 1);
+      const legBack = this.solveIK(st.hx - 2, st.hy, ankleX - 2, ankleY, L_THIGH, L_SHIN, -1);
+      const legFront = this.solveIK(st.hx, st.hy, ankleX, ankleY, L_THIGH, L_SHIN, -1);
+      const arm = this.solveIK(shoulderX, shoulderY, st.wx, st.wy, L_UPPER_ARM, L_FOREARM, 1);
 
-      addLimb('legB', 'leg', hipX - 2, hipY, legBack.jx, legBack.jy, legBack.ex, legBack.ey, '#64748b', '#475569', 5.4, 'foot', 1);
-      addLimb('legF', 'leg', hipX, hipY, legFront.jx, legFront.jy, legFront.ex, legFront.ey, '#bef264', '#94a3b8', 6, 'foot', 1);
+      addLimb('legB', 'leg', st.hx - 2, st.hy, legBack.jx, legBack.jy, legBack.ex, legBack.ey, '#64748b', '#475569', 5.4, 'foot', 1);
+      addLimb('legF', 'leg', st.hx, st.hy, legFront.jx, legFront.jy, legFront.ex, legFront.ey, '#bef264', '#94a3b8', 6, 'foot', 1);
       addLimb('arm', 'arm', shoulderX, shoulderY, arm.jx, arm.jy, arm.ex, arm.ey, '#38bdf8', '#38bdf8', 5.2, 'hand');
     }
     return frame;
