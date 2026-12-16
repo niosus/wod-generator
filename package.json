@@ -24,6 +24,7 @@
   "author": "Igor Bogoslavskyi",
   "license": "MIT",
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "autoprefixer": "^10.6.2",
     "postcss": "^8.5.33",
     "tailwindcss": "^3.4.19",
