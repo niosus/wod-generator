@@ -18,14 +18,14 @@
       "!**/*.svg"
     ]
   },
-  // The formatter and import sorting are switched on in the follow-up PR that
-  // reformats the codebase, so this PR can land without touching style.
   "formatter": {
-    "enabled": false,
+    "enabled": true,
     "indentStyle": "space",
     "indentWidth": 2,
     "lineWidth": 100
   },
+  // Import sorting stays off: it reorders import statements, which changes module
+  // evaluation order (the built bundle differs), and this repo has side-effecting modules.
   "assist": { "enabled": false },
   "javascript": {
     "formatter": {
