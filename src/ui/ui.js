@@ -1346,7 +1346,8 @@ const UI = {
     AppState.currentWod = wod;
     if (wod && typeof WorkoutGenerator.getWodSignature === 'function') {
       const sig = WorkoutGenerator.getWodSignature(wod);
-      if (sig) AppState.addRecentWorkout(sig);
+      // 'AMRAP:' is the empty "no movements enabled" placeholder, never recorded.
+      if (sig && sig !== 'AMRAP:') AppState.addRecentWorkout(sig);
     }
     this.markWodOutdated(false);
 
