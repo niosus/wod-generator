@@ -29,7 +29,7 @@ Follow this cross-file checklist so new or updated movements integrate cleanly a
    - Add sibling variants that use distinct `poseType`s (such as loaded Russian twists or parallel-bar raises) to `MOVEMENT_FAMILY_MAP` so `selectBalancedMovements` avoids picking two near-identical variants in the same WOD.
 
 4. **Animator Registry & Timing (`src/animator/`)**
-   - **`src/animator/poses.js`**: Ensure the `poseType` matches both any outer group guard (e.g., the Russian twist / sit-up block) and inner branch so it never falls through to the default fallback (`run_track`).
+   - **`src/animator/poses/*.js`**: Register the `poseType` in the `*_POSES` table of the matching pattern module (an alias to an existing handler, or a new handler). Make sure the handler's inner branch matches it so it never falls through to the default fallback (`run_track`). `test/pose-registry.test.js` fails if a movement's `poseType` has no entry.
    - **`src/animator/validator.js`**: Add the `poseType` to the `cycleMs` lookup whenever its period differs from `2400` / `3800` ms.
    - **`src/animator/animator.js`**: Add unilateral asymmetric poses to `SIDE_SWITCHABLE_POSES` if the canvas R/L toggle should appear.
 
