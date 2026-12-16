@@ -97,5 +97,67 @@
         }
       }
     }
+  },
+  {
+    "name": "binary v2, v4.0.7 literal-id refs, AMRAP (?wod=)",
+    "format": "binary-v2",
+    "path": "?wod=QjkUAH8PYWN0aXZlX2Jhcl9oYW5nfw9iYWNrX2V4dGVuc2lvbnN_EmJhcl9mYWNpbmdfYnVycGVlc38NYmJfYmFja19zcXVhdH8RYmJfY2xlYW5fYW5kX2plcmt_FGJiX2Zyb250X3JhY2tfbHVuZ2Vzfw9iYl9nb29kX21vcm5pbmc",
+    "expected": {
+      "title": "IRON GRIP & DEEP LUNGE",
+      "movementIds": [
+        "active_bar_hang",
+        "back_extensions",
+        "bar_facing_burpees",
+        "bb_back_squat",
+        "bb_clean_and_jerk",
+        "bb_front_rack_lunges",
+        "bb_good_morning"
+      ],
+      "prescriptions": [
+        "Active Bar Hang",
+        "Back Extensions / Superman Arch-Ups",
+        "Bar-Facing Burpees",
+        "Barbell Back Squats",
+        "Barbell Clean & Jerks",
+        "Barbell Front-Rack Lunges",
+        "Barbell Good Mornings"
+      ]
+    }
+  },
+  {
+    "name": "binary v2, v4.0.7 hash ref, benchmark randy (#wod=)",
+    "format": "binary-v2",
+    "path": "#wod=an5how",
+    "expected": {
+      "title": "RANDY",
+      "movementIds": ["bb_power_snatch"],
+      "prescriptions": ["Barbell Power Snatches"]
+    }
+  },
+  {
+    "name": "binary v2, v4.0.7 literal ref, benchmark fight_gone_bad (?wod=)",
+    "format": "binary-v2",
+    "path": "?wod=Wn8OZmlnaHRfZ29uZV9iYWQ",
+    "expected": {
+      "title": "FIGHT GONE BAD",
+      "movementIds": ["wall_balls", "bb_sdhp", "box_jumps", "bb_push_press", "row_erg_cal"],
+      "prescriptions": [
+        "Wall Ball Shots",
+        "Sumo Deadlift High Pull",
+        "Box Jumps (20 in)",
+        "Push Press",
+        "RowErg (Calories)"
+      ]
+    }
+  },
+  {
+    "name": "binary v2, v4.0.7 hash refs, modified benchmark (?wod=)",
+    "format": "binary-v2",
+    "path": "?wod=av5howH-FpX_BzIxLTE1LTk",
+    "expected": {
+      "title": "RANDY",
+      "movementIds": ["active_bar_hang"],
+      "prescriptions": ["Active Bar Hang"]
+    }
   }
 ]
