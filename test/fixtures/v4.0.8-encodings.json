@@ -1,0 +1,2643 @@
+{
+  "generatedWith": "v4.0.8 (75f0fc8)",
+  "rolls": [
+    {
+      "seed": 1000,
+      "mode": "algorithmic",
+      "format": "AMRAP",
+      "duration": "short",
+      "gear": "default",
+      "payload": "QlgMAB9-cuJ-ficE",
+      "expected": {
+        "title": "OPEN HIP & STILL RINGS",
+        "format": "AMRAP",
+        "movementIds": ["air_squats", "plank_up_downs", "ring_pullups"],
+        "prescriptions": ["Air Squats", "Plank Up-Downs (Commandos)", "Ring Pull-Ups"]
+      }
+    },
+    {
+      "seed": 1001,
+      "mode": "algorithmic",
+      "format": "AMRAP",
+      "duration": "short",
+      "gear": "bodyweight",
+      "payload": "QhAIAH5RL35IAA",
+      "expected": {
+        "title": "QUADRUPED FAST TURNOVER",
+        "format": "AMRAP",
+        "movementIds": ["bear_crawls", "high_knees"],
+        "prescriptions": ["Bear Crawls", "High Knees"]
+      }
+    },
+    {
+      "seed": 1002,
+      "mode": "algorithmic",
+      "format": "AMRAP",
+      "duration": "short",
+      "gear": "full",
+      "payload": "QhgKAE9-U5Mu",
+      "expected": {
+        "title": "DECLINE PRESS PACE",
+        "format": "AMRAP",
+        "movementIds": ["kb_thrusters", "box_decline_pushups", "kb_rdl"],
+        "prescriptions": [
+          "Kettlebell Thrusters",
+          "Box Decline Push-Ups",
+          "Kettlebell Romanian Deadlifts (RDL)"
+        ]
+      }
+    },
+    {
+      "seed": 1003,
+      "mode": "algorithmic",
+      "format": "AMRAP",
+      "duration": "medium",
+      "gear": "default",
+      "payload": "QlkPAH6Rj37fezIF",
+      "expected": {
+        "title": "INVERTED & IRON PULL",
+        "format": "AMRAP",
+        "movementIds": ["kb_sdhp", "couch_pike_pushups", "kb_rfe_rdl"],
+        "prescriptions": [
+          "Kettlebell Sumo Deadlift High Pull",
+          "Couch Pike Push-Ups",
+          "Kettlebell Rear-Foot Elevated RDL"
+        ]
+      }
+    },
+    {
+      "seed": 1004,
+      "mode": "algorithmic",
+      "format": "AMRAP",
+      "duration": "medium",
+      "gear": "bodyweight",
+      "payload": "QhkOAEcWft97",
+      "expected": {
+        "title": "CLEAN PULL GRIND",
+        "format": "AMRAP",
+        "movementIds": ["mountain_climbers", "table_rows", "couch_pike_pushups"],
+        "prescriptions": ["Mountain Climbers", "Table Inverted Rows", "Couch Pike Push-Ups"]
+      }
+    },
+    {
+      "seed": 1005,
+      "mode": "algorithmic",
+      "format": "AMRAP",
+      "duration": "medium",
+      "gear": "full",
+      "payload": "QiEPABF-ecEHfviQ",
+      "expected": {
+        "title": "HEX HEAD HUSTLE",
+        "format": "AMRAP",
+        "movementIds": ["bar_hang", "med_ball_cleans", "db_strict_press", "ski_erg_meters"],
+        "prescriptions": [
+          "Passive Bar Hang",
+          "Medicine Ball Cleans",
+          "Dumbbell Strict Press",
+          "SkiErg (Meters)"
+        ]
+      }
+    },
+    {
+      "seed": 1006,
+      "mode": "algorithmic",
+      "format": "AMRAP",
+      "duration": "long",
+      "gear": "default",
+      "payload": "QloZAH4WlQwgAg",
+      "expected": {
+        "title": "IRON BELL HAUL",
+        "format": "AMRAP",
+        "movementIds": ["active_bar_hang", "kb_push_jerk", "step_back_lunges"],
+        "prescriptions": ["Active Bar Hang", "Kettlebell Push Jerk", "Alternating Step-Back Lunges"]
+      }
+    },
+    {
+      "seed": 1007,
+      "mode": "algorithmic",
+      "format": "AMRAP",
+      "duration": "long",
+      "gear": "bodyweight",
+      "payload": "QhoeABZFfk3R",
+      "expected": {
+        "title": "BACK LINE & MIDLINE",
+        "format": "AMRAP",
+        "movementIds": ["table_rows", "jumping_jacks", "twists"],
+        "prescriptions": ["Table Inverted Rows", "Jumping Jacks", "Twists"]
+      }
+    },
+    {
+      "seed": 1008,
+      "mode": "algorithmic",
+      "format": "AMRAP",
+      "duration": "long",
+      "gear": "full",
+      "payload": "QiIeACh-U5NUfn4n",
+      "expected": {
+        "title": "PLYO BOX & FRONT RACK",
+        "format": "AMRAP",
+        "movementIds": ["goblet_squats", "box_decline_pushups", "kb_snatch", "ring_pullups"],
+        "prescriptions": [
+          "Kettlebell Goblet Squats",
+          "Box Decline Push-Ups",
+          "Alternating Kettlebell Snatches",
+          "Ring Pull-Ups"
+        ]
+      }
+    },
+    {
+      "seed": 1009,
+      "mode": "algorithmic",
+      "format": "EMOM",
+      "duration": "short",
+      "gear": "default",
+      "payload": "UlgJAzsPBgQ",
+      "expected": {
+        "title": "DEAD HANG & HOLLOW HOLD",
+        "format": "EMOM",
+        "movementIds": ["straight_arm_plank", "pullups", "kb_strict_press"],
+        "prescriptions": ["Straight-Arm Plank", "Pull-Ups", "Kettlebell Strict Press"]
+      }
+    },
+    {
+      "seed": 1010,
+      "mode": "algorithmic",
+      "format": "EMOM",
+      "duration": "short",
+      "gear": "bodyweight",
+      "payload": "UiAMA35IACF-z5AC",
+      "expected": {
+        "title": "FAST FEET & PIKE LINE",
+        "format": "EMOM",
+        "movementIds": ["high_knees", "walking_lunges", "hollow_hold", "pike_pushups"],
+        "prescriptions": [
+          "High Knees",
+          "Alternating Step-Forward Lunges",
+          "Hollow Body Hold",
+          "Pike Push-Ups"
+        ]
+      }
+    },
+    {
+      "seed": 1011,
+      "mode": "algorithmic",
+      "format": "EMOM",
+      "duration": "short",
+      "gear": "full",
+      "payload": "UiAMAx8Afn3tHA",
+      "expected": {
+        "title": "HANGING CORE & CAST IRON",
+        "format": "EMOM",
+        "movementIds": ["air_squats", "pushups", "hanging_leg_raises", "kb_hang_power_clean"],
+        "prescriptions": [
+          "Air Squats",
+          "Push-Ups",
+          "Hanging Leg Raises",
+          "Kettlebell Hang Power Cleans"
+        ]
+      }
+    },
+    {
+      "seed": 1012,
+      "mode": "algorithmic",
+      "format": "EMOM",
+      "duration": "medium",
+      "gear": "default",
+      "payload": "UlkSBk9-NRMRAw",
+      "expected": {
+        "title": "PARALLEL BARS CLOCK",
+        "format": "EMOM",
+        "movementIds": ["kb_thrusters", "pbar_pushups", "bar_hang"],
+        "prescriptions": [
+          "Kettlebell Thrusters",
+          "Parallel Bar / Deficit Push-Ups",
+          "Passive Bar Hang"
+        ]
+      }
+    },
+    {
+      "seed": 1013,
+      "mode": "algorithmic",
+      "format": "EMOM",
+      "duration": "medium",
+      "gear": "bodyweight",
+      "payload": "UokUACEB_wwzLCA2LCA5LCAuLi4",
+      "expected": {
+        "title": "LONG STRIDE TICK",
+        "format": "EMOM",
+        "movementIds": ["walking_lunges"],
+        "prescriptions": ["Alternating Step-Forward Lunges"]
+      }
+    },
+    {
+      "seed": 1014,
+      "mode": "algorithmic",
+      "format": "EMOM",
+      "duration": "medium",
+      "gear": "full",
+      "payload": "UokUAAkB_wwxLCAyLCAzLCAuLi4",
+      "expected": {
+        "title": "FRONT RACK CADENCE",
+        "format": "EMOM",
+        "movementIds": ["kb_push_press"],
+        "prescriptions": ["Kettlebell Push Press"]
+      }
+    },
+    {
+      "seed": 1015,
+      "mode": "algorithmic",
+      "format": "EMOM",
+      "duration": "long",
+      "gear": "default",
+      "payload": "UmIcB0R-gupPEAc",
+      "expected": {
+        "title": "CHALK & FRONT RACK",
+        "format": "EMOM",
+        "movementIds": ["single_unders", "ring_support_hold", "kb_thrusters", "chin_ups"],
+        "prescriptions": [
+          "Single-Unders (Jump Rope)",
+          "Ring Support Hold",
+          "Kettlebell Thrusters",
+          "Chin-Ups"
+        ]
+      }
+    },
+    {
+      "seed": 1016,
+      "mode": "algorithmic",
+      "format": "EMOM",
+      "duration": "long",
+      "gear": "bodyweight",
+      "payload": "UiIgCH7fe37PkB9H",
+      "expected": {
+        "title": "OPEN HIP & FLOOR PACE",
+        "format": "EMOM",
+        "movementIds": ["couch_pike_pushups", "hollow_hold", "air_squats", "mountain_climbers"],
+        "prescriptions": [
+          "Couch Pike Push-Ups",
+          "Hollow Body Hold",
+          "Air Squats",
+          "Mountain Climbers"
+        ]
+      }
+    },
+    {
+      "seed": 1017,
+      "mode": "algorithmic",
+      "format": "EMOM",
+      "duration": "long",
+      "gear": "full",
+      "payload": "UhIcDn5wmFE",
+      "expected": {
+        "title": "FRONT RACK TAX",
+        "format": "EMOM",
+        "movementIds": ["db_farmers_carry", "bb_thrusters"],
+        "prescriptions": ["Dumbbell Farmer's Carry / March", "Barbell Thrusters"]
+      }
+    },
+    {
+      "seed": 1018,
+      "mode": "algorithmic",
+      "format": "FOR_TIME",
+      "duration": "short",
+      "gear": "default",
+      "payload": "YlgLBEcGHAY",
+      "expected": {
+        "title": "IRON ARC & HIGH TURNOVER",
+        "format": "FOR_TIME",
+        "movementIds": ["mountain_climbers", "kb_strict_press", "kb_hang_power_clean"],
+        "prescriptions": [
+          "Mountain Climbers",
+          "Kettlebell Strict Press",
+          "Kettlebell Hang Power Cleans"
+        ]
+      }
+    },
+    {
+      "seed": 1019,
+      "mode": "algorithmic",
+      "format": "FOR_TIME",
+      "duration": "short",
+      "gear": "bodyweight",
+      "payload": "YhQLAH5lu37qcw",
+      "expected": {
+        "title": "FLOOR EXTEND FLASHPOINT",
+        "format": "FOR_TIME",
+        "movementIds": ["broad_jumps", "back_extensions"],
+        "prescriptions": ["Broad Jumps", "Back Extensions / Superman Arch-Ups"]
+      }
+    },
+    {
+      "seed": 1020,
+      "mode": "algorithmic",
+      "format": "FOR_TIME",
+      "duration": "short",
+      "gear": "full",
+      "payload": "YhQLAH7orn76Zg",
+      "expected": {
+        "title": "HEX HEAD BLITZ",
+        "format": "FOR_TIME",
+        "movementIds": ["bb_power_clean", "db_clean_and_jerk"],
+        "prescriptions": ["Barbell Power Cleans (From Floor)", "Dumbbell Clean & Jerks"]
+      }
+    },
+    {
+      "seed": 1021,
+      "mode": "algorithmic",
+      "format": "FOR_TIME",
+      "duration": "medium",
+      "gear": "default",
+      "payload": "YlkQBX6e80Z-Gq0D",
+      "expected": {
+        "title": "PLANK LINE SPLIT",
+        "format": "FOR_TIME",
+        "movementIds": ["ring_pushups", "run", "cossack_squats"],
+        "prescriptions": [
+          "Ring Push-Ups",
+          "Run (Outdoor / Treadmill)",
+          "Alternating Cossack Squats"
+        ]
+      }
+    },
+    {
+      "seed": 1022,
+      "mode": "algorithmic",
+      "format": "FOR_TIME",
+      "duration": "medium",
+      "gear": "bodyweight",
+      "payload": "YhkQBX7CtxZ-US8",
+      "expected": {
+        "title": "BACK LINE GRIND",
+        "format": "FOR_TIME",
+        "movementIds": ["diamond_pushups", "table_rows", "bear_crawls"],
+        "prescriptions": ["Diamond / Close-Grip Push-Ups", "Table Inverted Rows", "Bear Crawls"]
+      }
+    },
+    {
+      "seed": 1023,
+      "mode": "algorithmic",
+      "format": "FOR_TIME",
+      "duration": "medium",
+      "gear": "full",
+      "payload": "YiEQBAV-Gu1-75N-70w",
+      "expected": {
+        "title": "HIP HINGE & SINGLE LEG",
+        "format": "FOR_TIME",
+        "movementIds": [
+          "parallel_bar_dips",
+          "bb_good_morning",
+          "db_walking_lunges",
+          "row_erg_meters"
+        ],
+        "prescriptions": [
+          "Parallel Bar Dips",
+          "Barbell Good Mornings",
+          "Dumbbell Walking Lunges",
+          "RowErg (Meters)"
+        ]
+      }
+    },
+    {
+      "seed": 1024,
+      "mode": "algorithmic",
+      "format": "FOR_TIME",
+      "duration": "long",
+      "gear": "default",
+      "payload": "YmIcBTx-gup-iQlIBg",
+      "expected": {
+        "title": "REDLINE & STATIC CORE",
+        "format": "FOR_TIME",
+        "movementIds": ["side_plank", "ring_support_hold", "kb_rack_lunges", "burpees"],
+        "prescriptions": [
+          "Side Plank",
+          "Ring Support Hold",
+          "Kettlebell Front-Rack Lunges",
+          "Burpees"
+        ]
+      }
+    },
+    {
+      "seed": 1025,
+      "mode": "algorithmic",
+      "format": "FOR_TIME",
+      "duration": "long",
+      "gear": "bodyweight",
+      "payload": "YhocBkdIfg0A",
+      "expected": {
+        "title": "REDLINE & PLANK LINE",
+        "format": "FOR_TIME",
+        "movementIds": ["mountain_climbers", "burpees", "hand_release_pushups"],
+        "prescriptions": ["Mountain Climbers", "Burpees", "Hand-Release Push-Ups"]
+      }
+    },
+    {
+      "seed": 1026,
+      "mode": "algorithmic",
+      "format": "FOR_TIME",
+      "duration": "long",
+      "gear": "full",
+      "payload": "YiocARFABSBU",
+      "expected": {
+        "title": "HEADWIND CLOCKWORK",
+        "format": "FOR_TIME",
+        "movementIds": [
+          "bar_hang",
+          "bike_erg_cal",
+          "parallel_bar_dips",
+          "step_back_lunges",
+          "kb_snatch"
+        ],
+        "prescriptions": [
+          "Passive Bar Hang",
+          "BikeErg",
+          "Parallel Bar Dips",
+          "Alternating Step-Back Lunges",
+          "Alternating Kettlebell Snatches"
+        ]
+      }
+    },
+    {
+      "seed": 1027,
+      "mode": "algorithmic",
+      "format": "INTERVALS",
+      "duration": "short",
+      "gear": "default",
+      "payload": "chAIAEcQ",
+      "expected": {
+        "title": "CHIN BAR TAX",
+        "format": "INTERVALS",
+        "movementIds": ["mountain_climbers", "chin_ups"],
+        "prescriptions": [
+          "Mountain Climbers (20s Work / 10s Rest)",
+          "Chin-Ups (20s Work / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "seed": 1028,
+      "mode": "algorithmic",
+      "format": "INTERVALS",
+      "duration": "short",
+      "gear": "bodyweight",
+      "payload": "chAIAH4arTY",
+      "expected": {
+        "title": "MIDLINE PACE",
+        "format": "INTERVALS",
+        "movementIds": ["cossack_squats", "situps"],
+        "prescriptions": [
+          "Alternating Cossack Squats (20s Work / 10s Rest)",
+          "AbMat / Butterfly Sit-Ups (20s Work / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "seed": 1029,
+      "mode": "algorithmic",
+      "format": "INTERVALS",
+      "duration": "short",
+      "gear": "full",
+      "payload": "chAIAH5Tkx4",
+      "expected": {
+        "title": "PLYO BOX COUNT",
+        "format": "INTERVALS",
+        "movementIds": ["box_decline_pushups", "bb_hang_power_clean"],
+        "prescriptions": [
+          "Box Decline Push-Ups (20s Work / 10s Rest)",
+          "Barbell Hang Power Cleans (20s Work / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "seed": 1030,
+      "mode": "algorithmic",
+      "format": "INTERVALS",
+      "duration": "medium",
+      "gear": "default",
+      "payload": "cmkUADVPfokJfsK3QBc",
+      "expected": {
+        "title": "CLOSE GRIP & SINGLE LEG",
+        "format": "INTERVALS",
+        "movementIds": [
+          "kb_swings",
+          "kb_thrusters",
+          "kb_rack_lunges",
+          "diamond_pushups",
+          "bike_erg_cal"
+        ],
+        "prescriptions": [
+          "Kettlebell Swings (20s Work / 10s Rest)",
+          "Kettlebell Thrusters (20s Work / 10s Rest)",
+          "Kettlebell Front-Rack Lunges (20s Work / 10s Rest)",
+          "Diamond / Close-Grip Push-Ups (20s Work / 10s Rest)",
+          "BikeErg (20s Work / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "seed": 1031,
+      "mode": "algorithmic",
+      "format": "INTERVALS",
+      "duration": "medium",
+      "gear": "bodyweight",
+      "payload": "cikUAH5RLxYAfupzHw",
+      "expected": {
+        "title": "FLOOR PRESS TAX",
+        "format": "INTERVALS",
+        "movementIds": ["bear_crawls", "table_rows", "pushups", "back_extensions", "air_squats"],
+        "prescriptions": [
+          "Bear Crawls (20s Work / 10s Rest)",
+          "Table Inverted Rows (20s Work / 10s Rest)",
+          "Push-Ups (20s Work / 10s Rest)",
+          "Back Extensions / Superman Arch-Ups (20s Work / 10s Rest)",
+          "Air Squats (20s Work / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "seed": 1032,
+      "mode": "algorithmic",
+      "format": "INTERVALS",
+      "duration": "medium",
+      "gear": "full",
+      "payload": "cikUAB9-UX1BVBk",
+      "expected": {
+        "title": "OPEN HIP & STRAIGHT ARMS",
+        "format": "INTERVALS",
+        "movementIds": [
+          "air_squats",
+          "pbar_support_hold",
+          "row_erg_cal",
+          "kb_snatch",
+          "kb_bent_row"
+        ],
+        "prescriptions": [
+          "Air Squats (20s Work / 10s Rest)",
+          "Parallel Bar Support Hold (20s Work / 10s Rest)",
+          "RowErg (20s Work / 10s Rest)",
+          "Alternating Kettlebell Snatches (20s Work / 10s Rest)",
+          "Kettlebell Bent-Over Rows (20s Work / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "seed": 1033,
+      "mode": "algorithmic",
+      "format": "INTERVALS",
+      "duration": "long",
+      "gear": "default",
+      "payload": "cnIYACB-5Q4FD35lu0UE",
+      "expected": {
+        "title": "FLOOR FLIGHT & MIDLINE",
+        "format": "INTERVALS",
+        "movementIds": [
+          "step_back_lunges",
+          "hollow_rocks",
+          "parallel_bar_dips",
+          "pullups",
+          "broad_jumps",
+          "jumping_jacks"
+        ],
+        "prescriptions": [
+          "Alternating Step-Back Lunges (20s Work / 10s Rest)",
+          "Hollow Rocks (20s Work / 10s Rest)",
+          "Parallel Bar Dips (20s Work / 10s Rest)",
+          "Pull-Ups (20s Work / 10s Rest)",
+          "Broad Jumps (20s Work / 10s Rest)",
+          "Jumping Jacks (20s Work / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "seed": 1034,
+      "mode": "algorithmic",
+      "format": "INTERVALS",
+      "duration": "long",
+      "gear": "bodyweight",
+      "payload": "cjIYAAIiFn6Mz37qc0c",
+      "expected": {
+        "title": "BACK LINE BURST",
+        "format": "INTERVALS",
+        "movementIds": [
+          "pike_pushups",
+          "bulgarian_split_squats",
+          "table_rows",
+          "jump_squats",
+          "back_extensions",
+          "mountain_climbers"
+        ],
+        "prescriptions": [
+          "Pike Push-Ups (20s Work / 10s Rest)",
+          "Bulgarian Split Squats (Rear-Foot Elevated) (20s Work / 10s Rest)",
+          "Table Inverted Rows (20s Work / 10s Rest)",
+          "Jump Squats (20s Work / 10s Rest)",
+          "Back Extensions / Superman Arch-Ups (20s Work / 10s Rest)",
+          "Mountain Climbers (20s Work / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "seed": 1035,
+      "mode": "algorithmic",
+      "format": "INTERVALS",
+      "duration": "long",
+      "gear": "full",
+      "payload": "cjIYADYiRn4KLRt-zkg",
+      "expected": {
+        "title": "BARBELL & DEEP LUNGE",
+        "format": "INTERVALS",
+        "movementIds": [
+          "situps",
+          "bulgarian_split_squats",
+          "run",
+          "box_pike_pushups",
+          "bb_bent_row",
+          "bb_clean_and_jerk"
+        ],
+        "prescriptions": [
+          "AbMat / Butterfly Sit-Ups (20s Work / 10s Rest)",
+          "Bulgarian Split Squats (Rear-Foot Elevated) (20s Work / 10s Rest)",
+          "Run (Outdoor / Treadmill) (20s Work / 10s Rest)",
+          "Box Pike Push-Ups (20s Work / 10s Rest)",
+          "Barbell Bent-Over Rows (20s Work / 10s Rest)",
+          "Barbell Clean & Jerks (20s Work / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "seed": 1036,
+      "mode": "smart",
+      "format": "AMRAP",
+      "duration": "short",
+      "gear": "default",
+      "payload": "QlgMABkFRAc",
+      "expected": {
+        "title": "DEEP DIP PACE",
+        "format": "AMRAP",
+        "movementIds": ["kb_bent_row", "parallel_bar_dips", "single_unders"],
+        "prescriptions": [
+          "Kettlebell Bent-Over Rows",
+          "Parallel Bar Dips",
+          "Single-Unders (Jump Rope)"
+        ]
+      }
+    },
+    {
+      "seed": 1037,
+      "mode": "smart",
+      "format": "AMRAP",
+      "duration": "short",
+      "gear": "bodyweight",
+      "payload": "QhAKAH66kEg",
+      "expected": {
+        "title": "DECK & BAR",
+        "format": "AMRAP",
+        "movementIds": ["plank_shoulder_taps", "burpees"],
+        "prescriptions": ["Plank Shoulder Taps", "Burpees"]
+      }
+    },
+    {
+      "seed": 1038,
+      "mode": "smart",
+      "format": "AMRAP",
+      "duration": "short",
+      "gear": "full",
+      "payload": "QhgIAH5-J362pS8",
+      "expected": {
+        "title": "HEX HEAD & STRICT PULL",
+        "format": "AMRAP",
+        "movementIds": ["ring_pullups", "bb_back_squat", "db_rdl"],
+        "prescriptions": [
+          "Ring Pull-Ups",
+          "Barbell Back Squats",
+          "Dumbbell Romanian Deadlifts (RDL)"
+        ]
+      }
+    },
+    {
+      "seed": 1039,
+      "mode": "smart",
+      "format": "AMRAP",
+      "duration": "medium",
+      "gear": "default",
+      "payload": "QmEPAH5N0X6JCRB-NRMK",
+      "expected": {
+        "title": "SINGLE LEG & HEELS UP",
+        "format": "AMRAP",
+        "movementIds": ["twists", "kb_rack_lunges", "chin_ups", "pbar_pushups"],
+        "prescriptions": [
+          "Twists",
+          "Kettlebell Front-Rack Lunges",
+          "Chin-Ups",
+          "Parallel Bar / Deficit Push-Ups"
+        ]
+      }
+    },
+    {
+      "seed": 1040,
+      "mode": "smart",
+      "format": "AMRAP",
+      "duration": "medium",
+      "gear": "bodyweight",
+      "payload": "QiEOACBHfsK3fnLi",
+      "expected": {
+        "title": "HIGH STEP LAP",
+        "format": "AMRAP",
+        "movementIds": [
+          "step_back_lunges",
+          "mountain_climbers",
+          "diamond_pushups",
+          "plank_up_downs"
+        ],
+        "prescriptions": [
+          "Alternating Step-Back Lunges",
+          "Mountain Climbers",
+          "Diamond / Close-Grip Push-Ups",
+          "Plank Up-Downs (Commandos)"
+        ]
+      }
+    },
+    {
+      "seed": 1041,
+      "mode": "smart",
+      "format": "AMRAP",
+      "duration": "medium",
+      "gear": "full",
+      "payload": "QhkPAEJ-Gq1T",
+      "expected": {
+        "title": "NORDIC PULL LAP",
+        "format": "AMRAP",
+        "movementIds": ["ski_erg_cal", "cossack_squats", "db_snatch"],
+        "prescriptions": [
+          "SkiErg Calories",
+          "Alternating Cossack Squats",
+          "Alternating Dumbbell Snatches"
+        ]
+      }
+    },
+    {
+      "seed": 1042,
+      "mode": "smart",
+      "format": "AMRAP",
+      "duration": "long",
+      "gear": "default",
+      "payload": "QloYAH5IAH6Rj34arQI",
+      "expected": {
+        "title": "LATERAL SQUAT LUNGS",
+        "format": "AMRAP",
+        "movementIds": ["high_knees", "kb_sdhp", "cossack_squats"],
+        "prescriptions": [
+          "High Knees",
+          "Kettlebell Sumo Deadlift High Pull",
+          "Alternating Cossack Squats"
+        ]
+      }
+    },
+    {
+      "seed": 1043,
+      "mode": "smart",
+      "format": "AMRAP",
+      "duration": "long",
+      "gear": "bodyweight",
+      "payload": "QiIZAH4NAEUWfk3R",
+      "expected": {
+        "title": "LOCKOUT & FLOOR PACE",
+        "format": "AMRAP",
+        "movementIds": ["hand_release_pushups", "jumping_jacks", "table_rows", "twists"],
+        "prescriptions": ["Hand-Release Push-Ups", "Jumping Jacks", "Table Inverted Rows", "Twists"]
+      }
+    },
+    {
+      "seed": 1044,
+      "mode": "smart",
+      "format": "AMRAP",
+      "duration": "long",
+      "gear": "full",
+      "payload": "QhoYAH7CpC1I",
+      "expected": {
+        "title": "IRON BAR LUNGS",
+        "format": "AMRAP",
+        "movementIds": ["kb_clean", "bb_deadlifts", "burpees"],
+        "prescriptions": ["Kettlebell Cleans (From Floor / Swing)", "Barbell Deadlifts", "Burpees"]
+      }
+    },
+    {
+      "seed": 1045,
+      "mode": "smart",
+      "format": "EMOM",
+      "duration": "short",
+      "gear": "default",
+      "payload": "UhAMBiB-fe0",
+      "expected": {
+        "title": "BACK STEP METRONOME",
+        "format": "EMOM",
+        "movementIds": ["step_back_lunges", "hanging_leg_raises"],
+        "prescriptions": ["Alternating Step-Back Lunges", "Hanging Leg Raises"]
+      }
+    },
+    {
+      "seed": 1046,
+      "mode": "smart",
+      "format": "EMOM",
+      "duration": "short",
+      "gear": "bodyweight",
+      "payload": "UhAMBhYi",
+      "expected": {
+        "title": "DEEP LUNGE & CLEAN PULL",
+        "format": "EMOM",
+        "movementIds": ["table_rows", "bulgarian_split_squats"],
+        "prescriptions": ["Table Inverted Rows", "Bulgarian Split Squats (Rear-Foot Elevated)"]
+      }
+    },
+    {
+      "seed": 1047,
+      "mode": "smart",
+      "format": "EMOM",
+      "duration": "short",
+      "gear": "full",
+      "payload": "UhgMBC5-Gq0F",
+      "expected": {
+        "title": "MOBILITY GRIND TAX",
+        "format": "EMOM",
+        "movementIds": ["kb_rdl", "cossack_squats", "parallel_bar_dips"],
+        "prescriptions": [
+          "Kettlebell Romanian Deadlifts (RDL)",
+          "Alternating Cossack Squats",
+          "Parallel Bar Dips"
+        ]
+      }
+    },
+    {
+      "seed": 1048,
+      "mode": "smart",
+      "format": "EMOM",
+      "duration": "medium",
+      "gear": "default",
+      "payload": "Wio",
+      "expected": {
+        "title": "DEATH BY PULL-UPS",
+        "format": "EMOM",
+        "movementIds": ["pullups"],
+        "prescriptions": ["Pull-Ups (+1 rep each minute)"]
+      }
+    },
+    {
+      "seed": 1049,
+      "mode": "smart",
+      "format": "EMOM",
+      "duration": "medium",
+      "gear": "bodyweight",
+      "payload": "UiEUBRYffnLifkgA",
+      "expected": {
+        "title": "OPEN HIP TAX",
+        "format": "EMOM",
+        "movementIds": ["table_rows", "air_squats", "plank_up_downs", "high_knees"],
+        "prescriptions": [
+          "Table Inverted Rows",
+          "Air Squats",
+          "Plank Up-Downs (Commandos)",
+          "High Knees"
+        ]
+      }
+    },
+    {
+      "seed": 1050,
+      "mode": "smart",
+      "format": "EMOM",
+      "duration": "medium",
+      "gear": "full",
+      "payload": "UhkPBX7-mX5TeH7zOw",
+      "expected": {
+        "title": "FLOOR IMPACT SHIFT",
+        "format": "EMOM",
+        "movementIds": ["bb_front_rack_lunges", "med_ball_slams", "med_ball_twists"],
+        "prescriptions": ["Barbell Front-Rack Lunges", "Medicine Ball Slams", "Med Ball Twists"]
+      }
+    },
+    {
+      "seed": 1051,
+      "mode": "smart",
+      "format": "EMOM",
+      "duration": "long",
+      "gear": "default",
+      "payload": "WgE",
+      "expected": {
+        "title": "CHELSEA",
+        "format": "EMOM",
+        "movementIds": ["pullups", "pushups", "air_squats"],
+        "prescriptions": ["Pull-Ups", "Push-Ups", "Air Squats"]
+      }
+    },
+    {
+      "seed": 1052,
+      "mode": "smart",
+      "format": "EMOM",
+      "duration": "long",
+      "gear": "bodyweight",
+      "payload": "UiIYBhZIRwA",
+      "expected": {
+        "title": "HIGH STEP CLOCK",
+        "format": "EMOM",
+        "movementIds": ["table_rows", "burpees", "mountain_climbers", "pushups"],
+        "prescriptions": ["Table Inverted Rows", "Burpees", "Mountain Climbers", "Push-Ups"]
+      }
+    },
+    {
+      "seed": 1053,
+      "mode": "smart",
+      "format": "EMOM",
+      "duration": "long",
+      "gear": "full",
+      "payload": "WgE",
+      "expected": {
+        "title": "CHELSEA",
+        "format": "EMOM",
+        "movementIds": ["pullups", "pushups", "air_squats"],
+        "prescriptions": ["Pull-Ups", "Push-Ups", "Air Squats"]
+      }
+    },
+    {
+      "seed": 1054,
+      "mode": "smart",
+      "format": "FOR_TIME",
+      "duration": "short",
+      "gear": "default",
+      "payload": "YlgLBH6JCTt-US8B",
+      "expected": {
+        "title": "LOW HIPS CLOCK",
+        "format": "FOR_TIME",
+        "movementIds": ["kb_rack_lunges", "straight_arm_plank", "bear_crawls"],
+        "prescriptions": ["Kettlebell Front-Rack Lunges", "Straight-Arm Plank", "Bear Crawls"]
+      }
+    },
+    {
+      "seed": 1055,
+      "mode": "smart",
+      "format": "FOR_TIME",
+      "duration": "short",
+      "gear": "bodyweight",
+      "payload": "YhQLAEh-33s",
+      "expected": {
+        "title": "REDLINE & COUCH PRESS",
+        "format": "FOR_TIME",
+        "movementIds": ["burpees", "couch_pike_pushups"],
+        "prescriptions": ["Burpees", "Couch Pike Push-Ups"]
+      }
+    },
+    {
+      "seed": 1056,
+      "mode": "smart",
+      "format": "FOR_TIME",
+      "duration": "short",
+      "gear": "full",
+      "payload": "YhQLAEB-Cmg",
+      "expected": {
+        "title": "PEDAL STROKE BLITZ",
+        "format": "FOR_TIME",
+        "movementIds": ["bike_erg_cal", "bb_sdhp"],
+        "prescriptions": ["BikeErg", "Barbell Sumo Deadlift High Pull (SDHP)"]
+      }
+    },
+    {
+      "seed": 1057,
+      "mode": "smart",
+      "format": "FOR_TIME",
+      "duration": "medium",
+      "gear": "default",
+      "payload": "YlkQBUZ-5Q5-iQkF",
+      "expected": {
+        "title": "STRIDE PACE",
+        "format": "FOR_TIME",
+        "movementIds": ["run", "hollow_rocks", "kb_rack_lunges"],
+        "prescriptions": [
+          "Run (Outdoor / Treadmill)",
+          "Hollow Rocks",
+          "Kettlebell Front-Rack Lunges"
+        ]
+      }
+    },
+    {
+      "seed": 1058,
+      "mode": "smart",
+      "format": "FOR_TIME",
+      "duration": "medium",
+      "gear": "bodyweight",
+      "payload": "YiEQBH6BDn7fe35luyE",
+      "expected": {
+        "title": "DEEP LUNGE GRIND",
+        "format": "FOR_TIME",
+        "movementIds": ["glute_bridges", "couch_pike_pushups", "broad_jumps", "walking_lunges"],
+        "prescriptions": [
+          "Glute Bridges",
+          "Couch Pike Push-Ups",
+          "Broad Jumps",
+          "Alternating Step-Forward Lunges"
+        ]
+      }
+    },
+    {
+      "seed": 1059,
+      "mode": "smart",
+      "format": "FOR_TIME",
+      "duration": "medium",
+      "gear": "full",
+      "payload": "YiEQBBl-SWAffoLq",
+      "expected": {
+        "title": "HEX HEAD & IRON PULL",
+        "format": "FOR_TIME",
+        "movementIds": ["kb_bent_row", "db_twists", "air_squats", "ring_support_hold"],
+        "prescriptions": [
+          "Kettlebell Bent-Over Rows",
+          "Dumbbell Twists",
+          "Air Squats",
+          "Ring Support Hold"
+        ]
+      }
+    },
+    {
+      "seed": 1060,
+      "mode": "smart",
+      "format": "FOR_TIME",
+      "duration": "long",
+      "gear": "default",
+      "payload": "YlocBn66kH6RjwIC",
+      "expected": {
+        "title": "CAST IRON & SHOULDER TAP",
+        "format": "FOR_TIME",
+        "movementIds": ["plank_shoulder_taps", "kb_sdhp", "pike_pushups"],
+        "prescriptions": [
+          "Plank Shoulder Taps",
+          "Kettlebell Sumo Deadlift High Pull",
+          "Pike Push-Ups"
+        ]
+      }
+    },
+    {
+      "seed": 1061,
+      "mode": "smart",
+      "format": "FOR_TIME",
+      "duration": "long",
+      "gear": "bodyweight",
+      "payload": "YhocBiEWRw",
+      "expected": {
+        "title": "HIGH TURNOVER CLOCKWORK",
+        "format": "FOR_TIME",
+        "movementIds": ["walking_lunges", "table_rows", "mountain_climbers"],
+        "prescriptions": [
+          "Alternating Step-Forward Lunges",
+          "Table Inverted Rows",
+          "Mountain Climbers"
+        ]
+      }
+    },
+    {
+      "seed": 1062,
+      "mode": "smart",
+      "format": "FOR_TIME",
+      "duration": "long",
+      "gear": "full",
+      "payload": "YiIcBX5Tk362pRF--mY",
+      "expected": {
+        "title": "HEAVY SQUAT PACE",
+        "format": "FOR_TIME",
+        "movementIds": ["box_decline_pushups", "bb_back_squat", "bar_hang", "db_clean_and_jerk"],
+        "prescriptions": [
+          "Box Decline Push-Ups",
+          "Barbell Back Squats",
+          "Passive Bar Hang",
+          "Dumbbell Clean & Jerks"
+        ]
+      }
+    },
+    {
+      "seed": 1063,
+      "mode": "smart",
+      "format": "INTERVALS",
+      "duration": "short",
+      "gear": "default",
+      "payload": "en7OUQ",
+      "expected": {
+        "title": "TABATA ENGINE SPRINT",
+        "format": "INTERVALS",
+        "movementIds": ["burpees", "air_squats"],
+        "prescriptions": ["8x (20s Max Burpees / 10s Rest)", "8x (20s Max Air Squats / 10s Rest)"]
+      }
+    },
+    {
+      "seed": 1064,
+      "mode": "smart",
+      "format": "INTERVALS",
+      "duration": "short",
+      "gear": "bodyweight",
+      "payload": "chAIACFI",
+      "expected": {
+        "title": "BODYWEIGHT TAX",
+        "format": "INTERVALS",
+        "movementIds": ["walking_lunges", "burpees"],
+        "prescriptions": [
+          "Alternating Step-Forward Lunges (20s Work / 10s Rest)",
+          "Burpees (20s Work / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "seed": 1065,
+      "mode": "smart",
+      "format": "INTERVALS",
+      "duration": "short",
+      "gear": "full",
+      "payload": "chAIADd--JA",
+      "expected": {
+        "title": "DOUBLE POLE TAX",
+        "format": "INTERVALS",
+        "movementIds": ["v_ups", "ski_erg_meters"],
+        "prescriptions": ["V-Ups (20s Work / 10s Rest)", "SkiErg (Meters) (20s Work / 10s Rest)"]
+      }
+    },
+    {
+      "seed": 1066,
+      "mode": "smart",
+      "format": "INTERVALS",
+      "duration": "medium",
+      "gear": "default",
+      "payload": "en52hw",
+      "expected": {
+        "title": "TABATA SOMETHING ELSE",
+        "format": "INTERVALS",
+        "movementIds": ["pullups", "pushups", "situps", "air_squats"],
+        "prescriptions": [
+          "8x (20s Max Pull-Ups / 10s Rest)",
+          "8x (20s Max Push-Ups / 10s Rest)",
+          "8x (20s Max AbMat Sit-Ups / 10s Rest)",
+          "8x (20s Max Air Squats / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "seed": 1067,
+      "mode": "smart",
+      "format": "INTERVALS",
+      "duration": "medium",
+      "gear": "bodyweight",
+      "payload": "ciEQAEUWfsK3frqQ",
+      "expected": {
+        "title": "HIGH TURNOVER TAX",
+        "format": "INTERVALS",
+        "movementIds": ["jumping_jacks", "table_rows", "diamond_pushups", "plank_shoulder_taps"],
+        "prescriptions": [
+          "Jumping Jacks (20s Work / 10s Rest)",
+          "Table Inverted Rows (20s Work / 10s Rest)",
+          "Diamond / Close-Grip Push-Ups (20s Work / 10s Rest)",
+          "Plank Shoulder Taps (20s Work / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "seed": 1068,
+      "mode": "smart",
+      "format": "INTERVALS",
+      "duration": "medium",
+      "gear": "full",
+      "payload": "ciEQAH76Zn7fe37vk0U",
+      "expected": {
+        "title": "DEEP LUNGE TAX",
+        "format": "INTERVALS",
+        "movementIds": [
+          "db_clean_and_jerk",
+          "couch_pike_pushups",
+          "db_walking_lunges",
+          "jumping_jacks"
+        ],
+        "prescriptions": [
+          "Dumbbell Clean & Jerks (20s Work / 10s Rest)",
+          "Couch Pike Push-Ups (20s Work / 10s Rest)",
+          "Dumbbell Walking Lunges (20s Work / 10s Rest)",
+          "Jumping Jacks (20s Work / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "seed": 1069,
+      "mode": "smart",
+      "format": "INTERVALS",
+      "duration": "long",
+      "gear": "default",
+      "payload": "cnIYAH5N0UV-UX0oEH6Mzww",
+      "expected": {
+        "title": "CHALK & HIGH STEP",
+        "format": "INTERVALS",
+        "movementIds": [
+          "twists",
+          "jumping_jacks",
+          "pbar_support_hold",
+          "goblet_squats",
+          "chin_ups",
+          "jump_squats"
+        ],
+        "prescriptions": [
+          "Twists (20s Work / 10s Rest)",
+          "Jumping Jacks (20s Work / 10s Rest)",
+          "Parallel Bar Support Hold (20s Work / 10s Rest)",
+          "Kettlebell Goblet Squats (20s Work / 10s Rest)",
+          "Chin-Ups (20s Work / 10s Rest)",
+          "Jump Squats (20s Work / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "seed": 1070,
+      "mode": "smart",
+      "format": "INTERVALS",
+      "duration": "long",
+      "gear": "bodyweight",
+      "payload": "cjIYABZHfnLifozPACI",
+      "expected": {
+        "title": "GRAVITY ALONE",
+        "format": "INTERVALS",
+        "movementIds": [
+          "table_rows",
+          "mountain_climbers",
+          "plank_up_downs",
+          "jump_squats",
+          "pushups",
+          "bulgarian_split_squats"
+        ],
+        "prescriptions": [
+          "Table Inverted Rows (20s Work / 10s Rest)",
+          "Mountain Climbers (20s Work / 10s Rest)",
+          "Plank Up-Downs (Commandos) (20s Work / 10s Rest)",
+          "Jump Squats (20s Work / 10s Rest)",
+          "Push-Ups (20s Work / 10s Rest)",
+          "Bulgarian Split Squats (Rear-Foot Elevated) (20s Work / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "seed": 1071,
+      "mode": "smart",
+      "format": "INTERVALS",
+      "duration": "long",
+      "gear": "full",
+      "payload": "cjIYAH55wUAbPCgC",
+      "expected": {
+        "title": "FLOOR PULL COUNT",
+        "format": "INTERVALS",
+        "movementIds": [
+          "med_ball_cleans",
+          "bike_erg_cal",
+          "bb_bent_row",
+          "side_plank",
+          "goblet_squats",
+          "pike_pushups"
+        ],
+        "prescriptions": [
+          "Medicine Ball Cleans (20s Work / 10s Rest)",
+          "BikeErg (20s Work / 10s Rest)",
+          "Barbell Bent-Over Rows (20s Work / 10s Rest)",
+          "Side Plank (20s Work / 10s Rest)",
+          "Kettlebell Goblet Squats (20s Work / 10s Rest)",
+          "Pike Push-Ups (20s Work / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "seed": 1072,
+      "mode": "benchmark",
+      "format": "AMRAP",
+      "duration": "short",
+      "gear": "default",
+      "payload": "SgA",
+      "expected": {
+        "title": "CINDY",
+        "format": "AMRAP",
+        "movementIds": ["pullups", "pushups", "air_squats"],
+        "prescriptions": ["Pull-Ups", "Push-Ups", "Air Squats"]
+      }
+    },
+    {
+      "seed": 1073,
+      "mode": "benchmark",
+      "format": "AMRAP",
+      "duration": "short",
+      "gear": "bodyweight",
+      "payload": "Shs",
+      "expected": {
+        "title": "DANNY",
+        "format": "AMRAP",
+        "movementIds": ["box_jumps", "bb_push_press", "pullups"],
+        "prescriptions": ["Box Jumps (24/20 in)", "Barbell Push Presses", "Pull-Ups"]
+      }
+    },
+    {
+      "seed": 1074,
+      "mode": "benchmark",
+      "format": "AMRAP",
+      "duration": "short",
+      "gear": "full",
+      "payload": "Shs",
+      "expected": {
+        "title": "DANNY",
+        "format": "AMRAP",
+        "movementIds": ["box_jumps", "bb_push_press", "pullups"],
+        "prescriptions": ["Box Jumps (24/20 in)", "Barbell Push Presses", "Pull-Ups"]
+      }
+    },
+    {
+      "seed": 1075,
+      "mode": "benchmark",
+      "format": "AMRAP",
+      "duration": "medium",
+      "gear": "default",
+      "payload": "Sig",
+      "expected": {
+        "title": "IRON BELL ENGINE",
+        "format": "AMRAP",
+        "movementIds": ["kb_swings", "goblet_squats", "pushups"],
+        "prescriptions": ["Kettlebell Swings", "Kettlebell Goblet Squats", "Push-Ups"]
+      }
+    },
+    {
+      "seed": 1076,
+      "mode": "benchmark",
+      "format": "AMRAP",
+      "duration": "medium",
+      "gear": "bodyweight",
+      "payload": "ahk",
+      "expected": {
+        "title": "MICHAEL",
+        "format": "FOR_TIME",
+        "movementIds": ["run", "back_extensions", "situps"],
+        "prescriptions": ["Run", "Back Extensions / Superman Arch-Ups", "AbMat Sit-Ups"]
+      }
+    },
+    {
+      "seed": 1077,
+      "mode": "benchmark",
+      "format": "AMRAP",
+      "duration": "medium",
+      "gear": "full",
+      "payload": "Sig",
+      "expected": {
+        "title": "IRON BELL ENGINE",
+        "format": "AMRAP",
+        "movementIds": ["kb_swings", "goblet_squats", "pushups"],
+        "prescriptions": ["Kettlebell Swings", "Kettlebell Goblet Squats", "Push-Ups"]
+      }
+    },
+    {
+      "seed": 1078,
+      "mode": "benchmark",
+      "format": "AMRAP",
+      "duration": "long",
+      "gear": "default",
+      "payload": "Sig",
+      "expected": {
+        "title": "IRON BELL ENGINE",
+        "format": "AMRAP",
+        "movementIds": ["kb_swings", "goblet_squats", "pushups"],
+        "prescriptions": ["Kettlebell Swings", "Kettlebell Goblet Squats", "Push-Ups"]
+      }
+    },
+    {
+      "seed": 1079,
+      "mode": "benchmark",
+      "format": "AMRAP",
+      "duration": "long",
+      "gear": "bodyweight",
+      "payload": "agw",
+      "expected": {
+        "title": "JACKIE",
+        "format": "FOR_TIME",
+        "movementIds": ["row_erg_meters", "bb_thrusters", "pullups"],
+        "prescriptions": ["Row", "Empty Bar Thrusters", "Pull-Ups"]
+      }
+    },
+    {
+      "seed": 1080,
+      "mode": "benchmark",
+      "format": "AMRAP",
+      "duration": "long",
+      "gear": "full",
+      "payload": "Sig",
+      "expected": {
+        "title": "IRON BELL ENGINE",
+        "format": "AMRAP",
+        "movementIds": ["kb_swings", "goblet_squats", "pushups"],
+        "prescriptions": ["Kettlebell Swings", "Kettlebell Goblet Squats", "Push-Ups"]
+      }
+    },
+    {
+      "seed": 1081,
+      "mode": "benchmark",
+      "format": "EMOM",
+      "duration": "short",
+      "gear": "default",
+      "payload": "WgE",
+      "expected": {
+        "title": "CHELSEA",
+        "format": "EMOM",
+        "movementIds": ["pullups", "pushups", "air_squats"],
+        "prescriptions": ["Pull-Ups", "Push-Ups", "Air Squats"]
+      }
+    },
+    {
+      "seed": 1082,
+      "mode": "benchmark",
+      "format": "EMOM",
+      "duration": "short",
+      "gear": "bodyweight",
+      "payload": "Wik",
+      "expected": {
+        "title": "DEATH BY BURPEES",
+        "format": "EMOM",
+        "movementIds": ["burpees"],
+        "prescriptions": ["Burpees (+1 rep each minute)"]
+      }
+    },
+    {
+      "seed": 1083,
+      "mode": "benchmark",
+      "format": "EMOM",
+      "duration": "short",
+      "gear": "full",
+      "payload": "Wis",
+      "expected": {
+        "title": "DEATH BY THRUSTERS",
+        "format": "EMOM",
+        "movementIds": ["bb_thrusters"],
+        "prescriptions": ["Barbell Thrusters (+1 rep/min)"]
+      }
+    },
+    {
+      "seed": 1084,
+      "mode": "benchmark",
+      "format": "EMOM",
+      "duration": "medium",
+      "gear": "default",
+      "payload": "Wic",
+      "expected": {
+        "title": "HOME GARAGE CRUSHER",
+        "format": "EMOM",
+        "movementIds": ["bike_erg_cal", "pullups", "burpees", "air_squats"],
+        "prescriptions": ["BikeErg", "Pull-Ups (or Ring Rows)", "Burpees", "Air Squats"]
+      }
+    },
+    {
+      "seed": 1085,
+      "mode": "benchmark",
+      "format": "EMOM",
+      "duration": "medium",
+      "gear": "bodyweight",
+      "payload": "Wik",
+      "expected": {
+        "title": "DEATH BY BURPEES",
+        "format": "EMOM",
+        "movementIds": ["burpees"],
+        "prescriptions": ["Burpees (+1 rep each minute)"]
+      }
+    },
+    {
+      "seed": 1086,
+      "mode": "benchmark",
+      "format": "EMOM",
+      "duration": "medium",
+      "gear": "full",
+      "payload": "Wic",
+      "expected": {
+        "title": "HOME GARAGE CRUSHER",
+        "format": "EMOM",
+        "movementIds": ["bike_erg_cal", "pullups", "burpees", "air_squats"],
+        "prescriptions": ["BikeErg", "Pull-Ups (or Ring Rows)", "Burpees", "Air Squats"]
+      }
+    },
+    {
+      "seed": 1087,
+      "mode": "benchmark",
+      "format": "EMOM",
+      "duration": "long",
+      "gear": "default",
+      "payload": "WgE",
+      "expected": {
+        "title": "CHELSEA",
+        "format": "EMOM",
+        "movementIds": ["pullups", "pushups", "air_squats"],
+        "prescriptions": ["Pull-Ups", "Push-Ups", "Air Squats"]
+      }
+    },
+    {
+      "seed": 1088,
+      "mode": "benchmark",
+      "format": "EMOM",
+      "duration": "long",
+      "gear": "bodyweight",
+      "payload": "Wik",
+      "expected": {
+        "title": "DEATH BY BURPEES",
+        "format": "EMOM",
+        "movementIds": ["burpees"],
+        "prescriptions": ["Burpees (+1 rep each minute)"]
+      }
+    },
+    {
+      "seed": 1089,
+      "mode": "benchmark",
+      "format": "EMOM",
+      "duration": "long",
+      "gear": "full",
+      "payload": "WgE",
+      "expected": {
+        "title": "CHELSEA",
+        "format": "EMOM",
+        "movementIds": ["pullups", "pushups", "air_squats"],
+        "prescriptions": ["Pull-Ups", "Push-Ups", "Air Squats"]
+      }
+    },
+    {
+      "seed": 1090,
+      "mode": "benchmark",
+      "format": "FOR_TIME",
+      "duration": "short",
+      "gear": "default",
+      "payload": "agQ",
+      "expected": {
+        "title": "HELEN",
+        "format": "FOR_TIME",
+        "movementIds": ["run", "kb_swings", "pullups"],
+        "prescriptions": ["Run", "Kettlebell Swings", "Pull-Ups"]
+      }
+    },
+    {
+      "seed": 1091,
+      "mode": "benchmark",
+      "format": "FOR_TIME",
+      "duration": "short",
+      "gear": "bodyweight",
+      "payload": "Shs",
+      "expected": {
+        "title": "DANNY",
+        "format": "AMRAP",
+        "movementIds": ["box_jumps", "bb_push_press", "pullups"],
+        "prescriptions": ["Box Jumps (24/20 in)", "Barbell Push Presses", "Pull-Ups"]
+      }
+    },
+    {
+      "seed": 1092,
+      "mode": "benchmark",
+      "format": "FOR_TIME",
+      "duration": "short",
+      "gear": "full",
+      "payload": "ag0",
+      "expected": {
+        "title": "KAREN",
+        "format": "FOR_TIME",
+        "movementIds": ["wall_balls"],
+        "prescriptions": ["Wall Ball Shots"]
+      }
+    },
+    {
+      "seed": 1093,
+      "mode": "benchmark",
+      "format": "FOR_TIME",
+      "duration": "medium",
+      "gear": "default",
+      "payload": "agQ",
+      "expected": {
+        "title": "HELEN",
+        "format": "FOR_TIME",
+        "movementIds": ["run", "kb_swings", "pullups"],
+        "prescriptions": ["Run", "Kettlebell Swings", "Pull-Ups"]
+      }
+    },
+    {
+      "seed": 1094,
+      "mode": "benchmark",
+      "format": "FOR_TIME",
+      "duration": "medium",
+      "gear": "bodyweight",
+      "payload": "ags",
+      "expected": {
+        "title": "ISABEL",
+        "format": "FOR_TIME",
+        "movementIds": ["bb_power_snatch"],
+        "prescriptions": ["Power / Squat Snatches"]
+      }
+    },
+    {
+      "seed": 1095,
+      "mode": "benchmark",
+      "format": "FOR_TIME",
+      "duration": "medium",
+      "gear": "full",
+      "payload": "aiI",
+      "expected": {
+        "title": "SEVERIN",
+        "format": "FOR_TIME",
+        "movementIds": ["pullups", "pushups", "run"],
+        "prescriptions": ["Strict Pull-Ups", "Push-Ups", "Run"]
+      }
+    },
+    {
+      "seed": 1096,
+      "mode": "benchmark",
+      "format": "FOR_TIME",
+      "duration": "long",
+      "gear": "default",
+      "payload": "ahU",
+      "expected": {
+        "title": "MURPH",
+        "format": "FOR_TIME",
+        "movementIds": ["run", "pullups", "pushups", "air_squats", "run"],
+        "prescriptions": ["1-Mile Run", "Pull-Ups", "Push-Ups", "Air Squats", "1-Mile Run"]
+      }
+    },
+    {
+      "seed": 1097,
+      "mode": "benchmark",
+      "format": "FOR_TIME",
+      "duration": "long",
+      "gear": "bodyweight",
+      "payload": "Wis",
+      "expected": {
+        "title": "DEATH BY THRUSTERS",
+        "format": "EMOM",
+        "movementIds": ["bb_thrusters"],
+        "prescriptions": ["Barbell Thrusters (+1 rep/min)"]
+      }
+    },
+    {
+      "seed": 1098,
+      "mode": "benchmark",
+      "format": "FOR_TIME",
+      "duration": "long",
+      "gear": "full",
+      "payload": "agY",
+      "expected": {
+        "title": "ANGIE",
+        "format": "FOR_TIME",
+        "movementIds": ["pullups", "pushups", "situps", "air_squats"],
+        "prescriptions": ["Pull-Ups", "Push-Ups", "AbMat Sit-Ups", "Air Squats"]
+      }
+    },
+    {
+      "seed": 1099,
+      "mode": "benchmark",
+      "format": "INTERVALS",
+      "duration": "short",
+      "gear": "default",
+      "payload": "en7OUQ",
+      "expected": {
+        "title": "TABATA ENGINE SPRINT",
+        "format": "INTERVALS",
+        "movementIds": ["burpees", "air_squats"],
+        "prescriptions": ["8x (20s Max Burpees / 10s Rest)", "8x (20s Max Air Squats / 10s Rest)"]
+      }
+    },
+    {
+      "seed": 1100,
+      "mode": "benchmark",
+      "format": "INTERVALS",
+      "duration": "short",
+      "gear": "bodyweight",
+      "payload": "en7OUQ",
+      "expected": {
+        "title": "TABATA ENGINE SPRINT",
+        "format": "INTERVALS",
+        "movementIds": ["burpees", "air_squats"],
+        "prescriptions": ["8x (20s Max Burpees / 10s Rest)", "8x (20s Max Air Squats / 10s Rest)"]
+      }
+    },
+    {
+      "seed": 1101,
+      "mode": "benchmark",
+      "format": "INTERVALS",
+      "duration": "short",
+      "gear": "full",
+      "payload": "en7OUQ",
+      "expected": {
+        "title": "TABATA ENGINE SPRINT",
+        "format": "INTERVALS",
+        "movementIds": ["burpees", "air_squats"],
+        "prescriptions": ["8x (20s Max Burpees / 10s Rest)", "8x (20s Max Air Squats / 10s Rest)"]
+      }
+    },
+    {
+      "seed": 1102,
+      "mode": "benchmark",
+      "format": "INTERVALS",
+      "duration": "medium",
+      "gear": "default",
+      "payload": "en52hw",
+      "expected": {
+        "title": "TABATA SOMETHING ELSE",
+        "format": "INTERVALS",
+        "movementIds": ["pullups", "pushups", "situps", "air_squats"],
+        "prescriptions": [
+          "8x (20s Max Pull-Ups / 10s Rest)",
+          "8x (20s Max Push-Ups / 10s Rest)",
+          "8x (20s Max AbMat Sit-Ups / 10s Rest)",
+          "8x (20s Max Air Squats / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "seed": 1103,
+      "mode": "benchmark",
+      "format": "INTERVALS",
+      "duration": "medium",
+      "gear": "bodyweight",
+      "payload": "en4pmg",
+      "expected": {
+        "title": "TABATA GAUNTLET",
+        "format": "INTERVALS",
+        "movementIds": [
+          "burpees",
+          "pushups",
+          "walking_lunges",
+          "situps",
+          "mountain_climbers",
+          "air_squats"
+        ],
+        "prescriptions": [
+          "8x (20s Max Burpees / 10s Rest)",
+          "8x (20s Max Push-Ups / 10s Rest)",
+          "8x (20s Max Alternating Lunges / 10s Rest)",
+          "8x (20s Max AbMat Sit-Ups / 10s Rest)",
+          "8x (20s Max Mountain Climbers / 10s Rest)",
+          "8x (20s Max Air Squats / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "seed": 1104,
+      "mode": "benchmark",
+      "format": "INTERVALS",
+      "duration": "medium",
+      "gear": "full",
+      "payload": "en52hw",
+      "expected": {
+        "title": "TABATA SOMETHING ELSE",
+        "format": "INTERVALS",
+        "movementIds": ["pullups", "pushups", "situps", "air_squats"],
+        "prescriptions": [
+          "8x (20s Max Pull-Ups / 10s Rest)",
+          "8x (20s Max Push-Ups / 10s Rest)",
+          "8x (20s Max AbMat Sit-Ups / 10s Rest)",
+          "8x (20s Max Air Squats / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "seed": 1105,
+      "mode": "benchmark",
+      "format": "INTERVALS",
+      "duration": "long",
+      "gear": "default",
+      "payload": "en4pmg",
+      "expected": {
+        "title": "TABATA GAUNTLET",
+        "format": "INTERVALS",
+        "movementIds": [
+          "burpees",
+          "pushups",
+          "walking_lunges",
+          "situps",
+          "mountain_climbers",
+          "air_squats"
+        ],
+        "prescriptions": [
+          "8x (20s Max Burpees / 10s Rest)",
+          "8x (20s Max Push-Ups / 10s Rest)",
+          "8x (20s Max Alternating Lunges / 10s Rest)",
+          "8x (20s Max AbMat Sit-Ups / 10s Rest)",
+          "8x (20s Max Mountain Climbers / 10s Rest)",
+          "8x (20s Max Air Squats / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "seed": 1106,
+      "mode": "benchmark",
+      "format": "INTERVALS",
+      "duration": "long",
+      "gear": "bodyweight",
+      "payload": "en4pmg",
+      "expected": {
+        "title": "TABATA GAUNTLET",
+        "format": "INTERVALS",
+        "movementIds": [
+          "burpees",
+          "pushups",
+          "walking_lunges",
+          "situps",
+          "mountain_climbers",
+          "air_squats"
+        ],
+        "prescriptions": [
+          "8x (20s Max Burpees / 10s Rest)",
+          "8x (20s Max Push-Ups / 10s Rest)",
+          "8x (20s Max Alternating Lunges / 10s Rest)",
+          "8x (20s Max AbMat Sit-Ups / 10s Rest)",
+          "8x (20s Max Mountain Climbers / 10s Rest)",
+          "8x (20s Max Air Squats / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "seed": 1107,
+      "mode": "benchmark",
+      "format": "INTERVALS",
+      "duration": "long",
+      "gear": "full",
+      "payload": "en4pmg",
+      "expected": {
+        "title": "TABATA GAUNTLET",
+        "format": "INTERVALS",
+        "movementIds": [
+          "burpees",
+          "pushups",
+          "walking_lunges",
+          "situps",
+          "mountain_climbers",
+          "air_squats"
+        ],
+        "prescriptions": [
+          "8x (20s Max Burpees / 10s Rest)",
+          "8x (20s Max Push-Ups / 10s Rest)",
+          "8x (20s Max Alternating Lunges / 10s Rest)",
+          "8x (20s Max AbMat Sit-Ups / 10s Rest)",
+          "8x (20s Max Mountain Climbers / 10s Rest)",
+          "8x (20s Max Air Squats / 10s Rest)"
+        ]
+      }
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "cindy",
+      "payload": "SgA",
+      "expected": {
+        "title": "CINDY",
+        "format": "AMRAP",
+        "movementIds": ["pullups", "pushups", "air_squats"],
+        "prescriptions": ["Pull-Ups", "Push-Ups", "Air Squats"]
+      }
+    },
+    {
+      "id": "chelsea",
+      "payload": "WgE",
+      "expected": {
+        "title": "CHELSEA",
+        "format": "EMOM",
+        "movementIds": ["pullups", "pushups", "air_squats"],
+        "prescriptions": ["Pull-Ups", "Push-Ups", "Air Squats"]
+      }
+    },
+    {
+      "id": "fran",
+      "payload": "agI",
+      "expected": {
+        "title": "FRAN",
+        "format": "FOR_TIME",
+        "movementIds": ["bb_thrusters", "pullups"],
+        "prescriptions": ["Barbell Thrusters", "Pull-Ups"]
+      }
+    },
+    {
+      "id": "annie",
+      "payload": "agM",
+      "expected": {
+        "title": "ANNIE",
+        "format": "FOR_TIME",
+        "movementIds": ["double_unders", "situps"],
+        "prescriptions": ["Double-Unders", "AbMat Sit-Ups"]
+      }
+    },
+    {
+      "id": "helen",
+      "payload": "agQ",
+      "expected": {
+        "title": "HELEN",
+        "format": "FOR_TIME",
+        "movementIds": ["run", "kb_swings", "pullups"],
+        "prescriptions": ["Run", "Kettlebell Swings", "Pull-Ups"]
+      }
+    },
+    {
+      "id": "mary",
+      "payload": "SgU",
+      "expected": {
+        "title": "MARY",
+        "format": "AMRAP",
+        "movementIds": ["hspu", "pistol_squats", "pullups"],
+        "prescriptions": ["Handstand Push-Ups", "Alternating Pistol Squats", "Pull-Ups"]
+      }
+    },
+    {
+      "id": "angie",
+      "payload": "agY",
+      "expected": {
+        "title": "ANGIE",
+        "format": "FOR_TIME",
+        "movementIds": ["pullups", "pushups", "situps", "air_squats"],
+        "prescriptions": ["Pull-Ups", "Push-Ups", "AbMat Sit-Ups", "Air Squats"]
+      }
+    },
+    {
+      "id": "barbara",
+      "payload": "agc",
+      "expected": {
+        "title": "BARBARA",
+        "format": "FOR_TIME",
+        "movementIds": ["pullups", "pushups", "situps", "air_squats"],
+        "prescriptions": ["Pull-Ups", "Push-Ups", "AbMat Sit-Ups", "Air Squats"]
+      }
+    },
+    {
+      "id": "diane",
+      "payload": "agg",
+      "expected": {
+        "title": "DIANE",
+        "format": "FOR_TIME",
+        "movementIds": ["bb_deadlifts", "hspu"],
+        "prescriptions": ["Barbell Deadlifts", "Handstand Push-Ups"]
+      }
+    },
+    {
+      "id": "elizabeth",
+      "payload": "agk",
+      "expected": {
+        "title": "ELIZABETH",
+        "format": "FOR_TIME",
+        "movementIds": ["bb_power_clean", "ring_dips"],
+        "prescriptions": ["Barbell Cleans", "Ring Dips"]
+      }
+    },
+    {
+      "id": "grace",
+      "payload": "ago",
+      "expected": {
+        "title": "GRACE",
+        "format": "FOR_TIME",
+        "movementIds": ["bb_clean_and_jerk"],
+        "prescriptions": ["Clean & Jerks"]
+      }
+    },
+    {
+      "id": "isabel",
+      "payload": "ags",
+      "expected": {
+        "title": "ISABEL",
+        "format": "FOR_TIME",
+        "movementIds": ["bb_power_snatch"],
+        "prescriptions": ["Power / Squat Snatches"]
+      }
+    },
+    {
+      "id": "jackie",
+      "payload": "agw",
+      "expected": {
+        "title": "JACKIE",
+        "format": "FOR_TIME",
+        "movementIds": ["row_erg_meters", "bb_thrusters", "pullups"],
+        "prescriptions": ["Row", "Empty Bar Thrusters", "Pull-Ups"]
+      }
+    },
+    {
+      "id": "karen",
+      "payload": "ag0",
+      "expected": {
+        "title": "KAREN",
+        "format": "FOR_TIME",
+        "movementIds": ["wall_balls"],
+        "prescriptions": ["Wall Ball Shots"]
+      }
+    },
+    {
+      "id": "kelly",
+      "payload": "ag4",
+      "expected": {
+        "title": "KELLY",
+        "format": "FOR_TIME",
+        "movementIds": ["run", "box_jumps", "wall_balls"],
+        "prescriptions": ["Run", "Box Jumps (24/20 in)", "Wall Ball Shots"]
+      }
+    },
+    {
+      "id": "eva",
+      "payload": "ag8",
+      "expected": {
+        "title": "EVA",
+        "format": "FOR_TIME",
+        "movementIds": ["run", "kb_swings", "pullups"],
+        "prescriptions": ["Run", "Heavy Kettlebell Swings", "Pull-Ups"]
+      }
+    },
+    {
+      "id": "nancy",
+      "payload": "ahA",
+      "expected": {
+        "title": "NANCY",
+        "format": "FOR_TIME",
+        "movementIds": ["run", "bb_overhead_squat"],
+        "prescriptions": ["Run", "Overhead Squats"]
+      }
+    },
+    {
+      "id": "amanda",
+      "payload": "ahE",
+      "expected": {
+        "title": "AMANDA",
+        "format": "FOR_TIME",
+        "movementIds": ["ring_muscle_up", "bb_squat_snatch"],
+        "prescriptions": ["Ring Muscle-Ups", "Barbell Squat Snatches"]
+      }
+    },
+    {
+      "id": "nicole",
+      "payload": "ShI",
+      "expected": {
+        "title": "NICOLE",
+        "format": "AMRAP",
+        "movementIds": ["run", "pullups"],
+        "prescriptions": ["Run", "Unbroken Pull-Ups (Max Rep Set)"]
+      }
+    },
+    {
+      "id": "grettel",
+      "payload": "ahM",
+      "expected": {
+        "title": "GRETTEL",
+        "format": "FOR_TIME",
+        "movementIds": ["bb_clean_and_jerk", "bar_facing_burpees"],
+        "prescriptions": ["Clean and Jerks", "Bar-Facing Burpees"]
+      }
+    },
+    {
+      "id": "ingrid",
+      "payload": "ahQ",
+      "expected": {
+        "title": "INGRID",
+        "format": "FOR_TIME",
+        "movementIds": ["bb_power_snatch", "bar_facing_burpees"],
+        "prescriptions": ["Barbell Snatches", "Bar-Facing Burpees"]
+      }
+    },
+    {
+      "id": "murph",
+      "payload": "ahU",
+      "expected": {
+        "title": "MURPH",
+        "format": "FOR_TIME",
+        "movementIds": ["run", "pullups", "pushups", "air_squats", "run"],
+        "prescriptions": ["1-Mile Run", "Pull-Ups", "Push-Ups", "Air Squats", "1-Mile Run"]
+      }
+    },
+    {
+      "id": "nate",
+      "payload": "ShY",
+      "expected": {
+        "title": "NATE",
+        "format": "AMRAP",
+        "movementIds": ["bar_muscle_up", "hspu", "kb_swings"],
+        "prescriptions": ["Muscle-Ups", "Handstand Push-Ups", "Heavy Kettlebell Swings"]
+      }
+    },
+    {
+      "id": "dt",
+      "payload": "ahc",
+      "expected": {
+        "title": "DT",
+        "format": "FOR_TIME",
+        "movementIds": ["bb_deadlifts", "bb_hang_power_clean", "bb_push_jerk"],
+        "prescriptions": ["Barbell Deadlifts", "Hang Power Cleans", "Push Jerks"]
+      }
+    },
+    {
+      "id": "jt",
+      "payload": "ahg",
+      "expected": {
+        "title": "JT",
+        "format": "FOR_TIME",
+        "movementIds": ["hspu", "ring_dips", "pushups"],
+        "prescriptions": ["Handstand Push-Ups", "Ring Dips", "Push-Ups"]
+      }
+    },
+    {
+      "id": "michael",
+      "payload": "ahk",
+      "expected": {
+        "title": "MICHAEL",
+        "format": "FOR_TIME",
+        "movementIds": ["run", "back_extensions", "situps"],
+        "prescriptions": ["Run", "Back Extensions / Superman Arch-Ups", "AbMat Sit-Ups"]
+      }
+    },
+    {
+      "id": "badger",
+      "payload": "aho",
+      "expected": {
+        "title": "BADGER",
+        "format": "FOR_TIME",
+        "movementIds": ["bb_squat_clean", "pullups", "run"],
+        "prescriptions": ["Squat Cleans", "Pull-Ups", "Run"]
+      }
+    },
+    {
+      "id": "danny",
+      "payload": "Shs",
+      "expected": {
+        "title": "DANNY",
+        "format": "AMRAP",
+        "movementIds": ["box_jumps", "bb_push_press", "pullups"],
+        "prescriptions": ["Box Jumps (24/20 in)", "Barbell Push Presses", "Pull-Ups"]
+      }
+    },
+    {
+      "id": "hansen",
+      "payload": "ahw",
+      "expected": {
+        "title": "HANSEN",
+        "format": "FOR_TIME",
+        "movementIds": ["kb_swings", "burpees", "situps"],
+        "prescriptions": ["Kettlebell Swings", "Burpees", "AbMat Sit-Ups"]
+      }
+    },
+    {
+      "id": "loredo",
+      "payload": "ah0",
+      "expected": {
+        "title": "LOREDO",
+        "format": "FOR_TIME",
+        "movementIds": ["air_squats", "pushups", "walking_lunges", "run"],
+        "prescriptions": ["Air Squats", "Push-Ups", "Walking Lunges", "Run"]
+      }
+    },
+    {
+      "id": "rene",
+      "payload": "ah4",
+      "expected": {
+        "title": "RENÉ",
+        "format": "FOR_TIME",
+        "movementIds": ["run", "walking_lunges", "pullups", "burpees"],
+        "prescriptions": ["Run", "Walking Lunges", "Pull-Ups", "Burpees"]
+      }
+    },
+    {
+      "id": "the_seven",
+      "payload": "ah8",
+      "expected": {
+        "title": "THE SEVEN",
+        "format": "FOR_TIME",
+        "movementIds": [
+          "hspu",
+          "bb_thrusters",
+          "knees_to_elbows",
+          "bb_deadlifts",
+          "burpees",
+          "kb_swings",
+          "pullups"
+        ],
+        "prescriptions": [
+          "Handstand Push-Ups",
+          "Thrusters",
+          "Knees-to-Elbows",
+          "Deadlifts",
+          "Burpees",
+          "Kettlebell Swings",
+          "Pull-Ups"
+        ]
+      }
+    },
+    {
+      "id": "glen",
+      "payload": "aiA",
+      "expected": {
+        "title": "GLEN",
+        "format": "FOR_TIME",
+        "movementIds": ["bb_clean_and_jerk", "run", "burpees"],
+        "prescriptions": ["Clean and Jerks", "1-Mile Run", "Burpees"]
+      }
+    },
+    {
+      "id": "chad",
+      "payload": "aiE",
+      "expected": {
+        "title": "CHAD (1000x STEP-UPS)",
+        "format": "FOR_TIME",
+        "movementIds": ["box_step_ups"],
+        "prescriptions": ["Box Step-Ups (20 in Box)"]
+      }
+    },
+    {
+      "id": "severin",
+      "payload": "aiI",
+      "expected": {
+        "title": "SEVERIN",
+        "format": "FOR_TIME",
+        "movementIds": ["pullups", "pushups", "run"],
+        "prescriptions": ["Strict Pull-Ups", "Push-Ups", "Run"]
+      }
+    },
+    {
+      "id": "josh",
+      "payload": "aiM",
+      "expected": {
+        "title": "JOSH",
+        "format": "FOR_TIME",
+        "movementIds": ["bb_overhead_squat", "pullups"],
+        "prescriptions": ["Overhead Squats", "Pull-Ups (Double Rep Count)"]
+      }
+    },
+    {
+      "id": "holleyman",
+      "payload": "aiQ",
+      "expected": {
+        "title": "HOLLEYMAN",
+        "format": "FOR_TIME",
+        "movementIds": ["wall_balls", "hspu", "bb_power_clean"],
+        "prescriptions": ["Wall Ball Shots", "Handstand Push-Ups", "Power Clean"]
+      }
+    },
+    {
+      "id": "jason",
+      "payload": "aiU",
+      "expected": {
+        "title": "JASON",
+        "format": "FOR_TIME",
+        "movementIds": ["air_squats", "bar_muscle_up"],
+        "prescriptions": ["Air Squats", "Muscle-Ups"]
+      }
+    },
+    {
+      "id": "randy",
+      "payload": "an5how",
+      "expected": {
+        "title": "RANDY",
+        "format": "FOR_TIME",
+        "movementIds": ["bb_power_snatch"],
+        "prescriptions": ["Barbell Power Snatches"]
+      }
+    },
+    {
+      "id": "fight_gone_bad",
+      "payload": "Wn7x3g",
+      "expected": {
+        "title": "FIGHT GONE BAD",
+        "format": "EMOM",
+        "movementIds": ["wall_balls", "bb_sdhp", "box_jumps", "bb_push_press", "row_erg_cal"],
+        "prescriptions": [
+          "Wall Ball Shots",
+          "Sumo Deadlift High Pull",
+          "Box Jumps (20 in)",
+          "Push Press",
+          "RowErg (Calories)"
+        ]
+      }
+    },
+    {
+      "id": "hyrox_erg_sim",
+      "payload": "aiY",
+      "expected": {
+        "title": "HYBRID ENGINE BUILDER",
+        "format": "FOR_TIME",
+        "movementIds": ["bike_erg_cal", "burpees", "walking_lunges", "wall_balls"],
+        "prescriptions": [
+          "BikeErg / RowErg",
+          "Burpees",
+          "Alternating Walking Lunges",
+          "Wall Ball Shots"
+        ]
+      }
+    },
+    {
+      "id": "erg_bw_crusher",
+      "payload": "Wic",
+      "expected": {
+        "title": "HOME GARAGE CRUSHER",
+        "format": "EMOM",
+        "movementIds": ["bike_erg_cal", "pullups", "burpees", "air_squats"],
+        "prescriptions": ["BikeErg", "Pull-Ups (or Ring Rows)", "Burpees", "Air Squats"]
+      }
+    },
+    {
+      "id": "iron_bell_engine",
+      "payload": "Sig",
+      "expected": {
+        "title": "IRON BELL ENGINE",
+        "format": "AMRAP",
+        "movementIds": ["kb_swings", "goblet_squats", "pushups"],
+        "prescriptions": ["Kettlebell Swings", "Kettlebell Goblet Squats", "Push-Ups"]
+      }
+    },
+    {
+      "id": "death_by_burpees",
+      "payload": "Wik",
+      "expected": {
+        "title": "DEATH BY BURPEES",
+        "format": "EMOM",
+        "movementIds": ["burpees"],
+        "prescriptions": ["Burpees (+1 rep each minute)"]
+      }
+    },
+    {
+      "id": "death_by_pullups",
+      "payload": "Wio",
+      "expected": {
+        "title": "DEATH BY PULL-UPS",
+        "format": "EMOM",
+        "movementIds": ["pullups"],
+        "prescriptions": ["Pull-Ups (+1 rep each minute)"]
+      }
+    },
+    {
+      "id": "death_by_thrusters",
+      "payload": "Wis",
+      "expected": {
+        "title": "DEATH BY THRUSTERS",
+        "format": "EMOM",
+        "movementIds": ["bb_thrusters"],
+        "prescriptions": ["Barbell Thrusters (+1 rep/min)"]
+      }
+    },
+    {
+      "id": "death_by_calories",
+      "payload": "Wiw",
+      "expected": {
+        "title": "DEATH BY CALORIES",
+        "format": "EMOM",
+        "movementIds": ["bike_erg_cal"],
+        "prescriptions": ["BikeErg (+1 Cal/min)"]
+      }
+    },
+    {
+      "id": "death_by_kb_swings",
+      "payload": "Wi0",
+      "expected": {
+        "title": "DEATH BY KETTLEBELL SWINGS",
+        "format": "EMOM",
+        "movementIds": ["kb_swings"],
+        "prescriptions": ["Kettlebell Swings (+3 reps/min)"]
+      }
+    },
+    {
+      "id": "tabata_sprint",
+      "payload": "en7OUQ",
+      "expected": {
+        "title": "TABATA ENGINE SPRINT",
+        "format": "INTERVALS",
+        "movementIds": ["burpees", "air_squats"],
+        "prescriptions": ["8x (20s Max Burpees / 10s Rest)", "8x (20s Max Air Squats / 10s Rest)"]
+      }
+    },
+    {
+      "id": "tabata_something_else",
+      "payload": "en52hw",
+      "expected": {
+        "title": "TABATA SOMETHING ELSE",
+        "format": "INTERVALS",
+        "movementIds": ["pullups", "pushups", "situps", "air_squats"],
+        "prescriptions": [
+          "8x (20s Max Pull-Ups / 10s Rest)",
+          "8x (20s Max Push-Ups / 10s Rest)",
+          "8x (20s Max AbMat Sit-Ups / 10s Rest)",
+          "8x (20s Max Air Squats / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "id": "tabata_gauntlet",
+      "payload": "en4pmg",
+      "expected": {
+        "title": "TABATA GAUNTLET",
+        "format": "INTERVALS",
+        "movementIds": [
+          "burpees",
+          "pushups",
+          "walking_lunges",
+          "situps",
+          "mountain_climbers",
+          "air_squats"
+        ],
+        "prescriptions": [
+          "8x (20s Max Burpees / 10s Rest)",
+          "8x (20s Max Push-Ups / 10s Rest)",
+          "8x (20s Max Alternating Lunges / 10s Rest)",
+          "8x (20s Max AbMat Sit-Ups / 10s Rest)",
+          "8x (20s Max Mountain Climbers / 10s Rest)",
+          "8x (20s Max Air Squats / 10s Rest)"
+        ]
+      }
+    }
+  ],
+  "configs": [
+    {
+      "name": "defaults",
+      "state": {
+        "theme": "dark",
+        "mode": "smart",
+        "format": "ANY",
+        "duration": "medium",
+        "includeHardMovements": false,
+        "equipmentStates": {
+          "bodyweight": "available",
+          "running_area": "optional",
+          "pullup_bar": "available",
+          "gym_rings": "optional",
+          "parallel_bars": "optional",
+          "kettlebell": "optional",
+          "dumbbell": "off",
+          "barbell": "off",
+          "bike_erg": "optional",
+          "row_erg": "off",
+          "ski_erg": "off",
+          "jump_rope": "optional",
+          "plyo_box": "off",
+          "wall_ball": "off"
+        },
+        "excludedMovements": [
+          "bar_muscle_up",
+          "bb_bulgarian_split_squats",
+          "bb_overhead_squat",
+          "bb_squat_snatch",
+          "chest_to_bar",
+          "db_bulgarian_split_squats",
+          "db_overhead_carry",
+          "db_overhead_squat",
+          "db_turkish_getup",
+          "devil_press",
+          "double_unders",
+          "hspu",
+          "jumping_lunges",
+          "kb_bulgarian_split_squats",
+          "kb_overhead_carry",
+          "kb_overhead_squat",
+          "kb_turkish_getup",
+          "l_sit",
+          "man_makers",
+          "pbar_l_sit",
+          "pistol_squats",
+          "ring_fallouts",
+          "ring_muscle_up",
+          "toes_to_bar",
+          "wall_walks"
+        ]
+      },
+      "payload": "MoBZQRAA",
+      "decodedExcludedMovements": [
+        "bar_muscle_up",
+        "bb_bulgarian_split_squats",
+        "bb_overhead_squat",
+        "bb_squat_snatch",
+        "chest_to_bar",
+        "db_bulgarian_split_squats",
+        "db_overhead_carry",
+        "db_overhead_squat",
+        "db_turkish_getup",
+        "devil_press",
+        "double_unders",
+        "hspu",
+        "jumping_lunges",
+        "kb_bulgarian_split_squats",
+        "kb_overhead_carry",
+        "kb_overhead_squat",
+        "kb_turkish_getup",
+        "l_sit",
+        "man_makers",
+        "pbar_l_sit",
+        "pistol_squats",
+        "ring_fallouts",
+        "ring_muscle_up",
+        "toes_to_bar",
+        "wall_walks"
+      ]
+    },
+    {
+      "name": "hard movements on",
+      "state": {
+        "theme": "dark",
+        "mode": "smart",
+        "format": "ANY",
+        "duration": "medium",
+        "includeHardMovements": true,
+        "equipmentStates": {
+          "bodyweight": "available",
+          "running_area": "optional",
+          "pullup_bar": "available",
+          "gym_rings": "optional",
+          "parallel_bars": "optional",
+          "kettlebell": "optional",
+          "dumbbell": "off",
+          "barbell": "off",
+          "bike_erg": "optional",
+          "row_erg": "off",
+          "ski_erg": "off",
+          "jump_rope": "optional",
+          "plyo_box": "off",
+          "wall_ball": "off"
+        },
+        "excludedMovements": []
+      },
+      "payload": "soBZQRAA",
+      "decodedExcludedMovements": []
+    },
+    {
+      "name": "custom exclusions below index 96, hard on",
+      "state": {
+        "theme": "dark",
+        "mode": "smart",
+        "format": "ANY",
+        "duration": "medium",
+        "includeHardMovements": true,
+        "equipmentStates": {
+          "bodyweight": "available",
+          "running_area": "optional",
+          "pullup_bar": "available",
+          "gym_rings": "optional",
+          "parallel_bars": "optional",
+          "kettlebell": "optional",
+          "dumbbell": "off",
+          "barbell": "off",
+          "bike_erg": "optional",
+          "row_erg": "off",
+          "ski_erg": "off",
+          "jump_rope": "optional",
+          "plyo_box": "off",
+          "wall_ball": "off"
+        },
+        "excludedMovements": ["bb_bent_row", "glute_bridges", "pushups"]
+      },
+      "payload": "sqBZQRAAAQAAAAABAAAAAACA",
+      "decodedExcludedMovements": ["bb_bent_row", "glute_bridges", "pushups"]
+    },
+    {
+      "name": "custom exclusion of the last movement (index >= 96)",
+      "state": {
+        "theme": "dark",
+        "mode": "smart",
+        "format": "ANY",
+        "duration": "medium",
+        "includeHardMovements": false,
+        "equipmentStates": {
+          "bodyweight": "available",
+          "running_area": "optional",
+          "pullup_bar": "available",
+          "gym_rings": "optional",
+          "parallel_bars": "optional",
+          "kettlebell": "optional",
+          "dumbbell": "off",
+          "barbell": "off",
+          "bike_erg": "optional",
+          "row_erg": "off",
+          "ski_erg": "off",
+          "jump_rope": "optional",
+          "plyo_box": "off",
+          "wall_ball": "off"
+        },
+        "excludedMovements": [
+          "bar_muscle_up",
+          "bb_bulgarian_split_squats",
+          "bb_overhead_squat",
+          "bb_squat_snatch",
+          "chest_to_bar",
+          "db_bulgarian_split_squats",
+          "db_overhead_carry",
+          "db_overhead_squat",
+          "db_turkish_getup",
+          "devil_press",
+          "double_unders",
+          "hspu",
+          "jumping_lunges",
+          "kb_bulgarian_split_squats",
+          "kb_overhead_carry",
+          "kb_overhead_squat",
+          "kb_turkish_getup",
+          "l_sit",
+          "man_makers",
+          "med_ball_slams",
+          "pbar_l_sit",
+          "pistol_squats",
+          "ring_fallouts",
+          "ring_muscle_up",
+          "toes_to_bar",
+          "wall_walks"
+        ]
+      },
+      "payload": "MqBZQRAACAAAkAEAgA8HAAAk",
+      "decodedExcludedMovements": [
+        "bar_muscle_up",
+        "bb_bulgarian_split_squats",
+        "bb_overhead_squat",
+        "chest_to_bar",
+        "db_bulgarian_split_squats",
+        "db_overhead_squat",
+        "hspu",
+        "jumping_lunges",
+        "kb_bulgarian_split_squats",
+        "kb_overhead_squat",
+        "l_sit",
+        "pistol_squats",
+        "ring_muscle_up",
+        "toes_to_bar"
+      ]
+    }
+  ]
+}

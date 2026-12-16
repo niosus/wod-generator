@@ -1,0 +1,91 @@
+// What does an OLD build do with links this build writes?
+//
+//   git archive <commit> src test | tar -x -C /tmp/old
+//   node test/fixtures/check-old-build.mjs /tmp/old
+//
+// Writes version-3 ?wod= and ?cfg= links with the current build, then opens
+// them through the old build's own URL loaders (loadWodFromUrl /
+// loadConfigFromUrl, the functions the app calls on start-up) in a child
+// process, and prints what it got. For contrast it also opens the same ?wod=
+// payload relabelled as version 2, which is what this change would have
+// produced without the version bump.
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const self = fileURLToPath(import.meta.url);
+
+if (process.argv[2] === '--open') {
+  const [, , , root, json] = process.argv;
+  const load = (rel) => import(pathToFileURL(path.join(root, rel)).href);
+  await load('test/setup-globals.js');
+  const { WorkoutSharing } = await load('src/core/index.js');
+  const warnings = [];
+  console.warn = (...a) => warnings.push(a.map(String).join(' ').slice(0, 80));
+  const results = [];
+  for (const { name, param, payload } of JSON.parse(json)) {
+    warnings.length = 0;
+    globalThis.window = {
+      location: { search: `?${param}=${payload}`, hash: '', href: `https://x/?${param}=${payload}` }
+    };
+    let result;
+    try {
+      const r =
+        param === 'wod'
+          ? await WorkoutSharing.loadWodFromUrl()
+          : WorkoutSharing.loadConfigFromUrl();
+      result =
+        r === null
+          ? 'null (refused: app rolls a fresh workout / keeps local setup)'
+          : param === 'wod'
+            ? `opened: ${r.title} [${r.items.map((i) => i.movement.id).join(', ')}]`
+            : `applied: ${r.excludedMovements.size} exclusions`;
+    } catch (err) {
+      result = `THREW ${err}`;
+    }
+    results.push({ name, result, warnings: [...warnings] });
+  }
+  console.log(JSON.stringify(results, null, 2));
+  process.exit(0);
+}
+
+const oldRoot = path.resolve(process.argv[2]);
+const here = path.join(path.dirname(self), '../..');
+await import(pathToFileURL(path.join(here, 'test/setup-globals.js')).href);
+const { WorkoutSharing, AppState, MOVEMENTS_DB } = await import(
+  pathToFileURL(path.join(here, 'src/core/index.js')).href
+);
+
+const byId = (id) => MOVEMENTS_DB.find((m) => m.id === id);
+const wod = {
+  format: 'AMRAP',
+  intensity: 'standard',
+  durationCategory: 'medium',
+  minutes: 20,
+  rounds: 0,
+  items: ['pushups', 'wall_walks', 'air_squats'].map((id) => ({
+    movement: byId(id),
+    customScheme: null,
+    isOptionalGear: false
+  }))
+};
+const v3 = await WorkoutSharing.encodeWod(wod);
+const bytes = WorkoutSharing.fromBase64Url(v3);
+bytes[0] = (bytes[0] & ~7) | 2;
+const relabelled = WorkoutSharing.toBase64Url(bytes);
+
+AppState.includeHardMovements = false;
+AppState.initDefaultExclusions();
+AppState.excludedMovements.add(MOVEMENTS_DB[MOVEMENTS_DB.length - 1].id);
+const cfg = WorkoutSharing.encodeConfig(AppState);
+
+const links = [
+  { name: `v3 ?wod= (pushups, wall_walks, air_squats): ${v3}`, param: 'wod', payload: v3 },
+  { name: `same bytes labelled v2: ${relabelled}`, param: 'wod', payload: relabelled },
+  { name: `v3 ?cfg= (last movement excluded): ${cfg}`, param: 'cfg', payload: cfg }
+];
+process.stdout.write(
+  execFileSync(process.execPath, [self, '--open', oldRoot, JSON.stringify(links)], {
+    encoding: 'utf8'
+  })
+);
