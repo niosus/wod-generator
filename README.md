@@ -140,7 +140,9 @@ npm run preview   # serve the built bundle locally
 
 ### Lint
 
-[Biome](https://biomejs.dev) lints JS and CSS (`biome.jsonc`; the config comments say why each rule is off). `npm run lint` is the check CI runs; `npm run format` applies Biome's safe fixes.
+[Biome](https://biomejs.dev) lints JS and CSS (`biome.jsonc`; the config comments say why each rule is off). `npm run format` rewrites files with Biome's formatter and safe fixes; CI runs `biome ci .`, which fails on any lint or formatting difference.
+
+The one-time reformat commit is listed in `.git-blame-ignore-revs`. GitHub's blame view uses it automatically; locally run `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 
 ### Tests
 
