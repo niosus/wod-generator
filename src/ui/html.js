@@ -13,5 +13,5 @@ const HTML_ESCAPES = {
 
 export function escapeHtml(value) {
   if (value === null || value === undefined) return '';
-  return String(value).replace(/[&<>"'`]/g, ch => HTML_ESCAPES[ch]);
+  return String(value).replace(/[&<>"'`]/g, (ch) => HTML_ESCAPES[ch]);
 }

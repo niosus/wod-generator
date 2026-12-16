@@ -2,12 +2,16 @@ import './setup-globals.js';
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 
-const { MOVEMENTS_DB, DEFAULT_EQUIPMENT_STATES, EQUIPMENT_CATALOG } = await import('../src/data/index.js');
-const { AppState, STORAGE_KEY, LEGACY_STORAGE_KEY, sanitizePrefs } = await import('../src/state/app-state.js');
+const { MOVEMENTS_DB, DEFAULT_EQUIPMENT_STATES, EQUIPMENT_CATALOG } = await import(
+  '../src/data/index.js'
+);
+const { AppState, STORAGE_KEY, LEGACY_STORAGE_KEY, sanitizePrefs } = await import(
+  '../src/state/app-state.js'
+);
 const { WorkoutSharing } = await import('../src/core/index.js');
 
-const hardIds = MOVEMENTS_DB.filter(m => m.difficulty === 'hard').map(m => m.id);
-const normalIds = MOVEMENTS_DB.filter(m => m.difficulty !== 'hard').map(m => m.id);
+const hardIds = MOVEMENTS_DB.filter((m) => m.difficulty === 'hard').map((m) => m.id);
+const normalIds = MOVEMENTS_DB.filter((m) => m.difficulty !== 'hard').map((m) => m.id);
 
 function resetState() {
   localStorage.clear();
@@ -53,7 +57,11 @@ beforeEach(resetState);
 
 test('defaults come from presets.js', () => {
   assert.deepEqual(AppState.equipmentStates, DEFAULT_EQUIPMENT_STATES);
-  assert.notEqual(AppState.equipmentStates, DEFAULT_EQUIPMENT_STATES, 'state holds a copy, not the shared object');
+  assert.notEqual(
+    AppState.equipmentStates,
+    DEFAULT_EQUIPMENT_STATES,
+    'state holds a copy, not the shared object'
+  );
 });
 
 test('no stored prefs leaves defaults', () => {
@@ -103,7 +111,11 @@ test('one bad field does not reset the other preferences', () => {
   assert.equal(state.duration, 'long');
   assert.equal(state.includeHardMovements, true);
   assert.equal(state.equipmentStates.barbell, 'available');
-  assert.equal(state.equipmentStates.dumbbell, DEFAULT_EQUIPMENT_STATES.dumbbell, 'invalid state falls back');
+  assert.equal(
+    state.equipmentStates.dumbbell,
+    DEFAULT_EQUIPMENT_STATES.dumbbell,
+    'invalid state falls back'
+  );
 });
 
 test('unknown equipment IDs and invalid equipment states are dropped', () => {
@@ -116,7 +128,7 @@ test('unknown equipment IDs and invalid equipment states are dropped', () => {
       row_erg: null
     }
   });
-  const known = new Set(EQUIPMENT_CATALOG.map(e => e.id));
+  const known = new Set(EQUIPMENT_CATALOG.map((e) => e.id));
   assert.deepEqual(Object.keys(state.equipmentStates).sort(), [...known].sort());
   assert.equal(state.equipmentStates.kettlebell, 'available');
   assert.equal(state.equipmentStates.barbell, DEFAULT_EQUIPMENT_STATES.barbell);
@@ -128,7 +140,11 @@ test('legacy rings_dips key still maps to gym_rings and parallel_bars', () => {
   assert.equal(state.equipmentStates.gym_rings, 'available');
   assert.equal(state.equipmentStates.parallel_bars, 'available');
   assert.ok(!('rings_dips' in state.equipmentStates));
-  assert.equal(state.equipmentStates.running_area, 'optional', 'had other gear, so running area is optional');
+  assert.equal(
+    state.equipmentStates.running_area,
+    'optional',
+    'had other gear, so running area is optional'
+  );
 });
 
 test('prefs saved before running_area existed keep the bodyweight-only migration', () => {
@@ -141,7 +157,7 @@ test('unknown movement IDs are dropped from exclusions; hard movements stay excl
   const state = load({ excludedMovements: [kept, 'not-a-movement', 42, null, { id: kept }] });
   assert.ok(state.excludedMovements.includes(kept));
   assert.ok(!state.excludedMovements.includes('not-a-movement'));
-  assert.ok(state.excludedMovements.every(id => typeof id === 'string'));
+  assert.ok(state.excludedMovements.every((id) => typeof id === 'string'));
   for (const id of hardIds) assert.ok(state.excludedMovements.includes(id));
 });
 
@@ -170,7 +186,11 @@ test('valid prefs round-trip through saveToStorage and loadFromStorage', () => {
   AppState.format = 'INTERVALS';
   AppState.duration = 'short';
   AppState.includeHardMovements = true;
-  AppState.equipmentStates = { ...DEFAULT_EQUIPMENT_STATES, barbell: 'available', wall_ball: 'optional' };
+  AppState.equipmentStates = {
+    ...DEFAULT_EQUIPMENT_STATES,
+    barbell: 'available',
+    wall_ball: 'optional'
+  };
   AppState.excludedMovements = new Set([normalIds[1], hardIds[0]]);
   AppState.recentWorkoutSignatures = ['a', 'b'];
   AppState.saveToStorage();
@@ -222,7 +242,11 @@ test('?cfg= encode/decode/apply round trip is unchanged', () => {
   AppState.mode = 'algorithmic';
   AppState.format = 'FOR_TIME';
   AppState.duration = 'long';
-  AppState.equipmentStates = { ...DEFAULT_EQUIPMENT_STATES, dumbbell: 'available', jump_rope: 'off' };
+  AppState.equipmentStates = {
+    ...DEFAULT_EQUIPMENT_STATES,
+    dumbbell: 'available',
+    jump_rope: 'off'
+  };
   AppState.initDefaultExclusions();
   AppState.excludedMovements.add(normalIds[3]);
   const expected = snapshot();
@@ -238,7 +262,11 @@ test('?cfg= encode/decode/apply round trip is unchanged', () => {
 for (const payload of ['', '!!!', 'AAAA', '____________', 'not-base64-at-all', '%%%']) {
   test(`malformed ?cfg= payload ${JSON.stringify(payload)} decodes to nothing usable`, () => {
     let decoded;
-    try { decoded = WorkoutSharing.decodeConfig(payload); } catch { decoded = null; }
+    try {
+      decoded = WorkoutSharing.decodeConfig(payload);
+    } catch {
+      decoded = null;
+    }
     const before = defaults();
     AppState.applyConfig(decoded);
     const after = snapshot();
@@ -257,8 +285,11 @@ test('sanitizePrefs returns only valid fields', () => {
 
 test('resolveUniqueAlternative returns null instead of MOVEMENTS_DB[0] when nothing fits', () => {
   resetState();
-  const kb = MOVEMENTS_DB.find(m => m.equipment === 'kettlebell');
-  AppState.equipmentStates = Object.fromEntries(EQUIPMENT_CATALOG.map(e => [e.id, 'off']));
-  const forbidden = new Set(MOVEMENTS_DB.map(m => m.id));
-  assert.equal(AppState.resolveUniqueAlternative({ ...kb, fallbackCandidates: [] }, forbidden), null);
+  const kb = MOVEMENTS_DB.find((m) => m.equipment === 'kettlebell');
+  AppState.equipmentStates = Object.fromEntries(EQUIPMENT_CATALOG.map((e) => [e.id, 'off']));
+  const forbidden = new Set(MOVEMENTS_DB.map((m) => m.id));
+  assert.equal(
+    AppState.resolveUniqueAlternative({ ...kb, fallbackCandidates: [] }, forbidden),
+    null
+  );
 });

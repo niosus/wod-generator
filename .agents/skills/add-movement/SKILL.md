@@ -1,10 +1,11 @@
 ---
+
 name: add-movement
 description: >-
-  Checklist and validation workflow for adding, removing, or modifying WODROLL
-  movements across movements data, progressions, workout generation, sharing,
-  and biomechanical validation. Use whenever adding new exercises, renaming IDs,
-  changing difficulty tiers, or updating movement metadata.
+Checklist and validation workflow for adding, removing, or modifying WODROLL
+movements across movements data, progressions, workout generation, sharing,
+and biomechanical validation. Use whenever adding new exercises, renaming IDs,
+changing difficulty tiers, or updating movement metadata.
 ---
 
 # Add or Modify WODROLL Movements

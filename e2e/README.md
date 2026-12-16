@@ -2,10 +2,10 @@
 
 Two layers guard the app against regressions. Neither changes app behaviour.
 
-| Command | What it runs | Speed |
-| --- | --- | --- |
-| `npm test` | Kinematics audit + all `node:test` unit and snapshot tests in `test/` | ~1 s |
-| `npm run test:e2e` | Playwright (Chromium) against the **built** site (`vite build` + `vite preview`) | ~20 s |
+| Command                   | What it runs                                                                     | Speed    |
+| ------------------------- | -------------------------------------------------------------------------------- | -------- |
+| `npm test`                | Kinematics audit + all `node:test` unit and snapshot tests in `test/`            | ~1 s     |
+| `npm run test:e2e`        | Playwright (Chromium) against the **built** site (`vite build` + `vite preview`) | ~20 s    |
 | `npm run test:e2e:docker` | Same, inside the pinned Playwright Linux image, including screenshot comparisons | ~1–2 min |
 
 ## Unit snapshots (`test/`)
@@ -52,7 +52,7 @@ To update after an intended visual change, either:
 
 - **Docker (local):** start Docker, then `npm run test:e2e:update-screenshots`
   and commit the changed PNGs, or
-- **CI:** run the *Kinematics Audit & Badges* workflow manually on your branch
+- **CI:** run the _Kinematics Audit & Badges_ workflow manually on your branch
   with `update_screenshots` ticked, download the `screenshot-baselines`
   artifact into `e2e/__screenshots__/` and commit.
 

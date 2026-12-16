@@ -17,7 +17,13 @@ const MOVEMENTS_DB = [
     reps: { emom: 15, amrap: 15, forTime: 20 },
     scaleDownId: 'knee_pushups',
     scaleNote: 'Knee Push-Ups',
-    fallbackCandidates: ['parallel_bar_dips', 'ring_dips', 'db_push_press', 'pike_pushups', 'knee_pushups'],
+    fallbackCandidates: [
+      'parallel_bar_dips',
+      'ring_dips',
+      'db_push_press',
+      'pike_pushups',
+      'knee_pushups'
+    ],
     cues: 'Hands planted under shoulders. Maintain a rigid straight plank from ankles through knees, hips, and shoulders; elbows bend backward at 45° until chest touches the deck.',
     scaling: 'Scale down to Knee Push-Ups or Incline Push-Ups.'
   },
@@ -52,7 +58,14 @@ const MOVEMENTS_DB = [
     reps: { emom: 10, amrap: 12, forTime: 15 },
     scaleDownId: 'pushups',
     scaleNote: 'Push-Ups',
-    fallbackCandidates: ['couch_pike_pushups', 'box_pike_pushups', 'parallel_bar_dips', 'ring_dips', 'db_push_press', 'pushups'],
+    fallbackCandidates: [
+      'couch_pike_pushups',
+      'box_pike_pushups',
+      'parallel_bar_dips',
+      'ring_dips',
+      'db_push_press',
+      'pushups'
+    ],
     cues: 'Hike hips high into an inverted V-shape with straight legs. Lower the crown of the head forward in front of the hands with elbows tracking backward, then press back to the inverted V.',
     scaling: 'Scale down to Push-Ups.'
   },
@@ -70,7 +83,15 @@ const MOVEMENTS_DB = [
     reps: { emom: 8, amrap: 8, forTime: 12 },
     scaleDownId: 'box_pike_pushups',
     scaleNote: 'Box / Couch Pike Push-Ups',
-    fallbackCandidates: ['box_pike_pushups', 'couch_pike_pushups', 'parallel_bar_dips', 'ring_dips', 'pike_pushups', 'db_push_press', 'pushups'],
+    fallbackCandidates: [
+      'box_pike_pushups',
+      'couch_pike_pushups',
+      'parallel_bar_dips',
+      'ring_dips',
+      'pike_pushups',
+      'db_push_press',
+      'pushups'
+    ],
     cues: 'Kick up vertical facing away from the wall. Lower head controlled into a tripod in front of hands with elbows bending backward, then drive up to full overhead lockout.',
     scaling: 'Scale down to Box Pike Push-Ups or Pike Push-Ups.'
   },
@@ -88,7 +109,14 @@ const MOVEMENTS_DB = [
     reps: { emom: 10, amrap: 10, forTime: 12 },
     scaleDownId: 'box_dips',
     scaleNote: 'Box / Couch Tricep Dips or Parallel Bar Dips',
-    fallbackCandidates: ['parallel_bar_dips', 'box_dips', 'couch_dips', 'pike_pushups', 'db_push_press', 'pushups'],
+    fallbackCandidates: [
+      'parallel_bar_dips',
+      'box_dips',
+      'couch_dips',
+      'pike_pushups',
+      'db_push_press',
+      'pushups'
+    ],
     cues: 'Start in locked-out support on gymnastic rings with palms turned slightly forward. Keep rings tight to torso while elbows hinge backward until shoulders drop below the elbow crease, then press to support.',
     scaling: 'Sub Parallel Bar Dips or scale down to Box Tricep Dips.'
   },
@@ -106,7 +134,14 @@ const MOVEMENTS_DB = [
     reps: { emom: 10, amrap: 12, forTime: 15 },
     scaleDownId: 'box_dips',
     scaleNote: 'Box / Couch Tricep Dips',
-    fallbackCandidates: ['ring_dips', 'box_dips', 'couch_dips', 'pike_pushups', 'db_push_press', 'pushups'],
+    fallbackCandidates: [
+      'ring_dips',
+      'box_dips',
+      'couch_dips',
+      'pike_pushups',
+      'db_push_press',
+      'pushups'
+    ],
     cues: 'Start in locked-out support on parallel dip bars. Lean torso slightly forward while elbows hinge backward until shoulders drop below the elbow crease, then press to full lockout.',
     scaling: 'Scale down to Box Tricep Dips or Push-Ups.'
   },
@@ -198,7 +233,14 @@ const MOVEMENTS_DB = [
     load: '2x22.5/15 kg',
     reps: { emom: 12, amrap: 12, forTime: 15 },
     scaleNote: 'Lighter Dumbbells',
-    fallbackCandidates: ['bb_push_press', 'kb_push_press', 'parallel_bar_dips', 'ring_dips', 'pike_pushups', 'pushups'],
+    fallbackCandidates: [
+      'bb_push_press',
+      'kb_push_press',
+      'parallel_bar_dips',
+      'ring_dips',
+      'pike_pushups',
+      'pushups'
+    ],
     cues: 'Vertical torso dip of 3 inches, rapid hip and knee extension, and punch the dumbbells straight overhead to locked-out arms.',
     scaling: 'Use lighter dumbbells or sub Pike Push-Ups without weights.'
   },
@@ -271,7 +313,15 @@ const MOVEMENTS_DB = [
     load: '50/35 kg',
     reps: { emom: 10, amrap: 10, forTime: 12 },
     scaleNote: 'Lighter Barbell',
-    fallbackCandidates: ['db_push_jerk', 'bb_push_press', 'parallel_bar_dips', 'ring_dips', 'db_push_press', 'pike_pushups', 'pushups'],
+    fallbackCandidates: [
+      'db_push_jerk',
+      'bb_push_press',
+      'parallel_bar_dips',
+      'ring_dips',
+      'db_push_press',
+      'pike_pushups',
+      'pushups'
+    ],
     cues: 'Dip vertical, drive the bar off the front rack, drop under into a partial quarter squat with locked elbows, and stand to complete the rep.',
     scaling: 'Reduce barbell load or sub Pike Push-Ups without weights.'
   },
@@ -413,7 +463,13 @@ const MOVEMENTS_DB = [
     reps: { emom: 8, amrap: 10, forTime: 12 },
     scaleDownId: 'pike_pushups',
     scaleNote: 'Floor Pike Push-Ups',
-    fallbackCandidates: ['couch_pike_pushups', 'pike_pushups', 'hspu', 'box_decline_pushups', 'db_push_press'],
+    fallbackCandidates: [
+      'couch_pike_pushups',
+      'pike_pushups',
+      'hspu',
+      'box_decline_pushups',
+      'db_push_press'
+    ],
     cues: 'Place toes on plyo box and walk hands back until hips stack directly above shoulders. Lower head cleanly in front of hands in a tripod and press vertically to lockout.',
     scaling: 'Drop feet to floor for Floor Pike Push-Ups.'
   },
@@ -448,7 +504,13 @@ const MOVEMENTS_DB = [
     unit: 'reps',
     reps: { emom: 14, amrap: 15, forTime: 18 },
     scaleNote: 'Bent-Knee Box Dips',
-    fallbackCandidates: ['couch_dips', 'parallel_bar_dips', 'pushups', 'diamond_pushups', 'knee_pushups'],
+    fallbackCandidates: [
+      'couch_dips',
+      'parallel_bar_dips',
+      'pushups',
+      'diamond_pushups',
+      'knee_pushups'
+    ],
     cues: 'Place hands on the front edge of the plyo box beside hips, extend legs forward with heels on floor, lower hips vertically until elbows reach 90°, and press to lockout.',
     scaling: 'Bend knees closer to box for reduced leverage.'
   },
@@ -485,7 +547,14 @@ const MOVEMENTS_DB = [
     reps: { emom: 10, amrap: 10, forTime: 15 },
     scaleDownId: 'bar_inverted_rows',
     scaleNote: 'Bar / Ring Inverted Rows',
-    fallbackCandidates: ['ring_pullups', 'bar_inverted_rows', 'ring_rows', 'table_rows', 'doorway_towel_rows', 'superman_pulls'],
+    fallbackCandidates: [
+      'ring_pullups',
+      'bar_inverted_rows',
+      'ring_rows',
+      'table_rows',
+      'doorway_towel_rows',
+      'superman_pulls'
+    ],
     cues: 'Grip the overhead bar outside shoulder width. From a full dead hang, drive elbows down and outward to pull your chin clearly above the horizontal bar.',
     scaling: 'Scale down to Bar Inverted Rows, Ring Inverted Rows, or Doorway / Table Rows.'
   },
@@ -503,7 +572,15 @@ const MOVEMENTS_DB = [
     reps: { emom: 10, amrap: 10, forTime: 14 },
     scaleDownId: 'bar_inverted_rows',
     scaleNote: 'Bar / Ring Inverted Rows',
-    fallbackCandidates: ['ring_pullups', 'pullups', 'bar_inverted_rows', 'ring_rows', 'table_rows', 'doorway_towel_rows', 'superman_pulls'],
+    fallbackCandidates: [
+      'ring_pullups',
+      'pullups',
+      'bar_inverted_rows',
+      'ring_rows',
+      'table_rows',
+      'doorway_towel_rows',
+      'superman_pulls'
+    ],
     cues: 'Grip overhead bar shoulder-width with underhand supinated grip (palms facing athlete). Pull chin clearly above bar while pulling elbows down into ribs.',
     scaling: 'Scale down to Bar Inverted Rows, Ring Inverted Rows, or Doorway / Table Rows.'
   },
@@ -521,7 +598,16 @@ const MOVEMENTS_DB = [
     reps: { emom: 8, amrap: 8, forTime: 10 },
     scaleDownId: 'pullups',
     scaleNote: 'Pull-Ups or Chin-Ups',
-    fallbackCandidates: ['pullups', 'chin_ups', 'db_renegade_row', 'ring_rows', 'bar_inverted_rows', 'table_rows', 'doorway_towel_rows', 'superman_pulls'],
+    fallbackCandidates: [
+      'pullups',
+      'chin_ups',
+      'db_renegade_row',
+      'ring_rows',
+      'bar_inverted_rows',
+      'table_rows',
+      'doorway_towel_rows',
+      'superman_pulls'
+    ],
     cues: 'Pull explosively from full dead hang, driving elbows down and back until upper chest physically makes contact with the pull-up bar.',
     scaling: 'Scale to Pull-Ups, Chin-Ups, or Ring Inverted Rows.'
   },
@@ -573,7 +659,18 @@ const MOVEMENTS_DB = [
     reps: { emom: 5, amrap: 5, forTime: 7 },
     scaleDownId: 'chest_to_bar',
     scaleNote: 'Chest-to-Bar Pull-Ups',
-    fallbackCandidates: ['ring_muscle_up', 'chest_to_bar', 'pullups', 'chin_ups', 'db_renegade_row', 'ring_rows', 'bar_inverted_rows', 'table_rows', 'doorway_towel_rows', 'superman_pulls'],
+    fallbackCandidates: [
+      'ring_muscle_up',
+      'chest_to_bar',
+      'pullups',
+      'chin_ups',
+      'db_renegade_row',
+      'ring_rows',
+      'bar_inverted_rows',
+      'table_rows',
+      'doorway_towel_rows',
+      'superman_pulls'
+    ],
     cues: 'Initiate a powerful kip swing, press straight arms down into the bar to elevate hips, transition shoulders forward over the bar, and press to locked-out top support.',
     scaling: 'Scale down to Chest-to-Bar Pull-Ups or Pull-Ups.'
   },
@@ -591,7 +688,18 @@ const MOVEMENTS_DB = [
     reps: { emom: 4, amrap: 5, forTime: 7 },
     scaleDownId: 'chest_to_bar',
     scaleNote: 'Chest-to-Bar Pull-Ups',
-    fallbackCandidates: ['bar_muscle_up', 'chest_to_bar', 'pullups', 'chin_ups', 'db_renegade_row', 'ring_rows', 'bar_inverted_rows', 'table_rows', 'doorway_towel_rows', 'superman_pulls'],
+    fallbackCandidates: [
+      'bar_muscle_up',
+      'chest_to_bar',
+      'pullups',
+      'chin_ups',
+      'db_renegade_row',
+      'ring_rows',
+      'bar_inverted_rows',
+      'table_rows',
+      'doorway_towel_rows',
+      'superman_pulls'
+    ],
     cues: 'Pull rings tight to sternum, transition rapidly through the bottom of a deep ring dip, and lock out into full support.',
     scaling: 'Scale down to Chest-to-Bar Pull-Ups or Pull-Ups.'
   },
@@ -609,9 +717,16 @@ const MOVEMENTS_DB = [
     reps: { emom: 14, amrap: 15, forTime: 18 },
     scaleDownId: 'doorway_towel_rows',
     scaleNote: 'Doorway Towel Rows',
-    fallbackCandidates: ['db_renegade_row', 'bar_inverted_rows', 'table_rows', 'doorway_towel_rows', 'superman_pulls'],
+    fallbackCandidates: [
+      'db_renegade_row',
+      'bar_inverted_rows',
+      'table_rows',
+      'doorway_towel_rows',
+      'superman_pulls'
+    ],
     cues: 'Plant heels on the floor and hang beneath the rings at a 40° angle with arms fully extended and a rigid straight plank. Pull chest to the rings driving elbows straight back behind the torso.',
-    scaling: 'Walk feet higher to lessen angle, sub Bar / Table Inverted Rows, or scale down to Doorway Towel Rows.'
+    scaling:
+      'Walk feet higher to lessen angle, sub Bar / Table Inverted Rows, or scale down to Doorway Towel Rows.'
   },
   {
     id: 'bar_inverted_rows',
@@ -627,7 +742,13 @@ const MOVEMENTS_DB = [
     reps: { emom: 14, amrap: 15, forTime: 18 },
     scaleDownId: 'doorway_towel_rows',
     scaleNote: 'Doorway Towel Rows',
-    fallbackCandidates: ['db_renegade_row', 'ring_rows', 'table_rows', 'doorway_towel_rows', 'superman_pulls'],
+    fallbackCandidates: [
+      'db_renegade_row',
+      'ring_rows',
+      'table_rows',
+      'doorway_towel_rows',
+      'superman_pulls'
+    ],
     cues: 'Set up under a low parallel bar (or waist-height racked bar). Grip hands shoulder-width apart, hang underneath with arms fully extended and body in a rigid straight plank from ankles to shoulders, and row your chest directly to the bar.',
     scaling: 'Sub Ring / Table Inverted Rows, or scale down to Doorway Towel Rows.'
   },
@@ -646,7 +767,14 @@ const MOVEMENTS_DB = [
     reps: { emom: 12, amrap: 14, forTime: 16 },
     scaleDownId: 'doorway_towel_rows',
     scaleNote: 'Doorway Towel Rows',
-    fallbackCandidates: ['pullups', 'db_renegade_row', 'ring_rows', 'bar_inverted_rows', 'doorway_towel_rows', 'superman_pulls'],
+    fallbackCandidates: [
+      'pullups',
+      'db_renegade_row',
+      'ring_rows',
+      'bar_inverted_rows',
+      'doorway_towel_rows',
+      'superman_pulls'
+    ],
     cues: 'Lie underneath a heavy, sturdy table and grip the table edge shoulder-width apart. Maintain a rigid straight plank from heels through hips and row your chest up to the underside of the tabletop.',
     scaling: 'Scale down to Doorway Towel Rows or Prone Superman Pull-Downs.'
   },
@@ -665,9 +793,17 @@ const MOVEMENTS_DB = [
     reps: { emom: 14, amrap: 15, forTime: 18 },
     scaleDownId: 'superman_pulls',
     scaleNote: 'Prone Superman Pull-Downs',
-    fallbackCandidates: ['pullups', 'db_renegade_row', 'ring_rows', 'bar_inverted_rows', 'table_rows', 'superman_pulls'],
+    fallbackCandidates: [
+      'pullups',
+      'db_renegade_row',
+      'ring_rows',
+      'bar_inverted_rows',
+      'table_rows',
+      'superman_pulls'
+    ],
     cues: 'Tie a knot in a bath towel and anchor it firmly in a closed door jamb. Grip towel with both hands, lean back to 45°, and row chest toward the door frame.',
-    scaling: 'Adjust foot distance closer to door for less resistance, or sub Prone Superman Pull-Downs.'
+    scaling:
+      'Adjust foot distance closer to door for less resistance, or sub Prone Superman Pull-Downs.'
   },
   {
     id: 'superman_pulls',
@@ -701,7 +837,14 @@ const MOVEMENTS_DB = [
     load: '24/16 kg',
     reps: { emom: 14, amrap: 14, forTime: 16 },
     scaleNote: 'Lighter Kettlebell',
-    fallbackCandidates: ['db_renegade_row', 'bb_bent_row', 'bar_inverted_rows', 'ring_rows', 'table_rows', 'doorway_towel_rows'],
+    fallbackCandidates: [
+      'db_renegade_row',
+      'bb_bent_row',
+      'bar_inverted_rows',
+      'ring_rows',
+      'table_rows',
+      'doorway_towel_rows'
+    ],
     cues: 'Hinge hips back to 45° with a flat neutral spine and brace abs. Row kettlebell from hang to lower ribs driving elbow back tight to torso, alternating arms between sets or reps.',
     scaling: 'Use a lighter kettlebell.'
   },
@@ -720,7 +863,14 @@ const MOVEMENTS_DB = [
     load: '2x15/10 kg',
     reps: { emom: 14, amrap: 14, forTime: 16 },
     scaleNote: 'Lighter Dumbbells or Single-Arm Row',
-    fallbackCandidates: ['bb_bent_row', 'kb_bent_row', 'ring_rows', 'bar_inverted_rows', 'table_rows', 'doorway_towel_rows'],
+    fallbackCandidates: [
+      'bb_bent_row',
+      'kb_bent_row',
+      'ring_rows',
+      'bar_inverted_rows',
+      'table_rows',
+      'doorway_towel_rows'
+    ],
     cues: 'Hinge forward at hips to 45° with a flat neutral back and knees slightly unlocked. Row dumbbells up to hip pockets driving elbows toward the ceiling.',
     scaling: 'Use lighter dumbbells or perform supported single-arm Dumbbell Rows.'
   },
@@ -738,7 +888,13 @@ const MOVEMENTS_DB = [
     load: '50/35 kg',
     reps: { emom: 10, amrap: 12, forTime: 14 },
     scaleNote: 'Lighter Barbell',
-    fallbackCandidates: ['db_renegade_row', 'kb_bent_row', 'bar_inverted_rows', 'ring_rows', 'table_rows'],
+    fallbackCandidates: [
+      'db_renegade_row',
+      'kb_bent_row',
+      'bar_inverted_rows',
+      'ring_rows',
+      'table_rows'
+    ],
     cues: 'Hinge torso over the barbell to roughly 45° with flat neutral spine and soft knees. Pull bar smoothly into lower sternum / upper abs while squeezing shoulder blades together.',
     scaling: 'Reduce barbell load.'
   },
@@ -757,7 +913,13 @@ const MOVEMENTS_DB = [
     load: '24/16 kg',
     reps: { emom: 12, amrap: 12, forTime: 14 },
     scaleNote: 'Lighter Kettlebell',
-    fallbackCandidates: ['db_hang_power_clean', 'bb_hang_power_clean', 'kb_deadlifts', 'kb_bent_row', 'table_rows'],
+    fallbackCandidates: [
+      'db_hang_power_clean',
+      'bb_hang_power_clean',
+      'kb_deadlifts',
+      'kb_bent_row',
+      'table_rows'
+    ],
     cues: 'Swing kettlebell back from the hang between knees, violently snap hips forward, punch hand smoothly through the handle, and receive softly into the front rack in a quarter squat.',
     scaling: 'Use a lighter kettlebell.'
   },
@@ -775,7 +937,13 @@ const MOVEMENTS_DB = [
     load: '2x22.5/15 kg',
     reps: { emom: 10, amrap: 12, forTime: 14 },
     scaleNote: 'Lighter Dumbbells',
-    fallbackCandidates: ['bb_hang_power_clean', 'kb_hang_power_clean', 'db_deadlifts', 'db_renegade_row', 'table_rows'],
+    fallbackCandidates: [
+      'bb_hang_power_clean',
+      'kb_hang_power_clean',
+      'db_deadlifts',
+      'db_renegade_row',
+      'table_rows'
+    ],
     cues: 'Hinge dumbbells to mid-thigh, drive hips aggressively into full extension, shrug and pull under to catch the rear bell heads onto the shoulders in a crisp quarter squat.',
     scaling: 'Use lighter dumbbells.'
   },
@@ -793,7 +961,15 @@ const MOVEMENTS_DB = [
     load: '50/35 kg',
     reps: { emom: 10, amrap: 10, forTime: 12 },
     scaleNote: 'Lighter Barbell',
-    fallbackCandidates: ['db_hang_power_clean', 'kb_hang_power_clean', 'bb_deadlifts', 'bb_bent_row', 'db_renegade_row', 'ring_rows', 'table_rows'],
+    fallbackCandidates: [
+      'db_hang_power_clean',
+      'kb_hang_power_clean',
+      'bb_deadlifts',
+      'bb_bent_row',
+      'db_renegade_row',
+      'ring_rows',
+      'table_rows'
+    ],
     cues: 'Hinge barbell to just above kneecaps with vertical shins. Violently extend hips and knees, shrug shoulders high, pull under, and snap elbows forward into a crisp front rack catch in a quarter squat.',
     scaling: 'Reduce barbell load.'
   },
@@ -811,7 +987,15 @@ const MOVEMENTS_DB = [
     reps: { emom: 10, amrap: 10, forTime: 14 },
     scaleDownId: 'ring_rows',
     scaleNote: 'Ring Inverted Rows',
-    fallbackCandidates: ['pullups', 'chin_ups', 'ring_rows', 'bar_inverted_rows', 'table_rows', 'doorway_towel_rows', 'superman_pulls'],
+    fallbackCandidates: [
+      'pullups',
+      'chin_ups',
+      'ring_rows',
+      'bar_inverted_rows',
+      'table_rows',
+      'doorway_towel_rows',
+      'superman_pulls'
+    ],
     cues: 'Hang at full extension from gymnastic rings with palms facing away or rotating naturally. Pull chest and chin up cleanly between the rings while keeping legs tight in a hollow body.',
     scaling: 'Scale down to Ring Inverted Rows.'
   },
@@ -850,7 +1034,13 @@ const MOVEMENTS_DB = [
     load: '24/16 kg',
     reps: { emom: 12, amrap: 12, forTime: 16 },
     scaleNote: 'Lighter Kettlebell',
-    fallbackCandidates: ['db_power_clean', 'bb_power_clean', 'kb_hang_power_clean', 'kb_swings', 'table_rows'],
+    fallbackCandidates: [
+      'db_power_clean',
+      'bb_power_clean',
+      'kb_hang_power_clean',
+      'kb_swings',
+      'table_rows'
+    ],
     cues: 'Hike kettlebell back between thighs, drive hips violently to standing, keep elbow close to ribs, and spear hand smoothly into the front rack without banging the forearm. Split arms evenly.',
     scaling: 'Use a lighter kettlebell.'
   },
@@ -868,7 +1058,13 @@ const MOVEMENTS_DB = [
     load: '2x22.5/15 kg',
     reps: { emom: 10, amrap: 12, forTime: 14 },
     scaleNote: 'Lighter Dumbbells',
-    fallbackCandidates: ['bb_power_clean', 'kb_clean', 'db_hang_power_clean', 'db_deadlifts', 'table_rows'],
+    fallbackCandidates: [
+      'bb_power_clean',
+      'kb_clean',
+      'db_hang_power_clean',
+      'db_deadlifts',
+      'table_rows'
+    ],
     cues: 'Touch one head of each dumbbell to floor outside feet with flat back. Drive through legs, snap hips tall, shrug, and catch bells on shoulders in a crisp quarter squat.',
     scaling: 'Use lighter dumbbells.'
   },
@@ -886,7 +1082,13 @@ const MOVEMENTS_DB = [
     load: '60/42.5 kg',
     reps: { emom: 8, amrap: 10, forTime: 12 },
     scaleNote: 'Lighter Barbell',
-    fallbackCandidates: ['db_power_clean', 'kb_clean', 'bb_hang_power_clean', 'bb_deadlifts', 'table_rows'],
+    fallbackCandidates: [
+      'db_power_clean',
+      'kb_clean',
+      'bb_hang_power_clean',
+      'bb_deadlifts',
+      'table_rows'
+    ],
     cues: 'Set barbell over midfoot with flat back and shoulders slightly ahead of bar. Sweep smoothly past knees, hit full hip extension, shrug, and whip elbows fast to catch in a quarter-squat front rack.',
     scaling: 'Reduce barbell load.'
   },
@@ -922,7 +1124,13 @@ const MOVEMENTS_DB = [
     load: '35/25 kg',
     reps: { emom: 12, amrap: 15, forTime: 18 },
     scaleNote: 'Lighter Barbell',
-    fallbackCandidates: ['kb_sdhp', 'bb_bent_row', 'bb_hang_power_clean', 'bb_deadlifts', 'table_rows'],
+    fallbackCandidates: [
+      'kb_sdhp',
+      'bb_bent_row',
+      'bb_hang_power_clean',
+      'bb_deadlifts',
+      'table_rows'
+    ],
     cues: 'Wide sumo stance with narrow inside-knee grip. Drive hips aggressively to full extension before pulling elbows high and outside until barbell reaches collarbone level.',
     scaling: 'Reduce barbell weight.'
   },
@@ -998,7 +1206,14 @@ const MOVEMENTS_DB = [
     reps: { emom: 12, amrap: 12, forTime: 16 },
     scaleDownId: 'cossack_squats',
     scaleNote: 'Alternating Cossack Squats or Step-Back Lunges',
-    fallbackCandidates: ['cossack_squats', 'step_back_lunges', 'walking_lunges', 'air_squats', 'kb_bulgarian_split_squats', 'db_bulgarian_split_squats'],
+    fallbackCandidates: [
+      'cossack_squats',
+      'step_back_lunges',
+      'walking_lunges',
+      'air_squats',
+      'kb_bulgarian_split_squats',
+      'db_bulgarian_split_squats'
+    ],
     cues: 'Rest laces of rear foot behind you on a sturdy bench or low box. Keep torso tall and lower rear knee softly toward floor with front shin upright, then drive through front midfoot to full lockout. Split reps evenly per leg.',
     scaling: 'Scale down to Alternating Cossack Squats or Step-Back Lunges.'
   },
@@ -1017,7 +1232,12 @@ const MOVEMENTS_DB = [
     unit: 'reps',
     reps: { emom: 10, amrap: 10, forTime: 14 },
     scaleNote: 'Lighter Kettlebell',
-    fallbackCandidates: ['db_bulgarian_split_squats', 'bb_bulgarian_split_squats', 'bulgarian_split_squats', 'goblet_squats'],
+    fallbackCandidates: [
+      'db_bulgarian_split_squats',
+      'bb_bulgarian_split_squats',
+      'bulgarian_split_squats',
+      'goblet_squats'
+    ],
     cues: 'Hold kettlebell in a tight goblet position at chest with rear foot elevated on a box or bench. Keep chest tall as you lower the back knee toward the floor, then drive through the front heel to stand. Split reps evenly per leg.',
     scaling: 'Use a lighter kettlebell.'
   },
@@ -1036,7 +1256,12 @@ const MOVEMENTS_DB = [
     unit: 'reps',
     reps: { emom: 10, amrap: 10, forTime: 14 },
     scaleNote: 'Lighter Dumbbells',
-    fallbackCandidates: ['kb_bulgarian_split_squats', 'bb_bulgarian_split_squats', 'bulgarian_split_squats', 'db_front_squats'],
+    fallbackCandidates: [
+      'kb_bulgarian_split_squats',
+      'bb_bulgarian_split_squats',
+      'bulgarian_split_squats',
+      'db_front_squats'
+    ],
     cues: 'Hold dumbbells at your sides with lats engaged and rear foot resting on a bench or low box. Descend under control until rear knee nearly kisses the floor, then drive vertically through the front foot. Split reps evenly per leg.',
     scaling: 'Use lighter dumbbells or a single dumbbell.'
   },
@@ -1055,7 +1280,12 @@ const MOVEMENTS_DB = [
     unit: 'reps',
     reps: { emom: 8, amrap: 10, forTime: 12 },
     scaleNote: 'Lighter Barbell',
-    fallbackCandidates: ['db_bulgarian_split_squats', 'kb_bulgarian_split_squats', 'bulgarian_split_squats', 'bb_front_squats'],
+    fallbackCandidates: [
+      'db_bulgarian_split_squats',
+      'kb_bulgarian_split_squats',
+      'bulgarian_split_squats',
+      'bb_front_squats'
+    ],
     cues: 'Rack barbell securely across shoulders or front rack before placing rear foot on the bench behind you. Brace trunk tightly, descend with control keeping front knee tracking over toes, and drive straight up. Split reps evenly per leg.',
     scaling: 'Reduce barbell load.'
   },
@@ -1183,7 +1413,13 @@ const MOVEMENTS_DB = [
     load: '43/30 kg',
     reps: { emom: 8, amrap: 10, forTime: 12 },
     scaleNote: 'Lighter Barbell',
-    fallbackCandidates: ['db_overhead_squat', 'kb_overhead_squat', 'bb_front_squats', 'goblet_squats', 'air_squats'],
+    fallbackCandidates: [
+      'db_overhead_squat',
+      'kb_overhead_squat',
+      'bb_front_squats',
+      'goblet_squats',
+      'air_squats'
+    ],
     cues: 'Wide snatch grip locked straight overhead with active armpits pressed skyward. Keep torso tall and bar stacked directly over midfoot as you descend below parallel and stand.',
     scaling: 'Use a lighter barbell or PVC pipe for mobility.'
   },
@@ -1202,7 +1438,13 @@ const MOVEMENTS_DB = [
     load: '22.5/15 kg',
     reps: { emom: 10, amrap: 10, forTime: 12 },
     scaleNote: 'Lighter Dumbbell',
-    fallbackCandidates: ['kb_overhead_squat', 'bb_overhead_squat', 'db_front_squats', 'goblet_squats', 'air_squats'],
+    fallbackCandidates: [
+      'kb_overhead_squat',
+      'bb_overhead_squat',
+      'db_front_squats',
+      'goblet_squats',
+      'air_squats'
+    ],
     cues: 'Press dumbbell to full vertical overhead lockout with bicep by ear. Keep chest proud and dumbbell stacked over midfoot throughout a full below-parallel squat. Split reps evenly per arm.',
     scaling: 'Use a lighter dumbbell.'
   },
@@ -1240,7 +1482,12 @@ const MOVEMENTS_DB = [
     load: '2x15/10 kg',
     reps: { emom: 14, amrap: 16, forTime: 20 },
     scaleNote: 'Lighter Dumbbells',
-    fallbackCandidates: ['kb_rack_lunges', 'bb_front_rack_lunges', 'walking_lunges', 'db_front_squats'],
+    fallbackCandidates: [
+      'kb_rack_lunges',
+      'bb_front_rack_lunges',
+      'walking_lunges',
+      'db_front_squats'
+    ],
     cues: 'Hold dumbbells at sides with shoulders packed. Step forward cleanly, kiss trailing knee softly to floor with 90/90 knee angles, and drive through lead heel to stand and alternate.',
     scaling: 'Use lighter dumbbells or hold a single dumbbell.'
   },
@@ -1259,7 +1506,12 @@ const MOVEMENTS_DB = [
     load: '24/16 kg',
     reps: { emom: 12, amrap: 14, forTime: 18 },
     scaleNote: 'Lighter Kettlebell',
-    fallbackCandidates: ['db_walking_lunges', 'bb_front_rack_lunges', 'walking_lunges', 'goblet_squats'],
+    fallbackCandidates: [
+      'db_walking_lunges',
+      'bb_front_rack_lunges',
+      'walking_lunges',
+      'goblet_squats'
+    ],
     cues: 'Hold kettlebell in a tight front rack against chest with upright torso. Step forward smoothly to 90/90 knee flexion, drive through front foot, and switch rack side halfway.',
     scaling: 'Use a lighter kettlebell.'
   },
@@ -1278,7 +1530,12 @@ const MOVEMENTS_DB = [
     load: '43/30 kg',
     reps: { emom: 10, amrap: 12, forTime: 16 },
     scaleNote: 'Lighter Barbell',
-    fallbackCandidates: ['db_walking_lunges', 'kb_rack_lunges', 'bb_front_squats', 'walking_lunges'],
+    fallbackCandidates: [
+      'db_walking_lunges',
+      'kb_rack_lunges',
+      'bb_front_squats',
+      'walking_lunges'
+    ],
     cues: 'Keep elbows high in front rack so torso stays vertical. Step forward with control, gently touch rear knee to floor, and drive powerfully through lead heel back to standing.',
     scaling: 'Reduce barbell load.'
   },
@@ -1443,9 +1700,17 @@ const MOVEMENTS_DB = [
     reps: { emom: 12, amrap: 12, forTime: 16 },
     scaleDownId: 'glute_bridges',
     scaleNote: 'Kickstand RDL or Glute Bridges',
-    fallbackCandidates: ['kb_rfe_rdl', 'db_rfe_rdl', 'bb_rfe_rdl', 'kb_rdl', 'db_rdl', 'glute_bridges'],
+    fallbackCandidates: [
+      'kb_rfe_rdl',
+      'db_rfe_rdl',
+      'bb_rfe_rdl',
+      'kb_rdl',
+      'db_rdl',
+      'glute_bridges'
+    ],
     cues: 'Rest rear toes behind you on a low bench or box with working knee softly unlocked (15°). Hinge hips straight backward keeping spine long and flat until torso nears horizontal and hamstring stretches, then squeeze glute to stand tall. Split reps evenly per leg.',
-    scaling: 'Keep rear toes lightly resting on floor as a kickstand or scale down to Glute Bridges.'
+    scaling:
+      'Keep rear toes lightly resting on floor as a kickstand or scale down to Glute Bridges.'
   },
   {
     id: 'kb_rfe_rdl',
@@ -1463,7 +1728,7 @@ const MOVEMENTS_DB = [
     reps: { emom: 12, amrap: 12, forTime: 16 },
     scaleNote: 'Lighter Kettlebell',
     fallbackCandidates: ['db_rfe_rdl', 'bb_rfe_rdl', 'kb_rdl', 'rfe_rdl'],
-    cues: 'Elevate rear toes behind you on a bench or box while holding kettlebell at arm\'s length with lats packed. Keep front shin nearly vertical, push hips straight back until bell passes mid-shin with flat back, then squeeze front glute to lock out. Split reps evenly per leg.',
+    cues: "Elevate rear toes behind you on a bench or box while holding kettlebell at arm's length with lats packed. Keep front shin nearly vertical, push hips straight back until bell passes mid-shin with flat back, then squeeze front glute to lock out. Split reps evenly per leg.",
     scaling: 'Use a lighter kettlebell.'
   },
   {
@@ -1604,7 +1869,14 @@ const MOVEMENTS_DB = [
     reps: { emom: 40, amrap: 45, forTime: 45 },
     scaleDownId: 'knee_plank',
     scaleNote: 'Knee Plank',
-    fallbackCandidates: ['tuck_ups', 'straight_arm_plank', 'side_plank', 'situps', 'knee_plank', 'mountain_climbers'],
+    fallbackCandidates: [
+      'tuck_ups',
+      'straight_arm_plank',
+      'side_plank',
+      'situps',
+      'knee_plank',
+      'mountain_climbers'
+    ],
     cues: 'Forearms on the deck with elbows stacked under shoulders. Squeeze glutes, brace abdominals, and maintain a rigid straight line from head to heels.',
     scaling: 'Drop knees to floor for Knee Plank or sub AbMat Sit-Ups.'
   },
@@ -1659,7 +1931,15 @@ const MOVEMENTS_DB = [
     reps: { emom: 20, amrap: 20, forTime: 30 },
     scaleDownId: 'pbar_leg_raises',
     scaleNote: 'Parallel Bar Leg Raises or V-Ups',
-    fallbackCandidates: ['pbar_leg_raises', 'toes_to_bar', 'hanging_knee_raises', 'v_ups', 'tuck_ups', 'situps', 'plank'],
+    fallbackCandidates: [
+      'pbar_leg_raises',
+      'toes_to_bar',
+      'hanging_knee_raises',
+      'v_ups',
+      'tuck_ups',
+      'situps',
+      'plank'
+    ],
     cues: 'Lock elbows straight down beside hips, depress shoulders, lift hips off deck, and extend legs straight out horizontally parallel to deck with pointed toes.',
     scaling: 'Tuck L-Sit (knees bent), Single-Leg L-Sit, or Parallel Bar Leg Raises.'
   },
@@ -1713,7 +1993,13 @@ const MOVEMENTS_DB = [
     reps: { emom: 10, amrap: 10, forTime: 12 },
     scaleDownId: 'knees_to_elbows',
     scaleNote: 'Knees-to-Elbows or Hanging Knee Raises',
-    fallbackCandidates: ['knees_to_elbows', 'hanging_knee_raises', 'pbar_leg_raises', 'v_ups', 'situps'],
+    fallbackCandidates: [
+      'knees_to_elbows',
+      'hanging_knee_raises',
+      'pbar_leg_raises',
+      'v_ups',
+      'situps'
+    ],
     cues: 'Kip into a tight hollow body, pull down on the bar with straight arms, and snap feet upward until both sets of toes simultaneously contact the bar.',
     scaling: 'Scale down to Knees-to-Elbows, Hanging Knee Raises, or Floor V-Ups.'
   },
@@ -1837,7 +2123,14 @@ const MOVEMENTS_DB = [
     unit: 'reps',
     reps: { emom: 24, amrap: 26, forTime: 32 },
     scaleNote: 'Heels-Down Twists',
-    fallbackCandidates: ['kb_twists', 'db_twists', 'med_ball_twists', 'situps', 'tuck_ups', 'side_plank'],
+    fallbackCandidates: [
+      'kb_twists',
+      'db_twists',
+      'med_ball_twists',
+      'situps',
+      'tuck_ups',
+      'side_plank'
+    ],
     cues: 'Balance on sit-bones with torso leaned back at 45° and heels hovering off deck. Rotate shoulders cleanly from left to right tapping hands beside each hip.',
     scaling: 'Rest heels lightly on floor or shorten range of motion.'
   },
@@ -1985,7 +2278,13 @@ const MOVEMENTS_DB = [
     unit: 'reps',
     reps: { emom: 10, amrap: 10, forTime: 12 },
     scaleNote: 'Elevated Ring Fallouts',
-    fallbackCandidates: ['toes_to_bar', 'plank_up_downs', 'hollow_rocks', 'straight_arm_plank', 'l_sit'],
+    fallbackCandidates: [
+      'toes_to_bar',
+      'plank_up_downs',
+      'hollow_rocks',
+      'straight_arm_plank',
+      'l_sit'
+    ],
     cues: 'Set rings mid-shin to waist height, lean into a rigid hollow plank, and extend straight arms forward overhead without letting hips sag before pulling back to start.',
     scaling: 'Raise ring height for less leverage or sub Plank Up-Downs / Hollow Rocks.'
   },
@@ -2003,7 +2302,13 @@ const MOVEMENTS_DB = [
     reps: { emom: 12, amrap: 14, forTime: 16 },
     scaleDownId: 'v_ups',
     scaleNote: 'V-Ups or Hanging Knee Raises',
-    fallbackCandidates: ['hanging_knee_raises', 'ring_knee_raises', 'pbar_leg_raises', 'v_ups', 'tuck_ups'],
+    fallbackCandidates: [
+      'hanging_knee_raises',
+      'ring_knee_raises',
+      'pbar_leg_raises',
+      'v_ups',
+      'tuck_ups'
+    ],
     cues: 'Support body tall on parallel bars with locked elbows and depressed shoulders. Tuck knees crisply toward chest and lower smoothly to straight hang.',
     scaling: 'Scale down to Floor V-Ups or Tuck-Ups.'
   },
@@ -2021,7 +2326,14 @@ const MOVEMENTS_DB = [
     reps: { emom: 10, amrap: 12, forTime: 14 },
     scaleDownId: 'pbar_knee_raises',
     scaleNote: 'Parallel Bar Knee Raises or Hanging Knee Raises',
-    fallbackCandidates: ['hanging_leg_raises', 'ring_leg_raises', 'pbar_knee_raises', 'toes_to_bar', 'v_ups', 'pbar_l_sit'],
+    fallbackCandidates: [
+      'hanging_leg_raises',
+      'ring_leg_raises',
+      'pbar_knee_raises',
+      'toes_to_bar',
+      'v_ups',
+      'pbar_l_sit'
+    ],
     cues: 'Support tall on parallel bars with locked elbows and depressed shoulders. Keep knees straight and toes pointed as you raise legs smoothly to horizontal or slightly above, then lower under control.',
     scaling: 'Bend knees slightly or scale down to Parallel Bar Knee Raises.'
   },
@@ -2081,7 +2393,7 @@ const MOVEMENTS_DB = [
   },
   {
     id: 'db_farmers_carry',
-    name: 'Dumbbell Farmer\'s Carry / March',
+    name: "Dumbbell Farmer's Carry / March",
     equipment: 'dumbbell',
     pattern: 'HINGE_CORE',
     difficulty: 'normal',
@@ -2099,7 +2411,7 @@ const MOVEMENTS_DB = [
   },
   {
     id: 'kb_farmers_carry',
-    name: 'Kettlebell Farmer\'s Carry / March',
+    name: "Kettlebell Farmer's Carry / March",
     equipment: 'kettlebell',
     pattern: 'HINGE_CORE',
     difficulty: 'normal',
@@ -2130,7 +2442,12 @@ const MOVEMENTS_DB = [
     load: '24/16 kg',
     reps: { emom: 40, amrap: 40, forTime: 50 },
     scaleNote: 'Lighter Kettlebell',
-    fallbackCandidates: ['db_suitcase_carry', 'side_plank', 'straight_arm_plank', 'kb_farmers_carry'],
+    fallbackCandidates: [
+      'db_suitcase_carry',
+      'side_plank',
+      'straight_arm_plank',
+      'kb_farmers_carry'
+    ],
     cues: 'Hold kettlebell in one hand at your side like a suitcase. Resist leaning toward or away from the bell—keep shoulders and pelvis dead level while marching or walking. Split sides evenly.',
     scaling: 'Use a lighter kettlebell.'
   },
@@ -2149,7 +2466,12 @@ const MOVEMENTS_DB = [
     load: '22.5/15 kg',
     reps: { emom: 40, amrap: 40, forTime: 50 },
     scaleNote: 'Lighter Dumbbell',
-    fallbackCandidates: ['kb_suitcase_carry', 'side_plank', 'straight_arm_plank', 'db_farmers_carry'],
+    fallbackCandidates: [
+      'kb_suitcase_carry',
+      'side_plank',
+      'straight_arm_plank',
+      'db_farmers_carry'
+    ],
     cues: 'Hold a single dumbbell in one hand at your side like a suitcase. Resist leaning toward or away from the weight—keep shoulders and pelvis dead level while marching or walking. Split sides evenly.',
     scaling: 'Use a lighter dumbbell.'
   },
@@ -2168,7 +2490,12 @@ const MOVEMENTS_DB = [
     load: '20/12 kg',
     reps: { emom: 30, amrap: 35, forTime: 45 },
     scaleNote: 'Lighter Kettlebell',
-    fallbackCandidates: ['db_overhead_carry', 'straight_arm_plank', 'kb_suitcase_carry', 'kb_farmers_carry'],
+    fallbackCandidates: [
+      'db_overhead_carry',
+      'straight_arm_plank',
+      'kb_suitcase_carry',
+      'kb_farmers_carry'
+    ],
     cues: 'Press kettlebell to full vertical overhead lockout with bicep by ear, ribs tucked down, and glutes braced. March or walk smoothly without arching lower back. Split sides evenly.',
     scaling: 'Use a lighter kettlebell.'
   },
@@ -2187,7 +2514,12 @@ const MOVEMENTS_DB = [
     load: '20/12.5 kg',
     reps: { emom: 30, amrap: 35, forTime: 45 },
     scaleNote: 'Lighter Dumbbell',
-    fallbackCandidates: ['kb_overhead_carry', 'straight_arm_plank', 'db_suitcase_carry', 'db_farmers_carry'],
+    fallbackCandidates: [
+      'kb_overhead_carry',
+      'straight_arm_plank',
+      'db_suitcase_carry',
+      'db_farmers_carry'
+    ],
     cues: 'Press a single dumbbell to full vertical overhead lockout with bicep by ear, ribs tucked down, and glutes braced. March or walk smoothly without arching lower back. Split sides evenly.',
     scaling: 'Use a lighter dumbbell.'
   },
@@ -2306,7 +2638,8 @@ const MOVEMENTS_DB = [
     reps: { emom: 100, amrap: 200, forTime: 400 },
     fallbackCandidates: ['mountain_climbers', 'jumping_jacks', 'row_erg_cal', 'bike_erg_cal'],
     cues: 'Maintain tall upright posture, drive knees forward, land softly under center of mass, and breathe rhythmically.',
-    scaling: 'Scale distance down by 25-50% or sub Jumping Jacks, Mountain Climbers, RowErg, or BikeErg.'
+    scaling:
+      'Scale distance down by 25-50% or sub Jumping Jacks, Mountain Climbers, RowErg, or BikeErg.'
   },
   {
     id: 'mountain_climbers',
@@ -2358,7 +2691,13 @@ const MOVEMENTS_DB = [
     poseType: 'row_erg',
     unit: 'm',
     reps: { emom: 200, amrap: 250, forTime: 500 },
-    fallbackCandidates: ['row_erg_cal', 'ski_erg_meters', 'bike_erg_meters', 'run', 'mountain_climbers'],
+    fallbackCandidates: [
+      'row_erg_cal',
+      'ski_erg_meters',
+      'bike_erg_meters',
+      'run',
+      'mountain_climbers'
+    ],
     cues: 'Drive hard through heels before opening hips and pulling handle cleanly to lower sternum; keep arms straight on the recovery.',
     scaling: 'Scale meters down by 25–40% or sub Run / Mountain Climbers.'
   },
@@ -2374,7 +2713,14 @@ const MOVEMENTS_DB = [
     poseType: 'ski_erg',
     unit: 'm',
     reps: { emom: 200, amrap: 250, forTime: 500 },
-    fallbackCandidates: ['ski_erg_cal', 'row_erg_meters', 'bike_erg_meters', 'run', 'mountain_climbers', 'jumping_jacks'],
+    fallbackCandidates: [
+      'ski_erg_cal',
+      'row_erg_meters',
+      'bike_erg_meters',
+      'run',
+      'mountain_climbers',
+      'jumping_jacks'
+    ],
     cues: 'Extend tall onto balls of feet, engage lats and crunch abs downward while driving handles past hips in long rhythmic strokes.',
     scaling: 'Scale meters down by 25–40% or sub Mountain Climbers / Jumping Jacks.'
   },
@@ -2390,7 +2736,14 @@ const MOVEMENTS_DB = [
     poseType: 'bike_erg',
     unit: 'm',
     reps: { emom: 400, amrap: 500, forTime: 1000 },
-    fallbackCandidates: ['bike_erg_cal', 'row_erg_meters', 'ski_erg_meters', 'run', 'mountain_climbers', 'high_knees'],
+    fallbackCandidates: [
+      'bike_erg_cal',
+      'row_erg_meters',
+      'ski_erg_meters',
+      'run',
+      'mountain_climbers',
+      'high_knees'
+    ],
     cues: 'Maintain smooth circular pedal cadence (80–95 RPM) with relaxed shoulders and rhythmic breathing.',
     scaling: 'Scale distance down by 30% or sub Run / High Knees.'
   },
@@ -2535,7 +2888,13 @@ const MOVEMENTS_DB = [
     load: '24/16 kg',
     reps: { emom: 10, amrap: 12, forTime: 15 },
     scaleNote: 'Lighter Kettlebell',
-    fallbackCandidates: ['db_thrusters', 'bb_thrusters', 'wall_balls', 'goblet_squats', 'air_squats'],
+    fallbackCandidates: [
+      'db_thrusters',
+      'bb_thrusters',
+      'wall_balls',
+      'goblet_squats',
+      'air_squats'
+    ],
     cues: 'Rack kettlebell tight to collar with vertical forearm. Squat below parallel, explode out of the bottom, and punch the kettlebell straight overhead to lockout in one seamless drive. Split arms evenly.',
     scaling: 'Use a lighter kettlebell.'
   },
@@ -2553,7 +2912,13 @@ const MOVEMENTS_DB = [
     load: '2x15/10 kg',
     reps: { emom: 10, amrap: 12, forTime: 15 },
     scaleNote: 'Lighter Dumbbells',
-    fallbackCandidates: ['bb_thrusters', 'kb_thrusters', 'wall_balls', 'goblet_squats', 'air_squats'],
+    fallbackCandidates: [
+      'bb_thrusters',
+      'kb_thrusters',
+      'wall_balls',
+      'goblet_squats',
+      'air_squats'
+    ],
     cues: 'Dumbbells racked on shoulders. Full front squat below parallel, explode out of hole, and punch dumbbells overhead to locked arms in one fluid movement.',
     scaling: 'Use lighter dumbbells.'
   },
@@ -2571,7 +2936,13 @@ const MOVEMENTS_DB = [
     load: '43/30 kg',
     reps: { emom: 10, amrap: 10, forTime: 12 },
     scaleNote: 'Lighter Barbell',
-    fallbackCandidates: ['db_thrusters', 'kb_thrusters', 'db_push_press', 'wall_balls', 'air_squats'],
+    fallbackCandidates: [
+      'db_thrusters',
+      'kb_thrusters',
+      'db_push_press',
+      'wall_balls',
+      'air_squats'
+    ],
     cues: 'Barbell resting in front rack with elbows up. Sink into a full deep front squat, accelerate upward out of the bottom, and drive the barbell overhead in one continuous path.',
     scaling: 'Reduce barbell load.'
   },
@@ -2589,7 +2960,13 @@ const MOVEMENTS_DB = [
     load: '60/42.5 kg',
     reps: { emom: 6, amrap: 6, forTime: 8 },
     scaleNote: 'Lighter Barbell',
-    fallbackCandidates: ['bb_power_snatch', 'bb_hang_power_clean', 'db_snatch', 'kb_snatch', 'burpees'],
+    fallbackCandidates: [
+      'bb_power_snatch',
+      'bb_hang_power_clean',
+      'db_snatch',
+      'kb_snatch',
+      'burpees'
+    ],
     cues: 'Wide snatch grip. Lift bar from floor with active back, explosively extend hips, pull body rapidly under the barbell into a deep overhead squat, and stand to lockout.',
     scaling: 'Reduce barbell load.'
   },
@@ -2608,7 +2985,13 @@ const MOVEMENTS_DB = [
     load: '22.5/15 kg',
     reps: { emom: 12, amrap: 12, forTime: 16 },
     scaleNote: 'Lighter Dumbbell',
-    fallbackCandidates: ['kb_snatch', 'bb_power_snatch', 'devil_press', 'db_hang_power_clean', 'burpees'],
+    fallbackCandidates: [
+      'kb_snatch',
+      'bb_power_snatch',
+      'devil_press',
+      'db_hang_power_clean',
+      'burpees'
+    ],
     cues: 'Set dumbbell between feet with flat neutral back. Drive explosively through hips, keep bell close to torso with high elbow, and punch straight overhead into full arm lockout in one smooth pull; alternate hands each rep.',
     scaling: 'Use a lighter dumbbell.'
   },
@@ -2627,7 +3010,14 @@ const MOVEMENTS_DB = [
     load: '24/16 kg',
     reps: { emom: 12, amrap: 12, forTime: 16 },
     scaleNote: 'Lighter Kettlebell',
-    fallbackCandidates: ['db_snatch', 'devil_press', 'bb_power_snatch', 'kb_hang_power_clean', 'kb_swings', 'burpees'],
+    fallbackCandidates: [
+      'db_snatch',
+      'devil_press',
+      'bb_power_snatch',
+      'kb_hang_power_clean',
+      'kb_swings',
+      'burpees'
+    ],
     cues: 'Swing kettlebell back between legs, drive hips, punch fist to ceiling at the top so the kettlebell wraps smoothly around forearm without banging.',
     scaling: 'Use a lighter kettlebell.'
   },
@@ -2751,7 +3141,13 @@ const MOVEMENTS_DB = [
     load: '60/42.5 kg',
     reps: { emom: 6, amrap: 8, forTime: 10 },
     scaleNote: 'Lighter Barbell',
-    fallbackCandidates: ['bb_power_clean', 'bb_hang_power_clean', 'db_power_clean', 'bb_front_squats', 'burpees'],
+    fallbackCandidates: [
+      'bb_power_clean',
+      'bb_hang_power_clean',
+      'db_power_clean',
+      'bb_front_squats',
+      'burpees'
+    ],
     cues: 'Pull barbell smoothly off floor, hit violent triple extension at mid-thigh, pull rapidly under into a full deep front squat catch with high elbows, and stand to full hip lockout.',
     scaling: 'Reduce barbell load.'
   },
@@ -2769,7 +3165,13 @@ const MOVEMENTS_DB = [
     load: '60/42.5 kg',
     reps: { emom: 6, amrap: 8, forTime: 10 },
     scaleNote: 'Lighter Barbell',
-    fallbackCandidates: ['db_clean_and_jerk', 'kb_clean_and_jerk', 'bb_power_clean', 'bb_push_jerk', 'burpees'],
+    fallbackCandidates: [
+      'db_clean_and_jerk',
+      'kb_clean_and_jerk',
+      'bb_power_clean',
+      'bb_push_jerk',
+      'burpees'
+    ],
     cues: 'Clean barbell cleanly from the floor to the front rack, reset feet, dip vertical 3 inches, drive legs forcefully, and punch under into a locked-out overhead jerk.',
     scaling: 'Reduce barbell load.'
   },
@@ -2787,7 +3189,13 @@ const MOVEMENTS_DB = [
     load: '2x20/14 kg',
     reps: { emom: 8, amrap: 10, forTime: 12 },
     scaleNote: 'Lighter Dumbbells',
-    fallbackCandidates: ['kb_clean_and_jerk', 'bb_clean_and_jerk', 'db_power_clean', 'db_push_jerk', 'burpees'],
+    fallbackCandidates: [
+      'kb_clean_and_jerk',
+      'bb_clean_and_jerk',
+      'db_power_clean',
+      'db_push_jerk',
+      'burpees'
+    ],
     cues: 'Touch dumbbells to floor outside feet, power clean to shoulders, then immediately dip and drive overhead into a locked-out push jerk.',
     scaling: 'Use lighter dumbbells.'
   },
@@ -2806,7 +3214,13 @@ const MOVEMENTS_DB = [
     load: '24/16 kg',
     reps: { emom: 10, amrap: 10, forTime: 14 },
     scaleNote: 'Lighter Kettlebell',
-    fallbackCandidates: ['db_clean_and_jerk', 'bb_clean_and_jerk', 'kb_clean', 'kb_push_jerk', 'burpees'],
+    fallbackCandidates: [
+      'db_clean_and_jerk',
+      'bb_clean_and_jerk',
+      'kb_clean',
+      'kb_push_jerk',
+      'burpees'
+    ],
     cues: 'Swing kettlebell into a tight front rack with vertical forearm, pause briefly, dip and drive hips to punch overhead in a crisp push jerk, then return to rack. Split arms evenly.',
     scaling: 'Use a lighter kettlebell.'
   },
@@ -2824,7 +3238,13 @@ const MOVEMENTS_DB = [
     load: '43/30 kg',
     reps: { emom: 8, amrap: 10, forTime: 12 },
     scaleNote: 'Lighter Barbell',
-    fallbackCandidates: ['bb_squat_snatch', 'db_snatch', 'kb_snatch', 'bb_hang_power_clean', 'burpees'],
+    fallbackCandidates: [
+      'bb_squat_snatch',
+      'db_snatch',
+      'kb_snatch',
+      'bb_hang_power_clean',
+      'burpees'
+    ],
     cues: 'Wide snatch grip over midfoot. Sweep barbell close up shins, extend hips explosively, shrug high, and punch under to catch overhead in a quarter squat.',
     scaling: 'Reduce barbell load.'
   },

@@ -1,10 +1,11 @@
 ---
+
 name: bump-version
 description: >-
-  Mandatory version-bump workflow for every conversation that changes code,
-  data, styles, assets, or configuration in this repository. Use before
-  wrapping up any conversation with edits so package.json (displayed in the
-  footer via Vite __APP_VERSION__) is incremented once per conversation.
+Mandatory version-bump workflow for every conversation that changes code,
+data, styles, assets, or configuration in this repository. Use before
+wrapping up any conversation with edits so package.json (displayed in the
+footer via Vite **APP_VERSION**) is incremented once per conversation.
 ---
 
 # Bump WODROLL App Version
@@ -24,15 +25,19 @@ description: >-
 ## Workflow
 
 1. Check whether `package.json` was already bumped in the current conversation:
+
    ```sh
    git diff package.json
    ```
 2. Run the bump helper (updates both `package.json` and `package-lock.json`):
+
    ```sh
    node .agents/skills/bump-version/scripts/bump_version.mjs patch
    ```
-   *(Pass `minor`, `major`, or an explicit `X.Y.Z` instead of `patch` when appropriate.)*
+
+   _(Pass `minor`, `major`, or an explicit `X.Y.Z` instead of `patch` when appropriate.)_
 3. Verify the build (and kinematics suite when code/data changed):
+
    ```sh
    npm test && npm run build
    ```
