@@ -91,15 +91,33 @@ function roll(c, seed) {
   return { wods, recentWorkouts };
 }
 
-// AppState wrapper, the old way: Math.random stubbed globally.
+// AppState wrapper, the old way: Math.random stubbed globally. generate() no
+// longer records history; UI.displayWod does (and skips the empty placeholder),
+// so the loop repeats that single record step and counts storage writes.
 function rollViaWrapper(c, seed) {
   return withSeededRandom(seed, () => {
     resetState(c);
     const wods = [];
-    for (let i = 0; i < (c.rolls ?? 1); i++) {
-      const wod = WorkoutGenerator.generate();
-      AppState.currentWod = wod;
-      wods.push(serialize(wod));
+    const writes = [];
+    const realSetItem = localStorage.setItem;
+    localStorage.setItem = (...args) => {
+      writes.push(args[0]);
+      return realSetItem.apply(localStorage, args);
+    };
+    try {
+      for (let i = 0; i < (c.rolls ?? 1); i++) {
+        const before = writes.length;
+        const wod = WorkoutGenerator.generate();
+        assert.equal(writes.length, before, 'generate() itself must not write storage');
+        AppState.currentWod = wod;
+        // displayWod's record step.
+        const sig = WorkoutGenerator.getWodSignature(wod);
+        if (sig && sig !== 'AMRAP:') AppState.addRecentWorkout(sig);
+        assert.equal(writes.length - before, 1, 'one roll writes localStorage exactly once');
+        wods.push(serialize(wod));
+      }
+    } finally {
+      localStorage.setItem = realSetItem;
     }
     return { wods, recentWorkouts: [...AppState.recentWorkoutSignatures] };
   });
@@ -161,7 +179,7 @@ CASES.forEach((c, i) => {
     assert.deepStrictEqual(
       rollViaWrapper(c, seed),
       roll(c, seed),
-      'WorkoutGenerator.generate() must roll and record exactly what generateWorkout() returns'
+      "WorkoutGenerator.generate() plus displayWod's record step must match generateWorkout()"
     );
   });
 });

@@ -23,6 +23,34 @@ test('the same seed always rolls the same first workout', async ({ page, freshPa
   expect(await readWorkout(second)).toEqual(first);
 });
 
+test('one roll saves the preferences exactly once and records the workout once', async ({
+  page
+}) => {
+  await gotoApp(page);
+  await page.evaluate((key) => {
+    window.__prefWrites = 0;
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      if (k === key) window.__prefWrites++;
+      return setItem.call(this, k, v);
+    };
+  }, PREFS_KEY);
+  const before = await page.evaluate(
+    (k) => JSON.parse(localStorage.getItem(k)).recentWorkoutSignatures.length,
+    PREFS_KEY
+  );
+  await page.locator('#rerollWodBtn').click();
+  const after = await page.evaluate(
+    (k) => ({
+      writes: window.__prefWrites,
+      recent: JSON.parse(localStorage.getItem(k)).recentWorkoutSignatures.length
+    }),
+    PREFS_KEY
+  );
+  expect(after.writes).toBe(1);
+  expect(after.recent).toBe(before + 1);
+});
+
 test('re-roll renders a workout card with movement rows', async ({ page }) => {
   await gotoApp(page);
   const before = await readWorkout(page);

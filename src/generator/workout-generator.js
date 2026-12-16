@@ -2090,22 +2090,20 @@ const WorkoutGenerator = {
 
   /**
    * Main Generator Entrypoint (thin wrapper around generateWorkout):
-   * reads the live AppState, rolls with Math.random, and records the result in
-   * AppState's recent-workout history. The selection guarantees:
+   * reads the live AppState and rolls with Math.random. It does not record the
+   * result: UI.displayWod records every workout it shows. The selection guarantees:
    * 1) The exact same workout currently displayed is NEVER repeated consecutively.
    * 2) Any workout shown within the last 5 workouts is excluded whenever the candidate pool allows.
    * 3) If candidate pool has fewer than 5 unique options, cycles through them via Least-Recently-Used (LRU).
    */
   generate() {
-    const { wod, isFallback } = withContext(liveContext(), (gen) => gen.generateFromContext());
-    if (!isFallback) AppState.addRecentWorkout(this.getWodSignature(wod));
-    return wod;
+    return withContext(liveContext(), (gen) => gen.generateFromContext()).wod;
   },
 
   /**
    * Pure core of generate(): reads only this.ctx and returns
    * { wod, isFallback }. isFallback marks the "nothing to roll" placeholder,
-   * which generate() does not record in the recent-workout history.
+   * which UI.displayWod does not record in the recent-workout history.
    */
   generateFromContext() {
     const activePool = this.ctx.state.getActiveMovementPool();
@@ -2220,9 +2218,12 @@ const WorkoutGenerator = {
     const usedIds = new Set(bm.items.map((i) => i.movementId));
     const headerLoad = this.extractLoadFromText(bm.prescriptionHeader);
     const enrichedItems = bm.items.map((item, idx) => {
-      // TODO: an unknown movementId silently becomes the first movement in the
-      // list. Kept as is for now; it should fail loudly or skip the item.
-      const mov = this.ctx.movements.find((m) => m.id === item.movementId) || this.ctx.movements[0];
+      const mov = this.ctx.movements.find((m) => m.id === item.movementId);
+      if (!mov) {
+        // Catalog bug, not user input: benchmarks come from bundled data (a test
+        // checks every reference), so fail loudly instead of swapping a movement.
+        throw new Error(`Benchmark "${bm.id}" references unknown movement "${item.movementId}"`);
+      }
       const stationIdx = bm.format === 'EMOM' || bm.format === 'INTERVALS' ? idx : null;
       const built = this.buildItemPrescription(mov, bm.format, stationIdx, item.reps, usedIds);
       this.applyBenchmarkItemFormatting(built, mov, item.label, bm.format, headerLoad);
