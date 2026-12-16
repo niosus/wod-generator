@@ -3,8 +3,9 @@
  * a poseType listed twice is a bug and fails at load time.
  */
 import { ERG_POSES } from './erg.js';
+import { SQUAT_POSES } from './squat.js';
 
-const MODULES = [ERG_POSES];
+const MODULES = [ERG_POSES, SQUAT_POSES];
 
 /** @type {Map<string, (ctx: object) => (object | undefined)>} */
 export const POSES = new Map();
