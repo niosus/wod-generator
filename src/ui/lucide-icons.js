@@ -108,5 +108,3 @@ export function renderLucideIcons() {
 export const lucide = {
   createIcons: renderLucideIcons
 };
-
-globalThis.lucide = lucide;

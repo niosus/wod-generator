@@ -1,3 +1,8 @@
+import { CLASSICAL_BENCHMARKS, EQUIPMENT_CATALOG, MOVEMENTS_DB, PATTERNS } from '../data/index.js';
+import { BiomechanicalStickAnimator, renderFrame } from '../animator/index.js';
+import { AppState } from '../state/app-state.js';
+import { WorkoutGenerator } from '../generator/workout-generator.js';
+
 const WOD_SHARE_FORMATS = ['AMRAP', 'EMOM', 'FOR_TIME', 'INTERVALS'];
 const WOD_SHARE_INTENSITIES = ['moderate', 'standard', 'high'];
 const WOD_SHARE_DURATIONS = ['short', 'medium', 'long'];
@@ -25,7 +30,7 @@ function shareScheme(value) {
 
 function findShareMovement(id) {
   if (typeof id !== 'string' && typeof id !== 'number') return null;
-  return (globalThis.MOVEMENTS_DB || []).find((m) => m.id === id) || null;
+  return MOVEMENTS_DB.find((m) => m.id === id) || null;
 }
 
 /**
@@ -526,9 +531,9 @@ const WorkoutSharing = {
 
   encodeWodBinary(wod) {
     if (!wod || !Array.isArray(wod.items)) return null;
-    const wg = globalThis.WorkoutGenerator;
-    const db = globalThis.MOVEMENTS_DB || [];
-    const bms = globalThis.CLASSICAL_BENCHMARKS || [];
+    const wg = WorkoutGenerator;
+    const db = MOVEMENTS_DB;
+    const bms = CLASSICAL_BENCHMARKS;
     if (!wg || db.length === 0) return null;
 
     const format = wod.format || 'AMRAP';
@@ -674,9 +679,9 @@ const WorkoutSharing = {
 
   decodeWodBinary(bytes) {
     if (!bytes || bytes.length < 2 || !isBinaryWodVersion(bytes[0])) return null;
-    const wg = globalThis.WorkoutGenerator;
-    const db = globalThis.MOVEMENTS_DB || [];
-    const bms = globalThis.CLASSICAL_BENCHMARKS || [];
+    const wg = WorkoutGenerator;
+    const db = MOVEMENTS_DB;
+    const bms = CLASSICAL_BENCHMARKS;
     if (!wg || db.length === 0) return null;
 
     const isBenchmark = Boolean((bytes[0] >> 3) & 1);
@@ -786,8 +791,8 @@ const WorkoutSharing = {
       const built = wg.buildItemPrescription(mov, format, stationIndex, scheme, usedIds, context);
       if (hasOptionalMask && (optionalMask >> idx) & 1) {
         built.isOptionalGear = true;
-        if (!built.alternative && globalThis.AppState) {
-          const alt = globalThis.AppState.resolveUniqueAlternative(mov, usedIds);
+        if (!built.alternative && AppState) {
+          const alt = AppState.resolveUniqueAlternative(mov, usedIds);
           if (alt) {
             const repVal = wg.convertCustomScheme(mov, alt, format, scheme, context);
             const unit =
@@ -1004,8 +1009,8 @@ const WorkoutSharing = {
     const restoredWod = {
       title:
         data.t ||
-        (globalThis.WorkoutGenerator
-          ? globalThis.WorkoutGenerator.generateName({
+        (WorkoutGenerator
+          ? WorkoutGenerator.generateName({
               format: data.f,
               items,
               durationCategory: data.dc,
@@ -1035,7 +1040,7 @@ const WorkoutSharing = {
     };
 
     const context = {
-      durationCategory: restoredWod.durationCategory || globalThis.AppState?.duration || 'medium',
+      durationCategory: restoredWod.durationCategory || AppState?.duration || 'medium',
       intensity: restoredWod.intensity,
       totalMinutes: restoredWod.minutes,
       capMinutes: restoredWod.minutes,
@@ -1047,13 +1052,13 @@ const WorkoutSharing = {
     // Attach alternatives or scale-downs if missing
     items.forEach((item) => {
       if (!item.alternative && item.isOptionalGear) {
-        const alt = globalThis.AppState.resolveUniqueAlternative(
+        const alt = AppState.resolveUniqueAlternative(
           item.movement,
           new Set(items.map((it) => it.movement.id))
         );
         if (alt) {
-          const repVal = globalThis.WorkoutGenerator?.convertCustomScheme
-            ? globalThis.WorkoutGenerator.convertCustomScheme(
+          const repVal = WorkoutGenerator?.convertCustomScheme
+            ? WorkoutGenerator.convertCustomScheme(
                 item.movement,
                 alt,
                 item.formatKey,
@@ -1071,13 +1076,13 @@ const WorkoutSharing = {
         }
       }
       if (!item.scaleDown) {
-        const sc = globalThis.AppState.resolveScaleDown(
+        const sc = AppState.resolveScaleDown(
           item.movement,
           new Set(items.map((it) => it.movement.id))
         );
         if (sc) {
-          const repVal = globalThis.WorkoutGenerator?.convertCustomScheme
-            ? globalThis.WorkoutGenerator.convertCustomScheme(
+          const repVal = WorkoutGenerator?.convertCustomScheme
+            ? WorkoutGenerator.convertCustomScheme(
                 item.movement,
                 sc.movement,
                 item.formatKey,
@@ -1106,7 +1111,7 @@ const WorkoutSharing = {
     return restoredWod;
   },
 
-  encodeConfig(appState = globalThis.AppState) {
+  encodeConfig(appState = AppState) {
     if (!appState) return '';
     const themes = ['system', 'light', 'dark'];
     const durations = ['short', 'medium', 'long'];
@@ -1114,8 +1119,8 @@ const WorkoutSharing = {
     const formats = ['ANY', 'AMRAP', 'EMOM', 'FOR_TIME', 'INTERVALS'];
     const eqStateMap = { off: 0, optional: 1, available: 2 };
 
-    const catalog = globalThis.EQUIPMENT_CATALOG || [];
-    const db = globalThis.MOVEMENTS_DB || [];
+    const catalog = EQUIPMENT_CATALOG;
+    const db = MOVEMENTS_DB;
 
     const themeIdx = Math.max(0, themes.indexOf(appState.theme || 'system'));
     const durationIdx = Math.max(0, durations.indexOf(appState.duration || 'medium'));
@@ -1203,8 +1208,8 @@ const WorkoutSharing = {
     const formats = ['ANY', 'AMRAP', 'EMOM', 'FOR_TIME', 'INTERVALS'];
     const eqStates = ['off', 'optional', 'available'];
 
-    const catalog = globalThis.EQUIPMENT_CATALOG || [];
-    const db = globalThis.MOVEMENTS_DB || [];
+    const catalog = EQUIPMENT_CATALOG;
+    const db = MOVEMENTS_DB;
 
     const themeIdx = (bytes[0] >> 3) & 0b11;
     const durationIdx = (bytes[0] >> 5) & 0b11;
@@ -1322,7 +1327,7 @@ const WorkoutSharing = {
     }
   },
 
-  createConfigShareUrl(appState = globalThis.AppState) {
+  createConfigShareUrl(appState = AppState) {
     const encoded = this.encodeConfig(appState);
     const url = this.resolveShareBaseUrl();
     if (url.protocol === 'file:') {
@@ -1536,9 +1541,7 @@ const WorkoutSharing = {
     if (!ctx) return null;
 
     const isLight =
-      typeof globalThis.renderFrame?.isLightTheme === 'function'
-        ? globalThis.renderFrame.isLightTheme()
-        : false;
+      typeof renderFrame?.isLightTheme === 'function' ? renderFrame.isLightTheme() : false;
 
     const theme = isLight
       ? {
@@ -1602,7 +1605,7 @@ const WorkoutSharing = {
           gradEnd: '#38bdf8'
         };
 
-    const wg = globalThis.WorkoutGenerator;
+    const wg = WorkoutGenerator;
     const sansFamily = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     const monoFamily = '"Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace';
 
@@ -1831,15 +1834,15 @@ const WorkoutSharing = {
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
-        if (globalThis.BiomechanicalStickAnimator && mov.poseType) {
+        if (BiomechanicalStickAnimator && mov.poseType) {
           ctx.save();
           this.drawRoundedRect(ctx, thumbX, thumbY, thumbSize, thumbSize, compact ? 12 : 16);
           ctx.clip();
           ctx.translate(thumbX, thumbY);
           const poseScale = thumbSize / 200;
           ctx.scale(poseScale, poseScale);
-          const frame = globalThis.BiomechanicalStickAnimator.computePose(mov.poseType, 1200);
-          globalThis.BiomechanicalStickAnimator.renderFrame(ctx, frame);
+          const frame = BiomechanicalStickAnimator.computePose(mov.poseType, 1200);
+          BiomechanicalStickAnimator.renderFrame(ctx, frame);
           ctx.restore();
         }
 
@@ -1899,7 +1902,7 @@ const WorkoutSharing = {
             }) + 8;
         }
 
-        const patLabel = globalThis.PATTERNS?.[mov.pattern]?.label;
+        const patLabel = PATTERNS?.[mov.pattern]?.label;
         if (patLabel && bx + 60 < infoX + infoW) {
           ctx.save();
           ctx.font = `600 ${compact ? 12 : 13}px ${monoFamily}`;
@@ -2056,7 +2059,6 @@ const WorkoutSharing = {
   }
 };
 
-globalThis.WorkoutSharing = WorkoutSharing;
 export {
   WorkoutSharing,
   V2_CANONICAL_MOVEMENT_IDS,

@@ -1498,5 +1498,4 @@ function renderFrame(ctx, frame, isLightOverride = null) {
 
 renderFrame.isLightTheme = isLightTheme;
 renderFrame.resolveThemeColor = resolveThemeColor;
-globalThis.renderFrame = renderFrame;
 export { renderFrame };

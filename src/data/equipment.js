@@ -18,5 +18,4 @@ const EQUIPMENT_CATALOG = [
   { id: 'wall_ball', name: 'Wall Ball & Target', icon: 'target' }
 ];
 
-globalThis.EQUIPMENT_CATALOG = EQUIPMENT_CATALOG;
 export { EQUIPMENT_CATALOG };

@@ -10,15 +10,21 @@ import fs from 'node:fs';
 
 import { withSeededRandom } from './helpers/seeded-random.js';
 
-const { WorkoutSharing, WorkoutGenerator, AppState, DEFAULT_EQUIPMENT_STATES, MOVEMENTS_DB } =
-  await import('../src/core/index.js');
+const {
+  WorkoutSharing,
+  WorkoutGenerator,
+  AppState,
+  DEFAULT_EQUIPMENT_STATES,
+  MOVEMENTS_DB,
+  CLASSICAL_BENCHMARKS
+} = await import('../src/core/index.js');
 const {
   V2_CANONICAL_MOVEMENT_IDS,
   V2_CANONICAL_BENCHMARK_IDS,
   V2_EXTENDED_CODE,
   V2_MAX_REGISTRY_SIZE
 } = await import('../src/sharing/workout-sharing.js');
-const BENCHMARKS = globalThis.CLASSICAL_BENCHMARKS;
+const BENCHMARKS = CLASSICAL_BENCHMARKS;
 
 const readJson = (rel) => JSON.parse(fs.readFileSync(new URL(rel, import.meta.url), 'utf8'));
 const SNAPSHOT = readJson('./fixtures/share-registry.json');

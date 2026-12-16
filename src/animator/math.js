@@ -1,3 +1,5 @@
+import { L_TORSO, L_SHIN, L_THIGH, L_UPPER_ARM, L_FOREARM, L_NECK } from './constants.js';
+
 /**
  * 2-Bone Analytic IK/FK Solvers & Kinematic Interpolation
  */
@@ -224,8 +226,6 @@ function solveFK(rx, ry, angle1, angle2, L1, L2) {
  * Front-view symmetrical arm IK where elbows always point outward (away from torso centerline)
  */
 function solveFrontArm(sx, sy, hx, hy, isLeft) {
-  const L_UPPER_ARM = globalThis.L_UPPER_ARM || 25;
-  const L_FOREARM = globalThis.L_FOREARM || 24;
   let dx = hx - sx;
   let dy = hy - sy;
   let dist = Math.hypot(dx, dy);
@@ -267,8 +267,6 @@ function solveFrontArm(sx, sy, hx, hy, isLeft) {
  * Front-view symmetrical leg IK where knees track slightly outward or vertical
  */
 function solveFrontLeg(hx, hy, ax, ay, isLeft) {
-  const L_THIGH = globalThis.L_THIGH || 32;
-  const L_SHIN = globalThis.L_SHIN || 32;
   let dx = ax - hx;
   let dy = ay - hy;
   let dist = Math.hypot(dx, dy);
@@ -302,8 +300,6 @@ function solveFrontLeg(hx, hy, ax, ay, isLeft) {
  * Builds a rigid side-view torso from Hip + SpineAngle (guarantees dist(hip, shoulder) === 46)
  */
 function torsoFromHip(hipX, hipY, spineAngle, facingDir = 1, neckOffsetRad = 0) {
-  const L_TORSO = globalThis.L_TORSO || 46;
-  const L_NECK = globalThis.L_NECK || 15;
   const shoulderX = hipX + Math.cos(spineAngle) * L_TORSO;
   const shoulderY = hipY + Math.sin(spineAngle) * L_TORSO;
   const clampedNeck = clamp(neckOffsetRad, -0.52, 0.52);
@@ -327,7 +323,6 @@ function torsoFromHip(hipX, hipY, spineAngle, facingDir = 1, neckOffsetRad = 0) 
  * Builds a rigid side-view torso from Shoulder + SpineAngle (hip -> shoulder direction)
  */
 function torsoFromShoulder(shoulderX, shoulderY, spineAngle, facingDir = 1, neckOffsetRad = 0) {
-  const L_TORSO = globalThis.L_TORSO || 46;
   const hipX = shoulderX - Math.cos(spineAngle) * L_TORSO;
   const hipY = shoulderY - Math.sin(spineAngle) * L_TORSO;
   return torsoFromHip(hipX, hipY, spineAngle, facingDir, neckOffsetRad);
@@ -350,5 +345,4 @@ const KinematicMath = {
   torsoFromShoulder
 };
 
-globalThis.KinematicMath = KinematicMath;
 export { KinematicMath };
