@@ -4,11 +4,12 @@
  */
 import { CORE_POSES } from './core.js';
 import { ERG_POSES } from './erg.js';
+import { HINGE_POSES } from './hinge.js';
 import { PULL_POSES } from './pull.js';
 import { PUSH_POSES } from './push.js';
 import { SQUAT_POSES } from './squat.js';
 
-const MODULES = [CORE_POSES, ERG_POSES, PULL_POSES, PUSH_POSES, SQUAT_POSES];
+const MODULES = [CORE_POSES, ERG_POSES, HINGE_POSES, PULL_POSES, PUSH_POSES, SQUAT_POSES];
 
 /** @type {Map<string, (ctx: object) => (object | undefined)>} */
 export const POSES = new Map();
