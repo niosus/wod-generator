@@ -451,7 +451,7 @@ class ProgressionGraphView {
             ? (GROUP_BLOCKS[spec.slice(6)]?.movementIds || [])
             : [spec];
           const hasBw = cellIds.some(id => this._movById.get(id)?.equipment === 'bodyweight');
-          cellIds.forEach(id => addMovTree(id, treeDef.id, hasBw));
+          cellIds.forEach(id => { addMovTree(id, treeDef.id, hasBw); });
         });
       });
     });

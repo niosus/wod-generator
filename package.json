@@ -1,6 +1,6 @@
 {
   "name": "wodroll",
-  "version": "4.0.4",
+  "version": "4.0.5",
   "description": "Biomechanical HIIT & Functional Fitness WOD Generator",
   "type": "module",
   "scripts": {
@@ -11,7 +11,9 @@
     "test:update-snapshots": "UPDATE_SNAPSHOTS=1 node --test 'test/**/*.test.js'",
     "test:e2e": "playwright test",
     "test:e2e:docker": "sh e2e/docker.sh",
-    "test:e2e:update-screenshots": "sh e2e/docker.sh --update-snapshots"
+    "test:e2e:update-screenshots": "sh e2e/docker.sh --update-snapshots",
+    "lint": "biome check .",
+    "format": "biome check --write ."
   },
   "homepage": "https://niosus.github.io/wod-generator/",
   "repository": {
@@ -28,6 +30,7 @@
   "author": "Igor Bogoslavskyi",
   "license": "MIT",
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
     "@playwright/test": "1.66.0",
     "autoprefixer": "^10.6.2",
     "postcss": "^8.5.33",

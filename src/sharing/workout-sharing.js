@@ -1,11 +1,4 @@
-import {
-  EQUIPMENT_CATALOG,
-  MOVEMENTS_DB,
-  CLASSICAL_BENCHMARKS
-} from '../data/index.js';
-import { BiomechanicalStickAnimator, renderFrame } from '../animator/index.js';
-import { AppState } from '../state/app-state.js';
-import { WorkoutGenerator } from '../generator/workout-generator.js';
+
 
 const WOD_SHARE_FORMATS = ['AMRAP', 'EMOM', 'FOR_TIME', 'INTERVALS'];
 const WOD_SHARE_INTENSITIES = ['moderate', 'standard', 'high'];
@@ -195,7 +188,7 @@ const WorkoutSharing = {
     try {
       const bytes = this.fromBase64Url(str);
       return new TextDecoder().decode(bytes);
-    } catch (e) {
+    } catch {
       return str;
     }
   },
@@ -613,7 +606,7 @@ const WorkoutSharing = {
     try {
       const bytes = this.fromBase64Url(raw);
       return bytes.length < 2 || (bytes[0] & 0b111) !== 2;
-    } catch (e) {
+    } catch {
       return true;
     }
   },
@@ -670,7 +663,7 @@ const WorkoutSharing = {
           const binaryDecoded = this.decodeWodBinary(bytes);
           if (binaryDecoded) return binaryDecoded;
         }
-      } catch (e) { }
+      } catch { }
     }
 
     const jsonStr = await this.decompress(trimmed);
@@ -1595,7 +1588,7 @@ const WorkoutSharing = {
     let shareUrl = '';
     try {
       shareUrl = await this.createShareUrl(wod);
-    } catch (e) { }
+    } catch { }
     const canvas = this.renderWodCardCanvas(wod, shareUrl);
     if (!canvas || typeof canvas.toBlob !== 'function') {
       throw new Error('Canvas toBlob unavailable');

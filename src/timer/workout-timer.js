@@ -35,7 +35,7 @@ const MUTE_STORAGE_KEY = 'wodroll_timer_muted_v1';
 
       try {
         this._isMuted = localStorage.getItem(MUTE_STORAGE_KEY) === '1';
-      } catch (e) {
+      } catch {
         this._isMuted = false;
       }
 
@@ -60,7 +60,7 @@ const MUTE_STORAGE_KEY = 'wodroll_timer_muted_v1';
       this._isMuted = !this._isMuted;
       try {
         localStorage.setItem(MUTE_STORAGE_KEY, this._isMuted ? '1' : '0');
-      } catch (e) { }
+      } catch { }
       if (this._isMuted) {
         this.suspendAudio(0);
       } else {
@@ -709,7 +709,7 @@ const MUTE_STORAGE_KEY = 'wodroll_timer_muted_v1';
         try {
           this._nativeAudioPlugin = cap.registerPlugin('TimerAudio');
           return this._nativeAudioPlugin;
-        } catch (e) {
+        } catch {
           return null;
         }
       }
@@ -735,7 +735,7 @@ const MUTE_STORAGE_KEY = 'wodroll_timer_muted_v1';
         if (this._audioCtx && this._audioCtx.state === 'running' && typeof this._audioCtx.suspend === 'function') {
           try {
             Promise.resolve(this._audioCtx.suspend()).catch(() => { });
-          } catch (e) { }
+          } catch { }
         }
       };
       if (delayMs <= 0) {
@@ -752,7 +752,7 @@ const MUTE_STORAGE_KEY = 'wodroll_timer_muted_v1';
         if (typeof plugin.prepare === 'function') {
           try {
             Promise.resolve(plugin.prepare()).catch(() => { });
-          } catch (e) { }
+          } catch { }
         }
         return;
       }
@@ -769,14 +769,14 @@ const MUTE_STORAGE_KEY = 'wodroll_timer_muted_v1';
       if (!this._audioCtx) {
         try {
           this._audioCtx = new AudioCtx();
-        } catch (e) {
+        } catch {
           return null;
         }
       }
       if (this._audioCtx.state !== 'running') {
         try {
           Promise.resolve(this._audioCtx.resume()).catch(() => { });
-        } catch (e) { }
+        } catch { }
       }
       return this._audioCtx;
     },
@@ -803,7 +803,7 @@ const MUTE_STORAGE_KEY = 'wodroll_timer_muted_v1';
           gain.connect(c.destination);
           osc.start(now);
           osc.stop(now + durationSec + 0.02);
-        } catch (e) { }
+        } catch { }
       };
 
       if (ctx.state === 'running') {
@@ -817,7 +817,7 @@ const MUTE_STORAGE_KEY = 'wodroll_timer_muted_v1';
               }
             })
             .catch(() => { });
-        } catch (e) { }
+        } catch { }
       }
 
       if (!this._isIOSWeb()) {
@@ -834,7 +834,7 @@ const MUTE_STORAGE_KEY = 'wodroll_timer_muted_v1';
             webFallbackFn();
           });
           return;
-        } catch (e) { }
+        } catch { }
       }
       webFallbackFn();
     },
@@ -882,7 +882,7 @@ const MUTE_STORAGE_KEY = 'wodroll_timer_muted_v1';
       if (plugin && typeof plugin.setKeepAwake === 'function') {
         try {
           Promise.resolve(plugin.setKeepAwake({ enabled: true })).catch(() => { });
-        } catch (e) { }
+        } catch { }
       }
       if (typeof navigator === 'undefined' || !navigator.wakeLock || this._wakeLock) return;
       try {
@@ -890,7 +890,7 @@ const MUTE_STORAGE_KEY = 'wodroll_timer_muted_v1';
         this._wakeLock.addEventListener('release', () => {
           this._wakeLock = null;
         });
-      } catch (e) {
+      } catch {
         this._wakeLock = null;
       }
     },
@@ -900,12 +900,12 @@ const MUTE_STORAGE_KEY = 'wodroll_timer_muted_v1';
       if (plugin && typeof plugin.setKeepAwake === 'function') {
         try {
           Promise.resolve(plugin.setKeepAwake({ enabled: false })).catch(() => { });
-        } catch (e) { }
+        } catch { }
       }
       if (!this._wakeLock) return;
       try {
         this._wakeLock.release().catch(() => { });
-      } catch (e) { }
+      } catch { }
       this._wakeLock = null;
     }
   };

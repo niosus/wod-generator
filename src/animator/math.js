@@ -244,7 +244,7 @@ function solveFrontArm(sx, sy, hx, hy, isLeft) {
 /**
  * Front-view symmetrical leg IK where knees track slightly outward or vertical
  */
-function solveFrontLeg(hx, hy, ax, ay, isLeft, kneeSpread = 0) {
+function solveFrontLeg(hx, hy, ax, ay, isLeft) {
   const L_THIGH = globalThis.L_THIGH || 32;
   const L_SHIN = globalThis.L_SHIN || 32;
   let dx = ax - hx;

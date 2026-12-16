@@ -1,10 +1,6 @@
 import {
-  MOVEMENTS_DB,
-  CLASSICAL_BENCHMARKS,
-  PATTERNS,
   ProgressionEngine
 } from '../data/index.js';
-import { AppState } from '../state/app-state.js';
 
 const MOVEMENT_NAME_TOKENS = {
   run: ['TARMAC', 'PAVEMENT', 'BLACKTOP', 'STRIDE', 'TRACK'],
@@ -707,7 +703,6 @@ const WorkoutGenerator = {
     const duration = context.durationCategory || globalThis.AppState?.duration || 'medium';
     const intensityLevel = this.normalizeIntensity(context.intensity);
     const intensity = mov.intensity || 1.8;
-    const repSec = mov.repSec || 1.5;
     const unit = mov.unit || 'reps';
     const roundMovements = context.roundMovements || [];
 
@@ -1009,7 +1004,7 @@ const WorkoutGenerator = {
         }
       }
       const numVal = parseFloat(customScheme);
-      if (!isNaN(numVal) && String(numVal) === customScheme.trim()) {
+      if (!Number.isNaN(numVal) && String(numVal) === customScheme.trim()) {
         customScheme = numVal;
       } else {
         return srcUnit === tgtUnit ? customScheme : this.calculateDynamicReps(targetMov, formatKey, context);
@@ -1695,7 +1690,7 @@ const WorkoutGenerator = {
       let score = 0;
       if (!inLast5) score += 100;
       if (!inLastMov) score += 50;
-      score -= (recentIndex >= 0 ? recentIndex : 0);
+      score -= Math.max(recentIndex, 0);
 
       if (score > bestScore) {
         bestScore = score;

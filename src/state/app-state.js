@@ -2,8 +2,6 @@ import {
   EQUIPMENT_CATALOG,
   MOVEMENTS_DB,
   DEFAULT_EQUIPMENT_STATES,
-  EQUIPMENT_PRESETS,
-  ProgressionEngine
 } from '../data/index.js';
 
 const STORAGE_KEY = 'wodroll_local_prefs_v3';
@@ -115,7 +113,7 @@ function sanitizePrefs(raw) {
             if (raw) {
               try {
                 localStorage.setItem(STORAGE_KEY, raw);
-              } catch (e) { }
+              } catch { }
             }
           }
         } catch (e) {
@@ -173,7 +171,7 @@ function sanitizePrefs(raw) {
             recentWorkoutSignatures: this.recentWorkoutSignatures
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-        } catch (e) { }
+        } catch { }
       },
 
       applyEquipmentPreset(presetName) {

@@ -43,7 +43,6 @@ function validatePose(poseType, numSteps = 120, cycleMs = null) {
     else if (poseType === 'med_ball_clean') cycleMs = 2600;
     else if (poseType === 'kb_clean') cycleMs = 2100;
     else if (poseType === 'high_knees') cycleMs = 840;
-    else if (poseType === 'bar_facing_burpee') cycleMs = 4700;
     else cycleMs = 3800;
   }
   const violations = [];
