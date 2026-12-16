@@ -2,10 +2,12 @@ import {
   EQUIPMENT_CATALOG,
   PATTERNS,
   MOVEMENTS_DB,
+  DEFAULT_EQUIPMENT_STATES,
   ProgressionEngine,
   CLASSICAL_BENCHMARKS,
   BiomechanicalStickAnimator,
   AppState,
+  STORAGE_KEY,
   WorkoutGenerator,
   WorkoutSharing,
   WorkoutTimer
@@ -36,7 +38,7 @@ const UI = {
   async init() {
     AppState.loadFromStorage();
 
-    if (globalThis.WorkoutTimer) {
+    if (WorkoutTimer) {
       WorkoutTimer.init({
         onTick: (snap) => this.renderTimerSnapshot(snap),
         onCue: (cue, snap) => this.handleTimerCue(cue, snap)
@@ -148,7 +150,7 @@ const UI = {
       const listEl = document.getElementById('wodMovementsList');
       if (
         listEl &&
-        globalThis.BiomechanicalStickAnimator &&
+        BiomechanicalStickAnimator &&
         typeof BiomechanicalStickAnimator.playPreview === 'function'
       ) {
         BiomechanicalStickAnimator.playPreview(listEl);
@@ -249,7 +251,7 @@ const UI = {
 
     this.syncNativeStatusBar(isDark);
     if (
-      globalThis.BiomechanicalStickAnimator &&
+      BiomechanicalStickAnimator &&
       typeof BiomechanicalStickAnimator.notifyStateChange === 'function'
     ) {
       BiomechanicalStickAnimator.notifyStateChange({ redraw: true });
@@ -448,7 +450,7 @@ const UI = {
   // A started timer (counting down, running or paused) is not thrown away by a
   // settings change or a new roll without asking first.
   _hasTimerInProgress() {
-    if (!this._isTimerOpen || !globalThis.WorkoutTimer) return false;
+    if (!this._isTimerOpen || !WorkoutTimer) return false;
     const status = WorkoutTimer.getStatus();
     return status === 'countdown' || status === 'running' || status === 'paused';
   },
@@ -634,7 +636,7 @@ const UI = {
     }
     lucide.createIcons();
     if (
-      globalThis.BiomechanicalStickAnimator &&
+      BiomechanicalStickAnimator &&
       typeof BiomechanicalStickAnimator.notifyStateChange === 'function'
     ) {
       BiomechanicalStickAnimator.notifyStateChange();
@@ -914,7 +916,7 @@ const UI = {
   _getMovementBadgeMeta(mov) {
     const isRegression = Boolean(
       mov &&
-        globalThis.ProgressionEngine &&
+        ProgressionEngine &&
         typeof ProgressionEngine.isRegressionMovement === 'function' &&
         ProgressionEngine.isRegressionMovement(mov.id)
     );
@@ -1327,7 +1329,7 @@ const UI = {
 
     this.renderWodIntensityControl(wod);
 
-    if (globalThis.WorkoutTimer) {
+    if (WorkoutTimer) {
       WorkoutTimer.setWorkout(wod, { preserveIfSame: true });
       if (this._isTimerOpen) {
         this.animateTimerRefresh();
@@ -1429,7 +1431,7 @@ const UI = {
 
     lucide.createIcons();
 
-    if (globalThis.WorkoutTimer) {
+    if (WorkoutTimer) {
       this._lastTimerActiveRow = null;
       this._lastFocusKey = null;
       this._lastTimeCapKey = null;
@@ -1563,9 +1565,7 @@ const UI = {
     const animClass = isSingleRow ? '' : 'wod-item-animated';
     const styleAttr = isSingleRow ? '' : `style="animation-delay: ${delay}ms;"`;
 
-    const ladders = globalThis.ProgressionEngine
-      ? ProgressionEngine.getLaddersForMovement(mov.id)
-      : [];
+    const ladders = ProgressionEngine ? ProgressionEngine.getLaddersForMovement(mov.id) : [];
     const primaryLadder = ladders[0] || null;
     const tierNum =
       primaryLadder && typeof ProgressionEngine.getMovementTierInCluster === 'function'
@@ -1923,7 +1923,7 @@ const UI = {
         lucide.createIcons();
       }
 
-      if (globalThis.WorkoutTimer) {
+      if (WorkoutTimer) {
         this._lastFocusKey = null;
         this._lastTimeCapKey = null;
         this._lastTimerHighlightKey = null;
@@ -2027,7 +2027,7 @@ const UI = {
     }
 
     if (
-      globalThis.BiomechanicalStickAnimator &&
+      BiomechanicalStickAnimator &&
       typeof BiomechanicalStickAnimator.pushActiveRoot === 'function'
     ) {
       BiomechanicalStickAnimator.pushActiveRoot(modal);
@@ -2061,7 +2061,7 @@ const UI = {
       modal._isClosing = false;
       modal._closeTimer = null;
       if (
-        globalThis.BiomechanicalStickAnimator &&
+        BiomechanicalStickAnimator &&
         typeof BiomechanicalStickAnimator.removeActiveRoot === 'function'
       ) {
         BiomechanicalStickAnimator.removeActiveRoot(modal);
@@ -2205,9 +2205,7 @@ const UI = {
     const toAllBtn = document.getElementById('demoToAllProgressionsBtn');
     if (!stepsContainer) return;
 
-    const ladders = globalThis.ProgressionEngine
-      ? ProgressionEngine.getLaddersForMovement(mov.id)
-      : [];
+    const ladders = ProgressionEngine ? ProgressionEngine.getLaddersForMovement(mov.id) : [];
     const primaryLadder = ladders[0] || null;
 
     if (toAllBtn) {
@@ -2215,20 +2213,19 @@ const UI = {
     }
 
     const parents =
-      globalThis.ProgressionEngine && typeof ProgressionEngine.getVerticalParents === 'function'
+      ProgressionEngine && typeof ProgressionEngine.getVerticalParents === 'function'
         ? ProgressionEngine.getVerticalParents(mov.id)
         : [];
     const peers =
-      globalThis.ProgressionEngine && typeof ProgressionEngine.getLateralPeers === 'function'
+      ProgressionEngine && typeof ProgressionEngine.getLateralPeers === 'function'
         ? ProgressionEngine.getLateralPeers(mov.id)
         : [];
     const peerGroup =
-      globalThis.ProgressionEngine &&
-      typeof ProgressionEngine.getPeerGroupForMovement === 'function'
+      ProgressionEngine && typeof ProgressionEngine.getPeerGroupForMovement === 'function'
         ? ProgressionEngine.getPeerGroupForMovement(mov.id)
         : null;
     const scaleChain =
-      globalThis.ProgressionEngine && typeof ProgressionEngine.getScaleDownChain === 'function'
+      ProgressionEngine && typeof ProgressionEngine.getScaleDownChain === 'function'
         ? ProgressionEngine.getScaleDownChain(mov.id)
         : [];
 
@@ -3316,7 +3313,7 @@ const UI = {
         return;
       }
       const ctxBtn = e.target.closest('[data-timer-context-btn]');
-      if (ctxBtn && globalThis.WorkoutTimer) {
+      if (ctxBtn && WorkoutTimer) {
         const snap = WorkoutTimer.getSnapshot();
         if (!snap) return;
         if (snap.format === 'AMRAP') {
@@ -3356,7 +3353,7 @@ const UI = {
       localStorage.removeItem(STORAGE_KEY);
       this.clearConfigUrl();
       AppState.theme = 'system';
-      AppState.equipmentStates = { ...globalThis.DEFAULT_EQUIPMENT_STATES };
+      AppState.equipmentStates = { ...DEFAULT_EQUIPMENT_STATES };
       AppState.includeHardMovements = false;
       AppState.initDefaultExclusions();
       AppState.mode = 'smart';
@@ -3442,8 +3439,7 @@ const UI = {
 
   openWorkoutTimer() {
     const wod = AppState.currentWod;
-    if (this.isOutdated || !wod || !wod.items || wod.items.length === 0 || !globalThis.WorkoutTimer)
-      return;
+    if (this.isOutdated || !wod || !wod.items || wod.items.length === 0 || !WorkoutTimer) return;
     if (this._isTimerOpen) return;
     if (!WorkoutTimer.getPlan() || WorkoutTimer.getPlan().wod !== wod) {
       WorkoutTimer.setWorkout(wod, { preserveIfSame: true });
@@ -3497,10 +3493,10 @@ const UI = {
     this._isTimerOpen = false;
     this.closeTimerFocusModal();
 
-    if (globalThis.WorkoutTimer && WorkoutTimer.isActive()) {
+    if (WorkoutTimer && WorkoutTimer.isActive()) {
       WorkoutTimer.startOrPause();
     }
-    if (globalThis.WorkoutTimer && typeof WorkoutTimer.suspendAudio === 'function') {
+    if (WorkoutTimer && typeof WorkoutTimer.suspendAudio === 'function') {
       WorkoutTimer.suspendAudio(0);
     }
 
@@ -3578,7 +3574,7 @@ const UI = {
   },
 
   openTimerFocusModal() {
-    if (!globalThis.WorkoutTimer) return;
+    if (!WorkoutTimer) return;
     const modal = document.getElementById('timerFocusModal');
     const card = document.getElementById('timerFocusCard');
     const titleEl = document.getElementById('timerFocusWodTitle');
@@ -3608,7 +3604,7 @@ const UI = {
   },
 
   handleTimerAction(action) {
-    if (!globalThis.WorkoutTimer) return;
+    if (!WorkoutTimer) return;
     switch (action) {
       case 'toggle':
         WorkoutTimer.startOrPause();
@@ -4003,7 +3999,7 @@ const UI = {
     });
 
     if (
-      globalThis.BiomechanicalStickAnimator &&
+      BiomechanicalStickAnimator &&
       typeof BiomechanicalStickAnimator.notifyStateChange === 'function'
     ) {
       BiomechanicalStickAnimator.notifyStateChange();
@@ -4019,7 +4015,7 @@ const UI = {
       if (
         !this._isTimerFocusOpen &&
         rows[snap.activeItemIndex] &&
-        globalThis.BiomechanicalStickAnimator &&
+        BiomechanicalStickAnimator &&
         typeof BiomechanicalStickAnimator.playPreview === 'function'
       ) {
         BiomechanicalStickAnimator.playPreview(rows[snap.activeItemIndex]);
@@ -4067,7 +4063,7 @@ const UI = {
         </div>
       `;
       const canvas = document.getElementById('timerFocusCanvas');
-      if (canvas && globalThis.BiomechanicalStickAnimator) {
+      if (canvas && BiomechanicalStickAnimator) {
         BiomechanicalStickAnimator.registerCanvas(canvas, mov.poseType, { mode: 'preview' });
       }
       return;
@@ -4200,7 +4196,7 @@ const UI = {
     if (cue.type === 'complete' || cue.type === 'time_cap') {
       this._notifyExtensions('onWorkoutFinished', {
         wod: AppState.currentWod,
-        timerSnapshot: snap || (globalThis.WorkoutTimer ? WorkoutTimer.getSnapshot() : null),
+        timerSnapshot: snap || (WorkoutTimer ? WorkoutTimer.getSnapshot() : null),
         cue
       });
     }
@@ -4229,5 +4225,4 @@ globalThis.WodrollExtensions = {
   }
 };
 
-globalThis.UI = UI;
 export { UI };

@@ -10855,5 +10855,4 @@ function computePose(poseType, timestamp, options = null) {
   const context = this && typeof this.lerp === 'function' ? this : KinematicMath;
   return _computePose.call(context, poseType, timestamp, options);
 }
-globalThis.computePose = computePose;
 export { computePose };

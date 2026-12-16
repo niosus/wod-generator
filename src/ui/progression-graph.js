@@ -1,6 +1,7 @@
 import { MOVEMENTS_DB, EQUIPMENT_CATALOG, PATTERNS, ProgressionEngine } from '../data/index.js';
 import { AppState } from '../state/app-state.js';
 import { BiomechanicalStickAnimator } from '../animator/index.js';
+import { lucide } from './lucide-icons.js';
 
 /**
  * Single-Stack Progression Tree View + Cross-Stack Portals
@@ -373,7 +374,7 @@ class ProgressionGraphView {
       this._fitActiveTree(false);
     });
 
-    if (globalThis.lucide) globalThis.lucide.createIcons();
+    if (lucide) lucide.createIcons();
   }
 
   updateFilter({ patternFilter, searchQuery }) {

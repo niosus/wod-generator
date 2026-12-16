@@ -95,7 +95,7 @@ const WorkoutTimer = {
 
     if (format === 'INTERVALS') {
       const split =
-        globalThis.WorkoutGenerator && typeof WorkoutGenerator.getIntervalSplit === 'function'
+        WorkoutGenerator && typeof WorkoutGenerator.getIntervalSplit === 'function'
           ? WorkoutGenerator.getIntervalSplit(wod.intensity)
           : { work: 20, rest: 10 };
       const roundsPerBlock = 8;
@@ -996,5 +996,4 @@ const WorkoutTimer = {
   }
 };
 
-globalThis.WorkoutTimer = WorkoutTimer;
 export { WorkoutTimer };

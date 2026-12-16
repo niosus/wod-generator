@@ -691,5 +691,4 @@ const BiomechanicalStickAnimator = {
   }
 };
 
-globalThis.BiomechanicalStickAnimator = BiomechanicalStickAnimator;
 export { BiomechanicalStickAnimator };

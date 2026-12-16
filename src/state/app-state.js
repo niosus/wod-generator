@@ -1,4 +1,9 @@
-import { EQUIPMENT_CATALOG, MOVEMENTS_DB, DEFAULT_EQUIPMENT_STATES } from '../data/index.js';
+import {
+  EQUIPMENT_CATALOG,
+  EQUIPMENT_PRESETS,
+  MOVEMENTS_DB,
+  DEFAULT_EQUIPMENT_STATES
+} from '../data/index.js';
 import { SelectionQueries } from './selection-queries.js';
 
 const STORAGE_KEY = 'wodroll_local_prefs_v3';
@@ -20,7 +25,7 @@ const isPlainObject = (value) =>
  * key is mapped to `gym_rings` / `parallel_bars` unless those are given.
  */
 function sanitizeEquipmentStates(raw) {
-  const catalog = globalThis.EQUIPMENT_CATALOG || EQUIPMENT_CATALOG;
+  const catalog = EQUIPMENT_CATALOG;
   const knownIds = new Set(catalog.map((e) => e.id));
   const valid = (v) => VALID_EQUIPMENT_STATES.includes(v);
   const clean = {};
@@ -36,7 +41,7 @@ function sanitizeEquipmentStates(raw) {
 
 /** Keep only string movement IDs that exist in MOVEMENTS_DB. */
 function sanitizeMovementIds(raw) {
-  const db = globalThis.MOVEMENTS_DB || MOVEMENTS_DB;
+  const db = MOVEMENTS_DB;
   const knownIds = new Set(db.map((m) => m.id));
   return Array.from(raw).filter((id) => typeof id === 'string' && knownIds.has(id));
 }
@@ -87,7 +92,7 @@ const AppState = {
   initDefaultExclusions() {
     this.excludedMovements.clear();
     if (!this.includeHardMovements) {
-      globalThis.MOVEMENTS_DB.forEach((m) => {
+      MOVEMENTS_DB.forEach((m) => {
         if (m.difficulty === 'hard') this.excludedMovements.add(m.id);
       });
     }
@@ -95,7 +100,7 @@ const AppState = {
 
   addHardExclusions() {
     if (this.includeHardMovements) return;
-    (globalThis.MOVEMENTS_DB || []).forEach((m) => {
+    MOVEMENTS_DB.forEach((m) => {
       if (m.difficulty === 'hard') this.excludedMovements.add(m.id);
     });
   },
@@ -172,8 +177,8 @@ const AppState = {
   },
 
   applyEquipmentPreset(presetName) {
-    const catalog = globalThis.EQUIPMENT_CATALOG || [];
-    const presets = globalThis.EQUIPMENT_PRESETS || {};
+    const catalog = EQUIPMENT_CATALOG;
+    const presets = EQUIPMENT_PRESETS;
     catalog.forEach((e) => {
       this.equipmentStates[e.id] = 'off';
     });
@@ -192,8 +197,8 @@ const AppState = {
   },
 
   getActiveEquipmentPreset() {
-    const catalog = globalThis.EQUIPMENT_CATALOG || [];
-    const presets = globalThis.EQUIPMENT_PRESETS || {};
+    const catalog = EQUIPMENT_CATALOG;
+    const presets = EQUIPMENT_PRESETS;
     const presetNames = ['bodyweight', 'minimal', 'full'];
 
     for (const name of presetNames) {
@@ -208,7 +213,7 @@ const AppState = {
   },
 
   hasCustomMovementExclusions() {
-    const db = globalThis.MOVEMENTS_DB || [];
+    const db = MOVEMENTS_DB;
     return db.some((m) => {
       const shouldBeExcluded = !this.includeHardMovements && m.difficulty === 'hard';
       return this.excludedMovements.has(m.id) !== shouldBeExcluded;
@@ -256,12 +261,10 @@ const AppState = {
 
   // Live movement list read by SelectionQueries.
   get movementsDb() {
-    return globalThis.MOVEMENTS_DB;
+    return MOVEMENTS_DB;
   },
 
   ...SelectionQueries
 };
 
-globalThis.STORAGE_KEY = STORAGE_KEY;
-globalThis.AppState = AppState;
 export { STORAGE_KEY, LEGACY_STORAGE_KEY, AppState, sanitizePrefs };

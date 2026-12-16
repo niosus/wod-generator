@@ -16,8 +16,10 @@
 import fs from 'node:fs';
 import '../setup-globals.js';
 
-const { WorkoutSharing, WorkoutGenerator, MOVEMENTS_DB } = await import('../../src/core/index.js');
-const BENCHMARKS = globalThis.CLASSICAL_BENCHMARKS;
+const { WorkoutSharing, WorkoutGenerator, MOVEMENTS_DB, CLASSICAL_BENCHMARKS } = await import(
+  '../../src/core/index.js'
+);
+const BENCHMARKS = CLASSICAL_BENCHMARKS;
 
 const src = fs.readFileSync(
   new URL('../../src/sharing/workout-sharing.js', import.meta.url),
