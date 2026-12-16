@@ -1,0 +1,5 @@
+# Commits that only reformat code (biome formatter), ignored by `git blame`.
+# Enable locally with: git config blame.ignoreRevsFile .git-blame-ignore-revs
+# A squash merge changes the SHA; if this PR is squashed, replace it with the merged commit.
+# style: apply biome formatting
+8febb9da28dd5de2eda7295941a3cc1d55d8e32b
