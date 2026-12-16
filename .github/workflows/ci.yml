@@ -23,8 +23,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "24"
+          cache: npm
 
-      - name: Run kinematics audit
+      # The node:test suite imports app modules that depend on npm packages (lucide).
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run kinematics audit and tests
         id: audit
         run: npm test
 

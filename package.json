@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node validate_kinematics.js"
+    "test": "node validate_kinematics.js && node --test 'test/**/*.test.js'"
   },
   "homepage": "https://niosus.github.io/wod-generator/",
   "repository": {
