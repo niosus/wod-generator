@@ -1,0 +1,630 @@
+{
+  "active_bar_hang": {
+    "right": "04d3e7e783d7c4e0d1f6921da929925c",
+    "left": "04d3e7e783d7c4e0d1f6921da929925c"
+  },
+  "athletic_up_down": {
+    "right": "fd900343172e88f25f6e0b40c40aaed1",
+    "left": "fd900343172e88f25f6e0b40c40aaed1"
+  },
+  "back_extension": {
+    "right": "4ed2eb2beda5cedaba6cd0634df53b77",
+    "left": "4ed2eb2beda5cedaba6cd0634df53b77"
+  },
+  "bar_facing_burpee": {
+    "right": "ddee38afb6e3fb4300f6c1aa8cb5c580",
+    "left": "ddee38afb6e3fb4300f6c1aa8cb5c580"
+  },
+  "bar_hang": {
+    "right": "fc4e9f0551220e2452f2b63a11e5c7f1",
+    "left": "fc4e9f0551220e2452f2b63a11e5c7f1"
+  },
+  "bar_row_side": {
+    "right": "8c64dc49203a1dd2ddc196dd0dc6ae67",
+    "left": "8c64dc49203a1dd2ddc196dd0dc6ae67"
+  },
+  "bb_back_squat": {
+    "right": "77320bb27d28dc5a3bd382041aaa195f",
+    "left": "77320bb27d28dc5a3bd382041aaa195f"
+  },
+  "bb_bent_row": {
+    "right": "897762fe87f8e8c464e8ae34cebdd878",
+    "left": "897762fe87f8e8c464e8ae34cebdd878"
+  },
+  "bb_bulgarian_split_squat": {
+    "right": "11f96a9fd90117310293798030e69cdb",
+    "left": "2ac285925a4e9613046860423e644910"
+  },
+  "bb_clean_and_jerk": {
+    "right": "f8a4e511109be470fc902484bc0f699a",
+    "left": "f8a4e511109be470fc902484bc0f699a"
+  },
+  "bb_front_rack_lunge": {
+    "right": "c09b18791dbc71596578b4bd14ed5854",
+    "left": "c09b18791dbc71596578b4bd14ed5854"
+  },
+  "bb_front_squat": {
+    "right": "156e3f56a2567acdfdaa254dcb10efb8",
+    "left": "156e3f56a2567acdfdaa254dcb10efb8"
+  },
+  "bb_good_morning": {
+    "right": "b160934b145112f96696378dcaa8f1d7",
+    "left": "b160934b145112f96696378dcaa8f1d7"
+  },
+  "bb_hip_thrust": {
+    "right": "5b0e3638ab3a8959dc06b2dc0e92a571",
+    "left": "5b0e3638ab3a8959dc06b2dc0e92a571"
+  },
+  "bb_overhead_squat": {
+    "right": "0f0581df6d78cb7d4f5bef3d5436312b",
+    "left": "0f0581df6d78cb7d4f5bef3d5436312b"
+  },
+  "bb_power_clean": {
+    "right": "30321ee71564bfe77dd210eed4dba87c",
+    "left": "30321ee71564bfe77dd210eed4dba87c"
+  },
+  "bb_power_snatch": {
+    "right": "50af35adf29f14ccc970a42096f31548",
+    "left": "50af35adf29f14ccc970a42096f31548"
+  },
+  "bb_push_press": {
+    "right": "8f9a577fd206d639d797cbe4467064a8",
+    "left": "8f9a577fd206d639d797cbe4467064a8"
+  },
+  "bb_rdl": {
+    "right": "dd240c4637fba721040c54485f509b80",
+    "left": "dd240c4637fba721040c54485f509b80"
+  },
+  "bb_rfe_rdl": {
+    "right": "747462cc5004f73e8ef166249f39f311",
+    "left": "b8ac5dab4a34f8cd958bdd8f404ff5d4"
+  },
+  "bb_sdhp": {
+    "right": "8842b70845a4843e4ce106176c6f2b40",
+    "left": "8842b70845a4843e4ce106176c6f2b40"
+  },
+  "bb_squat_clean": {
+    "right": "f8485517f8108dad4bcc12b9105f3cff",
+    "left": "f8485517f8108dad4bcc12b9105f3cff"
+  },
+  "bb_strict_press": {
+    "right": "e6bcbc230ec04baa31739b9b5338928d",
+    "left": "e6bcbc230ec04baa31739b9b5338928d"
+  },
+  "bear_crawl": {
+    "right": "a6ca1087a38017c034e88d2a480e26f2",
+    "left": "a6ca1087a38017c034e88d2a480e26f2"
+  },
+  "bike_erg": {
+    "right": "6ce119ac7d96ff963c4505f83319e2bf",
+    "left": "6ce119ac7d96ff963c4505f83319e2bf"
+  },
+  "box_decline_pushup": {
+    "right": "650ccb507b9a4f47c2c9cec2275e69c5",
+    "left": "650ccb507b9a4f47c2c9cec2275e69c5"
+  },
+  "box_dip": {
+    "right": "8ed50b9d5552db6a3bdc923d80913149",
+    "left": "8ed50b9d5552db6a3bdc923d80913149"
+  },
+  "box_jump": {
+    "right": "3f765201a21e11e543f4950a074eaa00",
+    "left": "3f765201a21e11e543f4950a074eaa00"
+  },
+  "box_jump_over": {
+    "right": "7e289d3f92efbd575900ec068fae7cc2",
+    "left": "7e289d3f92efbd575900ec068fae7cc2"
+  },
+  "box_pike_pushup": {
+    "right": "2d02083a2731cf4a5d48e0488b1efd89",
+    "left": "2d02083a2731cf4a5d48e0488b1efd89"
+  },
+  "box_step_up": {
+    "right": "5b9a42503d952ed0d9e4d43268878856",
+    "left": "5b9a42503d952ed0d9e4d43268878856"
+  },
+  "broad_jump": {
+    "right": "90fa83907792fff6b54ed10f0aede5be",
+    "left": "90fa83907792fff6b54ed10f0aede5be"
+  },
+  "bulgarian_split_squat": {
+    "right": "6e3326be2bfe4a819b72635354ed16e7",
+    "left": "87aef5e26c71465ff3c64cc9cdfb0138"
+  },
+  "burpee_6stage": {
+    "right": "a0dcab447fd20d32518257e219a4c2cc",
+    "left": "a0dcab447fd20d32518257e219a4c2cc"
+  },
+  "chest_to_bar_front": {
+    "right": "06bbbcd6bf69dfe29308787a490a2865",
+    "left": "06bbbcd6bf69dfe29308787a490a2865"
+  },
+  "chin_up_front": {
+    "right": "26aa6d6815e805f879c970dee9689c77",
+    "left": "26aa6d6815e805f879c970dee9689c77"
+  },
+  "clean_snatch": {
+    "right": "582b98266524b51ee9643aa2c1ec0400",
+    "left": "582b98266524b51ee9643aa2c1ec0400"
+  },
+  "cossack_squat": {
+    "right": "f8d23e68f06f7ec5f84f69258af5e8aa",
+    "left": "f8d23e68f06f7ec5f84f69258af5e8aa"
+  },
+  "couch_dip": {
+    "right": "483d57e161ccf2e4ef9bb60a5cb60c54",
+    "left": "483d57e161ccf2e4ef9bb60a5cb60c54"
+  },
+  "couch_pike_pushup": {
+    "right": "367c66bc6b6254c4fb92fbf2b659b09d",
+    "left": "367c66bc6b6254c4fb92fbf2b659b09d"
+  },
+  "db_bent_row": {
+    "right": "2c4f88c525a8942ca5cc5a60e0679e13",
+    "left": "2c4f88c525a8942ca5cc5a60e0679e13"
+  },
+  "db_bulgarian_split_squat": {
+    "right": "0908f91393902995d0572a814c513707",
+    "left": "8d86b9b38b97833d00beb5e0f877edc7"
+  },
+  "db_clean_and_jerk": {
+    "right": "54889ee300d8cb499e56372e2a579fb4",
+    "left": "54889ee300d8cb499e56372e2a579fb4"
+  },
+  "db_deadlift": {
+    "right": "a67524b1b1dfe74bfd62ef44ccb07384",
+    "left": "a67524b1b1dfe74bfd62ef44ccb07384"
+  },
+  "db_farmers_carry": {
+    "right": "505b3af1ae32b8c85884a6a61ba4faa3",
+    "left": "505b3af1ae32b8c85884a6a61ba4faa3"
+  },
+  "db_front_squat": {
+    "right": "48a6c1dfdb9aa401368bcd1101b7e821",
+    "left": "48a6c1dfdb9aa401368bcd1101b7e821"
+  },
+  "db_hang_power_clean": {
+    "right": "ae59ce30f29b5127c2507616621f54b8",
+    "left": "ae59ce30f29b5127c2507616621f54b8"
+  },
+  "db_overhead_carry": {
+    "right": "b490df49148406643485f33a1faa253d",
+    "left": "26f147ea1031aae0fe0c17d87e224cbe"
+  },
+  "db_overhead_squat": {
+    "right": "efb030b5c77d279951fcd5a491f9c9f3",
+    "left": "175e3fcbe5c33e4744da4613822069ed"
+  },
+  "db_plank_renegade_row": {
+    "right": "bcc5e5aa6c7274bd33a0e036f5044978",
+    "left": "bcc5e5aa6c7274bd33a0e036f5044978"
+  },
+  "db_power_clean": {
+    "right": "a23c1b607a7fbf867cddf1c25fe1b857",
+    "left": "a23c1b607a7fbf867cddf1c25fe1b857"
+  },
+  "db_push_jerk": {
+    "right": "f47da8f76173d54f2e799067c6bdadac",
+    "left": "f47da8f76173d54f2e799067c6bdadac"
+  },
+  "db_rdl": {
+    "right": "d2c5d3989e70150e5681c73c3815a379",
+    "left": "d2c5d3989e70150e5681c73c3815a379"
+  },
+  "db_rfe_rdl": {
+    "right": "c6329eb2edacc45a0d4bab0709ca0782",
+    "left": "2125acd8f3321314c11f7d024c79e264"
+  },
+  "db_snatch": {
+    "right": "fa5b7652a234cd86f5b52555c7ab5a5c",
+    "left": "fa5b7652a234cd86f5b52555c7ab5a5c"
+  },
+  "db_strict_press": {
+    "right": "0aebb31a8f5827b9808d9694acd13222",
+    "left": "0aebb31a8f5827b9808d9694acd13222"
+  },
+  "db_suitcase_carry": {
+    "right": "0af057545b5435bc86d9bc5774e832e7",
+    "left": "d225fea1f9ca9e869de2c306789242ab"
+  },
+  "db_thruster": {
+    "right": "46caa1522c681228163c0f69282d5ffb",
+    "left": "46caa1522c681228163c0f69282d5ffb"
+  },
+  "db_turkish_getup": {
+    "right": "08be24d6e453fe53e631575b04736a37",
+    "left": "d0d04224a1e83ce8e79dc773bafe33ed"
+  },
+  "db_twist": {
+    "right": "a1e91252ae90012dc119a3a1ac49b866",
+    "left": "a1e91252ae90012dc119a3a1ac49b866"
+  },
+  "db_walking_lunge": {
+    "right": "54945353fe953ff0ac0c40d7d18f3787",
+    "left": "54945353fe953ff0ac0c40d7d18f3787"
+  },
+  "deadlift_row": {
+    "right": "1293d7c807b70d2412bf9308b3c54fca",
+    "left": "1293d7c807b70d2412bf9308b3c54fca"
+  },
+  "devil_press": {
+    "right": "c698a438de2c2ec45e74f072a3def018",
+    "left": "c698a438de2c2ec45e74f072a3def018"
+  },
+  "diamond_pushup": {
+    "right": "b6104b221b719bbed179db80d46b78c1",
+    "left": "b6104b221b719bbed179db80d46b78c1"
+  },
+  "double_unders": {
+    "right": "cbfe6aa0ffd398de7781cdc9a654569c",
+    "left": "cbfe6aa0ffd398de7781cdc9a654569c"
+  },
+  "glute_bridge": {
+    "right": "2e2268246708ddff8bf6f41faba480a9",
+    "left": "2e2268246708ddff8bf6f41faba480a9"
+  },
+  "goblet_squat": {
+    "right": "cd4ba81eb2883b042dc9741826e69c7f",
+    "left": "cd4ba81eb2883b042dc9741826e69c7f"
+  },
+  "hand_release_pushup": {
+    "right": "d38c5e10982740b5c364248de18bcb2f",
+    "left": "d38c5e10982740b5c364248de18bcb2f"
+  },
+  "hang_power_clean": {
+    "right": "81cbe5d48a7268575073ad1483fc85ef",
+    "left": "81cbe5d48a7268575073ad1483fc85ef"
+  },
+  "hanging_leg_raise": {
+    "right": "f6e1c21f49760d7fad36aebb0ae547d9",
+    "left": "f6e1c21f49760d7fad36aebb0ae547d9"
+  },
+  "high_knees": {
+    "right": "99577fa75a20142f5b62a8b9bd811d99",
+    "left": "99577fa75a20142f5b62a8b9bd811d99"
+  },
+  "hollow_hold": {
+    "right": "99b22a6eaa31d25aaef5dec90af65bb9",
+    "left": "99b22a6eaa31d25aaef5dec90af65bb9"
+  },
+  "hollow_rock": {
+    "right": "ee748eed7d8ac48f2a056bf8116f646d",
+    "left": "ee748eed7d8ac48f2a056bf8116f646d"
+  },
+  "hspu": {
+    "right": "efe693206074c0fc5874b51b3bc0d506",
+    "left": "efe693206074c0fc5874b51b3bc0d506"
+  },
+  "inverted_row_side": {
+    "right": "4ab704a9b6da676c266ad78e2704b12c",
+    "left": "4ab704a9b6da676c266ad78e2704b12c"
+  },
+  "jump_squat": {
+    "right": "ad9e8240a1451e3873da9d9c54071e5a",
+    "left": "ad9e8240a1451e3873da9d9c54071e5a"
+  },
+  "jumping_jacks": {
+    "right": "ec139fc0990772e57b2965f8739c4d73",
+    "left": "ec139fc0990772e57b2965f8739c4d73"
+  },
+  "jumping_lunge": {
+    "right": "efa2c8900818f685b699013616ef5bdb",
+    "left": "efa2c8900818f685b699013616ef5bdb"
+  },
+  "kb_bent_row": {
+    "right": "4fa8a761163e1eeaf0cdca90aa66d6e0",
+    "left": "5f8882d0fc5a8ee786918ba4b60c1348"
+  },
+  "kb_bulgarian_split_squat": {
+    "right": "27bea2e16c06c3d23d1c048acf3fe3f8",
+    "left": "11197e8f881d875c24f907596c216e8d"
+  },
+  "kb_clean": {
+    "right": "8677561b0c72273ce8031128bb7874e7",
+    "left": "b6db5f4b63be55ddeb1cf41167b97575"
+  },
+  "kb_clean_and_jerk": {
+    "right": "ab037dc9c51af28cd6f0ea782db052d1",
+    "left": "5d067badddd2ad11a6a1c0adc5c4d145"
+  },
+  "kb_deadlift": {
+    "right": "23b61ac7069ee8b62a49821afb6f5e5d",
+    "left": "23b61ac7069ee8b62a49821afb6f5e5d"
+  },
+  "kb_farmers_carry": {
+    "right": "1e2933ecb0b07f3fc478d59497b9e24f",
+    "left": "1e2933ecb0b07f3fc478d59497b9e24f"
+  },
+  "kb_hang_power_clean": {
+    "right": "236e0148f296a4a21579421a9469ac1b",
+    "left": "a52c32e5329886a967b1d18a2130a49a"
+  },
+  "kb_overhead_carry": {
+    "right": "35181082bbceb88ca8d88a8bdbd080ec",
+    "left": "58f40221ebc8fa399678a7738bec5f30"
+  },
+  "kb_overhead_squat": {
+    "right": "5cbab1a2435c2f38368648e136100e2d",
+    "left": "0358232a1d78cc3ab9bf7e85ea02734d"
+  },
+  "kb_push_jerk": {
+    "right": "6c071f33cce289d9dc4aeece51a48fad",
+    "left": "bf3e82ee665e746f0bdd220650965c4e"
+  },
+  "kb_push_press": {
+    "right": "45ebbcd32191b0cefe55084f787cf9c5",
+    "left": "cd58c54dfd06aba3ac8ad5d68842fbc2"
+  },
+  "kb_rack_lunge": {
+    "right": "4db244185d26c8b2527a9013a1979e81",
+    "left": "4db244185d26c8b2527a9013a1979e81"
+  },
+  "kb_rdl": {
+    "right": "8865cd790e12f76239cab2683d504841",
+    "left": "8865cd790e12f76239cab2683d504841"
+  },
+  "kb_rfe_rdl": {
+    "right": "31922660a770b0539552ca1b3c032972",
+    "left": "f3994538a7201e3a56f8af00b9694ce5"
+  },
+  "kb_sdhp": {
+    "right": "d07c946570f0d44e3198cd8d7cb17e85",
+    "left": "d07c946570f0d44e3198cd8d7cb17e85"
+  },
+  "kb_snatch": {
+    "right": "ff0d1a2963c056b942c9b757e9547ec1",
+    "left": "ff0d1a2963c056b942c9b757e9547ec1"
+  },
+  "kb_strict_press": {
+    "right": "e28aae5b86ead441ec9631ac8d20b9b0",
+    "left": "825906a82ecd4c4e3643a220712e204c"
+  },
+  "kb_suitcase_carry": {
+    "right": "cb4d1b28111e43af0b0ca161c75cd2c7",
+    "left": "d020283ab13af89e15097f4a791d727e"
+  },
+  "kb_swing": {
+    "right": "21830b06492b8b70e44f03ff75170249",
+    "left": "21830b06492b8b70e44f03ff75170249"
+  },
+  "kb_thruster": {
+    "right": "53bf699753528dc85e3c5ad6f267b2ab",
+    "left": "ff1bfc0f01c1f9743b7988d6cde011f5"
+  },
+  "kb_turkish_getup": {
+    "right": "635ae83b370a1d816f63668686340aac",
+    "left": "61ee46a0d7f305b7a82601a750a228fd"
+  },
+  "kb_twist": {
+    "right": "332d125facd367b011b08601ff5dbedf",
+    "left": "332d125facd367b011b08601ff5dbedf"
+  },
+  "knee_plank": {
+    "right": "e5093d46f3bddb6946ccbb6c07800724",
+    "left": "e5093d46f3bddb6946ccbb6c07800724"
+  },
+  "knee_pushup": {
+    "right": "6fb56ac831b9a9178346b109d42a8c06",
+    "left": "6fb56ac831b9a9178346b109d42a8c06"
+  },
+  "knee_raise_side": {
+    "right": "74387d483e81f27d6ce65570120d158b",
+    "left": "74387d483e81f27d6ce65570120d158b"
+  },
+  "knees_to_elbows_side": {
+    "right": "34e9d93be822cf28bf8ae0c153a71ab1",
+    "left": "34e9d93be822cf28bf8ae0c153a71ab1"
+  },
+  "lsit": {
+    "right": "4d0f04634892c92fb0420871501e7b27",
+    "left": "4d0f04634892c92fb0420871501e7b27"
+  },
+  "man_maker": {
+    "right": "82f9990f10eaa2272ecbb151574846ff",
+    "left": "82f9990f10eaa2272ecbb151574846ff"
+  },
+  "med_ball_clean": {
+    "right": "335813a1143a43c46da8735920f84190",
+    "left": "335813a1143a43c46da8735920f84190"
+  },
+  "med_ball_situp": {
+    "right": "ca6102aecac95d57fef537b0d5e2349a",
+    "left": "ca6102aecac95d57fef537b0d5e2349a"
+  },
+  "med_ball_slam": {
+    "right": "463ee7c8544a698d836448bf46066c8f",
+    "left": "463ee7c8544a698d836448bf46066c8f"
+  },
+  "med_ball_twist": {
+    "right": "fc8e2663a13902bc9aa2a0c99dc062c6",
+    "left": "fc8e2663a13902bc9aa2a0c99dc062c6"
+  },
+  "mountain_climber": {
+    "right": "3facea3346949b8740bb570c06d4a870",
+    "left": "3facea3346949b8740bb570c06d4a870"
+  },
+  "muscle_up_front": {
+    "right": "6410f6b7759ccc4f24ba392fcec68c0c",
+    "left": "6410f6b7759ccc4f24ba392fcec68c0c"
+  },
+  "overhead_press": {
+    "right": "9496cce71c14e80c3462cddd2904836b",
+    "left": "9496cce71c14e80c3462cddd2904836b"
+  },
+  "parallel_bar_dip": {
+    "right": "917e90315aadfd1d66b06e43b6760533",
+    "left": "917e90315aadfd1d66b06e43b6760533"
+  },
+  "pbar_knee_raise": {
+    "right": "aa216e3b4c455a82a51d840b51c07f4a",
+    "left": "aa216e3b4c455a82a51d840b51c07f4a"
+  },
+  "pbar_l_sit": {
+    "right": "5694e275d5fd596056e25449da7238e1",
+    "left": "5694e275d5fd596056e25449da7238e1"
+  },
+  "pbar_leg_raise": {
+    "right": "d1da58f7c40fba4d79b50f43a4ebd061",
+    "left": "d1da58f7c40fba4d79b50f43a4ebd061"
+  },
+  "pbar_pushup": {
+    "right": "ae55cfaf72960dd0f170e84ca0986c41",
+    "left": "ae55cfaf72960dd0f170e84ca0986c41"
+  },
+  "pbar_support_hold": {
+    "right": "0c9c9a8190fd6dc175222f09b5d3a186",
+    "left": "0c9c9a8190fd6dc175222f09b5d3a186"
+  },
+  "pike_pushup": {
+    "right": "adc86fef24b1fdcba8b6502d3c408674",
+    "left": "adc86fef24b1fdcba8b6502d3c408674"
+  },
+  "pistol_squat": {
+    "right": "d6198c36e64377880a93e9d06701340d",
+    "left": "d6198c36e64377880a93e9d06701340d"
+  },
+  "plank": {
+    "right": "73f573e12706a84f69afb161bb027da2",
+    "left": "73f573e12706a84f69afb161bb027da2"
+  },
+  "plank_shoulder_tap": {
+    "right": "4c357f57fa531317fe09be4ffddb1ca2",
+    "left": "4c357f57fa531317fe09be4ffddb1ca2"
+  },
+  "plank_up_down": {
+    "right": "b31b7e9354f237264650ddbbfd6f32a9",
+    "left": "b31b7e9354f237264650ddbbfd6f32a9"
+  },
+  "pullup_front": {
+    "right": "0e9d25e87f8b79d4ce873164d6dc2179",
+    "left": "0e9d25e87f8b79d4ce873164d6dc2179"
+  },
+  "push_jerk": {
+    "right": "a6b1c12cae3b227460f8e16cf5ccc0b9",
+    "left": "a6b1c12cae3b227460f8e16cf5ccc0b9"
+  },
+  "pushup": {
+    "right": "9fbdff7aa0033720c9a283892710084a",
+    "left": "9fbdff7aa0033720c9a283892710084a"
+  },
+  "rfe_rdl": {
+    "right": "c2bf702ab597ec8f099d8461d563626c",
+    "left": "59da97de48627796c6a1e7005b6b9da5"
+  },
+  "ring_dip": {
+    "right": "9977b8ea69b29c2dcf2395cd4154f856",
+    "left": "9977b8ea69b29c2dcf2395cd4154f856"
+  },
+  "ring_fallout": {
+    "right": "eff6c8db04e8fa9c9790c2a80babc031",
+    "left": "eff6c8db04e8fa9c9790c2a80babc031"
+  },
+  "ring_knee_raise": {
+    "right": "efb5dfaf0e19005c700d9ddfe93b7e16",
+    "left": "efb5dfaf0e19005c700d9ddfe93b7e16"
+  },
+  "ring_leg_raise": {
+    "right": "13a42f64d0a50cd846d29f15a7599392",
+    "left": "13a42f64d0a50cd846d29f15a7599392"
+  },
+  "ring_muscle_up_front": {
+    "right": "fec86b84b84523995c691cb8e9be581f",
+    "left": "fec86b84b84523995c691cb8e9be581f"
+  },
+  "ring_pullup": {
+    "right": "8c4b7d4a29374e249fd8c651f5122e33",
+    "left": "8c4b7d4a29374e249fd8c651f5122e33"
+  },
+  "ring_pushup": {
+    "right": "80d1b8d07222261a18f2bdd60195aec1",
+    "left": "80d1b8d07222261a18f2bdd60195aec1"
+  },
+  "ring_support_hold": {
+    "right": "64c3121311e49313756b02c048d3d97d",
+    "left": "64c3121311e49313756b02c048d3d97d"
+  },
+  "row_erg": {
+    "right": "80be2b7e791f88e8dcac23746386d1a0",
+    "left": "80be2b7e791f88e8dcac23746386d1a0"
+  },
+  "run": {
+    "right": "20d6678f7358500accca056c6bc83b5d",
+    "left": "20d6678f7358500accca056c6bc83b5d"
+  },
+  "seated_twist": {
+    "right": "5963b46ac6ad40069e905d40996090b8",
+    "left": "5963b46ac6ad40069e905d40996090b8"
+  },
+  "side_plank": {
+    "right": "064f14a0f6d22a88be996463407f95ab",
+    "left": "873a337f6ba6cb456d783f0bd5d68fe2"
+  },
+  "single_unders": {
+    "right": "49849f0506c55bd0058f40736d35438a",
+    "left": "49849f0506c55bd0058f40736d35438a"
+  },
+  "situp": {
+    "right": "9ce397891299623c441240542b92faea",
+    "left": "9ce397891299623c441240542b92faea"
+  },
+  "ski_erg": {
+    "right": "38fc0666a84888d81223ef7a48787425",
+    "left": "38fc0666a84888d81223ef7a48787425"
+  },
+  "squat": {
+    "right": "a0ed8236f1c14bab0e6725a673e2d6c2",
+    "left": "a0ed8236f1c14bab0e6725a673e2d6c2"
+  },
+  "step_back_lunge": {
+    "right": "77e70bca2acb0a3fad9d54a2f052e742",
+    "left": "77e70bca2acb0a3fad9d54a2f052e742"
+  },
+  "stepping_lunge": {
+    "right": "339a872f83912567eab85461a08b05a9",
+    "left": "339a872f83912567eab85461a08b05a9"
+  },
+  "straight_arm_plank": {
+    "right": "ac49afb6c29b65377029b06759e4241f",
+    "left": "ac49afb6c29b65377029b06759e4241f"
+  },
+  "superman_pull_side": {
+    "right": "84ad8ddc57a9f920402efc04ce247534",
+    "left": "84ad8ddc57a9f920402efc04ce247534"
+  },
+  "table_row_side": {
+    "right": "67dd528b925b1214008012c5d22681cc",
+    "left": "67dd528b925b1214008012c5d22681cc"
+  },
+  "thruster": {
+    "right": "05fffbfb9aa94fced3fb2c4e07cf4c39",
+    "left": "05fffbfb9aa94fced3fb2c4e07cf4c39"
+  },
+  "toes_to_bar_side": {
+    "right": "db1c63f6d47f0abea466801ca4e470c7",
+    "left": "db1c63f6d47f0abea466801ca4e470c7"
+  },
+  "towel_row_side": {
+    "right": "2c4721f182016e935522ba5d104d924f",
+    "left": "2c4721f182016e935522ba5d104d924f"
+  },
+  "tuck_up": {
+    "right": "0bceaaad91093118cd7e9d67d949c644",
+    "left": "0bceaaad91093118cd7e9d67d949c644"
+  },
+  "vup": {
+    "right": "bf9e2e009d557c0d3a352dc44a3b19ab",
+    "left": "bf9e2e009d557c0d3a352dc44a3b19ab"
+  },
+  "wall_ball": {
+    "right": "a6e8aa0fdc005b47cdadb31b72c5c5b7",
+    "left": "a6e8aa0fdc005b47cdadb31b72c5c5b7"
+  },
+  "wall_sit": {
+    "right": "3e0e2fe478de3baa7b20477a4ad210f1",
+    "left": "3e0e2fe478de3baa7b20477a4ad210f1"
+  },
+  "wall_walk": {
+    "right": "e23666e5789f4fd40c791c0dda6d2885",
+    "left": "e23666e5789f4fd40c791c0dda6d2885"
+  }
+}

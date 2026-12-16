@@ -1,0 +1,129 @@
+[
+  {
+    "name": "binary v2, algorithmic AMRAP (?wod=)",
+    "format": "binary-v2",
+    "path": "?wod=QmEQAEZ-wrcZfozPBQ",
+    "expected": {
+      "title": "TARMAC WORKING CAP",
+      "movementIds": [
+        "run",
+        "diamond_pushups",
+        "kb_bent_row",
+        "jump_squats"
+      ],
+      "prescriptions": [
+        "Run (Outdoor / Treadmill)",
+        "Diamond / Close-Grip Push-Ups",
+        "Kettlebell Bent-Over Rows",
+        "Jump Squats"
+      ]
+    }
+  },
+  {
+    "name": "binary v2, benchmark (?wod=)",
+    "format": "binary-v2",
+    "path": "?wod=ag8",
+    "expected": {
+      "title": "EVA",
+      "movementIds": [
+        "run",
+        "kb_swings",
+        "pullups"
+      ],
+      "prescriptions": [
+        "Run",
+        "Heavy Kettlebell Swings",
+        "Pull-Ups"
+      ]
+    }
+  },
+  {
+    "name": "binary v2, EMOM in hash (#wod=)",
+    "format": "binary-v2",
+    "path": "#wod=UhgJA34WlSJ-fe0",
+    "expected": {
+      "title": "MIDLINE SWING SHIFT",
+      "movementIds": [
+        "active_bar_hang",
+        "bulgarian_split_squats",
+        "hanging_leg_raises"
+      ],
+      "prescriptions": [
+        "Active Bar Hang",
+        "Bulgarian Split Squats (Rear-Foot Elevated)",
+        "Hanging Leg Raises"
+      ]
+    }
+  },
+  {
+    "name": "legacy u. JSON (?wod=u.)",
+    "format": "u.",
+    "path": "?wod=u.eyJ2IjoxLCJ0IjoiSEVBRFdJTkQgU0hPUlQgUkVTVCIsImJ0IjoiQUxHT1JJVEhNSUMiLCJmIjoiSU5URVJWQUxTIiwibSI6MTYsImJmIjoiMTYgTUlOIFRBQkFUQSIsImRsIjoiMjBzIFdvcmsgLyAxMHMgUmVzdCIsInBoIjoiVGFiYXRhIOKAoiAyMHMgV29yayAvIDEwcyBSZXN0OiIsInN0IjoiU2NvcmUgaXMgeW91ciBsb3dlc3QgcmVwIGNvdW50IGFjcm9zcyBhbnkgb2YgdGhlIDggaW50ZXJ2YWxzLiBQYWNlIGludGVydmFscyAx4oCTMyBhdCA4NSUgc28geW91IGRvbid0IGNyYXNoIG9uIGludGVydmFsIDYuIiwibGciOiJIaWdoLXR1cm5vdmVyIGludGVydmFscyB0YXJnZXRpbmcgSGluZ2UgLyBDb3JlICYgQ2FyZGlvIC8gRXJnICYgUHVzaCAmIFB1bGwgZW5lcmd5IHN5c3RlbXMuIiwiaWIiOjAsImluIjoic3RhbmRhcmQiLCJkYyI6Im1lZGl1bSIsImljIjowLCJpdCI6W3siaWQiOiJrYl90d2lzdHMiLCJmayI6IklOVEVSVkFMUyIsInNpIjowLCJjcyI6bnVsbCwicmQiOiI4eCAyMHM6MTBzIChBbHQgTC9SKSIsImxiIjoiMTYvMTIga2ciLCJwdCI6IktldHRsZWJlbGwgVHdpc3RzICgyMHMgV29yayAvIDEwcyBSZXN0KSIsImN0IjoiQmxvY2sgMSAoNCBNaW4pOiA4eCAoMjBzIE1heCBLZXR0bGViZWxsIFR3aXN0cyAoMTYvMTIga2cpIOKAlCBBbHQgTC9SIGVhY2ggcmVwIC8gMTBzIFJlc3QpIiwib2ciOjEsImFsdCI6eyJpZCI6InR3aXN0cyIsInR4dCI6IlR3aXN0cyAoMjBzOjEwcyDigJQgQWx0IEwvUiBlYWNoIHJlcCkiLCJydiI6bnVsbH0sInNjIjpudWxsfSx7ImlkIjoiYmlrZV9lcmdfY2FsIiwiZmsiOiJJTlRFUlZBTFMiLCJzaSI6MSwiY3MiOm51bGwsInJkIjoiOHggMjBzOjEwcyIsInB0IjoiQmlrZUVyZyAoMjBzIFdvcmsgLyAxMHMgUmVzdCkiLCJjdCI6IkJsb2NrIDIgKDQgTWluKTogOHggKDIwcyBNYXggQmlrZUVyZyAvIDEwcyBSZXN0KSIsIm9nIjoxLCJhbHQiOnsiaWQiOiJydW4iLCJ0eHQiOiJSdW4gKE91dGRvb3IgLyBUcmVhZG1pbGwpICgyMHM6MTBzKSIsInJ2IjpudWxsfSwic2MiOm51bGx9LHsiaWQiOiJjb3VjaF9waWtlX3B1c2h1cHMiLCJmayI6IklOVEVSVkFMUyIsInNpIjoyLCJjcyI6bnVsbCwicmQiOiI4eCAyMHM6MTBzIiwicHQiOiJDb3VjaCBQaWtlIFB1c2gtVXBzICgyMHMgV29yayAvIDEwcyBSZXN0KSIsImN0IjoiQmxvY2sgMyAoNCBNaW4pOiA4eCAoMjBzIE1heCBDb3VjaCBQaWtlIFB1c2gtVXBzIC8gMTBzIFJlc3QpIiwib2ciOjAsImFsdCI6bnVsbCwic2MiOnsiaWQiOiJwaWtlX3B1c2h1cHMiLCJudCI6IkZsb29yIFBpa2UgUHVzaC1VcHMiLCJ0eHQiOiJQaWtlIFB1c2gtVXBzICgyMHM6MTBzKSIsInJ2IjpudWxsfX0seyJpZCI6ImtiX2NsZWFuIiwiZmsiOiJJTlRFUlZBTFMiLCJzaSI6MywiY3MiOm51bGwsInJkIjoiOHggMjBzOjEwcyAoQWx0IEwvUikiLCJsYiI6IjI0LzE2IGtnIiwicHQiOiJLZXR0bGViZWxsIENsZWFucyAoRnJvbSBGbG9vciAvIFN3aW5nKSAoMjBzIFdvcmsgLyAxMHMgUmVzdCkiLCJjdCI6IkJsb2NrIDQgKDQgTWluKTogOHggKDIwcyBNYXggS2V0dGxlYmVsbCBDbGVhbnMgKEZyb20gRmxvb3IgLyBTd2luZykgKDI0LzE2IGtnKSDigJQgQWx0IEwvUiBlYWNoIGludGVydmFsIC8gMTBzIFJlc3QpIiwib2ciOjEsImFsdCI6eyJpZCI6InRhYmxlX3Jvd3MiLCJ0eHQiOiJUYWJsZSBJbnZlcnRlZCBSb3dzICgyMHM6MTBzKSIsInJ2IjpudWxsfSwic2MiOm51bGx9XX0",
+    "expected": {
+      "title": "HEADWIND SHORT REST",
+      "movementIds": [
+        "kb_twists",
+        "bike_erg_cal",
+        "couch_pike_pushups",
+        "kb_clean"
+      ],
+      "prescriptions": [
+        "Kettlebell Twists (20s Work / 10s Rest)",
+        "BikeErg (20s Work / 10s Rest)",
+        "Couch Pike Push-Ups (20s Work / 10s Rest)",
+        "Kettlebell Cleans (From Floor / Swing) (20s Work / 10s Rest)"
+      ]
+    }
+  },
+  {
+    "name": "legacy z. deflate (#z.)",
+    "format": "z.",
+    "path": "#z.lVTNbtpAEH6VkQ8VSFAMDW3FDQgpqFCQSdRDVSH_DPbKa6-zu4aiCKmnPkD7hnmSzi6YJFXUhJNnZ7-Z-b6ZWd85G6fXbjja6TlX0_ncg8XNdApvYDzqX36dfLl0Gk5gLvvTT3Nvcj2eTYbkWhv43FtdT2YjOmZOr_ORgMY9HE8Wi5EHdA3H64iTv9uciQ1mmGsYJqwoUNJNkZhEQsI1yxBqQ5EVHDVCn3PwsFAwwLWQCBTK8hjmeb1HUcoQGkj0U0hYnDQ3gpcUrlArQF_yHdSsLdbQvf_5p-3ClukEbksWptBtKgxFHoFEpVUdtIBCCo2hhliyAny6ShELyA41VSaETvjuLRXmMRVe4m1JKpjPYejLiAlowUjGcP_rN4wpAuk8NKSNY1Gq5GiQJGNcGWMgoh3BFnwnIDx0A1RBiiIFWanCkvsS1r5mcYngh1IoBRFTmuVEM6v6WPhao8yVocYCp-fSJyeGSpMIomZaH9KZizwmW-Z21Cw8IKmJ3-4cFhEgYCmuUMarjJovlRlw-nTCijm9nJg3nFBVljSh7Y7rZmaSdiaUx7SiNrN56uQPdQWCZ25FbLn4XFdJVXiw9o0jN8V0WZxF6YNLs7UhllQ_mPmamj0oTbfWtB1Lpps3FmDZEf5_mFdwLEz_Chr1mUy7T5kuKI3dmMfsCPOv_3lGFZcTjdzmfAjTP6p8Dz5Jz7_r7k9KgmAV0GqtpNieI-RdtxLCA1ujRZ40Pu2FLwM0a0-pm_MNLbsntieFBH0eALUq0St3JQ1WKvd1mJzD_eIwBKh1XJi2vHolonPRar9_JKLPzWOjN0k_hc-oNUdLeWkL4kkNpXsBSZWOqeuHorR49PFeEPl9_xc",
+    "expected": {
+      "title": "FLOOR PULL & HEADWIND",
+      "movementIds": [
+        "bike_erg_meters",
+        "situps",
+        "pike_pushups",
+        "bb_bent_row",
+        "kb_snatch"
+      ],
+      "prescriptions": [
+        "BikeErg (Meters)",
+        "AbMat / Butterfly Sit-Ups",
+        "Pike Push-Ups",
+        "Barbell Bent-Over Rows",
+        "Alternating Kettlebell Snatches"
+      ]
+    }
+  },
+  {
+    "name": "setup link (?cfg=)",
+    "format": "cfg",
+    "path": "?cfg=Uo6qqqoC",
+    "expected": {
+      "prefs": {
+        "theme": "dark",
+        "mode": "benchmark",
+        "format": "FOR_TIME",
+        "duration": "long",
+        "equipmentStates": {
+          "bodyweight": "available",
+          "running_area": "available",
+          "pullup_bar": "available",
+          "gym_rings": "available",
+          "parallel_bars": "available",
+          "kettlebell": "available",
+          "dumbbell": "available",
+          "barbell": "available",
+          "bike_erg": "available",
+          "row_erg": "available",
+          "ski_erg": "available",
+          "jump_rope": "available",
+          "plyo_box": "available",
+          "wall_ball": "available"
+        }
+      }
+    }
+  }
+]
