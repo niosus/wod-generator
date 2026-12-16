@@ -329,7 +329,7 @@ const BiomechanicalStickAnimator = {
       this.unregisterCanvas(container);
     }
     if (typeof container.querySelectorAll === 'function') {
-      container.querySelectorAll('canvas').forEach(c => this.unregisterCanvas(c));
+      container.querySelectorAll('canvas').forEach(c => { this.unregisterCanvas(c); });
     }
   },
 

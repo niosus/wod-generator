@@ -2,11 +2,8 @@ import {
   EQUIPMENT_CATALOG,
   PATTERNS,
   MOVEMENTS_DB,
-  SCALE_LADDERS,
   ProgressionEngine,
   CLASSICAL_BENCHMARKS,
-  DEFAULT_EQUIPMENT_STATES,
-  EQUIPMENT_PRESETS,
   BiomechanicalStickAnimator,
   AppState,
   WorkoutGenerator,
@@ -70,7 +67,7 @@ const UI = {
           try {
             const shortUrl = await WorkoutSharing.createShareUrl(sharedWod);
             window.history.replaceState(null, '', shortUrl);
-          } catch (e) { }
+          } catch { }
         }
       } else {
         this.clearSharedUrl();
@@ -289,7 +286,7 @@ const UI = {
         if (changed) {
           window.history.replaceState(null, '', url.toString());
         }
-      } catch (e) { }
+      } catch { }
     }
   },
 
@@ -317,7 +314,7 @@ const UI = {
           url.hash = '';
         }
         window.history.replaceState(null, '', url.toString());
-      } catch (e) { }
+      } catch { }
     }
   },
 
@@ -352,7 +349,7 @@ const UI = {
           if (new URL(shareUrl).origin === window.location.origin) {
             window.history.replaceState(null, '', shareUrl);
           }
-        } catch (e) { }
+        } catch { }
       }
       await WorkoutSharing.copyToClipboard(shareUrl);
 
@@ -380,7 +377,7 @@ const UI = {
           if (new URL(shareUrl).origin === window.location.origin) {
             window.history.replaceState(null, '', shareUrl);
           }
-        } catch (e) { }
+        } catch { }
       }
 
       const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
@@ -573,7 +570,7 @@ const UI = {
       if (mainLabel) mainLabel.textContent = 'Update & Roll';
       if (rerollLabel) rerollLabel.textContent = 'Update';
       if (floatRerollLabel) floatRerollLabel.textContent = 'Update';
-      sideDots.forEach(dot => dot.classList.remove('hidden'));
+      sideDots.forEach(dot => { dot.classList.remove('hidden'); });
 
       actionButtons.forEach(btn => {
         btn.classList.remove('btn-bump');
@@ -592,8 +589,8 @@ const UI = {
       if (mainLabel) mainLabel.textContent = 'Apply & Roll Workout';
       if (rerollLabel) rerollLabel.textContent = 'Re-Roll';
       if (floatRerollLabel) floatRerollLabel.textContent = 'Re-Roll';
-      sideDots.forEach(dot => dot.classList.add('hidden'));
-      actionButtons.forEach(btn => btn.classList.remove('btn-bump'));
+      sideDots.forEach(dot => { dot.classList.add('hidden'); });
+      actionButtons.forEach(btn => { btn.classList.remove('btn-bump'); });
     }
     lucide.createIcons();
     if (globalThis.BiomechanicalStickAnimator && typeof BiomechanicalStickAnimator.notifyStateChange === 'function') {
@@ -2656,7 +2653,7 @@ const UI = {
         const diffMatch = AppState.activeDiffFilter === 'ALL' || m.difficulty === AppState.activeDiffFilter;
         return catMatch && diffMatch;
       });
-      filtered.forEach(m => AppState.excludedMovements.delete(m.id));
+      filtered.forEach(m => { AppState.excludedMovements.delete(m.id); });
       AppState.saveToStorage();
       this.renderMovementMatrix();
       this.markWodOutdated(true);
@@ -2669,7 +2666,7 @@ const UI = {
         const diffMatch = AppState.activeDiffFilter === 'ALL' || m.difficulty === AppState.activeDiffFilter;
         return catMatch && diffMatch;
       });
-      filtered.forEach(m => AppState.excludedMovements.add(m.id));
+      filtered.forEach(m => { AppState.excludedMovements.add(m.id); });
       AppState.saveToStorage();
       this.renderMovementMatrix();
       this.markWodOutdated(true);
@@ -2855,7 +2852,7 @@ const UI = {
         let shareUrl = '';
         try {
           shareUrl = await WorkoutSharing.createShareUrl(wod);
-        } catch (e) { }
+        } catch { }
         const clockLabel = WorkoutGenerator.getClockBadgeLabel(wod);
         const textParts = [
           `${wod.title} (${wod.badgeFormat}${clockLabel ? ' • ' + clockLabel : ''})`,
@@ -2875,7 +2872,7 @@ const UI = {
       let result = { mode: 'text' };
       try {
         result = await WorkoutSharing.copyWodImageToClipboard(wod, buildFallbackText);
-      } catch (e) {
+      } catch {
         this.showToast('Could not copy workout to clipboard.', 'error');
         return;
       }
