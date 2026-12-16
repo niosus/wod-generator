@@ -22,6 +22,22 @@ the rest.
    `UI._openModalEl` and `UI._closeModalEl` through `WodrollExtensions`.
    Wiring that needs other features (timer, modals) stays in the facade.
 
+## Modals
+
+`modals/modal-base.js` owns what every modal shares: the open/close animation
+(`openModalEl` / `closeModalEl`, which the iOS wrapper reaches as
+`UI._openModalEl` / `UI._closeModalEl`), the body scroll lock with its
+open-modal counter, backdrop clicks (`bindBackdropClose`) and a single Escape
+listener. Each modal module registers itself with `registerEscapeClose(id,
+ESCAPE_PRIORITY.x, close)`; Escape closes the shown modal with the lowest
+priority number. To add a modal, give it a slot in `ESCAPE_PRIORITY`. The
+timer-reset `<dialog>` catches Escape before all of them, in the capture phase.
+
+A modal module keeps its own open state and exports `open*` / `close*` /
+`render*` plus a `bind*({ ui, … })`. Content that belongs to another feature
+(the advanced modal's equipment grid and movement matrix, the timer focus
+modal's timer display) is passed in as callbacks from the facade.
+
 ## Icons: use `icon()`, never `<i data-lucide>` in lit templates
 
 `lucide.createIcons()` replaces every `<i data-lucide>` in the page with an
@@ -46,7 +62,7 @@ markup in `index.html`, because it finds no `<i data-lucide>` in lit subtrees.
 
 ## Tests
 
-`test/workout-card-dom.test.js` renders templates into
+`test/workout-card-dom.test.js` and `test/modals-dom.test.js` render templates into
 [happy-dom](https://github.com/capricorn86/happy-dom) under `node:test`. Set
 `globalThis.document` before importing `lit-html`. Cover escaping of shared or
 user text, and re-render at least twice with `createIcons()` in between.
