@@ -45,7 +45,8 @@ first roll is always the same, and every test fails on a console error.
 Baselines live in `e2e/__screenshots__/` and are rendered on Linux only, inside
 `mcr.microsoft.com/playwright:v1.66.0-noble`. On macOS/Windows the screenshot
 spec is skipped (font rasterisation differs), so `npm run test:e2e` stays green
-locally.
+locally. They are stored as plain git files, not Git LFS (see
+`.gitattributes`), so CI checkouts get real images and PRs show image diffs.
 
 To update after an intended visual change, either:
 
