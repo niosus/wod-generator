@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      update_screenshots:
+        description: "Re-render e2e screenshot baselines and upload them as an artifact"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -32,6 +37,59 @@ jobs:
       - name: Run kinematics audit and tests
         id: audit
         run: npm test
+
+  e2e:
+    name: End-to-end tests (Playwright, Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Chromium and its fonts come pinned inside the official Playwright image,
+    # so screenshot baselines render identically here and in
+    # `npm run test:e2e:docker`. Keep the tag in sync with @playwright/test.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      options: --ipc=host
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Playwright tests
+        if: ${{ !inputs.update_screenshots }}
+        run: npx playwright test
+
+      - name: Re-render screenshot baselines
+        if: ${{ inputs.update_screenshots }}
+        run: npx playwright test e2e/screenshots.spec.js --update-snapshots
+
+      - name: Upload report and screenshot diffs
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+      # A failing run writes any missing baselines; new or re-rendered ones are
+      # uploaded so they can be reviewed and committed.
+      - name: Upload screenshot baselines
+        if: ${{ failure() || inputs.update_screenshots }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-baselines
+          path: e2e/__screenshots__/
+          if-no-files-found: ignore
+          retention-days: 14
 
   publish-badges:
     name: Publish README badge metrics

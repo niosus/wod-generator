@@ -1,0 +1,55 @@
+// Visual regression screenshots of the workout card and every modal, in light
+// and dark, at phone and desktop sizes.
+//
+// Baselines are Linux-only (rendered in CI or the Playwright Docker image), so
+// this file is skipped on other platforms unless PW_SCREENSHOTS=1. See
+// e2e/README.md for how to update them.
+import { test, expect, gotoApp, MODALS } from './fixtures/test.js';
+
+const VIEWPORTS = {
+  phone: { width: 390, height: 844 },
+  desktop: { width: 1280, height: 800 }
+};
+
+test.skip(process.platform !== 'linux' && process.env.PW_SCREENSHOTS !== '1',
+  'Screenshot baselines are rendered on Linux; run via CI or `npm run test:e2e:docker`.');
+
+async function prepare(page) {
+  // Freeze the wall clock (timers keep running) so nothing date-based drifts.
+  await page.clock.setFixedTime(new Date('2026-01-15T12:00:00Z'));
+  await gotoApp(page);
+  // Let the initial reveal / placeholder transition finish.
+  await expect(page.locator('#wodCardContainer')).toBeVisible();
+  await page.waitForTimeout(800);
+}
+
+const shotOptions = page => ({
+  // Stick figures animate continuously; their drawing is covered by the
+  // node:test frame snapshots instead.
+  mask: [page.locator('canvas')],
+  maskColor: '#ff00ff'
+});
+
+for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
+  for (const colorScheme of ['light', 'dark']) {
+    test.describe(`${vpName} ${colorScheme}`, () => {
+      test.use({ viewport, colorScheme });
+
+      test('workout card', async ({ page }) => {
+        await prepare(page);
+        await expect(page.locator('#wodCardContainer'))
+          .toHaveScreenshot(`card-${vpName}-${colorScheme}.png`, shotOptions(page));
+      });
+
+      for (const [name, m] of Object.entries(MODALS)) {
+        test(`${name} modal`, async ({ page }) => {
+          await prepare(page);
+          await m.open(page);
+          await expect(page.locator(m.modal)).toBeVisible();
+          await page.waitForTimeout(600); // open transition
+          await expect(page).toHaveScreenshot(`modal-${name}-${vpName}-${colorScheme}.png`, shotOptions(page));
+        });
+      }
+    });
+  }
+}

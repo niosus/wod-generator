@@ -1,0 +1,121 @@
+// Shared Playwright fixtures:
+//  - Math.random is replaced by a seeded generator before any app code runs,
+//    so every page load rolls the same workout.
+//  - Every test fails on console errors or uncaught page errors.
+import { test as base, expect } from '@playwright/test';
+
+export const DEFAULT_SEED = 20261216;
+
+// Same algorithm as test/helpers/seeded-random.js (mulberry32), inlined because
+// init scripts run inside the page.
+function installSeededRandom(seed) {
+  let a = seed >>> 0;
+  Math.random = function random() {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Font requests can be blocked or 404 in some sandboxed environments; that is
+// not an app bug, so those messages are ignored.
+const IGNORED_ERRORS = [/\.(woff2?|ttf|otf)\b.*\b(40[34])\b/i, /Failed to load resource.*\b(403|404)\b.*font/i];
+
+function instrumentPage(page, seed, errors) {
+  page.on('console', msg => {
+    if (msg.type() !== 'error') return;
+    const text = msg.text();
+    const where = msg.location()?.url || '';
+    if (IGNORED_ERRORS.some(re => re.test(`${where} ${text}`))) return;
+    errors.push(`console.error: ${text}${where ? ` (${where})` : ''}`);
+  });
+  page.on('pageerror', err => errors.push(`pageerror: ${err.message}`));
+  return page.addInitScript(installSeededRandom, seed);
+}
+
+export const test = base.extend({
+  seed: [DEFAULT_SEED, { option: true }],
+
+  _errors: async ({}, use, testInfo) => {
+    const errors = [];
+    await use(errors);
+    if (!testInfo.annotations.some(a => a.type === 'allow-console-errors')) {
+      expect(errors, 'no console errors or uncaught exceptions').toEqual([]);
+    }
+  },
+
+  page: async ({ page, seed, _errors }, use) => {
+    await instrumentPage(page, seed, _errors);
+    await use(page);
+  },
+
+  // Opens a page in a brand-new browser context (empty localStorage), seeded
+  // and error-checked like `page`. The app saves its preferences and recent
+  // workout history on its own schedule, so clearing storage and reloading is
+  // not a reliable "first visit".
+  freshPage: async ({ browser, seed, _errors, contextOptions, viewport }, use) => {
+    const contexts = [];
+    await use(async () => {
+      const context = await browser.newContext({ ...contextOptions, viewport });
+      contexts.push(context);
+      const page = await context.newPage();
+      await instrumentPage(page, seed, _errors);
+      return page;
+    });
+    await Promise.all(contexts.map(c => c.close()));
+  }
+});
+
+export { expect };
+
+// --- helpers ---------------------------------------------------------------
+
+export async function gotoApp(page, path = '') {
+  await page.goto(path);
+  await expect(page.locator('#wodTitle')).not.toBeEmpty();
+  await expect(page.locator('#wodCardBody [data-wod-prescription-text]').first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+}
+
+export async function readWorkout(page) {
+  return page.evaluate(() => ({
+    title: document.getElementById('wodTitle').textContent.trim(),
+    movementIds: [...document.querySelectorAll('#wodCardBody button[data-demo-mov][data-wod-row]')].map(b => b.dataset.demoMov),
+    prescriptions: [...document.querySelectorAll('#wodCardBody [data-wod-prescription-text]')].map(e => e.textContent.trim())
+  }));
+}
+
+export const MODALS = {
+  advanced: {
+    modal: '#advancedModal',
+    open: page => page.locator('#openAdvancedModalBtn').click(),
+    close: '#closeAdvancedModalBtn'
+  },
+  demo: {
+    modal: '#movementDemoModal',
+    open: page => page.locator('#wodCardBody button[data-demo-mov][data-wod-row]').first().click(),
+    close: '#closeDemoModalBtn'
+  },
+  benchmarks: {
+    modal: '#benchmarksModal',
+    open: page => page.locator('#openBenchmarksModalBtn').click(),
+    close: '#closeBenchmarksModalBtn'
+  },
+  scale: {
+    modal: '#scaleModal',
+    open: page => page.locator('#openScaleModalBtn').click(),
+    close: '#closeScaleModalBtn'
+  },
+  timerFocus: {
+    modal: '#timerFocusModal',
+    open: async page => {
+      // The time-cap badge toggles the timer panel; only open it if it is closed.
+      const focusBtn = page.locator('[data-timer-action="focus"]:visible').first();
+      if (!(await focusBtn.isVisible())) await page.locator('#wodTimeCapBadge').click();
+      await focusBtn.click();
+    },
+    close: '#closeTimerFocusBtn'
+  }
+};

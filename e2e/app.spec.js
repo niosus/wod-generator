@@ -1,0 +1,162 @@
+import fs from 'node:fs';
+import { test, expect, gotoApp, readWorkout, MODALS } from './fixtures/test.js';
+
+const SHARE_LINKS = JSON.parse(fs.readFileSync(new URL('./fixtures/share-links.json', import.meta.url), 'utf8'));
+const PREFS_KEY = 'wodroll_local_prefs_v3';
+
+test.use({ viewport: { width: 1280, height: 800 } });
+
+test('page loads with no console errors', async ({ page }) => {
+  // The fixture fails the test on any console error / page error.
+  await gotoApp(page);
+  await expect(page).toHaveTitle(/WODROLL/i);
+  await page.waitForTimeout(500); // let late async init (icons, canvases) settle
+});
+
+test('the same seed always rolls the same first workout', async ({ page, freshPage }) => {
+  await gotoApp(page);
+  const first = await readWorkout(page);
+  const second = await freshPage();
+  await gotoApp(second);
+  expect(await readWorkout(second)).toEqual(first);
+});
+
+test('re-roll renders a workout card with movement rows', async ({ page }) => {
+  await gotoApp(page);
+  const before = await readWorkout(page);
+  await page.locator('#rerollWodBtn').click();
+  await expect.poll(async () => (await readWorkout(page)).title).not.toBe(before.title);
+  const after = await readWorkout(page);
+  expect(after.movementIds.length).toBeGreaterThan(0);
+  expect(after.prescriptions.length).toBe(after.movementIds.length);
+  expect(after.prescriptions.every(p => p.length > 0)).toBe(true);
+});
+
+for (const [name, m] of Object.entries(MODALS)) {
+  test(`${name} modal opens and closes by button and by Escape`, async ({ page }) => {
+    await gotoApp(page);
+    const modal = page.locator(m.modal);
+    await expect(modal).toBeHidden();
+
+    await m.open(page);
+    await expect(modal).toBeVisible();
+    await page.locator(m.close).click();
+    await expect(modal).toBeHidden();
+
+    await m.open(page);
+    await expect(modal).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(modal).toBeHidden();
+  });
+}
+
+test('share round trip opens the same workout in a new page', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await gotoApp(page);
+  await page.locator('#rerollWodBtn').click(); // share something other than the first roll
+  await expect(page.locator('#wodCardBody [data-wod-prescription-text]').first()).toBeVisible();
+  const original = await readWorkout(page);
+
+  await page.locator('#shareWodBtn').click();
+  await expect(page).toHaveURL(/[?&]wod=/);
+  const shareUrl = page.url();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(shareUrl);
+
+  const other = await context.newPage();
+  await gotoApp(other, shareUrl);
+  const reopened = await readWorkout(other);
+  expect(reopened.title).toBe(original.title);
+  expect(reopened.movementIds).toEqual(original.movementIds);
+  expect(reopened.prescriptions).toEqual(original.prescriptions);
+});
+
+test.describe('saved share links keep opening the same workout', () => {
+  for (const link of SHARE_LINKS) {
+    test(link.name, async ({ page, freshPage }) => {
+      if (link.format === 'cfg') {
+        await gotoApp(page, link.path);
+        const prefs = await page.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), PREFS_KEY);
+        expect(prefs).toMatchObject(link.expected.prefs);
+        await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+        // Seeded: opening the same setup link on a fresh device rolls the same workout.
+        const first = await readWorkout(page);
+        const again = await freshPage();
+        await gotoApp(again, link.path);
+        expect(await readWorkout(again)).toEqual(first);
+        return;
+      }
+      for (const p of [page, await freshPage()]) {
+        await gotoApp(p, link.path);
+        expect(await readWorkout(p)).toEqual(link.expected);
+        await expect(p.locator('#sharedWodNotice')).toBeVisible();
+      }
+    });
+  }
+});
+
+test('timer starts, advances, pauses and resumes', async ({ page }) => {
+  test.setTimeout(45_000);
+  await gotoApp(page);
+  await page.locator('#wodTimeCapBadge').click();
+  const toggle = page.locator('[data-timer-action="toggle"]:visible').first();
+  const clock = page.locator('[data-timer-clock]:visible').first();
+  const phase = page.locator('[data-timer-phase]:visible').first();
+  await expect(toggle).toHaveText(/start/i);
+
+  await toggle.click();
+  await expect(toggle).toHaveText(/pause/i);
+  // A short "get ready" countdown runs first; wait until the workout clock runs.
+  await expect(phase).not.toHaveText(/get ready/i, { timeout: 10_000 });
+  const running = await clock.textContent();
+  await expect(clock).not.toHaveText(running, { timeout: 5_000 });
+
+  await toggle.click();
+  await expect(toggle).toHaveText(/resume/i);
+  const paused = await clock.textContent();
+  await page.waitForTimeout(2_200);
+  await expect(clock).toHaveText(paused);
+
+  await toggle.click();
+  await expect(toggle).toHaveText(/pause/i);
+  await expect(clock).not.toHaveText(paused, { timeout: 5_000 });
+});
+
+test('light/dark theme toggle persists across reload', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await gotoApp(page);
+  const html = page.locator('html');
+  await expect(html).not.toHaveClass(/\bdark\b/);
+  await expect(page.locator('#themeToggleLabel')).toHaveText('Auto');
+
+  await page.locator('#themeToggleBtn').click();
+  await expect(html).toHaveClass(/\bdark\b/);
+  await expect(page.locator('#themeToggleLabel')).toHaveText('Dark');
+  await page.reload();
+  await gotoApp(page);
+  await expect(html).toHaveClass(/\bdark\b/);
+  await expect(page.locator('#themeToggleLabel')).toHaveText('Dark');
+
+  await page.locator('#themeToggleBtn').click();
+  await expect(html).not.toHaveClass(/\bdark\b/);
+  await page.reload();
+  await gotoApp(page);
+  await expect(html).not.toHaveClass(/\bdark\b/);
+  await expect(page.locator('#themeToggleLabel')).toHaveText('Light');
+});
+
+test('movement demo canvas draws a figure', async ({ page }) => {
+  await gotoApp(page);
+  await MODALS.demo.open(page);
+  const canvas = page.locator('#demoModalCanvas');
+  await expect(canvas).toBeVisible();
+  await expect.poll(() => canvas.evaluate(c => {
+    const ctx = c.getContext('2d');
+    const { data } = ctx.getImageData(0, 0, c.width, c.height);
+    // Count pixels that differ from the first pixel (the background).
+    let differing = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (Math.abs(data[i] - data[0]) + Math.abs(data[i + 1] - data[1]) + Math.abs(data[i + 2] - data[2]) + Math.abs(data[i + 3] - data[3]) > 24) differing++;
+    }
+    return differing;
+  })).toBeGreaterThan(200);
+});
