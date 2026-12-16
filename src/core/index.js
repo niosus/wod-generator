@@ -5,7 +5,8 @@ export {
   MOVEMENT_NAME_TOKENS,
   FORMAT_NAME_SUFFIXES,
   WOD_ARCHETYPE_RULES,
-  WorkoutGenerator
+  WorkoutGenerator,
+  generateWorkout
 } from '../generator/workout-generator.js';
 export { WorkoutSharing } from '../sharing/workout-sharing.js';
 export { WorkoutTimer } from '../timer/workout-timer.js';
