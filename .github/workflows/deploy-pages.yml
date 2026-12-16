@@ -20,6 +20,10 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # *.png is stored in Git LFS (.gitattributes); without this the
+          # deployed icons and og-image are 129-byte LFS pointer files.
+          lfs: true
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
