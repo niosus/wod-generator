@@ -15,6 +15,7 @@ import {
 } from '../core/index.js';
 import { lucide } from './lucide-icons.js';
 import { graphViewInstance } from './progression-graph.js';
+import { escapeHtml } from './html.js';
 
 const UI = {
   isOutdated: false,
@@ -332,9 +333,10 @@ const UI = {
     toastEl.innerHTML = `
       <div class="px-4 py-2.5 rounded-xl bg-zinc-950 dark:bg-zinc-900 border ${isOk ? 'border-zinc-800 dark:border-volt/40 text-white' : 'border-rose-500/40 text-rose-200'} shadow-xl flex items-center gap-2.5">
         <div class="w-2 h-2 rounded-full ${isOk ? 'bg-volt' : 'bg-rose-500'} shrink-0"></div>
-        <p class="text-xs font-medium leading-relaxed">${message}</p>
+        <p class="text-xs font-medium leading-relaxed"></p>
       </div>
     `;
+    toastEl.querySelector('p').textContent = message;
     toastEl.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
     clearTimeout(this._toastTimeout);
     this._toastTimeout = setTimeout(() => {
@@ -1222,9 +1224,9 @@ const UI = {
           data-swap-item-index="${index}"
           data-swap-mov-id="${opt.movement.id}"
           class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition text-left ${chipCls}"
-          title="Swap to ${opt.text}"
+          title="Swap to ${escapeHtml(opt.text)}"
         >
-          <span>${opt.text}</span>
+          <span>${escapeHtml(opt.text)}</span>
           ${tag ? `<span class="text-[9px] font-mono uppercase opacity-80 px-1 rounded bg-black/5 dark:bg-white/10 shrink-0">${tag}</span>` : ''}
         </button>
       `;
@@ -1354,15 +1356,15 @@ const UI = {
               <div class="flex flex-wrap items-center gap-1.5 mb-1">
                 ${item.emomMinuteBadge ? `
                   <span data-wod-emom-badge class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-800 dark:bg-sky-400/15 dark:text-sky-300 border border-sky-500/30 whitespace-nowrap">
-                    ${item.emomMinuteBadge}
+                    ${escapeHtml(item.emomMinuteBadge)}
                   </span>
                 ` : ''}
                 <span data-wod-reps-badge class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950 whitespace-nowrap">
-                  ${item.repsDisplay}
+                  ${escapeHtml(item.repsDisplay)}
                 </span>
                 ${item.loadBadge ? `
                   <span data-wod-load-badge class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-zinc-200/85 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200 border border-zinc-300/80 dark:border-zinc-700 whitespace-nowrap">
-                    ${item.loadBadge}
+                    ${escapeHtml(item.loadBadge)}
                   </span>
                 ` : ''}
                 ${hasLadder ? `
@@ -1381,7 +1383,7 @@ const UI = {
               </div>
 
               <div data-wod-prescription-text class="text-sm sm:text-base font-bold text-zinc-950 dark:text-white group-hover:text-volt-700 dark:group-hover:text-volt transition break-words leading-snug">
-                ${item.prescriptionText}
+                ${escapeHtml(item.prescriptionText)}
               </div>
 
               <div class="text-[11px] text-zinc-500 dark:text-zinc-400 break-words leading-snug mt-0.5">
@@ -1407,7 +1409,7 @@ const UI = {
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-200/80 dark:border-zinc-800/80 text-xs">
             <div class="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-300 min-w-0">
               <i data-lucide="trending-down" class="w-3.5 h-3.5 text-zinc-400 shrink-0"></i>
-              <span class="break-words leading-snug"><span class="font-medium text-zinc-500 dark:text-zinc-400">Scale:</span> <span data-wod-scale-text class="font-semibold text-zinc-800 dark:text-zinc-200">${item.scaleDown.text}</span></span>
+              <span class="break-words leading-snug"><span class="font-medium text-zinc-500 dark:text-zinc-400">Scale:</span> <span data-wod-scale-text class="font-semibold text-zinc-800 dark:text-zinc-200">${escapeHtml(item.scaleDown.text)}</span></span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               ${hasLadder ? `
@@ -3649,8 +3651,8 @@ const UI = {
           </div>
           <div class="min-w-0 flex-1">
             <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-volt-600 dark:text-volt">Active Movement</span>
-            <p class="text-base font-extrabold text-zinc-950 dark:text-white leading-snug break-words">${targetText}</p>
-            ${snap.nextTargetText ? `<p class="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">Next: ${snap.nextTargetText}</p>` : ''}
+            <p class="text-base font-extrabold text-zinc-950 dark:text-white leading-snug break-words">${escapeHtml(targetText)}</p>
+            ${snap.nextTargetText ? `<p class="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">Next: ${escapeHtml(snap.nextTargetText)}</p>` : ''}
           </div>
         </div>
       `;
@@ -3666,8 +3668,8 @@ const UI = {
       <div class="rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800/80 divide-y divide-zinc-200/70 dark:divide-zinc-800/70">
         ${wod.items.map(it => `
           <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs">
-            <span class="font-bold text-zinc-900 dark:text-zinc-100 truncate">${it.prescriptionText || it.movement?.name || ''}</span>
-            <span class="font-mono font-bold px-2 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 whitespace-nowrap shrink-0">${it.repsDisplay}</span>
+            <span class="font-bold text-zinc-900 dark:text-zinc-100 truncate">${escapeHtml(it.prescriptionText || it.movement?.name || '')}</span>
+            <span class="font-mono font-bold px-2 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 whitespace-nowrap shrink-0">${escapeHtml(it.repsDisplay)}</span>
           </div>
         `).join('')}
       </div>

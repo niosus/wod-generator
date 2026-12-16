@@ -11,6 +11,85 @@ const WOD_SHARE_FORMATS = ['AMRAP', 'EMOM', 'FOR_TIME', 'INTERVALS'];
 const WOD_SHARE_INTENSITIES = ['moderate', 'standard', 'high'];
 const WOD_SHARE_DURATIONS = ['short', 'medium', 'long'];
 
+// Limits for free-text fields read from legacy (u./z.) share links.
+const SHARE_TEXT_MAX = 200;
+const SHARE_PROSE_MAX = 1000;
+const SHARE_MAX_ITEMS = 40;
+
+/** A string capped at `max` chars; anything that is not a string becomes undefined. */
+function shareText(value, max = SHARE_TEXT_MAX) {
+  if (typeof value !== 'string') return undefined;
+  return value.length > max ? value.slice(0, max) : value;
+}
+
+/** A finite number, or undefined. */
+function shareNumber(value) {
+  return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+}
+
+/** A rep scheme / rep value: short string or finite number, else undefined. */
+function shareScheme(value) {
+  return shareNumber(value) ?? shareText(value);
+}
+
+function findShareMovement(id) {
+  if (typeof id !== 'string' && typeof id !== 'number') return null;
+  return (globalThis.MOVEMENTS_DB || []).find(m => m.id === id) || null;
+}
+
+/**
+ * Validate the parsed JSON of a legacy share link. Returns a cleaned copy with
+ * only known fields of the expected types, or null if the link is unusable
+ * (unknown format, no items, or any main movement ID that is not in the DB).
+ */
+function sanitizeLegacyShareData(data) {
+  if (!data || typeof data !== 'object' || !Array.isArray(data.it)) return null;
+  if (!WOD_SHARE_FORMATS.includes(data.f)) return null;
+  if (data.it.length === 0 || data.it.length > SHARE_MAX_ITEMS) return null;
+
+  const items = [];
+  for (const ci of data.it) {
+    if (!ci || typeof ci !== 'object') return null;
+    const mov = findShareMovement(ci.id);
+    if (!mov) return null;
+    const altMov = ci.alt && typeof ci.alt === 'object' ? findShareMovement(ci.alt.id) : null;
+    const scMov = ci.sc && typeof ci.sc === 'object' ? findShareMovement(ci.sc.id) : null;
+    items.push({
+      mov,
+      fk: WOD_SHARE_FORMATS.includes(ci.fk) ? ci.fk : undefined,
+      si: Number.isInteger(ci.si) && ci.si >= 0 ? ci.si : undefined,
+      cs: shareScheme(ci.cs),
+      emb: shareText(ci.emb),
+      rd: shareText(ci.rd),
+      lb: ci.lb === null ? null : shareText(ci.lb),
+      pt: shareText(ci.pt),
+      ct: shareText(ci.ct),
+      og: ci.og ? 1 : 0,
+      bcl: shareText(ci.bcl),
+      alt: altMov ? { mov: altMov, txt: shareText(ci.alt.txt), rv: shareScheme(ci.alt.rv) } : null,
+      sc: scMov ? { mov: scMov, nt: shareText(ci.sc.nt), txt: shareText(ci.sc.txt), rv: shareScheme(ci.sc.rv) } : null
+    });
+  }
+
+  return {
+    t: shareText(data.t),
+    bt: shareText(data.bt),
+    f: data.f,
+    m: shareNumber(data.m),
+    bf: shareText(data.bf),
+    dl: shareText(data.dl),
+    ph: shareText(data.ph, SHARE_PROSE_MAX),
+    st: shareText(data.st, SHARE_PROSE_MAX),
+    lg: shareText(data.lg, SHARE_PROSE_MAX),
+    ib: data.ib ? 1 : 0,
+    in: WOD_SHARE_INTENSITIES.includes(data.in) ? data.in : undefined,
+    dc: WOD_SHARE_DURATIONS.includes(data.dc) ? data.dc : undefined,
+    rn: shareNumber(data.rn),
+    ic: data.ic ? 1 : 0,
+    it: items
+  };
+}
+
 // Frozen v2 canonical ID registries (codes 0..84 and 0..45).
 // Never reorder or remove entries from these arrays: existing v2 links map these
 // byte codes directly to these string IDs regardless of MOVEMENTS_DB / CLASSICAL_BENCHMARKS order.
@@ -595,11 +674,11 @@ const WorkoutSharing = {
     }
 
     const jsonStr = await this.decompress(trimmed);
-    const data = JSON.parse(jsonStr);
-    if (!data || !Array.isArray(data.it)) return null;
+    const data = sanitizeLegacyShareData(JSON.parse(jsonStr));
+    if (!data) return null;
 
     const items = data.it.map((ci, idx) => {
-      const mov = globalThis.MOVEMENTS_DB.find(m => m.id === ci.id) || globalThis.MOVEMENTS_DB[0];
+      const mov = ci.mov;
       const fk = ci.fk || data.f;
       const si = ci.si !== undefined ? ci.si : null;
       let repsDisplay = ci.rd || '';
@@ -640,12 +719,12 @@ const WorkoutSharing = {
         isOptionalGear: Boolean(ci.og),
         benchmarkCustomLabel: ci.bcl,
         alternative: ci.alt ? {
-          movement: globalThis.MOVEMENTS_DB.find(m => m.id === ci.alt.id) || globalThis.MOVEMENTS_DB[0],
+          movement: ci.alt.mov,
           text: ci.alt.txt,
           repVal: ci.alt.rv
         } : null,
         scaleDown: ci.sc ? {
-          movement: globalThis.MOVEMENTS_DB.find(m => m.id === ci.sc.id) || globalThis.MOVEMENTS_DB[0],
+          movement: ci.sc.mov,
           note: ci.sc.nt,
           text: ci.sc.txt,
           repVal: ci.sc.rv
