@@ -14,6 +14,8 @@ const VIEWPORTS = {
 test.skip(process.platform !== 'linux' && process.env.PW_SCREENSHOTS !== '1',
   'Screenshot baselines are rendered on Linux; run via CI or `npm run test:e2e:docker`.');
 
+const BASELINE_VERSION_TEXT = 'v4.0.2';
+
 async function prepare(page) {
   // Freeze the wall clock (timers keep running) so nothing date-based drifts.
   await page.clock.setFixedTime(new Date('2026-01-15T12:00:00Z'));
@@ -21,6 +23,9 @@ async function prepare(page) {
   // Let the initial reveal / placeholder transition finish.
   await expect(page.locator('#wodCardContainer')).toBeVisible();
   await page.waitForTimeout(800);
+  // The footer's version badge shows behind several modals. Pin it to the
+  // version the baselines were rendered with, so version bumps don't change them.
+  await page.locator('#appVersionBadge').evaluate((el, text) => { el.textContent = text; }, BASELINE_VERSION_TEXT);
 }
 
 const shotOptions = page => ({
