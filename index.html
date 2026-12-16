@@ -81,6 +81,12 @@
     })();
   </script>
   <style>
+    .timer-reset-dialog::backdrop {
+      background: rgb(9 9 11 / 0.6);
+    }
+    .dark .timer-reset-dialog::backdrop {
+      background: rgb(9 9 11 / 0.85);
+    }
     html {
       overflow-x: clip;
       scrollbar-gutter: stable;
@@ -1442,6 +1448,30 @@
       </button>
     </div>
   </div>
+
+  <!-- TIMER RESET CONFIRMATION (native <dialog>: top layer, focus trap, inert page) -->
+  <dialog id="timerResetDialog" aria-labelledby="timerResetDialogTitle" aria-describedby="timerResetDialogDesc"
+    class="timer-reset-dialog m-auto p-0 w-[calc(100%-1.5rem)] max-w-sm bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl text-zinc-950 dark:text-zinc-50">
+    <div class="px-5 pt-5 pb-4">
+      <h2 id="timerResetDialogTitle" class="text-base font-black text-zinc-950 dark:text-white flex items-center gap-2">
+        <i data-lucide="timer" class="w-4 h-4 text-volt-600 dark:text-volt shrink-0" aria-hidden="true"></i>
+        <span>Reset timer?</span>
+      </h2>
+      <p id="timerResetDialogDesc" class="text-xs text-zinc-600 dark:text-zinc-400 mt-2 leading-relaxed">
+        Changing this will reset your running timer.
+      </p>
+    </div>
+    <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 px-5 pb-5">
+      <button type="button" id="timerResetKeepBtn" autofocus
+        class="px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-100 font-bold text-xs uppercase tracking-wider transition">
+        Keep timer
+      </button>
+      <button type="button" id="timerResetConfirmBtn"
+        class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 dark:bg-rose-500 dark:hover:bg-rose-400 active:scale-[0.98] text-white dark:text-zinc-950 font-bold text-xs uppercase tracking-wider shadow-sm transition">
+        Reset timer
+      </button>
+    </div>
+  </dialog>
 
   <!-- Application Entry Module -->
   <script type="module" src="/src/main.js"></script>
