@@ -3296,7 +3296,7 @@ function _computePose(poseType, timestamp, options = null) {
       frame.props.push({ type: 'hud_badge', text: wantLeft ? 'LEFT ARM' : 'RIGHT ARM', second: wantLeft });
     }
 
-    let kfs, st;
+    let st;
     const spPt = (hx, hy, spine, ua, fa, rack = 0) => ({
       hx, hy, spine, ua, fx: Math.cos(fa), fy: Math.sin(fa), ux: Math.cos(ua), uy: Math.sin(ua), rack
     });

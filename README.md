@@ -138,6 +138,10 @@ npm run build     # production bundle into dist/
 npm run preview   # serve the built bundle locally
 ```
 
+### Lint
+
+[Biome](https://biomejs.dev) lints JS and CSS (`biome.jsonc`; the config comments say why each rule is off). `npm run lint` is the check CI runs; `npm run format` applies Biome's safe fixes.
+
 ### Tests
 
 | Command | What it runs |

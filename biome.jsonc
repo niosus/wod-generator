@@ -1,0 +1,72 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  // Excluded: build output, snapshots/screenshot baselines, Playwright output,
+  // index.html (Biome's HTML support is not stable), the generated lockfile and
+  // static SVG icons (the a11y SVG-title rule is meaningless for a favicon).
+  "files": {
+    "includes": [
+      "**",
+      "!**/dist",
+      "!**/node_modules",
+      "!**/test/__snapshots__",
+      "!**/e2e/**/__screenshots__",
+      "!**/playwright-report",
+      "!**/test-results",
+      "!**/blob-report",
+      "!**/index.html",
+      "!**/package-lock.json",
+      "!**/*.svg"
+    ]
+  },
+  // The formatter and import sorting are switched on in the follow-up PR that
+  // reformats the codebase, so this PR can land without touching style.
+  "formatter": {
+    "enabled": false,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "assist": { "enabled": false },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "always",
+      "trailingCommas": "none"
+    }
+  },
+  "css": {
+    // css/styles.css uses Tailwind's @tailwind / @apply / @layer directives.
+    "parser": { "tailwindDirectives": true }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      // Style-only rules with many existing hits. Rewriting them is a mass
+      // edit with no bug-fix value, so they stay off rather than churn the code.
+      // Math.pow(...) -> ** (19 sites): style only.
+      "style": { "useExponentiationOperator": "off", "useTemplate": "off" },
+      "complexity": {
+        // a && a.b -> a?.b (49 sites): style only, and not always equivalent.
+        "useOptionalChain": "off",
+        // The stylesheet uses !important on purpose to override Tailwind utilities
+        // and inline styles on the canvas/timer overlays.
+        "noImportantStyles": "off"
+      }
+    }
+  },
+  "overrides": [
+    {
+      // @tailwind / @apply / @layer are processed by PostCSS + Tailwind, so
+      // Biome's CSS rule would flag every directive as an unknown at-rule.
+      "includes": ["**/*.css"],
+      "linter": { "rules": { "suspicious": { "noUnknownAtRules": "off" } } }
+    },
+    {
+      // Playwright fixtures must destructure their first argument, even when
+      // empty (`async ({}, use) => ...`); it is a required API shape.
+      "includes": ["e2e/fixtures/test.js"],
+      "linter": { "rules": { "correctness": { "noEmptyPattern": "off" } } }
+    }
+  ]
+}
