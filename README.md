@@ -16,9 +16,9 @@ Generate competition-grade HIIT and Functional Fitness workouts tailored to your
 
 [![Live App](https://img.shields.io/badge/LAUNCH_APP-Live_on_GitHub_Pages-38bdf8?style=for-the-badge&logo=vercel&logoColor=09090b&labelColor=09090b)](https://niosus.github.io/wod-generator/) [![Vite](https://img.shields.io/badge/Bundled_with-Vite_%2B_Tailwind-27272a?style=for-the-badge&labelColor=09090b)](./vite.config.js) [![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge&labelColor=09090b)](./LICENSE)
 
-[![Kinematics Audit](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fniosus%2Fwog-generator%2Fbadges%2Fkinematics.json&style=for-the-badge&labelColor=09090b)](https://github.com/niosus/wog-generator/actions/workflows/ci.yml) [![Movements](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fniosus%2Fwog-generator%2Fbadges%2Fmovements.json&style=for-the-badge&labelColor=09090b)](./src/data/movements.js) [![Benchmarks](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fniosus%2Fwog-generator%2Fbadges%2Fbenchmarks.json&style=for-the-badge&labelColor=09090b)](./src/data/benchmarks.js)
+[![Kinematics Audit](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fniosus%2Fwod-generator%2Fbadges%2Fkinematics.json&style=for-the-badge&labelColor=09090b)](https://github.com/niosus/wod-generator/actions/workflows/ci.yml) [![Movements](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fniosus%2Fwod-generator%2Fbadges%2Fmovements.json&style=for-the-badge&labelColor=09090b)](./src/data/movements.js) [![Benchmarks](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fniosus%2Fwod-generator%2Fbadges%2Fbenchmarks.json&style=for-the-badge&labelColor=09090b)](./src/data/benchmarks.js)
 
-[**Open Live App in Browser**](https://niosus.github.io/wod-generator/) · [**Run Kinematics Audit**](#2-run-biomechanical-kinematics-audit) · [**Explore Architecture**](#%EF%B8%8F-architecture--modular-structure)
+[**Open Live App in Browser**](https://niosus.github.io/wod-generator/) · [**Development**](#development) · [**Architecture**](#architecture)
 
 ---
 
@@ -52,7 +52,7 @@ Generate competition-grade HIIT and Functional Fitness workouts tailored to your
       <ul>
         <li><b>3-State Equipment Control:</b> Toggle <b>HAVE</b>, <b>OPT</b>, or <b>OFF</b> across multiple items (Bodyweight/Floor, Running Area, Pull-Up Bar, Gymnastic Rings, Parallel/Dip Bars, Kettlebell, Dumbbells, Barbell &amp; Plates, BikeErg, RowErg, SkiErg, Jump Rope, Plyo Box, Wall Ball) plus <i>Bodyweight</i>, <i>Minimal</i>, and <i>Full Gym</i> presets.</li>
         <li><b>Collision-Free Substitutions:</b> <i>Optional</i> gear generates pattern-preserving alternatives with an inline <b>Swap</b> button.</li>
-        <li><b>8 Scaling Ladders:</b> <code>ProgressionEngine</code> surfaces <b>Step X/Y</b> badges, one-click <b>Scale</b> buttons, and interactive progression switching without movement collisions.</li>
+        <li><b>Scaling Ladders:</b> <code>ProgressionEngine</code> surfaces <b>Step X/Y</b> badges, one-click <b>Scale</b> buttons, and interactive progression switching without movement collisions.</li>
       </ul>
     </td>
     <td width="50%" valign="top">
@@ -72,88 +72,92 @@ Generate competition-grade HIIT and Functional Fitness workouts tailored to your
 ## 🎛️ Page Workflow at a Glance
 
 1. **Lead With the Workout:** Opening the app immediately generates a tailored WOD card with live 2D thumbnails, rep/load badges, collapsible **Coach's Notes & Stimulus**, and inline **Scale** / **Swap** / **Progression** actions.
-2. **Tune in Place or Rapidly Re-Roll:** Use the **Quick Setup** bar below the card (`Bodyweight` / `Minimal` / `Full Gym`, `~10m` / `~15m` / `25m+`, `Standard` / `Rx+`) or open **Tune** to customize all 14 gear items, format rules, and the 87-movement pool.
+2. **Tune in Place or Rapidly Re-Roll:** Use the **Quick Setup** bar below the card (`Bodyweight` / `Minimal` / `Full Gym`, `~10m` / `~15m` / `25m+`, `Standard` / `Rx+`) or open **Tune** to customize all 14 gear items, format rules, and the movement pool.
 3. **Export Anywhere:** Copy a **1080×1080 PNG card**, share a compact `?wod=...` link, or bookmark/share your equipment setup with `?cfg=...`.
 
 ---
 
-## 🏗️ Architecture & Modular Structure
+## Architecture
 
-WODROLL is built with **Vite + Tailwind CSS** with all fonts and icons bundled locally for fast offline-ready loads, while preserving native Node ESM support (`"type": "module"`) for the kinematics test suite and core barrel exports (`src/core/index.js`).
+WODROLL is a static, client-only app: **Vite + Tailwind CSS**, vanilla ES modules, no framework and no backend. Fonts and icons are bundled locally. The modules are plain ESM (`"type": "module"`) so the unit tests can import them straight from Node; `src/core/index.js` is a barrel that re-exports all of them.
 
 ```text
 wod-generator/
-├── index.html                   # Single-page UI, Quick Setup bar & interactive modals
-├── vite.config.js               # Vite bundler configuration (base: './' -> dist/)
-├── tailwind.config.js           # Tailwind theme tokens, Inter & Fira Code fonts
-├── postcss.config.js            # PostCSS pipeline for Tailwind + Autoprefixer
-├── package.json                 # Node ESM configuration, Vite & test scripts
-├── validate_kinematics.js       # Kinematic invariant audit script (87/87 poses, 10,440 frames)
-├── public/                      # Static root assets (favicon.svg, manifest.json, icons, og-image.png)
-├── css/
-│   └── styles.css               # Tailwind layers, dual-theme CSS variables & animations
+├── index.html                # Single-page UI shell, Quick Setup bar and modals
+├── css/styles.css            # Tailwind layers, light/dark theme variables, animations
+├── public/                   # Static assets: favicon, manifest, icons, og-image, robots/sitemap
+├── validate_kinematics.js    # Kinematics audit (run by `npm test`)
+├── test/                     # node:test unit + snapshot tests (test/__snapshots__/)
+├── e2e/                      # Playwright browser + screenshot tests (see e2e/README.md)
 └── src/
-    ├── main.js                  # Application entry point, local fonts & DOM bootstrap
-    ├── core/
-    │   └── index.js             # Unified ESM barrel export for all core engine modules
-    ├── data/                    # Domain databases
-    │   ├── equipment.js         # 14-item 3-state equipment catalog
-    │   ├── patterns.js          # 6 biomechanical movement patterns & badge styles
-    │   ├── movements.js         # Movements DB (equipment, difficulty, scale-downs, fallbacks, cues)
-    │   ├── progressions.js      # 8 scaling ladders & ProgressionEngine
-    │   ├── benchmarks.js        # Girls, Hero, Hybrid, Signature & Death By Benchmarks
-    │   ├── presets.js           # Default states & Bodyweight / Minimal / Full Gym presets
-    │   └── index.js             # ESM barrel re-export
-    ├── animator/                # 2D Biomechanical Kinematics Engine
-    │   ├── constants.js         # Rigid segment invariants (Torso, Neck, Thigh, Shin, Arms)
-    │   ├── math.js              # 2-Bone analytic IK/FK solvers, splines & smoothstep
-    │   ├── poses.js             # Pure pose computation for all movements
-    │   ├── validator.js         # Invariant audit suite (120 frames/cycle per pose)
-    │   ├── renderer.js          # Multi-view 2D Canvas renderer & equipment props
-    │   ├── animator.js          # Canvas registry, viewport culling & RAF loop
-    │   └── index.js             # ESM barrel re-export
-    ├── state/
-    │   └── app-state.js         # State container, localStorage persistence & collision-free resolvers
-    ├── generator/
-    │   └── workout-generator.js # HIIT solver, dynamic rep/intensity scaling, naming & LRU dedup
-    ├── sharing/
-    │   └── workout-sharing.js   # Binary v2 / deflate-raw URL serialization (?wod & ?cfg) + PNG card renderer
-    ├── timer/
-    │   └── workout-timer.js     # Workout-aware timer engine with Web Audio cues & Wake Lock
-    └── ui/
-        ├── lucide-icons.js      # Offline tree-shaken Lucide icon registry
-        └── ui.js                # DOM renderers, modals, clipboard/share actions, theme & event bindings
+    ├── main.js               # Entry point: bundled fonts, CSS, UI.init()
+    ├── core/                 # Barrel export of the modules below
+    ├── data/                 # Static domain data
+    ├── generator/            # Workout generation
+    ├── sharing/              # Share links and PNG cards
+    ├── state/                # App state and persistence
+    ├── timer/                # Workout timer
+    ├── animator/             # Stick-figure kinematics and canvas rendering
+    └── ui/                   # DOM rendering and event handling
 ```
+
+| Directory | What lives there |
+| --- | --- |
+| [`src/data`](src/data) | Plain data and tiny helpers: the 14-item equipment catalog and presets (`equipment.js`, `presets.js`), movement patterns (`patterns.js`), the movement database with equipment, difficulty, scale-downs, fallbacks and cues (`movements.js`), scaling ladders and `ProgressionEngine` (`progressions.js`), and the classic benchmark WODs (`benchmarks.js`). |
+| [`src/generator`](src/generator) | `WorkoutGenerator` (`workout-generator.js`): the solver that turns the current settings (mode, format, duration, gear, intensity) into a workout. It handles rep/intensity scaling, naming, and avoids repeating recent workouts via a least-recently-used history. |
+| [`src/sharing`](src/sharing) | `WorkoutSharing` (`workout-sharing.js`): encodes and decodes workout and settings links, and renders the 1080×1080 PNG workout card. See [Share links](#share-links). |
+| [`src/state`](src/state) | `AppState` (`app-state.js`): the single state container (equipment, filters, theme, recent workouts), persisted to `localStorage`, plus the resolvers that keep substitutions collision-free. |
+| [`src/timer`](src/timer) | `WorkoutTimer` (`workout-timer.js`): a workout-aware timer engine with Web Audio cues and Screen Wake Lock. |
+| [`src/animator`](src/animator) | The 2D skeletal engine: rigid segment constants, 2-bone IK/FK solvers and splines (`math.js`), pure per-movement pose functions (`poses.js`), the invariant audit used by `validate_kinematics.js` (`validator.js`), the multi-view canvas renderer (`renderer.js`) and the canvas registry / animation loop (`animator.js`). |
+| [`src/ui`](src/ui) | DOM rendering, modals, clipboard/share actions, theme handling and event bindings (`ui.js`), the progression graph (`progression-graph.js`), the tree-shaken Lucide icon registry (`lucide-icons.js`) and the HTML-escaping helper (`html.js`). |
+
+### Share links
+
+Links are built and parsed in [`src/sharing/workout-sharing.js`](src/sharing/workout-sharing.js):
+
+- **Workouts** go in `?wod=<payload>`. The current format is a compact **binary v2** record (version in the low 3 bits of the first byte), base64url-encoded. Each movement and benchmark is referenced by ID.
+- **Frozen ID registry.** The canonical movement and benchmark IDs live in two frozen arrays (`V2_CANONICAL_MOVEMENT_IDS`, `V2_CANONICAL_BENCHMARK_IDS`); a canonical ID is stored as its array index. These arrays must never be reordered or have entries removed, because links that are already shared depend on those positions. An ID outside the registry is encoded as a 16-bit hash or, failing that, as a literal string, so it still round-trips.
+- **Settings** (gear, mode, format, duration, theme, selected movements) go in `?cfg=<payload>`, a separate small binary format. The decoder accepts format versions 1 and 2.
+- **Legacy workout links** are still decoded: `z.<payload>` (deflate-raw-compressed JSON) and `u.<payload>` (plain JSON), also accepted as a bare `#z.…` / `#u.…` hash. The older `?share=` parameter and `#wod=…` / `#cfg=…` hash forms are read too. Decoded data is validated before it is used and all rendered text is HTML-escaped. The encoder falls back to the `z.` / `u.` JSON format only when a workout cannot be written as binary v2.
+- The e2e suite keeps a fixture with one link per historic format (`e2e/fixtures/share-links.json`); see [`e2e/README.md`](e2e/README.md).
+
+### Native wrapper
+
+The repo contains no Capacitor project or dependency (no `ios/` folder, nothing in `package.json`). It only holds the web-side hooks for running inside a Capacitor shell, which is a separate wrapper around the built `dist/` site. When `window.Capacitor` reports a native platform, the code (a) falls back to the public Pages URL as the base for share links (`workout-sharing.js`), (b) syncs the system bar style with the theme (`ui.js`), and (c) uses a native `TimerAudio` plugin for timer cues when one is registered (`workout-timer.js`). In a normal browser these code paths are inert.
 
 ---
 
-## 🚀 Quickstart & Development
+## Development
 
-### 1. Run Locally
-
-Install dependencies and start the Vite dev server:
+Requires Node.js 24 (what CI uses) and npm.
 
 ```bash
-npm install
-npm run dev
+npm ci            # install exact dependencies from package-lock.json
+npm run dev       # Vite dev server with hot reload
+npm run build     # production bundle into dist/
+npm run preview   # serve the built bundle locally
 ```
 
-To build and preview the production static bundle (`dist/`):
+### Tests
+
+| Command | What it runs |
+| --- | --- |
+| `npm test` | The fast suite (about a second): the [kinematics audit](#kinematics-audit) plus the `node:test` unit and snapshot tests in `test/`. |
+| `npm run test:e2e` | Playwright (Chromium) against the built site. Needs the browser once: `npx playwright install chromium`. Screenshot comparisons are skipped outside Linux. |
+| `npm run test:e2e:docker` | The same, inside the pinned Playwright Linux image (needs Docker), including the screenshot comparisons. This matches CI. |
+
+When a change is *meant* to alter generator output or poses, regenerate the unit snapshots and review the diff before committing:
 
 ```bash
-npm run build
-npm run preview
+npm run test:update-snapshots
+git diff test/__snapshots__
 ```
 
-### 2. Run Biomechanical Kinematics Audit
+Screenshot baselines are updated with `npm run test:e2e:update-screenshots` (Docker). A refactor that should change nothing must pass without updating any snapshot. Details, including updating baselines through CI, are in [`e2e/README.md`](e2e/README.md).
 
-Sample all **87** movements across a 120-frame cycle (**10,440 frames total**) to assert rigid bone invariants, floor and plyo-box non-penetration, knee non-hyperextension, and `C⁰` trajectory continuity:
+### Kinematics audit
 
-```bash
-npm test
-# or
-node validate_kinematics.js
-```
+`node validate_kinematics.js` (also the first step of `npm test`) samples every pose type across a 120-frame cycle and asserts rigid bone lengths, floor and plyo-box non-penetration, knee non-hyperextension and `C⁰` trajectory continuity. It prints the current movement, pose and frame counts.
 
 ---
 
