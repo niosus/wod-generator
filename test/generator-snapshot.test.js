@@ -1,15 +1,22 @@
-// Saved generator output: guards the planned generator refactor.
-// With Math.random seeded, every case below must produce exactly the stored
-// workout. Update intentionally with: npm run test:update-snapshots
+// Saved generator output: guards generator refactors.
+// The pure core (generateWorkout) with a seeded rng must produce exactly the
+// stored workout for every case below, and the AppState wrapper
+// (WorkoutGenerator.generate with Math.random seeded) must produce the same.
+// Update intentionally with: npm run test:update-snapshots
 import './setup-globals.js';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { withSeededRandom } from './helpers/seeded-random.js';
+import { mulberry32, withSeededRandom } from './helpers/seeded-random.js';
 import { jsonSnapshot } from './helpers/snapshot.js';
 
-const { WorkoutGenerator, AppState, DEFAULT_EQUIPMENT_STATES, EQUIPMENT_CATALOG } = await import(
-  '../src/core/index.js'
-);
+const {
+  WorkoutGenerator,
+  generateWorkout,
+  AppState,
+  DEFAULT_EQUIPMENT_STATES,
+  EQUIPMENT_CATALOG,
+  MOVEMENTS_DB
+} = await import('../src/core/index.js');
 
 const snap = jsonSnapshot(new URL('./__snapshots__/generator.json', import.meta.url));
 after(() => snap.finish());
@@ -49,7 +56,43 @@ function serialize(wod) {
   );
 }
 
+// Settings for the pure core, matching what resetState puts in AppState.
+function settingsFor({ mode, format, duration, gear = 'default', hard = false }) {
+  return {
+    mode,
+    format,
+    duration,
+    equipmentStates: { ...GEAR[gear] },
+    includeHardMovements: hard,
+    excludedMovements: hard
+      ? []
+      : MOVEMENTS_DB.filter((m) => m.difficulty === 'hard').map((m) => m.id)
+  };
+}
+
+// Same history rule as AppState.addRecentWorkout, without storage.
+function recordRecent(list, sig) {
+  return [...list.filter((s) => s !== sig), sig].slice(-25);
+}
+
+// Pure core: seeded rng passed in, history threaded through by hand.
 function roll(c, seed) {
+  const rng = mulberry32(seed);
+  const settings = settingsFor(c);
+  let recentWorkouts = [];
+  let currentWod = null;
+  const wods = [];
+  for (let i = 0; i < (c.rolls ?? 1); i++) {
+    const wod = generateWorkout(settings, { rng, recentWorkouts, currentWod });
+    recentWorkouts = recordRecent(recentWorkouts, WorkoutGenerator.getWodSignature(wod));
+    currentWod = wod;
+    wods.push(serialize(wod));
+  }
+  return { wods, recentWorkouts };
+}
+
+// AppState wrapper, the old way: Math.random stubbed globally.
+function rollViaWrapper(c, seed) {
   return withSeededRandom(seed, () => {
     resetState(c);
     const wods = [];
@@ -58,7 +101,7 @@ function roll(c, seed) {
       AppState.currentWod = wod;
       wods.push(serialize(wod));
     }
-    return wods;
+    return { wods, recentWorkouts: [...AppState.recentWorkoutSignatures] };
   });
 }
 
@@ -103,13 +146,22 @@ test('equipment catalog keys match default states (sanity for GEAR presets)', ()
 CASES.forEach((c, i) => {
   test(`generator snapshot: ${caseName(c)}`, () => {
     const seed = 1000 + i;
-    const first = roll(c, seed);
+    const first = roll(c, seed).wods;
     assert.deepStrictEqual(
-      roll(c, seed),
+      roll(c, seed).wods,
       first,
       'same seed must give the same workout (no hidden state)'
     );
     for (const wod of first) assert.ok(wod.items.length > 0, 'workout has at least one movement');
     snap.check(caseName(c), first);
+  });
+
+  test(`generator wrapper matches pure core: ${caseName(c)}`, () => {
+    const seed = 1000 + i;
+    assert.deepStrictEqual(
+      rollViaWrapper(c, seed),
+      roll(c, seed),
+      'WorkoutGenerator.generate() must roll and record exactly what generateWorkout() returns'
+    );
   });
 });

@@ -1,6 +1,7 @@
 export { EQUIPMENT_CATALOG } from './equipment.js';
 export { PATTERNS } from './patterns.js';
 export { MOVEMENTS_DB } from './movements.js';
+export { MOVEMENT_IDS } from './movement-ids.js';
 export {
   MOVEMENT_PEER_GROUPS,
   REGRESSION_RULES,
