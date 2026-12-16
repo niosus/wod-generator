@@ -88,9 +88,16 @@ function sanitizeLegacyShareData(data) {
   };
 }
 
-// Frozen v2 canonical ID registries (codes 0..84 and 0..45).
-// Never reorder or remove entries from these arrays: existing v2 links map these
-// byte codes directly to these string IDs regardless of MOVEMENTS_DB / CLASSICAL_BENCHMARKS order.
+// v2 canonical ID registries. APPEND-ONLY: never reorder, rename or remove an
+// entry. Existing v2 links map byte codes to these string IDs by index,
+// regardless of MOVEMENTS_DB / CLASSICAL_BENCHMARKS order.
+// Every movement and benchmark ID must be listed here; add new IDs at the END
+// (and to test/fixtures/share-registry.json). test/share-registry.test.js
+// enforces both rules.
+// Indices 0..124 encode as one byte; 125..380 as two bytes (see V2_EXTENDED_CODE).
+// Entries 85+ (movements) and 46+ (benchmarks) were appended in v4.0.9, sorted
+// alphabetically; links from before that name them by hash or literal ID, which
+// readCatalogRef still accepts.
 const V2_CANONICAL_MOVEMENT_IDS = Object.freeze([
   'pushups',
   'knee_pushups',
@@ -176,7 +183,82 @@ const V2_CANONICAL_MOVEMENT_IDS = Object.freeze([
   'bb_thrusters',
   'bb_squat_snatch',
   'db_snatch',
-  'kb_snatch'
+  'kb_snatch',
+  'active_bar_hang',
+  'back_extensions',
+  'bar_facing_burpees',
+  'bb_back_squat',
+  'bb_clean_and_jerk',
+  'bb_front_rack_lunges',
+  'bb_good_morning',
+  'bb_hip_thrust',
+  'bb_overhead_squat',
+  'bb_power_clean',
+  'bb_power_snatch',
+  'bb_sdhp',
+  'bb_squat_clean',
+  'bear_crawls',
+  'bike_erg_meters',
+  'box_decline_pushups',
+  'box_dips',
+  'box_jump_overs',
+  'box_pike_pushups',
+  'broad_jumps',
+  'chest_to_bar',
+  'cossack_squats',
+  'couch_dips',
+  'couch_pike_pushups',
+  'db_clean_and_jerk',
+  'db_farmers_carry',
+  'db_overhead_carry',
+  'db_overhead_squat',
+  'db_plank_renegade_row',
+  'db_power_clean',
+  'db_suitcase_carry',
+  'db_turkish_getup',
+  'db_twists',
+  'db_walking_lunges',
+  'diamond_pushups',
+  'glute_bridges',
+  'hand_release_pushups',
+  'hanging_leg_raises',
+  'high_knees',
+  'hollow_hold',
+  'hollow_rocks',
+  'jump_squats',
+  'kb_clean',
+  'kb_clean_and_jerk',
+  'kb_farmers_carry',
+  'kb_overhead_carry',
+  'kb_overhead_squat',
+  'kb_rack_lunges',
+  'kb_sdhp',
+  'kb_suitcase_carry',
+  'kb_turkish_getup',
+  'kb_twists',
+  'knees_to_elbows',
+  'med_ball_cleans',
+  'med_ball_situps',
+  'med_ball_slams',
+  'med_ball_twists',
+  'pbar_knee_raises',
+  'pbar_l_sit',
+  'pbar_leg_raises',
+  'pbar_pushups',
+  'pbar_support_hold',
+  'plank_shoulder_taps',
+  'plank_up_downs',
+  'ring_fallouts',
+  'ring_knee_raises',
+  'ring_leg_raises',
+  'ring_pullups',
+  'ring_pushups',
+  'ring_support_hold',
+  'row_erg_meters',
+  'ski_erg_meters',
+  'twists',
+  'wall_sit',
+  'wall_walks'
 ]);
 const V2_MOVEMENT_ID_TO_CODE = new Map(V2_CANONICAL_MOVEMENT_IDS.map((id, i) => [id, i]));
 
@@ -226,9 +308,39 @@ const V2_CANONICAL_BENCHMARK_IDS = Object.freeze([
   'death_by_pullups',
   'death_by_thrusters',
   'death_by_calories',
-  'death_by_kb_swings'
+  'death_by_kb_swings',
+  'fight_gone_bad',
+  'randy',
+  'tabata_gauntlet',
+  'tabata_something_else',
+  'tabata_sprint'
 ]);
 const V2_BENCHMARK_ID_TO_CODE = new Map(V2_CANONICAL_BENCHMARK_IDS.map((id, i) => [id, i]));
+
+// Catalog reference byte (low 7 bits; the high bit is a per-ref flag):
+//   0..124  registry index
+//   125     extended registry index: the next byte b means index 125 + b
+//   126     16-bit FNV hash of the ID follows (legacy, kept for unknown IDs)
+//   127     length-prefixed literal ID follows (legacy, kept for unknown IDs)
+const V2_EXTENDED_CODE = 125;
+const V2_MAX_REGISTRY_SIZE = V2_EXTENDED_CODE + 256;
+
+// Binary ?wod= payloads carry a format version in the low 3 bits of byte 0.
+// Version 3 is version 2 plus extended refs (code 125). The encoder writes 3
+// only when a payload contains an extended ref, so builds before v4.0.9 (which
+// accept only 2) refuse those links instead of misreading code 125, and every
+// other link stays byte-identical to what those builds produce.
+const WOD_BINARY_VERSION = 2;
+const WOD_BINARY_VERSION_EXTENDED = 3;
+const isBinaryWodVersion = (byte0) =>
+  (byte0 & 0b111) === WOD_BINARY_VERSION || (byte0 & 0b111) === WOD_BINARY_VERSION_EXTENDED;
+
+// Setup (?cfg=) links: version 3 is version 2 with the movement-exclusion
+// bitmask indexed by V2_CANONICAL_MOVEMENT_IDS and sized to fit, instead of
+// by MOVEMENTS_DB position and capped at 96. Written only when an excluded
+// movement sits at MOVEMENTS_DB index 96 or later.
+const CFG_V2_MOV_MAX = 96;
+const CFG_V3_MASK_MAX_BYTES = Math.ceil(V2_MAX_REGISTRY_SIZE / 8);
 
 const WorkoutSharing = {
   PUBLIC_SHARE_BASE_URL: 'https://niosus.github.io/wod-generator/',
@@ -349,8 +461,13 @@ const WorkoutSharing = {
     if (!id) return false;
     const flagMask = flagBit ? 0x80 : 0;
     const code = canonicalMap.get(id);
-    if (code !== undefined && code < 126) {
-      out.push((code & 0x7f) | flagMask);
+    if (code !== undefined && code < V2_EXTENDED_CODE) {
+      out.push(code | flagMask);
+      return true;
+    }
+    if (code !== undefined && code < V2_MAX_REGISTRY_SIZE) {
+      out.push(V2_EXTENDED_CODE | flagMask, code - V2_EXTENDED_CODE);
+      out.usesExtendedRef = true; // read by finishWodBinary
       return true;
     }
     const h16 = this.hashId16(id);
@@ -372,15 +489,25 @@ const WorkoutSharing = {
     return true;
   },
 
+  finishWodBinary(out) {
+    const bytes = new Uint8Array(out);
+    if (out.usesExtendedRef) bytes[0] = (bytes[0] & ~0b111) | WOD_BINARY_VERSION_EXTENDED;
+    return bytes;
+  },
+
   readCatalogRef(bytes, offsetObj, canonicalList, catalog) {
     if (offsetObj.pos >= bytes.length) return null;
     const raw = bytes[offsetObj.pos++];
     const flag = Boolean(raw & 0x80);
     const code = raw & 0x7f;
     let item = null;
-    if (code < canonicalList.length) {
+    if (code < V2_EXTENDED_CODE) {
       const targetId = canonicalList[code];
-      item = catalog.find((entry) => entry.id === targetId) || null;
+      if (targetId) item = catalog.find((entry) => entry.id === targetId) || null;
+    } else if (code === V2_EXTENDED_CODE) {
+      if (offsetObj.pos >= bytes.length) return null;
+      const targetId = canonicalList[V2_EXTENDED_CODE + bytes[offsetObj.pos++]];
+      if (targetId) item = catalog.find((entry) => entry.id === targetId) || null;
     } else if (code === 126) {
       if (offsetObj.pos + 2 > bytes.length) return null;
       const h16 = (bytes[offsetObj.pos] << 8) | bytes[offsetObj.pos + 1];
@@ -433,7 +560,7 @@ const WorkoutSharing = {
       if (!isModified) {
         const out = [byte0];
         if (!this.writeCatalogRef(out, bm.id, false, V2_BENCHMARK_ID_TO_CODE, bms)) return null;
-        return new Uint8Array(out);
+        return this.finishWodBinary(out);
       }
 
       const out = [byte0];
@@ -451,7 +578,7 @@ const WorkoutSharing = {
           if (!this.writeCompactScheme(out, it.customScheme)) return null;
         }
       }
-      return new Uint8Array(out);
+      return this.finishWodBinary(out);
     }
 
     const items = wod.items;
@@ -542,11 +669,11 @@ const WorkoutSharing = {
       }
     }
 
-    return new Uint8Array(out);
+    return this.finishWodBinary(out);
   },
 
   decodeWodBinary(bytes) {
-    if (!bytes || bytes.length < 2 || (bytes[0] & 0b111) !== 2) return null;
+    if (!bytes || bytes.length < 2 || !isBinaryWodVersion(bytes[0])) return null;
     const wg = globalThis.WorkoutGenerator;
     const db = globalThis.MOVEMENTS_DB || [];
     const bms = globalThis.CLASSICAL_BENCHMARKS || [];
@@ -734,7 +861,7 @@ const WorkoutSharing = {
     const raw = trimmed.startsWith('w.') ? trimmed.slice(2) : trimmed;
     try {
       const bytes = this.fromBase64Url(raw);
-      return bytes.length < 2 || (bytes[0] & 0b111) !== 2;
+      return bytes.length < 2 || !isBinaryWodVersion(bytes[0]);
     } catch {
       return true;
     }
@@ -797,7 +924,7 @@ const WorkoutSharing = {
       const raw = trimmed.startsWith('w.') ? trimmed.slice(2) : trimmed;
       try {
         const bytes = this.fromBase64Url(raw);
-        if (bytes.length >= 2 && (bytes[0] & 0b111) === 2) {
+        if (bytes.length >= 2 && isBinaryWodVersion(bytes[0])) {
           const binaryDecoded = this.decodeWodBinary(bytes);
           if (binaryDecoded) return binaryDecoded;
         }
@@ -1003,12 +1130,23 @@ const WorkoutSharing = {
         : 0;
 
     // v2 format: 6-byte base (supports up to 17 equipment items) + optional 12-byte bitmask (up to 96 movements)
-    const byteLen = hasCustomMov ? 18 : 6;
+    // v3 format: same base + registry-indexed bitmask, only when v2 would drop an exclusion
+    const excluded = hasCustomMov ? appState.excludedMovements || new Set() : new Set();
+    let v3MaskBytes = 0;
+    if (hasCustomMov && db.some((m, i) => i >= CFG_V2_MOV_MAX && excluded.has(m.id))) {
+      const indices = db
+        .filter((m) => excluded.has(m.id))
+        .map((m) => V2_MOVEMENT_ID_TO_CODE.get(m.id))
+        .filter((i) => i !== undefined);
+      v3MaskBytes = Math.max(1, Math.ceil((Math.max(-1, ...indices) + 1) / 8));
+    }
+    const version = v3MaskBytes ? 3 : 2;
+    const byteLen = v3MaskBytes ? 6 + v3MaskBytes : hasCustomMov ? 18 : 6;
     const bytes = new Uint8Array(byteLen);
 
-    // Byte 0: version=2 (0..2) | theme (3..4) | duration (5..6) | includeHard (7)
+    // Byte 0: version (0..2) | theme (3..4) | duration (5..6) | includeHard (7)
     bytes[0] =
-      (2 & 0b111) |
+      (version & 0b111) |
       ((themeIdx & 0b11) << 3) |
       ((durationIdx & 0b11) << 5) |
       ((includeHard & 1) << 7);
@@ -1029,9 +1167,15 @@ const WorkoutSharing = {
       bytes[byteIdx] |= (val & 0b11) << shift;
     }
 
-    // Optional Bytes 6..17: 96-bit movement exclusion bitmask
-    if (hasCustomMov && appState.excludedMovements) {
-      for (let i = 0; i < db.length && i < 96; i++) {
+    if (v3MaskBytes) {
+      // Bytes 6..: exclusion bitmask, bit i = V2_CANONICAL_MOVEMENT_IDS[i]
+      for (const m of db) {
+        const i = V2_MOVEMENT_ID_TO_CODE.get(m.id);
+        if (i !== undefined && excluded.has(m.id)) bytes[6 + (i >> 3)] |= 1 << (i & 7);
+      }
+    } else if (hasCustomMov && appState.excludedMovements) {
+      // Optional Bytes 6..17: 96-bit movement exclusion bitmask, bit i = MOVEMENTS_DB[i]
+      for (let i = 0; i < db.length && i < CFG_V2_MOV_MAX; i++) {
         if (appState.excludedMovements.has(db[i].id)) {
           bytes[6 + (i >> 3)] |= 1 << (i & 7);
         }
@@ -1047,9 +1191,11 @@ const WorkoutSharing = {
     if (bytes.length < 5) return null;
 
     const version = bytes[0] & 0b111;
-    if (version !== 1 && version !== 2) return null;
+    if (version !== 1 && version !== 2 && version !== 3) return null;
     if (version === 1 && bytes.length !== 5 && bytes.length !== 13) return null;
     if (version === 2 && bytes.length !== 6 && bytes.length !== 18) return null;
+    if (version === 3 && (bytes.length < 7 || bytes.length > 6 + CFG_V3_MASK_MAX_BYTES))
+      return null;
 
     const themes = ['system', 'light', 'dark'];
     const durations = ['short', 'medium', 'long'];
@@ -1118,9 +1264,15 @@ const WorkoutSharing = {
 
     const excludedMovements = new Set();
     const movOffset = version === 1 ? 5 : 6;
-    const movMax = version === 1 ? 64 : 96;
+    const movMax = version === 1 ? 64 : CFG_V2_MOV_MAX;
     const minLen = version === 1 ? 13 : 18;
-    if (hasCustomMov && bytes.length >= minLen) {
+    if (version === 3 && hasCustomMov) {
+      const ids = new Set(db.map((m) => m.id));
+      for (let i = 0; i < V2_CANONICAL_MOVEMENT_IDS.length && 6 + (i >> 3) < bytes.length; i++) {
+        const id = V2_CANONICAL_MOVEMENT_IDS[i];
+        if ((bytes[6 + (i >> 3)] >> (i & 7)) & 1 && ids.has(id)) excludedMovements.add(id);
+      }
+    } else if (version !== 3 && hasCustomMov && bytes.length >= minLen) {
       for (let i = 0; i < db.length && i < movMax; i++) {
         if ((bytes[movOffset + (i >> 3)] >> (i & 7)) & 1) {
           excludedMovements.add(db[i].id);
@@ -1905,4 +2057,10 @@ const WorkoutSharing = {
 };
 
 globalThis.WorkoutSharing = WorkoutSharing;
-export { WorkoutSharing };
+export {
+  WorkoutSharing,
+  V2_CANONICAL_MOVEMENT_IDS,
+  V2_CANONICAL_BENCHMARK_IDS,
+  V2_EXTENDED_CODE,
+  V2_MAX_REGISTRY_SIZE
+};

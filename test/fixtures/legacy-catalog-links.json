@@ -1,0 +1,845 @@
+{
+  "generatedWith": "v4.0.7 (c1587d2)",
+  "newMovementIds": [
+    "active_bar_hang",
+    "back_extensions",
+    "bar_facing_burpees",
+    "bb_back_squat",
+    "bb_clean_and_jerk",
+    "bb_front_rack_lunges",
+    "bb_good_morning",
+    "bb_hip_thrust",
+    "bb_overhead_squat",
+    "bb_power_clean",
+    "bb_power_snatch",
+    "bb_sdhp",
+    "bb_squat_clean",
+    "bear_crawls",
+    "bike_erg_meters",
+    "box_decline_pushups",
+    "box_dips",
+    "box_jump_overs",
+    "box_pike_pushups",
+    "broad_jumps",
+    "chest_to_bar",
+    "cossack_squats",
+    "couch_dips",
+    "couch_pike_pushups",
+    "db_clean_and_jerk",
+    "db_farmers_carry",
+    "db_overhead_carry",
+    "db_overhead_squat",
+    "db_plank_renegade_row",
+    "db_power_clean",
+    "db_suitcase_carry",
+    "db_turkish_getup",
+    "db_twists",
+    "db_walking_lunges",
+    "diamond_pushups",
+    "glute_bridges",
+    "hand_release_pushups",
+    "hanging_leg_raises",
+    "high_knees",
+    "hollow_hold",
+    "hollow_rocks",
+    "jump_squats",
+    "kb_clean",
+    "kb_clean_and_jerk",
+    "kb_farmers_carry",
+    "kb_overhead_carry",
+    "kb_overhead_squat",
+    "kb_rack_lunges",
+    "kb_sdhp",
+    "kb_suitcase_carry",
+    "kb_turkish_getup",
+    "kb_twists",
+    "knees_to_elbows",
+    "med_ball_cleans",
+    "med_ball_situps",
+    "med_ball_slams",
+    "med_ball_twists",
+    "pbar_knee_raises",
+    "pbar_l_sit",
+    "pbar_leg_raises",
+    "pbar_pushups",
+    "pbar_support_hold",
+    "plank_shoulder_taps",
+    "plank_up_downs",
+    "ring_fallouts",
+    "ring_knee_raises",
+    "ring_leg_raises",
+    "ring_pullups",
+    "ring_pushups",
+    "ring_support_hold",
+    "row_erg_meters",
+    "ski_erg_meters",
+    "twists",
+    "wall_sit",
+    "wall_walks"
+  ],
+  "newBenchmarkIds": [
+    "randy",
+    "fight_gone_bad",
+    "tabata_sprint",
+    "tabata_something_else",
+    "tabata_gauntlet"
+  ],
+  "links": [
+    {
+      "name": "AMRAP: active_bar_hang, back_extensions, bar_facing_burpees, bb_back_squat, bb_clean_and_jerk, bb_front_rack_lunges, bb_good_morning (hash)",
+      "form": "hash",
+      "payload": "QjkUAH4WlX7qc34FxX62pX7OSH7-mX4a7Q",
+      "expected": {
+        "title": "IRON GRIP & DEEP LUNGE",
+        "format": "AMRAP",
+        "movementIds": [
+          "active_bar_hang",
+          "back_extensions",
+          "bar_facing_burpees",
+          "bb_back_squat",
+          "bb_clean_and_jerk",
+          "bb_front_rack_lunges",
+          "bb_good_morning"
+        ],
+        "prescriptions": [
+          "Active Bar Hang",
+          "Back Extensions / Superman Arch-Ups",
+          "Bar-Facing Burpees",
+          "Barbell Back Squats",
+          "Barbell Clean & Jerks",
+          "Barbell Front-Rack Lunges",
+          "Barbell Good Mornings"
+        ]
+      }
+    },
+    {
+      "name": "AMRAP: active_bar_hang, back_extensions, bar_facing_burpees, bb_back_squat, bb_clean_and_jerk, bb_front_rack_lunges, bb_good_morning (literal)",
+      "form": "literal",
+      "payload": "QjkUAH8PYWN0aXZlX2Jhcl9oYW5nfw9iYWNrX2V4dGVuc2lvbnN_EmJhcl9mYWNpbmdfYnVycGVlc38NYmJfYmFja19zcXVhdH8RYmJfY2xlYW5fYW5kX2plcmt_FGJiX2Zyb250X3JhY2tfbHVuZ2Vzfw9iYl9nb29kX21vcm5pbmc",
+      "expected": {
+        "title": "IRON GRIP & DEEP LUNGE",
+        "format": "AMRAP",
+        "movementIds": [
+          "active_bar_hang",
+          "back_extensions",
+          "bar_facing_burpees",
+          "bb_back_squat",
+          "bb_clean_and_jerk",
+          "bb_front_rack_lunges",
+          "bb_good_morning"
+        ],
+        "prescriptions": [
+          "Active Bar Hang",
+          "Back Extensions / Superman Arch-Ups",
+          "Bar-Facing Burpees",
+          "Barbell Back Squats",
+          "Barbell Clean & Jerks",
+          "Barbell Front-Rack Lunges",
+          "Barbell Good Mornings"
+        ]
+      }
+    },
+    {
+      "name": "FOR_TIME: bb_hip_thrust, bb_overhead_squat, bb_power_clean, bb_power_snatch, bb_sdhp, bb_squat_clean, bear_crawls (hash)",
+      "form": "hash",
+      "payload": "YjkUAH6fl35JKn7orn6IP34KaH5EUH5RLw",
+      "expected": {
+        "title": "HIGH PULL SPLIT",
+        "format": "FOR_TIME",
+        "movementIds": [
+          "bb_hip_thrust",
+          "bb_overhead_squat",
+          "bb_power_clean",
+          "bb_power_snatch",
+          "bb_sdhp",
+          "bb_squat_clean",
+          "bear_crawls"
+        ],
+        "prescriptions": [
+          "Barbell Hip Thrusts / Glute Bridges",
+          "Barbell Overhead Squats",
+          "Barbell Power Cleans (From Floor)",
+          "Barbell Power Snatches",
+          "Barbell Sumo Deadlift High Pull (SDHP)",
+          "Barbell Squat Cleans",
+          "Bear Crawls"
+        ]
+      }
+    },
+    {
+      "name": "FOR_TIME: bb_hip_thrust, bb_overhead_squat, bb_power_clean, bb_power_snatch, bb_sdhp, bb_squat_clean, bear_crawls (literal)",
+      "form": "literal",
+      "payload": "YjkUAH8NYmJfaGlwX3RocnVzdH8RYmJfb3ZlcmhlYWRfc3F1YXR_DmJiX3Bvd2VyX2NsZWFufw9iYl9wb3dlcl9zbmF0Y2h_B2JiX3NkaHB_DmJiX3NxdWF0X2NsZWFufwtiZWFyX2NyYXdscw",
+      "expected": {
+        "title": "HIGH PULL SPLIT",
+        "format": "FOR_TIME",
+        "movementIds": [
+          "bb_hip_thrust",
+          "bb_overhead_squat",
+          "bb_power_clean",
+          "bb_power_snatch",
+          "bb_sdhp",
+          "bb_squat_clean",
+          "bear_crawls"
+        ],
+        "prescriptions": [
+          "Barbell Hip Thrusts / Glute Bridges",
+          "Barbell Overhead Squats",
+          "Barbell Power Cleans (From Floor)",
+          "Barbell Power Snatches",
+          "Barbell Sumo Deadlift High Pull (SDHP)",
+          "Barbell Squat Cleans",
+          "Bear Crawls"
+        ]
+      }
+    },
+    {
+      "name": "EMOM: bike_erg_meters, box_decline_pushups, box_dips, box_jump_overs, box_pike_pushups, broad_jumps, chest_to_bar (hash)",
+      "form": "hash",
+      "payload": "UjkUAH7nrH5Tk353mH4ONH4KLX5lu35LeQ",
+      "expected": {
+        "title": "BAR SUPPORT & PIKE PRESS",
+        "format": "EMOM",
+        "movementIds": [
+          "bike_erg_meters",
+          "box_decline_pushups",
+          "box_dips",
+          "box_jump_overs",
+          "box_pike_pushups",
+          "broad_jumps",
+          "chest_to_bar"
+        ],
+        "prescriptions": [
+          "BikeErg (Meters)",
+          "Box Decline Push-Ups",
+          "Box Tricep Dips",
+          "Box Jump-Overs",
+          "Box Pike Push-Ups",
+          "Broad Jumps",
+          "Chest-to-Bar Pull-Ups"
+        ]
+      }
+    },
+    {
+      "name": "EMOM: bike_erg_meters, box_decline_pushups, box_dips, box_jump_overs, box_pike_pushups, broad_jumps, chest_to_bar (literal)",
+      "form": "literal",
+      "payload": "UjkUAH8PYmlrZV9lcmdfbWV0ZXJzfxNib3hfZGVjbGluZV9wdXNodXBzfwhib3hfZGlwc38OYm94X2p1bXBfb3ZlcnN_EGJveF9waWtlX3B1c2h1cHN_C2Jyb2FkX2p1bXBzfwxjaGVzdF90b19iYXI",
+      "expected": {
+        "title": "BAR SUPPORT & PIKE PRESS",
+        "format": "EMOM",
+        "movementIds": [
+          "bike_erg_meters",
+          "box_decline_pushups",
+          "box_dips",
+          "box_jump_overs",
+          "box_pike_pushups",
+          "broad_jumps",
+          "chest_to_bar"
+        ],
+        "prescriptions": [
+          "BikeErg (Meters)",
+          "Box Decline Push-Ups",
+          "Box Tricep Dips",
+          "Box Jump-Overs",
+          "Box Pike Push-Ups",
+          "Broad Jumps",
+          "Chest-to-Bar Pull-Ups"
+        ]
+      }
+    },
+    {
+      "name": "INTERVALS: cossack_squats, couch_dips, couch_pike_pushups, db_clean_and_jerk, db_farmers_carry, db_overhead_carry, db_overhead_squat (hash)",
+      "form": "hash",
+      "payload": "cjkUAH4arX7nuX7fe376Zn5wmH4Jfn5CNw",
+      "expected": {
+        "title": "JELLY LEGS",
+        "format": "INTERVALS",
+        "movementIds": [
+          "cossack_squats",
+          "couch_dips",
+          "couch_pike_pushups",
+          "db_clean_and_jerk",
+          "db_farmers_carry",
+          "db_overhead_carry",
+          "db_overhead_squat"
+        ],
+        "prescriptions": [
+          "Alternating Cossack Squats (20s Work / 10s Rest)",
+          "Couch Tricep Dips (20s Work / 10s Rest)",
+          "Couch Pike Push-Ups (20s Work / 10s Rest)",
+          "Dumbbell Clean & Jerks (20s Work / 10s Rest)",
+          "Dumbbell Farmer's Carry / March (20s Work / 10s Rest)",
+          "Dumbbell Overhead Carry / March (20s Work / 10s Rest)",
+          "Single-Arm Dumbbell Overhead Squats (20s Work / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "name": "INTERVALS: cossack_squats, couch_dips, couch_pike_pushups, db_clean_and_jerk, db_farmers_carry, db_overhead_carry, db_overhead_squat (literal)",
+      "form": "literal",
+      "payload": "cjkUAH8OY29zc2Fja19zcXVhdHN_CmNvdWNoX2RpcHN_EmNvdWNoX3Bpa2VfcHVzaHVwc38RZGJfY2xlYW5fYW5kX2plcmt_EGRiX2Zhcm1lcnNfY2Fycnl_EWRiX292ZXJoZWFkX2NhcnJ5fxFkYl9vdmVyaGVhZF9zcXVhdA",
+      "expected": {
+        "title": "JELLY LEGS",
+        "format": "INTERVALS",
+        "movementIds": [
+          "cossack_squats",
+          "couch_dips",
+          "couch_pike_pushups",
+          "db_clean_and_jerk",
+          "db_farmers_carry",
+          "db_overhead_carry",
+          "db_overhead_squat"
+        ],
+        "prescriptions": [
+          "Alternating Cossack Squats (20s Work / 10s Rest)",
+          "Couch Tricep Dips (20s Work / 10s Rest)",
+          "Couch Pike Push-Ups (20s Work / 10s Rest)",
+          "Dumbbell Clean & Jerks (20s Work / 10s Rest)",
+          "Dumbbell Farmer's Carry / March (20s Work / 10s Rest)",
+          "Dumbbell Overhead Carry / March (20s Work / 10s Rest)",
+          "Single-Arm Dumbbell Overhead Squats (20s Work / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "name": "AMRAP: db_plank_renegade_row, db_power_clean, db_suitcase_carry, db_turkish_getup, db_twists, db_walking_lunges, diamond_pushups (hash)",
+      "form": "hash",
+      "payload": "QjkUAH7hMn6gWX5rH36nAH5JYH7vk37Ctw",
+      "expected": {
+        "title": "SINGLE DUMBBELL ENGINE",
+        "format": "AMRAP",
+        "movementIds": [
+          "db_plank_renegade_row",
+          "db_power_clean",
+          "db_suitcase_carry",
+          "db_turkish_getup",
+          "db_twists",
+          "db_walking_lunges",
+          "diamond_pushups"
+        ],
+        "prescriptions": [
+          "Dumbbell Plank Renegade Rows",
+          "Dumbbell Power Cleans (From Floor)",
+          "Dumbbell Suitcase Carry / March",
+          "Dumbbell Turkish Get-Ups (TGU)",
+          "Dumbbell Twists",
+          "Dumbbell Walking Lunges",
+          "Diamond / Close-Grip Push-Ups"
+        ]
+      }
+    },
+    {
+      "name": "AMRAP: db_plank_renegade_row, db_power_clean, db_suitcase_carry, db_turkish_getup, db_twists, db_walking_lunges, diamond_pushups (literal)",
+      "form": "literal",
+      "payload": "QjkUAH8VZGJfcGxhbmtfcmVuZWdhZGVfcm93fw5kYl9wb3dlcl9jbGVhbn8RZGJfc3VpdGNhc2VfY2Fycnl_EGRiX3R1cmtpc2hfZ2V0dXB_CWRiX3R3aXN0c38RZGJfd2Fsa2luZ19sdW5nZXN_D2RpYW1vbmRfcHVzaHVwcw",
+      "expected": {
+        "title": "SINGLE DUMBBELL ENGINE",
+        "format": "AMRAP",
+        "movementIds": [
+          "db_plank_renegade_row",
+          "db_power_clean",
+          "db_suitcase_carry",
+          "db_turkish_getup",
+          "db_twists",
+          "db_walking_lunges",
+          "diamond_pushups"
+        ],
+        "prescriptions": [
+          "Dumbbell Plank Renegade Rows",
+          "Dumbbell Power Cleans (From Floor)",
+          "Dumbbell Suitcase Carry / March",
+          "Dumbbell Turkish Get-Ups (TGU)",
+          "Dumbbell Twists",
+          "Dumbbell Walking Lunges",
+          "Diamond / Close-Grip Push-Ups"
+        ]
+      }
+    },
+    {
+      "name": "FOR_TIME: glute_bridges, hand_release_pushups, hanging_leg_raises, high_knees, hollow_hold, hollow_rocks, jump_squats (hash)",
+      "form": "hash",
+      "payload": "YjkUAH6BDn4NAH597X5IAH7PkH7lDn6Mzw",
+      "expected": {
+        "title": "MIDLINE & BELOW PARALLEL",
+        "format": "FOR_TIME",
+        "movementIds": [
+          "glute_bridges",
+          "hand_release_pushups",
+          "hanging_leg_raises",
+          "high_knees",
+          "hollow_hold",
+          "hollow_rocks",
+          "jump_squats"
+        ],
+        "prescriptions": [
+          "Glute Bridges",
+          "Hand-Release Push-Ups",
+          "Hanging Leg Raises",
+          "High Knees",
+          "Hollow Body Hold",
+          "Hollow Rocks",
+          "Jump Squats"
+        ]
+      }
+    },
+    {
+      "name": "FOR_TIME: glute_bridges, hand_release_pushups, hanging_leg_raises, high_knees, hollow_hold, hollow_rocks, jump_squats (literal)",
+      "form": "literal",
+      "payload": "YjkUAH8NZ2x1dGVfYnJpZGdlc38UaGFuZF9yZWxlYXNlX3B1c2h1cHN_EmhhbmdpbmdfbGVnX3JhaXNlc38KaGlnaF9rbmVlc38LaG9sbG93X2hvbGR_DGhvbGxvd19yb2Nrc38LanVtcF9zcXVhdHM",
+      "expected": {
+        "title": "MIDLINE & BELOW PARALLEL",
+        "format": "FOR_TIME",
+        "movementIds": [
+          "glute_bridges",
+          "hand_release_pushups",
+          "hanging_leg_raises",
+          "high_knees",
+          "hollow_hold",
+          "hollow_rocks",
+          "jump_squats"
+        ],
+        "prescriptions": [
+          "Glute Bridges",
+          "Hand-Release Push-Ups",
+          "Hanging Leg Raises",
+          "High Knees",
+          "Hollow Body Hold",
+          "Hollow Rocks",
+          "Jump Squats"
+        ]
+      }
+    },
+    {
+      "name": "EMOM: kb_clean, kb_clean_and_jerk, kb_farmers_carry, kb_overhead_carry, kb_overhead_squat, kb_rack_lunges, kb_sdhp (hash)",
+      "form": "hash",
+      "payload": "UjkUAH7CpH6US35hcH5lC34YTn6JCX6Rjw",
+      "expected": {
+        "title": "FARMERS WALK CADENCE",
+        "format": "EMOM",
+        "movementIds": [
+          "kb_clean",
+          "kb_clean_and_jerk",
+          "kb_farmers_carry",
+          "kb_overhead_carry",
+          "kb_overhead_squat",
+          "kb_rack_lunges",
+          "kb_sdhp"
+        ],
+        "prescriptions": [
+          "Kettlebell Cleans (From Floor / Swing)",
+          "Kettlebell Clean & Jerks",
+          "Kettlebell Farmer's Carry / March",
+          "Kettlebell Overhead Carry / March",
+          "Single-Arm Kettlebell Overhead Squats",
+          "Kettlebell Front-Rack Lunges",
+          "Kettlebell Sumo Deadlift High Pull"
+        ]
+      }
+    },
+    {
+      "name": "EMOM: kb_clean, kb_clean_and_jerk, kb_farmers_carry, kb_overhead_carry, kb_overhead_squat, kb_rack_lunges, kb_sdhp (literal)",
+      "form": "literal",
+      "payload": "UjkUAH8Ia2JfY2xlYW5_EWtiX2NsZWFuX2FuZF9qZXJrfxBrYl9mYXJtZXJzX2NhcnJ5fxFrYl9vdmVyaGVhZF9jYXJyeX8Ra2Jfb3ZlcmhlYWRfc3F1YXR_DmtiX3JhY2tfbHVuZ2VzfwdrYl9zZGhw",
+      "expected": {
+        "title": "FARMERS WALK CADENCE",
+        "format": "EMOM",
+        "movementIds": [
+          "kb_clean",
+          "kb_clean_and_jerk",
+          "kb_farmers_carry",
+          "kb_overhead_carry",
+          "kb_overhead_squat",
+          "kb_rack_lunges",
+          "kb_sdhp"
+        ],
+        "prescriptions": [
+          "Kettlebell Cleans (From Floor / Swing)",
+          "Kettlebell Clean & Jerks",
+          "Kettlebell Farmer's Carry / March",
+          "Kettlebell Overhead Carry / March",
+          "Single-Arm Kettlebell Overhead Squats",
+          "Kettlebell Front-Rack Lunges",
+          "Kettlebell Sumo Deadlift High Pull"
+        ]
+      }
+    },
+    {
+      "name": "INTERVALS: kb_suitcase_carry, kb_turkish_getup, kb_twists, knees_to_elbows, med_ball_cleans, med_ball_situps, med_ball_slams (hash)",
+      "form": "hash",
+      "payload": "cjkUAH5y2H47GH6SKn5_FX55wX5Bbn5TeA",
+      "expected": {
+        "title": "HIGH BAR PACE",
+        "format": "INTERVALS",
+        "movementIds": [
+          "kb_suitcase_carry",
+          "kb_turkish_getup",
+          "kb_twists",
+          "knees_to_elbows",
+          "med_ball_cleans",
+          "med_ball_situps",
+          "med_ball_slams"
+        ],
+        "prescriptions": [
+          "Kettlebell Suitcase Carry / March (20s Work / 10s Rest)",
+          "Kettlebell Turkish Get-Ups (TGU) (20s Work / 10s Rest)",
+          "Kettlebell Twists (20s Work / 10s Rest)",
+          "Knees-to-Elbows (20s Work / 10s Rest)",
+          "Medicine Ball Cleans (20s Work / 10s Rest)",
+          "Med Ball AbMat Sit-Ups (20s Work / 10s Rest)",
+          "Medicine Ball Slams (20s Work / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "name": "INTERVALS: kb_suitcase_carry, kb_turkish_getup, kb_twists, knees_to_elbows, med_ball_cleans, med_ball_situps, med_ball_slams (literal)",
+      "form": "literal",
+      "payload": "cjkUAH8Ra2Jfc3VpdGNhc2VfY2Fycnl_EGtiX3R1cmtpc2hfZ2V0dXB_CWtiX3R3aXN0c38Pa25lZXNfdG9fZWxib3dzfw9tZWRfYmFsbF9jbGVhbnN_D21lZF9iYWxsX3NpdHVwc38ObWVkX2JhbGxfc2xhbXM",
+      "expected": {
+        "title": "HIGH BAR PACE",
+        "format": "INTERVALS",
+        "movementIds": [
+          "kb_suitcase_carry",
+          "kb_turkish_getup",
+          "kb_twists",
+          "knees_to_elbows",
+          "med_ball_cleans",
+          "med_ball_situps",
+          "med_ball_slams"
+        ],
+        "prescriptions": [
+          "Kettlebell Suitcase Carry / March (20s Work / 10s Rest)",
+          "Kettlebell Turkish Get-Ups (TGU) (20s Work / 10s Rest)",
+          "Kettlebell Twists (20s Work / 10s Rest)",
+          "Knees-to-Elbows (20s Work / 10s Rest)",
+          "Medicine Ball Cleans (20s Work / 10s Rest)",
+          "Med Ball AbMat Sit-Ups (20s Work / 10s Rest)",
+          "Medicine Ball Slams (20s Work / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "name": "AMRAP: med_ball_twists, pbar_knee_raises, pbar_l_sit, pbar_leg_raises, pbar_pushups, pbar_support_hold, plank_shoulder_taps (hash)",
+      "form": "hash",
+      "payload": "QjkUAH7zO34Pq37_gH4WN341E35RfX66kA",
+      "expected": {
+        "title": "OBLIQUE TWIST LAP",
+        "format": "AMRAP",
+        "movementIds": [
+          "med_ball_twists",
+          "pbar_knee_raises",
+          "pbar_l_sit",
+          "pbar_leg_raises",
+          "pbar_pushups",
+          "pbar_support_hold",
+          "plank_shoulder_taps"
+        ],
+        "prescriptions": [
+          "Med Ball Twists",
+          "Parallel Bar Knee Raises",
+          "Parallel Bar L-Sit Hold",
+          "Parallel Bar Leg Raises",
+          "Parallel Bar / Deficit Push-Ups",
+          "Parallel Bar Support Hold",
+          "Plank Shoulder Taps"
+        ]
+      }
+    },
+    {
+      "name": "AMRAP: med_ball_twists, pbar_knee_raises, pbar_l_sit, pbar_leg_raises, pbar_pushups, pbar_support_hold, plank_shoulder_taps (literal)",
+      "form": "literal",
+      "payload": "QjkUAH8PbWVkX2JhbGxfdHdpc3RzfxBwYmFyX2tuZWVfcmFpc2VzfwpwYmFyX2xfc2l0fw9wYmFyX2xlZ19yYWlzZXN_DHBiYXJfcHVzaHVwc38RcGJhcl9zdXBwb3J0X2hvbGR_E3BsYW5rX3Nob3VsZGVyX3RhcHM",
+      "expected": {
+        "title": "OBLIQUE TWIST LAP",
+        "format": "AMRAP",
+        "movementIds": [
+          "med_ball_twists",
+          "pbar_knee_raises",
+          "pbar_l_sit",
+          "pbar_leg_raises",
+          "pbar_pushups",
+          "pbar_support_hold",
+          "plank_shoulder_taps"
+        ],
+        "prescriptions": [
+          "Med Ball Twists",
+          "Parallel Bar Knee Raises",
+          "Parallel Bar L-Sit Hold",
+          "Parallel Bar Leg Raises",
+          "Parallel Bar / Deficit Push-Ups",
+          "Parallel Bar Support Hold",
+          "Plank Shoulder Taps"
+        ]
+      }
+    },
+    {
+      "name": "FOR_TIME: plank_up_downs, ring_fallouts, ring_knee_raises, ring_leg_raises, ring_pullups, ring_pushups, ring_support_hold (hash)",
+      "form": "hash",
+      "payload": "YjkUAH5y4n6DyH4gHX6MxX5-J36e836C6g",
+      "expected": {
+        "title": "PLANK PRESS SPLIT",
+        "format": "FOR_TIME",
+        "movementIds": [
+          "plank_up_downs",
+          "ring_fallouts",
+          "ring_knee_raises",
+          "ring_leg_raises",
+          "ring_pullups",
+          "ring_pushups",
+          "ring_support_hold"
+        ],
+        "prescriptions": [
+          "Plank Up-Downs (Commandos)",
+          "Ring Ab Rollouts / Fallouts",
+          "Ring Hanging Knee Raises",
+          "Ring Hanging Leg Raises",
+          "Ring Pull-Ups",
+          "Ring Push-Ups",
+          "Ring Support Hold"
+        ]
+      }
+    },
+    {
+      "name": "FOR_TIME: plank_up_downs, ring_fallouts, ring_knee_raises, ring_leg_raises, ring_pullups, ring_pushups, ring_support_hold (literal)",
+      "form": "literal",
+      "payload": "YjkUAH8OcGxhbmtfdXBfZG93bnN_DXJpbmdfZmFsbG91dHN_EHJpbmdfa25lZV9yYWlzZXN_D3JpbmdfbGVnX3JhaXNlc38McmluZ19wdWxsdXBzfwxyaW5nX3B1c2h1cHN_EXJpbmdfc3VwcG9ydF9ob2xk",
+      "expected": {
+        "title": "PLANK PRESS SPLIT",
+        "format": "FOR_TIME",
+        "movementIds": [
+          "plank_up_downs",
+          "ring_fallouts",
+          "ring_knee_raises",
+          "ring_leg_raises",
+          "ring_pullups",
+          "ring_pushups",
+          "ring_support_hold"
+        ],
+        "prescriptions": [
+          "Plank Up-Downs (Commandos)",
+          "Ring Ab Rollouts / Fallouts",
+          "Ring Hanging Knee Raises",
+          "Ring Hanging Leg Raises",
+          "Ring Pull-Ups",
+          "Ring Push-Ups",
+          "Ring Support Hold"
+        ]
+      }
+    },
+    {
+      "name": "EMOM: row_erg_meters, ski_erg_meters, twists, wall_sit, wall_walks (hash)",
+      "form": "hash",
+      "payload": "UikUAH7vTH74kH5N0X4kfn6-IQ",
+      "expected": {
+        "title": "SKI CORDS & CHALK HANDS",
+        "format": "EMOM",
+        "movementIds": ["row_erg_meters", "ski_erg_meters", "twists", "wall_sit", "wall_walks"],
+        "prescriptions": [
+          "RowErg (Meters)",
+          "SkiErg (Meters)",
+          "Twists",
+          "Wall Sit Hold",
+          "Wall Walks"
+        ]
+      }
+    },
+    {
+      "name": "EMOM: row_erg_meters, ski_erg_meters, twists, wall_sit, wall_walks (literal)",
+      "form": "literal",
+      "payload": "UikUAH8Ocm93X2VyZ19tZXRlcnN_DnNraV9lcmdfbWV0ZXJzfwZ0d2lzdHN_CHdhbGxfc2l0fwp3YWxsX3dhbGtz",
+      "expected": {
+        "title": "SKI CORDS & CHALK HANDS",
+        "format": "EMOM",
+        "movementIds": ["row_erg_meters", "ski_erg_meters", "twists", "wall_sit", "wall_walks"],
+        "prescriptions": [
+          "RowErg (Meters)",
+          "SkiErg (Meters)",
+          "Twists",
+          "Wall Sit Hold",
+          "Wall Walks"
+        ]
+      }
+    },
+    {
+      "name": "benchmark randy (hash)",
+      "form": "hash",
+      "payload": "an5how",
+      "expected": {
+        "title": "RANDY",
+        "format": "FOR_TIME",
+        "movementIds": ["bb_power_snatch"],
+        "prescriptions": ["Barbell Power Snatches"]
+      }
+    },
+    {
+      "name": "benchmark randy (literal)",
+      "form": "literal",
+      "payload": "an8FcmFuZHk",
+      "expected": {
+        "title": "RANDY",
+        "format": "FOR_TIME",
+        "movementIds": ["bb_power_snatch"],
+        "prescriptions": ["Barbell Power Snatches"]
+      }
+    },
+    {
+      "name": "benchmark fight_gone_bad (hash)",
+      "form": "hash",
+      "payload": "Wn7x3g",
+      "expected": {
+        "title": "FIGHT GONE BAD",
+        "format": "EMOM",
+        "movementIds": ["wall_balls", "bb_sdhp", "box_jumps", "bb_push_press", "row_erg_cal"],
+        "prescriptions": [
+          "Wall Ball Shots",
+          "Sumo Deadlift High Pull",
+          "Box Jumps (20 in)",
+          "Push Press",
+          "RowErg (Calories)"
+        ]
+      }
+    },
+    {
+      "name": "benchmark fight_gone_bad (literal)",
+      "form": "literal",
+      "payload": "Wn8OZmlnaHRfZ29uZV9iYWQ",
+      "expected": {
+        "title": "FIGHT GONE BAD",
+        "format": "EMOM",
+        "movementIds": ["wall_balls", "bb_sdhp", "box_jumps", "bb_push_press", "row_erg_cal"],
+        "prescriptions": [
+          "Wall Ball Shots",
+          "Sumo Deadlift High Pull",
+          "Box Jumps (20 in)",
+          "Push Press",
+          "RowErg (Calories)"
+        ]
+      }
+    },
+    {
+      "name": "benchmark tabata_sprint (hash)",
+      "form": "hash",
+      "payload": "en7OUQ",
+      "expected": {
+        "title": "TABATA ENGINE SPRINT",
+        "format": "INTERVALS",
+        "movementIds": ["burpees", "air_squats"],
+        "prescriptions": ["8x (20s Max Burpees / 10s Rest)", "8x (20s Max Air Squats / 10s Rest)"]
+      }
+    },
+    {
+      "name": "benchmark tabata_sprint (literal)",
+      "form": "literal",
+      "payload": "en8NdGFiYXRhX3NwcmludA",
+      "expected": {
+        "title": "TABATA ENGINE SPRINT",
+        "format": "INTERVALS",
+        "movementIds": ["burpees", "air_squats"],
+        "prescriptions": ["8x (20s Max Burpees / 10s Rest)", "8x (20s Max Air Squats / 10s Rest)"]
+      }
+    },
+    {
+      "name": "benchmark tabata_something_else (hash)",
+      "form": "hash",
+      "payload": "en52hw",
+      "expected": {
+        "title": "TABATA SOMETHING ELSE",
+        "format": "INTERVALS",
+        "movementIds": ["pullups", "pushups", "situps", "air_squats"],
+        "prescriptions": [
+          "8x (20s Max Pull-Ups / 10s Rest)",
+          "8x (20s Max Push-Ups / 10s Rest)",
+          "8x (20s Max AbMat Sit-Ups / 10s Rest)",
+          "8x (20s Max Air Squats / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "name": "benchmark tabata_something_else (literal)",
+      "form": "literal",
+      "payload": "en8VdGFiYXRhX3NvbWV0aGluZ19lbHNl",
+      "expected": {
+        "title": "TABATA SOMETHING ELSE",
+        "format": "INTERVALS",
+        "movementIds": ["pullups", "pushups", "situps", "air_squats"],
+        "prescriptions": [
+          "8x (20s Max Pull-Ups / 10s Rest)",
+          "8x (20s Max Push-Ups / 10s Rest)",
+          "8x (20s Max AbMat Sit-Ups / 10s Rest)",
+          "8x (20s Max Air Squats / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "name": "benchmark tabata_gauntlet (hash)",
+      "form": "hash",
+      "payload": "en4pmg",
+      "expected": {
+        "title": "TABATA GAUNTLET",
+        "format": "INTERVALS",
+        "movementIds": [
+          "burpees",
+          "pushups",
+          "walking_lunges",
+          "situps",
+          "mountain_climbers",
+          "air_squats"
+        ],
+        "prescriptions": [
+          "8x (20s Max Burpees / 10s Rest)",
+          "8x (20s Max Push-Ups / 10s Rest)",
+          "8x (20s Max Alternating Lunges / 10s Rest)",
+          "8x (20s Max AbMat Sit-Ups / 10s Rest)",
+          "8x (20s Max Mountain Climbers / 10s Rest)",
+          "8x (20s Max Air Squats / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "name": "benchmark tabata_gauntlet (literal)",
+      "form": "literal",
+      "payload": "en8PdGFiYXRhX2dhdW50bGV0",
+      "expected": {
+        "title": "TABATA GAUNTLET",
+        "format": "INTERVALS",
+        "movementIds": [
+          "burpees",
+          "pushups",
+          "walking_lunges",
+          "situps",
+          "mountain_climbers",
+          "air_squats"
+        ],
+        "prescriptions": [
+          "8x (20s Max Burpees / 10s Rest)",
+          "8x (20s Max Push-Ups / 10s Rest)",
+          "8x (20s Max Alternating Lunges / 10s Rest)",
+          "8x (20s Max AbMat Sit-Ups / 10s Rest)",
+          "8x (20s Max Mountain Climbers / 10s Rest)",
+          "8x (20s Max Air Squats / 10s Rest)"
+        ]
+      }
+    },
+    {
+      "name": "modified benchmark randy + active_bar_hang (hash)",
+      "form": "hash",
+      "payload": "av5howH-FpX_BzIxLTE1LTk",
+      "expected": {
+        "title": "RANDY",
+        "format": "FOR_TIME",
+        "movementIds": ["active_bar_hang"],
+        "prescriptions": ["Active Bar Hang"]
+      }
+    },
+    {
+      "name": "modified benchmark randy + active_bar_hang (literal)",
+      "form": "literal",
+      "payload": "av8FcmFuZHkB_w9hY3RpdmVfYmFyX2hhbmf_BzIxLTE1LTk",
+      "expected": {
+        "title": "RANDY",
+        "format": "FOR_TIME",
+        "movementIds": ["active_bar_hang"],
+        "prescriptions": ["Active Bar Hang"]
+      }
+    }
+  ]
+}
