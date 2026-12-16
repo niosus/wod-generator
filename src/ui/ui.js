@@ -38,7 +38,7 @@ const UI = {
 
     if (globalThis.WorkoutTimer) {
       WorkoutTimer.init({
-        onTick: snap => this.renderTimerSnapshot(snap),
+        onTick: (snap) => this.renderTimerSnapshot(snap),
         onCue: (cue, snap) => this.handleTimerCue(cue, snap)
       });
     }
@@ -63,11 +63,16 @@ const UI = {
       if (sharedWod) {
         this.displayWod(sharedWod, { animate: false, playPreview: false });
         this.showSharedNotice(sharedWod);
-        if (rawWodPayload && WorkoutSharing.isLegacyWodPayload(rawWodPayload) && window.history && window.history.replaceState) {
+        if (
+          rawWodPayload &&
+          WorkoutSharing.isLegacyWodPayload(rawWodPayload) &&
+          window.history &&
+          window.history.replaceState
+        ) {
           try {
             const shortUrl = await WorkoutSharing.createShareUrl(sharedWod);
             window.history.replaceState(null, '', shortUrl);
-          } catch { }
+          } catch {}
         }
       } else {
         this.clearSharedUrl();
@@ -99,20 +104,18 @@ const UI = {
       return Promise.resolve();
     }
 
-    const waitNextFrame = () => (
+    const waitNextFrame = () =>
       typeof requestAnimationFrame === 'function'
-        ? new Promise(resolve => requestAnimationFrame(() => resolve()))
-        : Promise.resolve()
-    );
+        ? new Promise((resolve) => requestAnimationFrame(() => resolve()))
+        : Promise.resolve();
 
     return waitNextFrame().then(() => {
       let visibleSince = performance.now();
       if (typeof performance.getEntriesByType === 'function') {
         const paintEntries = performance.getEntriesByType('paint');
-        const fcp = paintEntries && (
-          paintEntries.find(e => e.name === 'first-contentful-paint') ||
-          paintEntries[0]
-        );
+        const fcp =
+          paintEntries &&
+          (paintEntries.find((e) => e.name === 'first-contentful-paint') || paintEntries[0]);
         if (fcp && typeof fcp.startTime === 'number') {
           visibleSince = fcp.startTime;
         }
@@ -120,7 +123,7 @@ const UI = {
       const visibleElapsed = Math.max(0, performance.now() - visibleSince);
       const remaining = Math.max(0, minVisibleMs - visibleElapsed);
       if (remaining < 16) return waitNextFrame();
-      return new Promise(resolve => setTimeout(resolve, remaining)).then(waitNextFrame);
+      return new Promise((resolve) => setTimeout(resolve, remaining)).then(waitNextFrame);
     });
   },
 
@@ -143,12 +146,17 @@ const UI = {
 
     const startInitialPreview = () => {
       const listEl = document.getElementById('wodMovementsList');
-      if (listEl && globalThis.BiomechanicalStickAnimator && typeof BiomechanicalStickAnimator.playPreview === 'function') {
+      if (
+        listEl &&
+        globalThis.BiomechanicalStickAnimator &&
+        typeof BiomechanicalStickAnimator.playPreview === 'function'
+      ) {
         BiomechanicalStickAnimator.playPreview(listEl);
       }
     };
 
-    const reducedMotion = typeof window !== 'undefined' &&
+    const reducedMotion =
+      typeof window !== 'undefined' &&
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -196,7 +204,8 @@ const UI = {
   },
 
   applyTheme() {
-    const prefersDark = typeof window !== 'undefined' &&
+    const prefersDark =
+      typeof window !== 'undefined' &&
       window.matchMedia &&
       window.matchMedia('(prefers-color-scheme: dark)').matches;
     const isDark = AppState.theme === 'dark' || (AppState.theme === 'system' && prefersDark);
@@ -214,18 +223,20 @@ const UI = {
 
     if (AppState.theme === 'system') {
       if (labelEl) labelEl.textContent = 'Auto';
-      if (btn) btn.title = isDark
-        ? 'Theme: Auto (Dark) — Click to switch to Light'
-        : 'Theme: Auto (Light) — Click to switch to Dark';
+      if (btn)
+        btn.title = isDark
+          ? 'Theme: Auto (Dark) — Click to switch to Light'
+          : 'Theme: Auto (Light) — Click to switch to Dark';
       if (autoBtn) {
         autoBtn.classList.add('hidden');
         autoBtn.classList.remove('inline-flex');
       }
     } else {
       if (labelEl) labelEl.textContent = isDark ? 'Dark' : 'Light';
-      if (btn) btn.title = isDark
-        ? 'Theme: Dark — Click to switch to Light'
-        : 'Theme: Light — Click to switch to Dark';
+      if (btn)
+        btn.title = isDark
+          ? 'Theme: Dark — Click to switch to Light'
+          : 'Theme: Light — Click to switch to Dark';
       if (autoBtn) {
         autoBtn.classList.remove('hidden');
         autoBtn.classList.add('inline-flex');
@@ -237,7 +248,10 @@ const UI = {
     }
 
     this.syncNativeStatusBar(isDark);
-    if (globalThis.BiomechanicalStickAnimator && typeof BiomechanicalStickAnimator.notifyStateChange === 'function') {
+    if (
+      globalThis.BiomechanicalStickAnimator &&
+      typeof BiomechanicalStickAnimator.notifyStateChange === 'function'
+    ) {
       BiomechanicalStickAnimator.notifyStateChange({ redraw: true });
     }
   },
@@ -249,11 +263,12 @@ const UI = {
     const systemBars = cap.Plugins && cap.Plugins.SystemBars;
     if (!systemBars || typeof systemBars.setStyle !== 'function') return;
     const style = isDark ? 'DARK' : 'LIGHT';
-    Promise.resolve(systemBars.setStyle({ style })).catch(() => { });
+    Promise.resolve(systemBars.setStyle({ style })).catch(() => {});
   },
 
   cycleTheme() {
-    const prefersDark = typeof window !== 'undefined' &&
+    const prefersDark =
+      typeof window !== 'undefined' &&
       window.matchMedia &&
       window.matchMedia('(prefers-color-scheme: dark)').matches;
     const isDark = AppState.theme === 'dark' || (AppState.theme === 'system' && prefersDark);
@@ -286,7 +301,7 @@ const UI = {
         if (changed) {
           window.history.replaceState(null, '', url.toString());
         }
-      } catch { }
+      } catch {}
     }
   },
 
@@ -310,11 +325,17 @@ const UI = {
         const url = new URL(window.location.href);
         url.searchParams.delete('wod');
         url.searchParams.delete('share');
-        if (url.hash.startsWith('#wod=') || url.hash.startsWith('#share=') || url.hash.startsWith('#z.') || url.hash.startsWith('#u.') || url.hash.startsWith('#w.')) {
+        if (
+          url.hash.startsWith('#wod=') ||
+          url.hash.startsWith('#share=') ||
+          url.hash.startsWith('#z.') ||
+          url.hash.startsWith('#u.') ||
+          url.hash.startsWith('#w.')
+        ) {
           url.hash = '';
         }
         window.history.replaceState(null, '', url.toString());
-      } catch { }
+      } catch {}
     }
   },
 
@@ -323,7 +344,8 @@ const UI = {
     if (!toastEl) {
       toastEl = document.createElement('div');
       toastEl.id = 'wodRollToast';
-      toastEl.className = 'fixed bottom-5 right-5 z-[70] transition-all duration-300 opacity-0 translate-y-3 pointer-events-none max-w-sm';
+      toastEl.className =
+        'fixed bottom-5 right-5 z-[70] transition-all duration-300 opacity-0 translate-y-3 pointer-events-none max-w-sm';
       document.body.appendChild(toastEl);
     }
     const isOk = type === 'success';
@@ -349,14 +371,16 @@ const UI = {
           if (new URL(shareUrl).origin === window.location.origin) {
             window.history.replaceState(null, '', shareUrl);
           }
-        } catch { }
+        } catch {}
       }
       await WorkoutSharing.copyToClipboard(shareUrl);
 
       const headerLabel = document.getElementById('shareConfigLabel');
       if (headerLabel) {
         headerLabel.textContent = 'Copied!';
-        setTimeout(() => { headerLabel.textContent = 'Share Setup'; }, 2000);
+        setTimeout(() => {
+          headerLabel.textContent = 'Share Setup';
+        }, 2000);
       }
       this.showToast('Short setup link copied! Anyone opening it gets your exact gear & settings.');
     } catch (err) {
@@ -377,10 +401,12 @@ const UI = {
           if (new URL(shareUrl).origin === window.location.origin) {
             window.history.replaceState(null, '', shareUrl);
           }
-        } catch { }
+        } catch {}
       }
 
-      const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+        navigator.userAgent
+      );
       if (navigator.share && isMobile) {
         try {
           const clockLabel = WorkoutGenerator.getClockBadgeLabel(wod);
@@ -465,10 +491,11 @@ const UI = {
   // applies it as before, "Keep timer" reverts every change made since the
   // workout was last up to date. One prompt covers a burst of changes.
   _guardTimerFromSettingsChange() {
-    if (this._timerResetAllowed || !this._acceptedSettings || !this._hasTimerInProgress()) return false;
+    if (this._timerResetAllowed || !this._acceptedSettings || !this._hasTimerInProgress())
+      return false;
     if (this._timerResetPrompt) return true;
     const accepted = this._acceptedSettings;
-    this._confirmTimerReset('Changing this will reset your running timer.').then(reset => {
+    this._confirmTimerReset('Changing this will reset your running timer.').then((reset) => {
       if (reset) this._runWithTimerResetAllowed(() => this.markWodOutdated(true));
       else this._restoreGeneratorSettings(accepted);
     });
@@ -478,10 +505,13 @@ const UI = {
   // For actions that replace the workout on purpose (roll, benchmark, reset
   // preferences). Call before the action changes anything. Returns true when
   // the action must stop; "Reset timer" re-runs it with the guard lifted.
-  _guardTimerFromWorkoutReplace(rerun, message = 'Rolling a new workout will reset your running timer.') {
+  _guardTimerFromWorkoutReplace(
+    rerun,
+    message = 'Rolling a new workout will reset your running timer.'
+  ) {
     if (this._timerResetAllowed || !this._hasTimerInProgress()) return false;
     if (!this._timerResetPrompt) {
-      this._confirmTimerReset(message).then(reset => {
+      this._confirmTimerReset(message).then((reset) => {
         if (reset) this._runWithTimerResetAllowed(rerun);
       });
     }
@@ -501,22 +531,22 @@ const UI = {
     const desc = document.getElementById('timerResetDialogDesc');
     if (desc) desc.textContent = message;
 
-    this._timerResetPrompt = new Promise(resolve => {
+    this._timerResetPrompt = new Promise((resolve) => {
       const onKeep = () => finish(false);
       const onReset = () => finish(true);
-      const onCancel = e => {
+      const onCancel = (e) => {
         e.preventDefault();
         finish(false);
       };
       // Capture on window so the app's global Escape handler (which closes
       // the modal underneath) never sees this key press.
-      const onKey = e => {
+      const onKey = (e) => {
         if (e.key !== 'Escape') return;
         e.preventDefault();
         e.stopPropagation();
         finish(false);
       };
-      const finish = reset => {
+      const finish = (reset) => {
         keepBtn.removeEventListener('click', onKeep);
         resetBtn.removeEventListener('click', onReset);
         dialog.removeEventListener('cancel', onCancel);
@@ -570,15 +600,21 @@ const UI = {
       if (mainLabel) mainLabel.textContent = 'Update & Roll';
       if (rerollLabel) rerollLabel.textContent = 'Update';
       if (floatRerollLabel) floatRerollLabel.textContent = 'Update';
-      sideDots.forEach(dot => { dot.classList.remove('hidden'); });
+      sideDots.forEach((dot) => {
+        dot.classList.remove('hidden');
+      });
 
-      actionButtons.forEach(btn => {
+      actionButtons.forEach((btn) => {
         btn.classList.remove('btn-bump');
         void btn.offsetWidth;
         btn.classList.add('btn-bump');
-        btn.addEventListener('animationend', () => {
-          btn.classList.remove('btn-bump');
-        }, { once: true });
+        btn.addEventListener(
+          'animationend',
+          () => {
+            btn.classList.remove('btn-bump');
+          },
+          { once: true }
+        );
       });
     } else {
       if (card) card.classList.remove('wod-outdated');
@@ -589,11 +625,18 @@ const UI = {
       if (mainLabel) mainLabel.textContent = 'Apply & Roll Workout';
       if (rerollLabel) rerollLabel.textContent = 'Re-Roll';
       if (floatRerollLabel) floatRerollLabel.textContent = 'Re-Roll';
-      sideDots.forEach(dot => { dot.classList.add('hidden'); });
-      actionButtons.forEach(btn => { btn.classList.remove('btn-bump'); });
+      sideDots.forEach((dot) => {
+        dot.classList.add('hidden');
+      });
+      actionButtons.forEach((btn) => {
+        btn.classList.remove('btn-bump');
+      });
     }
     lucide.createIcons();
-    if (globalThis.BiomechanicalStickAnimator && typeof BiomechanicalStickAnimator.notifyStateChange === 'function') {
+    if (
+      globalThis.BiomechanicalStickAnimator &&
+      typeof BiomechanicalStickAnimator.notifyStateChange === 'function'
+    ) {
       BiomechanicalStickAnimator.notifyStateChange();
     }
   },
@@ -607,7 +650,8 @@ const UI = {
     const header = document.querySelector('header');
     const headerBottom = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
     const rect = topRerollBtn.getBoundingClientRect();
-    const isTopBtnOffScreen = !isTopBtnHidden && (rect.bottom <= headerBottom + 4 || rect.top >= window.innerHeight);
+    const isTopBtnOffScreen =
+      !isTopBtnHidden && (rect.bottom <= headerBottom + 4 || rect.top >= window.innerHeight);
     const shouldShow = isTopBtnOffScreen && this._activeModalCount === 0;
 
     floatingBar.classList.toggle('opacity-100', shouldShow);
@@ -620,12 +664,13 @@ const UI = {
   },
 
   syncQuickBar() {
-    const activePreset = typeof AppState.getActiveEquipmentPreset === 'function'
-      ? AppState.getActiveEquipmentPreset()
-      : 'custom';
+    const activePreset =
+      typeof AppState.getActiveEquipmentPreset === 'function'
+        ? AppState.getActiveEquipmentPreset()
+        : 'custom';
 
     // Quick Bar Preset buttons
-    document.querySelectorAll('.quick-preset-btn').forEach(btn => {
+    document.querySelectorAll('.quick-preset-btn').forEach((btn) => {
       const isMatch = btn.dataset.preset === activePreset;
       btn.className = `quick-preset-btn flex-1 sm:flex-initial px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-semibold transition whitespace-nowrap text-center ${
         isMatch
@@ -640,7 +685,7 @@ const UI = {
     }
 
     // Advanced Modal Preset buttons
-    document.querySelectorAll('.preset-btn').forEach(btn => {
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
       const isMatch = btn.dataset.preset === activePreset;
       btn.className = `preset-btn text-[11px] font-semibold px-2.5 py-1 rounded-lg border transition ${
         isMatch
@@ -650,7 +695,7 @@ const UI = {
     });
 
     // Quick Bar Duration buttons
-    document.querySelectorAll('.quick-duration-btn').forEach(btn => {
+    document.querySelectorAll('.quick-duration-btn').forEach((btn) => {
       const isMatch = btn.dataset.duration === AppState.duration;
       btn.className = `quick-duration-btn px-2 py-1 rounded-md text-[11px] font-mono font-semibold transition whitespace-nowrap ${
         isMatch
@@ -660,7 +705,7 @@ const UI = {
     });
 
     // Quick Bar Source Mode buttons (Mixed / Algorithmic / Classics)
-    document.querySelectorAll('.quick-mode-btn').forEach(btn => {
+    document.querySelectorAll('.quick-mode-btn').forEach((btn) => {
       const isMatch = btn.dataset.mode === AppState.mode;
       btn.className = `quick-mode-btn flex-1 sm:flex-initial px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-semibold transition whitespace-nowrap text-center ${
         isMatch
@@ -675,11 +720,13 @@ const UI = {
     const skillLabel = document.getElementById('quickSkillLabel');
     if (skillBtn && skillDot && skillLabel) {
       if (AppState.includeHardMovements) {
-        skillBtn.className = 'px-2 sm:px-2.5 py-1.5 rounded-lg border text-[11px] font-mono font-semibold transition whitespace-nowrap flex items-center gap-1.5 bg-zinc-950 text-white border-zinc-950 dark:bg-zinc-800 dark:text-volt dark:border-volt/50';
+        skillBtn.className =
+          'px-2 sm:px-2.5 py-1.5 rounded-lg border text-[11px] font-mono font-semibold transition whitespace-nowrap flex items-center gap-1.5 bg-zinc-950 text-white border-zinc-950 dark:bg-zinc-800 dark:text-volt dark:border-volt/50';
         skillDot.className = 'w-1.5 h-1.5 rounded-full bg-volt';
         skillLabel.textContent = 'Rx+';
       } else {
-        skillBtn.className = 'px-2 sm:px-2.5 py-1.5 rounded-lg border text-[11px] font-mono font-semibold transition whitespace-nowrap flex items-center gap-1.5 bg-zinc-100 dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700';
+        skillBtn.className =
+          'px-2 sm:px-2.5 py-1.5 rounded-lg border text-[11px] font-mono font-semibold transition whitespace-nowrap flex items-center gap-1.5 bg-zinc-100 dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700';
         skillDot.className = 'w-1.5 h-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500';
         skillLabel.textContent = 'Standard';
       }
@@ -701,7 +748,10 @@ const UI = {
   },
 
   renderSelectionPoolSummary() {
-    if (typeof WorkoutGenerator === 'undefined' || typeof WorkoutGenerator.getSelectionWorkoutStats !== 'function') {
+    if (
+      typeof WorkoutGenerator === 'undefined' ||
+      typeof WorkoutGenerator.getSelectionWorkoutStats !== 'function'
+    ) {
       return;
     }
 
@@ -718,10 +768,12 @@ const UI = {
       FOR_TIME: 'For Time',
       INTERVALS: 'Tabata'
     };
-    const formatPrefix = stats.format && stats.format !== 'ANY'
-      ? `${formatLabels[stats.format] || stats.format} · `
-      : '';
-    const plural = (count, singular, pluralWord = `${singular}s`) => (count === 1 ? singular : pluralWord);
+    const formatPrefix =
+      stats.format && stats.format !== 'ANY'
+        ? `${formatLabels[stats.format] || stats.format} · `
+        : '';
+    const plural = (count, singular, pluralWord = `${singular}s`) =>
+      count === 1 ? singular : pluralWord;
     const numSpan = (val, extraClass = 'text-zinc-900 dark:text-zinc-100') =>
       `<strong class="font-mono font-bold tabular-nums ${extraClass}">${val.toLocaleString()}</strong>`;
 
@@ -736,7 +788,8 @@ const UI = {
       headlineHtml = `${numSpan(0, 'text-rose-600 dark:text-rose-400')} algorithmic${dotSep}${numSpan(0, 'text-rose-600 dark:text-rose-400')} classics`;
       breakdownText = 'Enable at least 1 movement in Tune';
       modalTextHtml = `${numSpan(0, 'text-rose-600 dark:text-rose-400')} algo${dotSep}${numSpan(0, 'text-rose-600 dark:text-rose-400')} classics`;
-      tooltipText = 'No movements are currently active. Enable at least 1 equipment type and movement to generate workouts.';
+      tooltipText =
+        'No movements are currently active. Enable at least 1 equipment type and movement to generate workouts.';
     } else if (stats.mode === 'benchmark') {
       if (stats.benchmarkCount > 0) {
         headlineHtml = `${numSpan(stats.benchmarkCount)} classic ${plural(stats.benchmarkCount, 'benchmark')}`;
@@ -744,7 +797,8 @@ const UI = {
         modalTextHtml = `${numSpan(stats.benchmarkCount)} ${plural(stats.benchmarkCount, 'classic')}`;
         tooltipText = `${stats.benchmarkCount} classical benchmark ${plural(stats.benchmarkCount, 'workout')} match your current gear, format, and duration.`;
       } else {
-        const fallbackScopeLabel = stats.fallbackScope === 'broader' ? 'other durations' : 'all-gear classics';
+        const fallbackScopeLabel =
+          stats.fallbackScope === 'broader' ? 'other durations' : 'all-gear classics';
         headlineHtml = `${numSpan(0, 'text-amber-700 dark:text-amber-300')} matching classics`;
         breakdownText = `${formatPrefix}Falls back to ${stats.fallbackBenchmarkCount} across ${fallbackScopeLabel}`;
         modalTextHtml = `${numSpan(0, 'text-amber-700 dark:text-amber-300')} exact (${stats.fallbackBenchmarkCount} fallback)`;
@@ -783,16 +837,19 @@ const UI = {
   renderEquipmentGrid() {
     const container = document.getElementById('equipmentGrid');
     if (container) {
-      container.innerHTML = EQUIPMENT_CATALOG.map(eq => {
+      container.innerHTML = EQUIPMENT_CATALOG.map((eq) => {
         const state = AppState.equipmentStates[eq.id] || 'off';
-        let cardClass = 'bg-zinc-50 dark:bg-zinc-950/60 border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400';
+        let cardClass =
+          'bg-zinc-50 dark:bg-zinc-950/60 border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400';
         let iconClass = 'text-zinc-400 dark:text-zinc-500';
 
         if (state === 'available') {
-          cardClass = 'bg-white dark:bg-zinc-900 border-zinc-950 dark:border-volt/60 text-zinc-950 dark:text-white shadow-sm';
+          cardClass =
+            'bg-white dark:bg-zinc-900 border-zinc-950 dark:border-volt/60 text-zinc-950 dark:text-white shadow-sm';
           iconClass = 'text-zinc-950 dark:text-volt';
         } else if (state === 'optional') {
-          cardClass = 'bg-amber-50/80 dark:bg-amber-500/10 border-amber-600/70 dark:border-amber-400/70 border-dashed text-amber-950 dark:text-amber-100';
+          cardClass =
+            'bg-amber-50/80 dark:bg-amber-500/10 border-amber-600/70 dark:border-amber-400/70 border-dashed text-amber-950 dark:text-amber-100';
           iconClass = 'text-amber-700 dark:text-amber-300';
         }
 
@@ -807,25 +864,28 @@ const UI = {
               <button
                 data-eq-id="${eq.id}"
                 data-eq-state="available"
-                class="eq-state-btn py-1 rounded text-[10px] font-mono font-bold uppercase transition ${state === 'available'
-                  ? 'bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950 shadow-sm'
-                  : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                class="eq-state-btn py-1 rounded text-[10px] font-mono font-bold uppercase transition ${
+                  state === 'available'
+                    ? 'bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950 shadow-sm'
+                    : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                 }"
               >HAVE</button>
               <button
                 data-eq-id="${eq.id}"
                 data-eq-state="optional"
-                class="eq-state-btn py-1 rounded text-[10px] font-mono font-bold uppercase transition ${state === 'optional'
-                  ? 'bg-amber-600 text-white dark:bg-amber-400 dark:text-zinc-950 shadow-sm'
-                  : 'text-zinc-500 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300'
+                class="eq-state-btn py-1 rounded text-[10px] font-mono font-bold uppercase transition ${
+                  state === 'optional'
+                    ? 'bg-amber-600 text-white dark:bg-amber-400 dark:text-zinc-950 shadow-sm'
+                    : 'text-zinc-500 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300'
                 }"
               >OPT</button>
               <button
                 data-eq-id="${eq.id}"
                 data-eq-state="off"
-                class="eq-state-btn py-1 rounded text-[10px] font-mono font-bold uppercase transition ${state === 'off'
-                  ? 'bg-zinc-300 dark:bg-zinc-700 text-zinc-950 dark:text-white'
-                  : 'text-zinc-500 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300'
+                class="eq-state-btn py-1 rounded text-[10px] font-mono font-bold uppercase transition ${
+                  state === 'off'
+                    ? 'bg-zinc-300 dark:bg-zinc-700 text-zinc-950 dark:text-white'
+                    : 'text-zinc-500 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300'
                 }"
               >OFF</button>
             </div>
@@ -838,27 +898,32 @@ const UI = {
   },
 
   getMatrixSourceMovements() {
-    return this._matrixShowAllEquipment ? MOVEMENTS_DB : AppState.getAvailableMovementsByEquipment();
+    return this._matrixShowAllEquipment
+      ? MOVEMENTS_DB
+      : AppState.getAvailableMovementsByEquipment();
   },
 
   _getDifficultyBadgeClass(difficulty) {
-    if (difficulty === 'easy') return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
-    if (difficulty === 'hard') return 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30';
+    if (difficulty === 'easy')
+      return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
+    if (difficulty === 'hard')
+      return 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30';
     return 'bg-volt-600/10 text-volt-700 dark:bg-volt/15 dark:text-volt border-volt-600/30 dark:border-volt/30';
   },
 
   _getMovementBadgeMeta(mov) {
     const isRegression = Boolean(
       mov &&
-      globalThis.ProgressionEngine &&
-      typeof ProgressionEngine.isRegressionMovement === 'function' &&
-      ProgressionEngine.isRegressionMovement(mov.id)
+        globalThis.ProgressionEngine &&
+        typeof ProgressionEngine.isRegressionMovement === 'function' &&
+        ProgressionEngine.isRegressionMovement(mov.id)
     );
     if (isRegression) {
       return {
         label: 'SCALE-DOWN',
         cls: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30',
-        title: 'Scale-down movement — only generated when harder movements on its progression are unavailable'
+        title:
+          'Scale-down movement — only generated when harder movements on its progression are unavailable'
       };
     }
     const diff = (mov && mov.difficulty) || 'normal';
@@ -871,7 +936,7 @@ const UI = {
 
   renderMovementMatrix() {
     const availableByEq = AppState.getAvailableMovementsByEquipment();
-    const availableIdSet = new Set(availableByEq.map(m => m.id));
+    const availableIdSet = new Set(availableByEq.map((m) => m.id));
     const sourceMovements = this.getMatrixSourceMovements();
     const activePool = AppState.getActiveMovementPool();
 
@@ -880,8 +945,8 @@ const UI = {
       activeSummaryEl.textContent = `${activePool.length}/${availableByEq.length}`;
     }
 
-    const availableHard = availableByEq.filter(m => m.difficulty === 'hard');
-    const activeHard = activePool.filter(m => m.difficulty === 'hard');
+    const availableHard = availableByEq.filter((m) => m.difficulty === 'hard');
+    const activeHard = activePool.filter((m) => m.difficulty === 'hard');
     const hardSwitch = document.getElementById('toggleHardSwitch');
     const hardKnob = document.getElementById('toggleHardKnob');
     const hardBadge = document.getElementById('hardCountBadge');
@@ -891,15 +956,21 @@ const UI = {
       const isOn = AppState.includeHardMovements && activeHard.length > 0;
       hardSwitch.setAttribute('aria-checked', isOn ? 'true' : 'false');
       if (isOn) {
-        hardSwitch.className = 'relative inline-flex h-7 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out bg-zinc-950 dark:bg-volt';
-        hardKnob.className = 'pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white dark:bg-zinc-950 shadow transition duration-200 ease-in-out translate-x-6';
+        hardSwitch.className =
+          'relative inline-flex h-7 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out bg-zinc-950 dark:bg-volt';
+        hardKnob.className =
+          'pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white dark:bg-zinc-950 shadow transition duration-200 ease-in-out translate-x-6';
       } else {
-        hardSwitch.className = 'relative inline-flex h-7 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out bg-zinc-300 dark:bg-zinc-700';
-        hardKnob.className = 'pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 ease-in-out translate-x-0';
+        hardSwitch.className =
+          'relative inline-flex h-7 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out bg-zinc-300 dark:bg-zinc-700';
+        hardKnob.className =
+          'pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 ease-in-out translate-x-0';
       }
     }
 
-    const allNormalActive = availableByEq.filter(m => m.difficulty === 'normal').every(m => !AppState.excludedMovements.has(m.id));
+    const allNormalActive = availableByEq
+      .filter((m) => m.difficulty === 'normal')
+      .every((m) => !AppState.excludedMovements.has(m.id));
     const noHardActive = activeHard.length === 0;
     const allHardActive = availableHard.length > 0 && activeHard.length === availableHard.length;
 
@@ -907,7 +978,7 @@ const UI = {
     if (allNormalActive && noHardActive) activeSkillPreset = 'normal_only';
     else if (allNormalActive && allHardActive) activeSkillPreset = 'all_enabled';
 
-    document.querySelectorAll('.skill-preset-btn').forEach(btn => {
+    document.querySelectorAll('.skill-preset-btn').forEach((btn) => {
       const isMatch = btn.dataset.skillpreset === activeSkillPreset;
       btn.className = `skill-preset-btn py-1.5 px-2 rounded-lg text-[10px] font-mono font-bold border transition ${
         isMatch
@@ -932,26 +1003,29 @@ const UI = {
     if (tabsEl) {
       const categories = [
         { id: 'ALL', label: `All (${sourceMovements.length})` },
-        ...Object.values(PATTERNS).map(pat => {
-          const count = sourceMovements.filter(m => m.pattern === pat.id).length;
+        ...Object.values(PATTERNS).map((pat) => {
+          const count = sourceMovements.filter((m) => m.pattern === pat.id).length;
           return { id: pat.id, label: `${pat.label} (${count})` };
         })
       ];
-      tabsEl.innerHTML = categories.map(cat => {
-        const active = AppState.activeMatrixCategory === cat.id;
-        return `
+      tabsEl.innerHTML = categories
+        .map((cat) => {
+          const active = AppState.activeMatrixCategory === cat.id;
+          return `
           <button
             data-mcat="${cat.id}"
-            class="mcat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition whitespace-nowrap shrink-0 border ${active
-              ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-volt dark:text-zinc-950 dark:border-volt'
-              : 'bg-zinc-100 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white border-zinc-200 dark:border-zinc-800'
+            class="mcat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition whitespace-nowrap shrink-0 border ${
+              active
+                ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-volt dark:text-zinc-950 dark:border-volt'
+                : 'bg-zinc-100 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white border-zinc-200 dark:border-zinc-800'
             }"
           >${cat.label}</button>
         `;
-      }).join('');
+        })
+        .join('');
     }
 
-    document.querySelectorAll('.diff-filter-btn').forEach(btn => {
+    document.querySelectorAll('.diff-filter-btn').forEach((btn) => {
       const key = btn.dataset.difffilter;
       const active = key === AppState.activeDiffFilter;
       btn.className = `diff-filter-btn px-2 py-1 rounded-lg text-[10px] font-mono font-bold border transition ${
@@ -965,9 +1039,11 @@ const UI = {
     if (gridEl) {
       BiomechanicalStickAnimator.unregisterCanvasesIn(gridEl);
       if (this._isAdvancedModalOpen && this._activeAdvTab === 'movements') {
-        const filteredMovements = sourceMovements.filter(m => {
-          const catMatch = AppState.activeMatrixCategory === 'ALL' || m.pattern === AppState.activeMatrixCategory;
-          const diffMatch = AppState.activeDiffFilter === 'ALL' || m.difficulty === AppState.activeDiffFilter;
+        const filteredMovements = sourceMovements.filter((m) => {
+          const catMatch =
+            AppState.activeMatrixCategory === 'ALL' || m.pattern === AppState.activeMatrixCategory;
+          const diffMatch =
+            AppState.activeDiffFilter === 'ALL' || m.difficulty === AppState.activeDiffFilter;
           return catMatch && diffMatch;
         });
 
@@ -978,31 +1054,38 @@ const UI = {
             </div>
           `;
         } else {
-          gridEl.innerHTML = filteredMovements.map(mov => {
-            const isIncluded = !AppState.excludedMovements.has(mov.id);
-            const isGearOff = AppState.equipmentStates[mov.equipment] === 'off';
-            const isAvailableInPool = availableIdSet.has(mov.id);
-            const patInfo = PATTERNS[mov.pattern];
-            const eqName = EQUIPMENT_CATALOG.find(e => e.id === mov.equipment)?.name || 'Bodyweight';
-            const isOptionalEq = AppState.isEquipmentOptional(mov.equipment);
+          gridEl.innerHTML =
+            filteredMovements
+              .map((mov) => {
+                const isIncluded = !AppState.excludedMovements.has(mov.id);
+                const isGearOff = AppState.equipmentStates[mov.equipment] === 'off';
+                const isAvailableInPool = availableIdSet.has(mov.id);
+                const patInfo = PATTERNS[mov.pattern];
+                const eqName =
+                  EQUIPMENT_CATALOG.find((e) => e.id === mov.equipment)?.name || 'Bodyweight';
+                const isOptionalEq = AppState.isEquipmentOptional(mov.equipment);
 
-            return `
+                return `
               <div
                 data-mov-card="${mov.id}"
-                class="relative group rounded-xl border p-2.5 flex flex-col justify-between gap-2 transition cursor-pointer select-none ${isIncluded && isAvailableInPool
-                  ? 'bg-white dark:bg-zinc-950/80 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-volt/60 shadow-sm'
-                  : 'bg-zinc-100/70 dark:bg-zinc-950/30 border-zinc-200/70 dark:border-zinc-800/60 opacity-60 hover:opacity-85 grayscale hover:grayscale-0'
+                class="relative group rounded-xl border p-2.5 flex flex-col justify-between gap-2 transition cursor-pointer select-none ${
+                  isIncluded && isAvailableInPool
+                    ? 'bg-white dark:bg-zinc-950/80 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-volt/60 shadow-sm'
+                    : 'bg-zinc-100/70 dark:bg-zinc-950/30 border-zinc-200/70 dark:border-zinc-800/60 opacity-60 hover:opacity-85 grayscale hover:grayscale-0'
                 }"
               >
                 <div class="flex items-center justify-between gap-1">
-                  <span class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded border ${
-                    this._getDifficultyBadgeClass(mov.difficulty)
-                  }">${mov.difficulty.toUpperCase()}</span>
+                  <span class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded border ${this._getDifficultyBadgeClass(
+                    mov.difficulty
+                  )}">${mov.difficulty.toUpperCase()}</span>
 
                   <div class="flex items-center gap-1">
-                    ${isGearOff
-                      ? `<span class="text-[8px] font-mono font-bold uppercase px-1 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-300 dark:border-zinc-700">Gear Off</span>`
-                      : (isOptionalEq ? `<span class="text-[8px] font-mono font-bold uppercase px-1 rounded bg-amber-600/15 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-600/35 dark:border-amber-500/30">OPT</span>` : '')
+                    ${
+                      isGearOff
+                        ? `<span class="text-[8px] font-mono font-bold uppercase px-1 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-300 dark:border-zinc-700">Gear Off</span>`
+                        : isOptionalEq
+                          ? `<span class="text-[8px] font-mono font-bold uppercase px-1 rounded bg-amber-600/15 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-600/35 dark:border-amber-500/30">OPT</span>`
+                          : ''
                     }
                     <input
                       type="checkbox"
@@ -1048,7 +1131,10 @@ const UI = {
                 </div>
               </div>
             `;
-          }).join('') + ((!this._matrixShowAllEquipment && availableByEq.length < MOVEMENTS_DB.length) ? `
+              })
+              .join('') +
+            (!this._matrixShowAllEquipment && availableByEq.length < MOVEMENTS_DB.length
+              ? `
             <div class="col-span-full flex flex-wrap items-center justify-between gap-2 bg-zinc-50 dark:bg-zinc-950/60 border border-dashed border-zinc-300 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-zinc-600 dark:text-zinc-400">
               <span>${MOVEMENTS_DB.length - availableByEq.length} movements with disabled equipment (e.g. Dumbbell / Barbell / Kettlebell) are hidden.</span>
               <button type="button" data-show-all-matrix-btn
@@ -1056,10 +1142,13 @@ const UI = {
                 Show All ${MOVEMENTS_DB.length} Movements
               </button>
             </div>
-          ` : '');
+          `
+              : '');
 
-          gridEl.querySelectorAll('canvas[data-matrix-pose]').forEach(canvas => {
-            BiomechanicalStickAnimator.registerCanvas(canvas, canvas.dataset.matrixPose, { mode: 'static' });
+          gridEl.querySelectorAll('canvas[data-matrix-pose]').forEach((canvas) => {
+            BiomechanicalStickAnimator.registerCanvas(canvas, canvas.dataset.matrixPose, {
+              mode: 'static'
+            });
           });
         }
         this._movementGridDirty = false;
@@ -1076,29 +1165,32 @@ const UI = {
   },
 
   renderParameterControls() {
-    document.querySelectorAll('.mode-btn').forEach(btn => {
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
       const active = btn.dataset.mode === AppState.mode;
-      btn.className = `mode-btn py-2.5 px-2 rounded-xl border text-xs font-semibold transition flex flex-col items-center text-center gap-0.5 ${active
-        ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-volt/15 dark:border-volt dark:text-volt shadow-sm'
-        : 'bg-zinc-50 dark:bg-zinc-950/60 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
+      btn.className = `mode-btn py-2.5 px-2 rounded-xl border text-xs font-semibold transition flex flex-col items-center text-center gap-0.5 ${
+        active
+          ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-volt/15 dark:border-volt dark:text-volt shadow-sm'
+          : 'bg-zinc-50 dark:bg-zinc-950/60 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
       }`;
     });
 
-    document.querySelectorAll('.format-btn').forEach(btn => {
+    document.querySelectorAll('.format-btn').forEach((btn) => {
       const active = btn.dataset.format === AppState.format;
       btn.className = `format-btn py-2 px-2 rounded-xl border text-xs font-mono font-semibold transition ${
         btn.dataset.format === 'INTERVALS' ? 'col-span-2 sm:col-span-1 ' : ''
-      }${active
-        ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-volt/15 dark:border-volt dark:text-volt shadow-sm'
-        : 'bg-zinc-50 dark:bg-zinc-950/60 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
+      }${
+        active
+          ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-volt/15 dark:border-volt dark:text-volt shadow-sm'
+          : 'bg-zinc-50 dark:bg-zinc-950/60 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
       }`;
     });
 
-    document.querySelectorAll('.duration-btn').forEach(btn => {
+    document.querySelectorAll('.duration-btn').forEach((btn) => {
       const active = btn.dataset.duration === AppState.duration;
-      btn.className = `duration-btn py-2.5 px-2.5 rounded-xl border text-xs font-semibold transition flex flex-col items-center ${active
-        ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-volt/15 dark:border-volt dark:text-volt shadow-sm'
-        : 'bg-zinc-50 dark:bg-zinc-950/60 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
+      btn.className = `duration-btn py-2.5 px-2.5 rounded-xl border text-xs font-semibold transition flex flex-col items-center ${
+        active
+          ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-volt/15 dark:border-volt dark:text-volt shadow-sm'
+          : 'bg-zinc-50 dark:bg-zinc-950/60 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
       }`;
     });
 
@@ -1114,9 +1206,13 @@ const UI = {
     el.classList.remove('rep-pulse', 'text-pulse');
     void el.offsetWidth;
     el.classList.add(animClass);
-    el.addEventListener('animationend', () => {
-      el.classList.remove(animClass);
-    }, { once: true });
+    el.addEventListener(
+      'animationend',
+      () => {
+        el.classList.remove(animClass);
+      },
+      { once: true }
+    );
   },
 
   renderWodIntensityControl(wod) {
@@ -1124,7 +1220,8 @@ const UI = {
     const choiceBtns = document.querySelectorAll('.wod-intensity-choice-btn');
     if (!panel) return;
 
-    const baseBtnClass = 'wod-intensity-choice-btn py-1 px-2 sm:px-2.5 rounded-md text-[11px] font-mono font-bold whitespace-nowrap transition duration-200';
+    const baseBtnClass =
+      'wod-intensity-choice-btn py-1 px-2 sm:px-2.5 rounded-md text-[11px] font-mono font-bold whitespace-nowrap transition duration-200';
     const isEmpty = !wod || !Array.isArray(wod.items) || wod.items.length === 0;
     const shouldHide = Boolean(!wod || wod.isBenchmark || isEmpty);
 
@@ -1144,7 +1241,7 @@ const UI = {
     }
 
     if (shouldHide) {
-      choiceBtns.forEach(btn => {
+      choiceBtns.forEach((btn) => {
         btn.disabled = true;
         btn.tabIndex = -1;
       });
@@ -1157,16 +1254,17 @@ const UI = {
       standard: 'bg-volt-600 text-white dark:bg-volt dark:text-zinc-950 shadow-sm',
       high: 'bg-rose-600 text-white dark:bg-rose-500 dark:text-white shadow-sm'
     };
-    const inactiveClass = 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white';
+    const inactiveClass =
+      'text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white';
 
-    choiceBtns.forEach(btn => {
+    choiceBtns.forEach((btn) => {
       btn.disabled = false;
       btn.tabIndex = 0;
       const tier = btn.dataset.wodIntensity;
       const isActive = tier === activeTier;
       btn.setAttribute('aria-checked', isActive ? 'true' : 'false');
       btn.className = `${baseBtnClass} cursor-pointer ${
-        isActive ? (activeTierClasses[tier] || activeTierClasses.standard) : inactiveClass
+        isActive ? activeTierClasses[tier] || activeTierClasses.standard : inactiveClass
       }`;
     });
   },
@@ -1184,7 +1282,11 @@ const UI = {
     WorkoutGenerator.rescaleWodIntensity(wod, normalized);
 
     this.animateTextUpdate(document.getElementById('wodBadgeFormat'), wod.badgeFormat, 'rep-pulse');
-    this.animateTextUpdate(document.getElementById('wodPrescriptionHeader'), wod.prescriptionHeader, 'text-pulse');
+    this.animateTextUpdate(
+      document.getElementById('wodPrescriptionHeader'),
+      wod.prescriptionHeader,
+      'text-pulse'
+    );
 
     const listEl = document.getElementById('wodMovementsList');
     if (listEl) {
@@ -1195,14 +1297,26 @@ const UI = {
         if (emomBadgeEl && item.emomMinuteBadge) {
           this.animateTextUpdate(emomBadgeEl, item.emomMinuteBadge, 'rep-pulse');
         }
-        this.animateTextUpdate(rowEl.querySelector('[data-wod-reps-badge]'), item.repsDisplay, 'rep-pulse');
+        this.animateTextUpdate(
+          rowEl.querySelector('[data-wod-reps-badge]'),
+          item.repsDisplay,
+          'rep-pulse'
+        );
         const loadBadgeEl = rowEl.querySelector('[data-wod-load-badge]');
         if (loadBadgeEl && item.loadBadge) {
           this.animateTextUpdate(loadBadgeEl, item.loadBadge, 'rep-pulse');
         }
-        this.animateTextUpdate(rowEl.querySelector('[data-wod-prescription-text]'), item.prescriptionText, 'text-pulse');
+        this.animateTextUpdate(
+          rowEl.querySelector('[data-wod-prescription-text]'),
+          item.prescriptionText,
+          'text-pulse'
+        );
         if (item.scaleDown) {
-          this.animateTextUpdate(rowEl.querySelector('[data-wod-scale-text]'), item.scaleDown.text, 'text-pulse');
+          this.animateTextUpdate(
+            rowEl.querySelector('[data-wod-scale-text]'),
+            item.scaleDown.text,
+            'text-pulse'
+          );
         }
         const altOptsEl = rowEl.querySelector('[data-wod-alt-options]');
         if (altOptsEl) {
@@ -1289,24 +1403,28 @@ const UI = {
         </div>
       `;
     } else {
-      listEl.innerHTML = wod.items.map((item, index) => (
-        animate
-          ? this.renderWodItemHtml(item, index, index * 90)
-          : this.renderWodItemHtml(item, index, null, true)
-      )).join('');
+      listEl.innerHTML = wod.items
+        .map((item, index) =>
+          animate
+            ? this.renderWodItemHtml(item, index, index * 90)
+            : this.renderWodItemHtml(item, index, null, true)
+        )
+        .join('');
     }
 
-    listEl.querySelectorAll('canvas[data-ik-pose]').forEach(canvas => {
+    listEl.querySelectorAll('canvas[data-ik-pose]').forEach((canvas) => {
       BiomechanicalStickAnimator.registerCanvas(canvas, canvas.dataset.ikPose, {
         mode: playPreview ? 'preview' : 'static'
       });
     });
 
-    const uniquePatterns = Array.from(new Set(wod.items.map(i => i.movement.pattern)));
-    document.getElementById('wodPatternTags').innerHTML = uniquePatterns.map(pid => {
-      const pat = PATTERNS[pid];
-      return `<span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded border whitespace-nowrap shrink-0 ${pat.color}">${pat.label}</span>`;
-    }).join('');
+    const uniquePatterns = Array.from(new Set(wod.items.map((i) => i.movement.pattern)));
+    document.getElementById('wodPatternTags').innerHTML = uniquePatterns
+      .map((pid) => {
+        const pat = PATTERNS[pid];
+        return `<span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded border whitespace-nowrap shrink-0 ${pat.color}">${pat.label}</span>`;
+      })
+      .join('');
 
     lucide.createIcons();
 
@@ -1329,17 +1447,21 @@ const UI = {
   },
 
   _renderWodAltChipsHtml(item, index) {
-    const opts = (item.alternativeOptions && item.alternativeOptions.length > 0)
-      ? item.alternativeOptions
-      : (item.alternative ? [item.alternative] : []);
-    return opts.map(opt => {
-      const optEq = EQUIPMENT_CATALOG.find(e => e.id === opt.movement.equipment);
-      const isNoGear = opt.movement.equipment === 'bodyweight';
-      const tag = isNoGear ? 'No Gear' : (optEq ? optEq.name : '');
-      const chipCls = isNoGear
-        ? 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-900 dark:text-emerald-200 border-emerald-600/35 dark:border-emerald-400/40'
-        : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-950 dark:text-amber-100 border-amber-600/35 dark:border-amber-400/40';
-      return `
+    const opts =
+      item.alternativeOptions && item.alternativeOptions.length > 0
+        ? item.alternativeOptions
+        : item.alternative
+          ? [item.alternative]
+          : [];
+    return opts
+      .map((opt) => {
+        const optEq = EQUIPMENT_CATALOG.find((e) => e.id === opt.movement.equipment);
+        const isNoGear = opt.movement.equipment === 'bodyweight';
+        const tag = isNoGear ? 'No Gear' : optEq ? optEq.name : '';
+        const chipCls = isNoGear
+          ? 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-900 dark:text-emerald-200 border-emerald-600/35 dark:border-emerald-400/40'
+          : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-950 dark:text-amber-100 border-amber-600/35 dark:border-amber-400/40';
+        return `
         <button
           type="button"
           data-swap-item-index="${index}"
@@ -1351,12 +1473,13 @@ const UI = {
           ${tag ? `<span class="text-[9px] font-mono uppercase opacity-80 px-1 rounded bg-black/5 dark:bg-white/10 shrink-0">${tag}</span>` : ''}
         </button>
       `;
-    }).join('');
+      })
+      .join('');
   },
 
   _renderWodGearBadgeHtml(item, index) {
     const mov = item.movement;
-    const eqInfo = EQUIPMENT_CATALOG.find(e => e.id === mov.equipment);
+    const eqInfo = EQUIPMENT_CATALOG.find((e) => e.id === mov.equipment);
     if (item.isOptionalGear) {
       if (item.altDismissed) {
         return `
@@ -1402,8 +1525,9 @@ const UI = {
 
   _renderWodAltSectionHtml(item, index) {
     if (!(item.isOptionalGear || item.isMissingGear) || item.altDismissed) return '';
-    if (!((item.alternativeOptions && item.alternativeOptions.length > 0) || item.alternative)) return '';
-    const eqInfo = EQUIPMENT_CATALOG.find(e => e.id === item.movement.equipment);
+    if (!((item.alternativeOptions && item.alternativeOptions.length > 0) || item.alternative))
+      return '';
+    const eqInfo = EQUIPMENT_CATALOG.find((e) => e.id === item.movement.equipment);
     return `
       <div data-wod-alt-section class="pt-2 border-t border-amber-600/30 dark:border-amber-400/30 text-xs space-y-1.5">
         <div class="flex items-center justify-between gap-2">
@@ -1433,17 +1557,21 @@ const UI = {
     const mov = item.movement;
     const pat = PATTERNS[mov.pattern];
     const isHard = mov.difficulty === 'hard';
-    const eqInfo = EQUIPMENT_CATALOG.find(e => e.id === mov.equipment);
-    const delay = animationDelay !== null ? animationDelay : (index * 90);
+    const eqInfo = EQUIPMENT_CATALOG.find((e) => e.id === mov.equipment);
+    const delay = animationDelay !== null ? animationDelay : index * 90;
     const animClass = isSingleRow ? '' : 'wod-item-animated';
     const styleAttr = isSingleRow ? '' : `style="animation-delay: ${delay}ms;"`;
 
-    const ladders = globalThis.ProgressionEngine ? ProgressionEngine.getLaddersForMovement(mov.id) : [];
+    const ladders = globalThis.ProgressionEngine
+      ? ProgressionEngine.getLaddersForMovement(mov.id)
+      : [];
     const primaryLadder = ladders[0] || null;
-    const tierNum = primaryLadder && typeof ProgressionEngine.getMovementTierInCluster === 'function'
-      ? ProgressionEngine.getMovementTierInCluster(primaryLadder, mov.id)
-      : null;
-    const totalTiers = primaryLadder && Array.isArray(primaryLadder.tiers) ? primaryLadder.tiers.length : 0;
+    const tierNum =
+      primaryLadder && typeof ProgressionEngine.getMovementTierInCluster === 'function'
+        ? ProgressionEngine.getMovementTierInCluster(primaryLadder, mov.id)
+        : null;
+    const totalTiers =
+      primaryLadder && Array.isArray(primaryLadder.tiers) ? primaryLadder.tiers.length : 0;
     const hasLadder = Boolean(primaryLadder && tierNum && totalTiers > 0);
 
     const hasSubBorder = (item.isOptionalGear || item.isMissingGear) && !item.altDismissed;
@@ -1475,20 +1603,30 @@ const UI = {
 
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                ${item.emomMinuteBadge ? `
+                ${
+                  item.emomMinuteBadge
+                    ? `
                   <span data-wod-emom-badge class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-800 dark:bg-sky-400/15 dark:text-sky-300 border border-sky-500/30 whitespace-nowrap">
                     ${escapeHtml(item.emomMinuteBadge)}
                   </span>
-                ` : ''}
+                `
+                    : ''
+                }
                 <span data-wod-reps-badge class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950 whitespace-nowrap">
                   ${escapeHtml(item.repsDisplay)}
                 </span>
-                ${item.loadBadge ? `
+                ${
+                  item.loadBadge
+                    ? `
                   <span data-wod-load-badge class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-zinc-200/85 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200 border border-zinc-300/80 dark:border-zinc-700 whitespace-nowrap">
                     ${escapeHtml(item.loadBadge)}
                   </span>
-                ` : ''}
-                ${hasLadder ? `
+                `
+                    : ''
+                }
+                ${
+                  hasLadder
+                    ? `
                   <button
                     type="button"
                     data-open-progression-mov="${mov.id}"
@@ -1499,7 +1637,9 @@ const UI = {
                     <i data-lucide="git-merge" class="w-2.5 h-2.5"></i>
                     <span>Tier ${tierNum}/${totalTiers}</span>
                   </button>
-                ` : ''}
+                `
+                    : ''
+                }
                 <span data-wod-gear-badge class="contents">${this._renderWodGearBadgeHtml(item, index)}</span>
               </div>
 
@@ -1526,14 +1666,18 @@ const UI = {
         </div>
 
         <!-- Inline Scale-Down Bar -->
-        ${item.scaleDown ? `
+        ${
+          item.scaleDown
+            ? `
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-200/80 dark:border-zinc-800/80 text-xs">
             <div class="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-300 min-w-0">
               <i data-lucide="trending-down" class="w-3.5 h-3.5 text-zinc-400 shrink-0"></i>
               <span class="break-words leading-snug"><span class="font-medium text-zinc-500 dark:text-zinc-400">Scale:</span> <span data-wod-scale-text class="font-semibold text-zinc-800 dark:text-zinc-200">${escapeHtml(item.scaleDown.text)}</span></span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              ${hasLadder ? `
+              ${
+                hasLadder
+                  ? `
                 <button
                   type="button"
                   data-open-progression-mov="${mov.id}"
@@ -1542,7 +1686,9 @@ const UI = {
                 >
                   Progression
                 </button>
-              ` : ''}
+              `
+                  : ''
+              }
               <button
                 type="button"
                 data-scale-item-index="${index}"
@@ -1552,7 +1698,9 @@ const UI = {
               </button>
             </div>
           </div>
-        ` : ''}
+        `
+            : ''
+        }
 
         <!-- Inline Alternative Options for Optional / Missing Gear -->
         ${this._renderWodAltSectionHtml(item, index)}
@@ -1564,7 +1712,8 @@ const UI = {
     const wod = AppState.currentWod;
     const item = wod?.items?.[idx];
     const listEl = document.getElementById('wodMovementsList');
-    const rowEl = listEl && (listEl.querySelector(`[data-wod-row-index="${idx}"]`) || listEl.children[idx]);
+    const rowEl =
+      listEl && (listEl.querySelector(`[data-wod-row-index="${idx}"]`) || listEl.children[idx]);
     if (!item || !rowEl) return;
 
     item.altDismissed = dismissed;
@@ -1591,7 +1740,8 @@ const UI = {
       existingSection.style.pointerEvents = 'none';
       void existingSection.offsetHeight;
 
-      existingSection.style.transition = 'height 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease-out, margin-top 220ms cubic-bezier(0.22, 1, 0.36, 1), padding-top 220ms cubic-bezier(0.22, 1, 0.36, 1), border-top-width 220ms ease-out';
+      existingSection.style.transition =
+        'height 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease-out, margin-top 220ms cubic-bezier(0.22, 1, 0.36, 1), padding-top 220ms cubic-bezier(0.22, 1, 0.36, 1), border-top-width 220ms ease-out';
       requestAnimationFrame(() => {
         existingSection.style.height = '0px';
         existingSection.style.opacity = '0';
@@ -1628,7 +1778,8 @@ const UI = {
     newSection.style.borderTopWidth = '0px';
     void newSection.offsetHeight;
 
-    newSection.style.transition = 'height 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out 40ms, margin-top 220ms cubic-bezier(0.22, 1, 0.36, 1), padding-top 220ms cubic-bezier(0.22, 1, 0.36, 1), border-top-width 220ms ease-out';
+    newSection.style.transition =
+      'height 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out 40ms, margin-top 220ms cubic-bezier(0.22, 1, 0.36, 1), padding-top 220ms cubic-bezier(0.22, 1, 0.36, 1), border-top-width 220ms ease-out';
     requestAnimationFrame(() => {
       newSection.style.height = `${targetHeight}px`;
       newSection.style.opacity = '1';
@@ -1689,12 +1840,13 @@ const UI = {
       ];
 
       const firstTops = new Map();
-      affectedElements.forEach(el => {
+      affectedElements.forEach((el) => {
         el.classList.remove('wod-item-animated');
         el.style.animation = 'none';
-        const top = typeof el.getBoundingClientRect === 'function'
-          ? el.getBoundingClientRect().top + window.scrollY
-          : el.offsetTop;
+        const top =
+          typeof el.getBoundingClientRect === 'function'
+            ? el.getBoundingClientRect().top + window.scrollY
+            : el.offsetTop;
         firstTops.set(el, top);
       });
 
@@ -1705,11 +1857,12 @@ const UI = {
       rowEl.style.animation = 'none';
 
       const animatingElements = [];
-      affectedElements.forEach(el => {
+      affectedElements.forEach((el) => {
         const firstTop = firstTops.get(el);
-        const lastTop = typeof el.getBoundingClientRect === 'function'
-          ? el.getBoundingClientRect().top + window.scrollY
-          : el.offsetTop;
+        const lastTop =
+          typeof el.getBoundingClientRect === 'function'
+            ? el.getBoundingClientRect().top + window.scrollY
+            : el.offsetTop;
         const deltaY = firstTop - lastTop;
         if (Math.abs(deltaY) > 0.5) {
           el.classList.remove('wod-item-animated');
@@ -1723,19 +1876,20 @@ const UI = {
       void listEl.offsetHeight;
 
       requestAnimationFrame(() => {
-        rowEl.style.transition = 'opacity 0.26s ease-out, transform 0.26s cubic-bezier(0.16, 1, 0.3, 1)';
+        rowEl.style.transition =
+          'opacity 0.26s ease-out, transform 0.26s cubic-bezier(0.16, 1, 0.3, 1)';
         rowEl.style.opacity = '1';
         rowEl.style.transform = 'scale(1)';
         rowEl.style.pointerEvents = '';
 
-        animatingElements.forEach(el => {
+        animatingElements.forEach((el) => {
           el.style.transition = 'transform 0.38s cubic-bezier(0.16, 1, 0.3, 1)';
           el.style.transform = 'translateY(0)';
         });
       });
 
       setTimeout(() => {
-        animatingElements.forEach(el => {
+        animatingElements.forEach((el) => {
           el.style.transition = '';
           el.style.transform = '';
         });
@@ -1748,16 +1902,20 @@ const UI = {
 
       const canvas = rowEl.querySelector('canvas[data-ik-pose]');
       if (canvas) {
-        BiomechanicalStickAnimator.registerCanvas(canvas, canvas.dataset.ikPose, { mode: 'preview' });
+        BiomechanicalStickAnimator.registerCanvas(canvas, canvas.dataset.ikPose, {
+          mode: 'preview'
+        });
       }
 
-      const uniquePatterns = Array.from(new Set(wod.items.map(i => i.movement.pattern)));
+      const uniquePatterns = Array.from(new Set(wod.items.map((i) => i.movement.pattern)));
       const patternTagsEl = document.getElementById('wodPatternTags');
       if (patternTagsEl) {
-        patternTagsEl.innerHTML = uniquePatterns.map(pid => {
-          const pat = PATTERNS[pid];
-          return `<span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded border ${pat.color}">${pat.label}</span>`;
-        }).join('');
+        patternTagsEl.innerHTML = uniquePatterns
+          .map((pid) => {
+            const pat = PATTERNS[pid];
+            return `<span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded border ${pat.color}">${pat.label}</span>`;
+          })
+          .join('');
       }
 
       if (typeof lucide !== 'undefined' && lucide.createIcons) {
@@ -1781,7 +1939,7 @@ const UI = {
     const wod = AppState.currentWod;
     if (idx === null || idx === undefined || !wod || !wod.items || !wod.items[idx]) return;
 
-    const targetMov = MOVEMENTS_DB.find(m => m.id === targetMovId);
+    const targetMov = MOVEMENTS_DB.find((m) => m.id === targetMovId);
     if (!targetMov) return;
 
     const currentItem = wod.items[idx];
@@ -1867,7 +2025,10 @@ const UI = {
       card.classList.add('modal-open-anim');
     }
 
-    if (globalThis.BiomechanicalStickAnimator && typeof BiomechanicalStickAnimator.pushActiveRoot === 'function') {
+    if (
+      globalThis.BiomechanicalStickAnimator &&
+      typeof BiomechanicalStickAnimator.pushActiveRoot === 'function'
+    ) {
       BiomechanicalStickAnimator.pushActiveRoot(modal);
     }
 
@@ -1898,7 +2059,10 @@ const UI = {
       this.unlockBodyScroll();
       modal._isClosing = false;
       modal._closeTimer = null;
-      if (globalThis.BiomechanicalStickAnimator && typeof BiomechanicalStickAnimator.removeActiveRoot === 'function') {
+      if (
+        globalThis.BiomechanicalStickAnimator &&
+        typeof BiomechanicalStickAnimator.removeActiveRoot === 'function'
+      ) {
         BiomechanicalStickAnimator.removeActiveRoot(modal);
       }
       if (onAfterClose) onAfterClose();
@@ -1935,7 +2099,7 @@ const UI = {
 
   switchAdvancedTab(tabId) {
     this._activeAdvTab = tabId;
-    document.querySelectorAll('.adv-tab-btn').forEach(btn => {
+    document.querySelectorAll('.adv-tab-btn').forEach((btn) => {
       const active = btn.dataset.advTab === tabId;
       btn.className = `adv-tab-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 ${
         active
@@ -1973,7 +2137,7 @@ const UI = {
   // MOVEMENT DEMO & PROGRESSION MODAL
   // ===========================================================================
   openMovementDemoModal(movementId, options = {}) {
-    const mov = MOVEMENTS_DB.find(m => m.id === movementId);
+    const mov = MOVEMENTS_DB.find((m) => m.id === movementId);
     if (!mov) return;
 
     const { wodRowIndex = null, focusProgression = false } = options;
@@ -1983,7 +2147,7 @@ const UI = {
     };
 
     const pat = PATTERNS[mov.pattern];
-    const eq = EQUIPMENT_CATALOG.find(e => e.id === mov.equipment);
+    const eq = EQUIPMENT_CATALOG.find((e) => e.id === mov.equipment);
     const isHard = mov.difficulty === 'hard';
 
     const patBadge = document.getElementById('demoModalPatternBadge');
@@ -1991,13 +2155,17 @@ const UI = {
     patBadge.className = `text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md border whitespace-nowrap shrink-0 ${pat.color}`;
 
     const diffBadge = document.getElementById('demoModalDifficultyBadge');
-    diffBadge.textContent = isHard ? 'RX+ / HARD' : (mov.difficulty === 'easy' ? 'SCALED / EASY' : 'STANDARD');
+    diffBadge.textContent = isHard
+      ? 'RX+ / HARD'
+      : mov.difficulty === 'easy'
+        ? 'SCALED / EASY'
+        : 'STANDARD';
     diffBadge.className = `text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md border ${
       isHard
         ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30'
-        : (mov.difficulty === 'easy'
+        : mov.difficulty === 'easy'
           ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-          : 'bg-volt-600/10 text-volt-700 dark:bg-volt/15 dark:text-volt border-volt-600/30 dark:border-volt/30')
+          : 'bg-volt-600/10 text-volt-700 dark:bg-volt/15 dark:text-volt border-volt-600/30 dark:border-volt/30'
     }`;
 
     document.getElementById('demoModalEquipBadge').textContent = eq ? eq.name : 'Bodyweight';
@@ -2045,44 +2213,61 @@ const UI = {
       toAllBtn.dataset.targetPattern = mov.pattern;
     }
 
-    const parents = globalThis.ProgressionEngine && typeof ProgressionEngine.getVerticalParents === 'function'
-      ? ProgressionEngine.getVerticalParents(mov.id)
-      : [];
-    const peers = globalThis.ProgressionEngine && typeof ProgressionEngine.getLateralPeers === 'function'
-      ? ProgressionEngine.getLateralPeers(mov.id)
-      : [];
-    const peerGroup = globalThis.ProgressionEngine && typeof ProgressionEngine.getPeerGroupForMovement === 'function'
-      ? ProgressionEngine.getPeerGroupForMovement(mov.id)
-      : null;
-    const scaleChain = globalThis.ProgressionEngine && typeof ProgressionEngine.getScaleDownChain === 'function'
-      ? ProgressionEngine.getScaleDownChain(mov.id)
-      : [];
+    const parents =
+      globalThis.ProgressionEngine && typeof ProgressionEngine.getVerticalParents === 'function'
+        ? ProgressionEngine.getVerticalParents(mov.id)
+        : [];
+    const peers =
+      globalThis.ProgressionEngine && typeof ProgressionEngine.getLateralPeers === 'function'
+        ? ProgressionEngine.getLateralPeers(mov.id)
+        : [];
+    const peerGroup =
+      globalThis.ProgressionEngine &&
+      typeof ProgressionEngine.getPeerGroupForMovement === 'function'
+        ? ProgressionEngine.getPeerGroupForMovement(mov.id)
+        : null;
+    const scaleChain =
+      globalThis.ProgressionEngine && typeof ProgressionEngine.getScaleDownChain === 'function'
+        ? ProgressionEngine.getScaleDownChain(mov.id)
+        : [];
 
     if (titleEl) {
-      titleEl.textContent = primaryLadder ? primaryLadder.name : `${mov.name} · Movement Connections`;
+      titleEl.textContent = primaryLadder
+        ? primaryLadder.name
+        : `${mov.name} · Movement Connections`;
     }
     if (subEl) {
       const parts = [];
       if (parents.length) parts.push(`${parents.length} harder`);
       if (peers.length) parts.push(`${peers.length} gear ${peers.length === 1 ? 'swap' : 'swaps'}`);
-      if (scaleChain.length) parts.push(`${scaleChain.length} scale-${scaleChain.length === 1 ? 'down' : 'downs'}`);
-      subEl.textContent = parts.length > 0
-        ? parts.join(' · ')
-        : 'Standalone movement with no vertical scale-downs or lateral peer swaps.';
+      if (scaleChain.length)
+        parts.push(`${scaleChain.length} scale-${scaleChain.length === 1 ? 'down' : 'downs'}`);
+      subEl.textContent =
+        parts.length > 0
+          ? parts.join(' · ')
+          : 'Standalone movement with no vertical scale-downs or lateral peer swaps.';
     }
 
-    const canApplyToWorkout = wodRowIndex !== null && wodRowIndex !== undefined &&
-      AppState.currentWod && Array.isArray(AppState.currentWod.items) && AppState.currentWod.items[wodRowIndex];
+    const canApplyToWorkout =
+      wodRowIndex !== null &&
+      wodRowIndex !== undefined &&
+      AppState.currentWod &&
+      Array.isArray(AppState.currentWod.items) &&
+      AppState.currentWod.items[wodRowIndex];
 
     const renderRelRow = (targetId, relationBadge, relationCls) => {
-      const targetMov = MOVEMENTS_DB.find(m => m.id === targetId);
+      const targetMov = MOVEMENTS_DB.find((m) => m.id === targetId);
       if (!targetMov) return '';
-      const eqName = EQUIPMENT_CATALOG.find(e => e.id === targetMov.equipment)?.name || 'Bodyweight';
+      const eqName =
+        EQUIPMENT_CATALOG.find((e) => e.id === targetMov.equipment)?.name || 'Bodyweight';
       const eqState = AppState.equipmentStates[targetMov.equipment] || 'off';
       const badge = this._getMovementBadgeMeta(targetMov);
-      const gearStatusHtml = eqState === 'off'
-        ? `<span class="text-[9px] font-mono uppercase px-1 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">Off</span>`
-        : (eqState === 'optional' ? `<span class="text-[9px] font-mono uppercase px-1 rounded bg-amber-600/15 text-amber-800 dark:text-amber-300">Opt</span>` : '');
+      const gearStatusHtml =
+        eqState === 'off'
+          ? `<span class="text-[9px] font-mono uppercase px-1 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">Off</span>`
+          : eqState === 'optional'
+            ? `<span class="text-[9px] font-mono uppercase px-1 rounded bg-amber-600/15 text-amber-800 dark:text-amber-300">Opt</span>`
+            : '';
 
       return `
         <div
@@ -2105,7 +2290,9 @@ const UI = {
           </div>
 
           <div class="shrink-0 flex items-center gap-1.5">
-            ${canApplyToWorkout ? `
+            ${
+              canApplyToWorkout
+                ? `
               <button
                 type="button"
                 data-apply-ladder-mov="${targetMov.id}"
@@ -2113,11 +2300,13 @@ const UI = {
               >
                 Use
               </button>
-            ` : `
+            `
+                : `
               <span class="text-[11px] font-mono text-zinc-400 flex items-center gap-0.5">
                 Inspect <i data-lucide="chevron-right" class="w-3 h-3"></i>
               </span>
-            `}
+            `
+            }
           </div>
         </div>
       `;
@@ -2132,7 +2321,7 @@ const UI = {
             <span>Harder Progressions (Scale Up To)</span>
           </div>
           <div class="space-y-1.5">
-            ${parents.map(id => renderRelRow(id, '↑ HARDER', 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/30')).join('')}
+            ${parents.map((id) => renderRelRow(id, '↑ HARDER', 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/30')).join('')}
           </div>
         </div>
       `);
@@ -2145,7 +2334,7 @@ const UI = {
             <span>Similar Complexity · Gear Swaps${peerGroup ? ` (${peerGroup.name})` : ''}</span>
           </div>
           <div class="space-y-1.5">
-            ${peers.map(id => renderRelRow(id, '↔ PEER', 'bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border-zinc-300 dark:border-zinc-700')).join('')}
+            ${peers.map((id) => renderRelRow(id, '↔ PEER', 'bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border-zinc-300 dark:border-zinc-700')).join('')}
           </div>
         </div>
       `);
@@ -2165,16 +2354,19 @@ const UI = {
     }
 
     BiomechanicalStickAnimator.unregisterCanvasesIn(stepsContainer);
-    stepsContainer.innerHTML = sections.length > 0
-      ? sections.join('')
-      : `
+    stepsContainer.innerHTML =
+      sections.length > 0
+        ? sections.join('')
+        : `
         <div class="text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-3">
           No direct vertical scale-downs or lateral peer swaps defined for this movement.
         </div>
       `;
 
-    stepsContainer.querySelectorAll('canvas[data-demo-ladder-pose]').forEach(canvas => {
-      BiomechanicalStickAnimator.registerCanvas(canvas, canvas.dataset.demoLadderPose, { mode: 'static' });
+    stepsContainer.querySelectorAll('canvas[data-demo-ladder-pose]').forEach((canvas) => {
+      BiomechanicalStickAnimator.registerCanvas(canvas, canvas.dataset.demoLadderPose, {
+        mode: 'static'
+      });
     });
   },
 
@@ -2211,7 +2403,7 @@ const UI = {
   },
 
   updateBenchmarkFilterButtons(activeFilter) {
-    document.querySelectorAll('.bfilter-btn').forEach(b => {
+    document.querySelectorAll('.bfilter-btn').forEach((b) => {
       const isMatch = b.dataset.bfilter === activeFilter;
       b.className = `bfilter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition border ${
         isMatch
@@ -2229,7 +2421,7 @@ const UI = {
 
   renderBenchmarksModal(filter = 'all', searchQuery = '') {
     const container = document.getElementById('benchmarksListContainer');
-    const list = CLASSICAL_BENCHMARKS.filter(b => {
+    const list = CLASSICAL_BENCHMARKS.filter((b) => {
       let matchesFilter = true;
       if (filter === 'eligible') matchesFilter = AppState.isBenchmarkEligible(b);
       else if (filter === 'girls') matchesFilter = b.category.toLowerCase().includes('girl');
@@ -2238,9 +2430,11 @@ const UI = {
       if (!matchesFilter) return false;
       if (!searchQuery) return true;
       const q = searchQuery.toLowerCase();
-      return b.title.toLowerCase().includes(q) ||
-        b.items.some(it => it.label.toLowerCase().includes(q)) ||
-        (b.stimulus && b.stimulus.toLowerCase().includes(q));
+      return (
+        b.title.toLowerCase().includes(q) ||
+        b.items.some((it) => it.label.toLowerCase().includes(q)) ||
+        (b.stimulus && b.stimulus.toLowerCase().includes(q))
+      );
     });
 
     if (list.length === 0) {
@@ -2252,20 +2446,23 @@ const UI = {
       return;
     }
 
-    container.innerHTML = list.map(bm => {
-      const eligible = AppState.isBenchmarkEligible(bm);
-      const isGirl = bm.category.toLowerCase().includes('girl');
-      const isHero = bm.category.toLowerCase().includes('hero');
-      const hasHard = bm.items.some(it => {
-        const m = MOVEMENTS_DB.find(x => x.id === it.movementId);
-        return m && m.difficulty === 'hard';
-      });
+    container.innerHTML = list
+      .map((bm) => {
+        const eligible = AppState.isBenchmarkEligible(bm);
+        const isGirl = bm.category.toLowerCase().includes('girl');
+        const isHero = bm.category.toLowerCase().includes('hero');
+        const hasHard = bm.items.some((it) => {
+          const m = MOVEMENTS_DB.find((x) => x.id === it.movementId);
+          return m && m.difficulty === 'hard';
+        });
 
-      return `
+        return `
         <div
           data-load-benchmark="${bm.id}"
           class="cursor-pointer bg-zinc-50 dark:bg-zinc-950/60 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 border ${
-            eligible ? 'border-zinc-950/30 dark:border-volt/40' : 'border-zinc-200 dark:border-zinc-800'
+            eligible
+              ? 'border-zinc-950/30 dark:border-volt/40'
+              : 'border-zinc-200 dark:border-zinc-800'
           } rounded-xl p-3.5 flex flex-col justify-between gap-2.5 transition"
         >
           <div>
@@ -2273,14 +2470,15 @@ const UI = {
               <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                 <span class="font-bold text-sm text-zinc-950 dark:text-white">${bm.title}</span>
                 <span class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300">
-                  ${isGirl ? 'GIRL' : (isHero ? 'HERO' : 'SPECIAL')}
+                  ${isGirl ? 'GIRL' : isHero ? 'HERO' : 'SPECIAL'}
                 </span>
               </div>
               <div class="flex items-center gap-1 shrink-0">
                 ${hasHard ? `<span class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/30">RX+</span>` : ''}
-                <span class="text-[10px] font-mono px-2 py-0.5 rounded border ${eligible
-                  ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-volt/15 dark:text-volt dark:border-volt/30'
-                  : 'bg-zinc-200/70 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border-zinc-300 dark:border-zinc-700'
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded border ${
+                  eligible
+                    ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-volt/15 dark:text-volt dark:border-volt/30'
+                    : 'bg-zinc-200/70 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border-zinc-300 dark:border-zinc-700'
                 }">
                   ${eligible ? 'Ready' : 'Gear Needed'}
                 </span>
@@ -2294,7 +2492,7 @@ const UI = {
               </span>
             </div>
             <ul class="text-xs text-zinc-600 dark:text-zinc-300 space-y-0.5">
-              ${bm.items.map(it => `<li>• ${it.label}</li>`).join('')}
+              ${bm.items.map((it) => `<li>• ${it.label}</li>`).join('')}
             </ul>
           </div>
           <div class="text-[11px] font-mono font-semibold text-zinc-950 dark:text-volt flex items-center justify-end gap-1 pt-2 border-t border-zinc-200/80 dark:border-zinc-800">
@@ -2303,7 +2501,8 @@ const UI = {
           </div>
         </div>
       `;
-    }).join('');
+      })
+      .join('');
     lucide.createIcons();
   },
 
@@ -2328,7 +2527,11 @@ const UI = {
       if (searchInput) searchInput.value = '';
     }
 
-    this.renderScaleModal(pattern || 'ALL', this._librarySearchQuery, options.selectedMovementId || null);
+    this.renderScaleModal(
+      pattern || 'ALL',
+      this._librarySearchQuery,
+      options.selectedMovementId || null
+    );
     this._openModalEl(modal, card);
     lucide.createIcons();
   },
@@ -2390,15 +2593,17 @@ const UI = {
 
     const findHoverCard = (el) => {
       if (!el || typeof el.closest !== 'function') return null;
-      const card = el.closest('[data-wod-row-index], [data-mov-card], [data-preview-ladder-mov], #timerFocusMovementsArea') ||
-        el.closest('[data-demo-mov]');
+      const card =
+        el.closest(
+          '[data-wod-row-index], [data-mov-card], [data-preview-ladder-mov], #timerFocusMovementsArea'
+        ) || el.closest('[data-demo-mov]');
       if (!card) return null;
       const canvas = card.querySelector('canvas');
       if (!canvas || canvas.id === 'demoModalCanvas') return null;
       return { card, canvas };
     };
 
-    const onOver = e => {
+    const onOver = (e) => {
       if (e.pointerType === 'touch') return;
       if (activeCard && activeCard.contains(e.target)) return;
       const hit = findHoverCard(e.target);
@@ -2410,7 +2615,7 @@ const UI = {
       }
     };
 
-    const onOut = e => {
+    const onOut = (e) => {
       if (e.pointerType === 'touch' || !activeCard) return;
       if (e.relatedTarget && activeCard.contains(e.relatedTarget)) return;
       clearActiveHover();
@@ -2455,7 +2660,7 @@ const UI = {
     }
 
     // Simple Mode Quick Bar & Modal: Equipment Presets
-    const applyPreset = preset => {
+    const applyPreset = (preset) => {
       if (AppState.getActiveEquipmentPreset() === preset) return;
       AppState.applyEquipmentPreset(preset);
       AppState.saveToStorage();
@@ -2464,11 +2669,11 @@ const UI = {
       this.markWodOutdated(true);
     };
 
-    document.querySelectorAll('.quick-preset-btn').forEach(btn => {
+    document.querySelectorAll('.quick-preset-btn').forEach((btn) => {
       btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
     });
 
-    document.querySelectorAll('.preset-btn').forEach(btn => {
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
       btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
     });
 
@@ -2478,7 +2683,7 @@ const UI = {
     }
 
     // Simple Mode Quick Bar: Duration
-    document.querySelectorAll('.quick-duration-btn').forEach(btn => {
+    document.querySelectorAll('.quick-duration-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (AppState.duration === btn.dataset.duration) return;
         AppState.duration = btn.dataset.duration;
@@ -2489,7 +2694,7 @@ const UI = {
     });
 
     // Simple Mode Quick Bar: Workout Source Mode (Mixed / Algorithmic / Classics)
-    document.querySelectorAll('.quick-mode-btn').forEach(btn => {
+    document.querySelectorAll('.quick-mode-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (AppState.mode === btn.dataset.mode) return;
         AppState.mode = btn.dataset.mode;
@@ -2504,7 +2709,7 @@ const UI = {
     if (quickSkillBtn) {
       quickSkillBtn.addEventListener('click', () => {
         AppState.includeHardMovements = !AppState.includeHardMovements;
-        MOVEMENTS_DB.forEach(m => {
+        MOVEMENTS_DB.forEach((m) => {
           if (m.difficulty === 'hard') {
             if (AppState.includeHardMovements) AppState.excludedMovements.delete(m.id);
             else AppState.excludedMovements.add(m.id);
@@ -2527,23 +2732,25 @@ const UI = {
     }
     const advModal = document.getElementById('advancedModal');
     if (advModal) {
-      advModal.addEventListener('click', e => {
+      advModal.addEventListener('click', (e) => {
         if (e.target.id === 'advancedModal') this.closeAdvancedModal();
       });
     }
-    document.querySelectorAll('.adv-tab-btn').forEach(btn => {
+    document.querySelectorAll('.adv-tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => this.switchAdvancedTab(btn.dataset.advTab));
     });
 
     // 3-State Equipment Segmented Buttons
-    document.getElementById('equipmentGrid').addEventListener('click', e => {
+    document.getElementById('equipmentGrid').addEventListener('click', (e) => {
       const btn = e.target.closest('.eq-state-btn');
       if (!btn) return;
       const eqId = btn.dataset.eqId;
       const newState = btn.dataset.eqState;
 
       AppState.equipmentStates[eqId] = newState;
-      const anyUsable = Object.values(AppState.equipmentStates).some(s => s === 'available' || s === 'optional');
+      const anyUsable = Object.values(AppState.equipmentStates).some(
+        (s) => s === 'available' || s === 'optional'
+      );
       if (!anyUsable) {
         AppState.equipmentStates.bodyweight = 'available';
       }
@@ -2557,7 +2764,7 @@ const UI = {
     // Global Hard Movements Switch inside Advanced Modal
     document.getElementById('toggleHardSwitch').addEventListener('click', () => {
       AppState.includeHardMovements = !AppState.includeHardMovements;
-      MOVEMENTS_DB.forEach(m => {
+      MOVEMENTS_DB.forEach((m) => {
         if (m.difficulty === 'hard') {
           if (AppState.includeHardMovements) AppState.excludedMovements.delete(m.id);
           else AppState.excludedMovements.add(m.id);
@@ -2569,13 +2776,13 @@ const UI = {
     });
 
     // Quick Skill Filter Preset Buttons
-    document.querySelectorAll('.skill-preset-btn').forEach(btn => {
+    document.querySelectorAll('.skill-preset-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const preset = btn.dataset.skillpreset;
         if (preset === 'normal_only') {
           AppState.includeHardMovements = false;
           AppState.excludedMovements.clear();
-          MOVEMENTS_DB.forEach(m => {
+          MOVEMENTS_DB.forEach((m) => {
             if (m.difficulty === 'hard') AppState.excludedMovements.add(m.id);
           });
         } else if (preset === 'all_enabled') {
@@ -2592,14 +2799,14 @@ const UI = {
     });
 
     // Matrix Category & Difficulty Sub-Filter Tabs
-    document.getElementById('matrixCategoryTabs').addEventListener('click', e => {
+    document.getElementById('matrixCategoryTabs').addEventListener('click', (e) => {
       const btn = e.target.closest('.mcat-btn');
       if (!btn) return;
       AppState.activeMatrixCategory = btn.dataset.mcat;
       this.renderMovementMatrix();
     });
 
-    document.querySelectorAll('.diff-filter-btn').forEach(btn => {
+    document.querySelectorAll('.diff-filter-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         AppState.activeDiffFilter = btn.dataset.difffilter;
         this.renderMovementMatrix();
@@ -2607,7 +2814,7 @@ const UI = {
     });
 
     // Movement Card Selection & Cues Modal inside Animated Grid
-    document.getElementById('movementAnimatedGrid').addEventListener('click', e => {
+    document.getElementById('movementAnimatedGrid').addEventListener('click', (e) => {
       const showAllBannerBtn = e.target.closest('[data-show-all-matrix-btn]');
       if (showAllBannerBtn) {
         this._matrixShowAllEquipment = true;
@@ -2625,7 +2832,7 @@ const UI = {
         const movId = card.dataset.movCard;
         if (AppState.excludedMovements.has(movId)) {
           AppState.excludedMovements.delete(movId);
-          const mov = MOVEMENTS_DB.find(m => m.id === movId);
+          const mov = MOVEMENTS_DB.find((m) => m.id === movId);
           if (mov && mov.difficulty === 'hard') AppState.includeHardMovements = true;
         } else {
           AppState.excludedMovements.add(movId);
@@ -2648,12 +2855,16 @@ const UI = {
     // Select Visible / Clear Visible
     document.getElementById('enableAllMovementsBtn').addEventListener('click', () => {
       const sourceMovements = this.getMatrixSourceMovements();
-      const filtered = sourceMovements.filter(m => {
-        const catMatch = AppState.activeMatrixCategory === 'ALL' || m.pattern === AppState.activeMatrixCategory;
-        const diffMatch = AppState.activeDiffFilter === 'ALL' || m.difficulty === AppState.activeDiffFilter;
+      const filtered = sourceMovements.filter((m) => {
+        const catMatch =
+          AppState.activeMatrixCategory === 'ALL' || m.pattern === AppState.activeMatrixCategory;
+        const diffMatch =
+          AppState.activeDiffFilter === 'ALL' || m.difficulty === AppState.activeDiffFilter;
         return catMatch && diffMatch;
       });
-      filtered.forEach(m => { AppState.excludedMovements.delete(m.id); });
+      filtered.forEach((m) => {
+        AppState.excludedMovements.delete(m.id);
+      });
       AppState.saveToStorage();
       this.renderMovementMatrix();
       this.markWodOutdated(true);
@@ -2661,19 +2872,23 @@ const UI = {
 
     document.getElementById('disableAllMovementsBtn').addEventListener('click', () => {
       const sourceMovements = this.getMatrixSourceMovements();
-      const filtered = sourceMovements.filter(m => {
-        const catMatch = AppState.activeMatrixCategory === 'ALL' || m.pattern === AppState.activeMatrixCategory;
-        const diffMatch = AppState.activeDiffFilter === 'ALL' || m.difficulty === AppState.activeDiffFilter;
+      const filtered = sourceMovements.filter((m) => {
+        const catMatch =
+          AppState.activeMatrixCategory === 'ALL' || m.pattern === AppState.activeMatrixCategory;
+        const diffMatch =
+          AppState.activeDiffFilter === 'ALL' || m.difficulty === AppState.activeDiffFilter;
         return catMatch && diffMatch;
       });
-      filtered.forEach(m => { AppState.excludedMovements.add(m.id); });
+      filtered.forEach((m) => {
+        AppState.excludedMovements.add(m.id);
+      });
       AppState.saveToStorage();
       this.renderMovementMatrix();
       this.markWodOutdated(true);
     });
 
     // Generator Parameter Controls
-    document.getElementById('modeSelectorGrid').addEventListener('click', e => {
+    document.getElementById('modeSelectorGrid').addEventListener('click', (e) => {
       const btn = e.target.closest('.mode-btn');
       if (!btn) return;
       AppState.mode = btn.dataset.mode;
@@ -2682,7 +2897,7 @@ const UI = {
       this.markWodOutdated(true);
     });
 
-    document.getElementById('formatSelectorGrid').addEventListener('click', e => {
+    document.getElementById('formatSelectorGrid').addEventListener('click', (e) => {
       const btn = e.target.closest('.format-btn');
       if (!btn) return;
       AppState.format = btn.dataset.format;
@@ -2691,7 +2906,7 @@ const UI = {
       this.markWodOutdated(true);
     });
 
-    document.getElementById('durationSelectorGrid').addEventListener('click', e => {
+    document.getElementById('durationSelectorGrid').addEventListener('click', (e) => {
       const btn = e.target.closest('.duration-btn');
       if (!btn) return;
       AppState.duration = btn.dataset.duration;
@@ -2703,7 +2918,7 @@ const UI = {
     // Post-Generation Intensity Selector
     const wodIntensityChoiceGrid = document.getElementById('wodIntensityChoiceGrid');
     if (wodIntensityChoiceGrid) {
-      wodIntensityChoiceGrid.addEventListener('click', e => {
+      wodIntensityChoiceGrid.addEventListener('click', (e) => {
         const choiceBtn = e.target.closest('.wod-intensity-choice-btn');
         if (!choiceBtn || choiceBtn.disabled) return;
         this.applyWodIntensity(choiceBtn.dataset.wodIntensity);
@@ -2747,7 +2962,7 @@ const UI = {
     }
 
     // WOD Movements List: Swap, Scale Down, Open Progression, OR Open Movement Detail
-    document.getElementById('wodMovementsList').addEventListener('click', e => {
+    document.getElementById('wodMovementsList').addEventListener('click', (e) => {
       const emptyTuneBtn = e.target.closest('[data-open-adv-from-empty]');
       if (emptyTuneBtn) {
         this.openAdvancedModal('equipment');
@@ -2775,7 +2990,8 @@ const UI = {
         const targetMovId = swapBtn.dataset.swapMovId;
         const currentItem = AppState.currentWod.items[idx];
         const chosenAlt = currentItem
-          ? ((currentItem.alternativeOptions || []).find(o => o.movement.id === targetMovId) || currentItem.alternative)
+          ? (currentItem.alternativeOptions || []).find((o) => o.movement.id === targetMovId) ||
+            currentItem.alternative
           : null;
         if (currentItem && chosenAlt) {
           AppState.currentWod.items[idx].movement = chosenAlt.movement;
@@ -2808,7 +3024,8 @@ const UI = {
       const progBtn = e.target.closest('[data-open-progression-mov]');
       if (progBtn) {
         e.stopPropagation();
-        const rowIdx = progBtn.dataset.wodRow !== undefined ? parseInt(progBtn.dataset.wodRow, 10) : null;
+        const rowIdx =
+          progBtn.dataset.wodRow !== undefined ? parseInt(progBtn.dataset.wodRow, 10) : null;
         this.openMovementDemoModal(progBtn.dataset.openProgressionMov, {
           wodRowIndex: rowIdx,
           focusProgression: true
@@ -2852,13 +3069,16 @@ const UI = {
         let shareUrl = '';
         try {
           shareUrl = await WorkoutSharing.createShareUrl(wod);
-        } catch { }
+        } catch {}
         const clockLabel = WorkoutGenerator.getClockBadgeLabel(wod);
         const textParts = [
           `${wod.title} (${wod.badgeFormat}${clockLabel ? ' • ' + clockLabel : ''})`,
           WorkoutGenerator.formatBannerPrescriptionHeader(wod.prescriptionHeader, wod.format),
-          ...wod.items.map(i => {
-            const subSuffix = ((i.isOptionalGear || i.isMissingGear) && i.alternative) ? ` [Or Sub: ${i.alternative.text}]` : '';
+          ...wod.items.map((i) => {
+            const subSuffix =
+              (i.isOptionalGear || i.isMissingGear) && i.alternative
+                ? ` [Or Sub: ${i.alternative.text}]`
+                : '';
             return `- ${i.copyText || i.prescriptionText}${subSuffix}`;
           }),
           `\nStimulus: ${wod.stimulus}`
@@ -2899,14 +3119,16 @@ const UI = {
     });
 
     // Movement Demo Modal Actions (Ladder Step Apply / Preview, Navigate to All Progressions, Close)
-    document.getElementById('closeDemoModalBtn').addEventListener('click', () => this.closeMovementDemoModal());
-    document.getElementById('movementDemoModal').addEventListener('click', e => {
+    document
+      .getElementById('closeDemoModalBtn')
+      .addEventListener('click', () => this.closeMovementDemoModal());
+    document.getElementById('movementDemoModal').addEventListener('click', (e) => {
       if (e.target.id === 'movementDemoModal') this.closeMovementDemoModal();
     });
 
     const demoStepsEl = document.getElementById('demoModalProgressionSteps');
     if (demoStepsEl) {
-      demoStepsEl.addEventListener('click', e => {
+      demoStepsEl.addEventListener('click', (e) => {
         const applyBtn = e.target.closest('[data-apply-ladder-mov]');
         if (applyBtn) {
           e.stopPropagation();
@@ -2930,7 +3152,8 @@ const UI = {
     if (demoToAllBtn) {
       demoToAllBtn.addEventListener('click', () => {
         const scaleModal = document.getElementById('scaleModal');
-        const scaleAlreadyOpen = scaleModal && !scaleModal.classList.contains('hidden') && !scaleModal._isClosing;
+        const scaleAlreadyOpen =
+          scaleModal && !scaleModal.classList.contains('hidden') && !scaleModal._isClosing;
         if (scaleAlreadyOpen) {
           this.closeMovementDemoModal();
           return;
@@ -2952,11 +3175,11 @@ const UI = {
     document.getElementById('closeBenchmarksModalBtn').addEventListener('click', () => {
       this.closeBenchmarksModal();
     });
-    document.getElementById('benchmarksModal').addEventListener('click', e => {
+    document.getElementById('benchmarksModal').addEventListener('click', (e) => {
       if (e.target.id === 'benchmarksModal') this.closeBenchmarksModal();
     });
 
-    document.querySelectorAll('.bfilter-btn').forEach(btn => {
+    document.querySelectorAll('.bfilter-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         this._activeBFilter = btn.dataset.bfilter;
         this.updateBenchmarkFilterButtons(this._activeBFilter);
@@ -2969,19 +3192,25 @@ const UI = {
 
     const benchSearch = document.getElementById('benchmarksSearchInput');
     if (benchSearch) {
-      benchSearch.addEventListener('input', e => {
+      benchSearch.addEventListener('input', (e) => {
         this.renderBenchmarksModal(this._activeBFilter || 'all', e.target.value);
         const container = document.getElementById('benchmarksListContainer');
         if (container) container.scrollTop = 0;
       });
     }
 
-    document.getElementById('benchmarksListContainer').addEventListener('click', e => {
+    document.getElementById('benchmarksListContainer').addEventListener('click', (e) => {
       const card = e.target.closest('[data-load-benchmark]');
       if (!card) return;
-      const bm = CLASSICAL_BENCHMARKS.find(b => b.id === card.dataset.loadBenchmark);
+      const bm = CLASSICAL_BENCHMARKS.find((b) => b.id === card.dataset.loadBenchmark);
       if (bm) {
-        if (this._guardTimerFromWorkoutReplace(() => card.click(), 'Loading this workout will reset your running timer.')) return;
+        if (
+          this._guardTimerFromWorkoutReplace(
+            () => card.click(),
+            'Loading this workout will reset your running timer.'
+          )
+        )
+          return;
         this.clearSharedUrl();
         this.displayWod(WorkoutGenerator.formatBenchmarkWod(bm));
         this.closeBenchmarksModal();
@@ -2999,7 +3228,7 @@ const UI = {
 
     const libSearchInput = document.getElementById('movementLibrarySearchInput');
     if (libSearchInput) {
-      libSearchInput.addEventListener('input', e => {
+      libSearchInput.addEventListener('input', (e) => {
         this._librarySearchQuery = e.target.value;
         this.renderScaleModal('ALL', this._librarySearchQuery);
       });
@@ -3026,18 +3255,18 @@ const UI = {
     }
     const scaleModalEl = document.getElementById('scaleModal');
     if (scaleModalEl) {
-      scaleModalEl.addEventListener('click', e => {
+      scaleModalEl.addEventListener('click', (e) => {
         if (e.target.id === 'scaleModal') this.closeScaleModal();
       });
     }
 
     const scaleContainer = document.getElementById('scaleLaddersContainer');
     if (scaleContainer) {
-      scaleContainer.addEventListener('click', e => {
+      scaleContainer.addEventListener('click', (e) => {
         const item = e.target.closest('[data-demo-mov]');
         if (!item) return;
         const movId = item.dataset.demoMov;
-        const mov = MOVEMENTS_DB.find(m => m.id === movId);
+        const mov = MOVEMENTS_DB.find((m) => m.id === movId);
         if (mov) {
           this.openMovementDemoModal(mov.id);
         }
@@ -3045,7 +3274,7 @@ const UI = {
     }
 
     // Global Escape Key listener to gracefully close top-most modal
-    window.addEventListener('keydown', e => {
+    window.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       const focusModal = document.getElementById('timerFocusModal');
       if (focusModal && !focusModal.classList.contains('hidden') && !focusModal._isClosing) {
@@ -3079,7 +3308,7 @@ const UI = {
       timeCapBadge.addEventListener('click', () => this.toggleWorkoutTimer());
     }
 
-    const handleTimerContainerClick = e => {
+    const handleTimerContainerClick = (e) => {
       const actionBtn = e.target.closest('[data-timer-action]');
       if (actionBtn) {
         this.handleTimerAction(actionBtn.dataset.timerAction);
@@ -3104,7 +3333,7 @@ const UI = {
 
     const timerFocusModal = document.getElementById('timerFocusModal');
     if (timerFocusModal) {
-      timerFocusModal.addEventListener('click', e => {
+      timerFocusModal.addEventListener('click', (e) => {
         if (e.target.id === 'timerFocusModal' || e.target.closest('#closeTimerFocusBtn')) {
           this.closeTimerFocusModal();
           return;
@@ -3116,7 +3345,13 @@ const UI = {
     // Reset Preferences Button
     const resetPrefsBtn = document.getElementById('resetPrefsBtn');
     resetPrefsBtn.addEventListener('click', () => {
-      if (this._guardTimerFromWorkoutReplace(() => resetPrefsBtn.click(), 'Resetting preferences will reset your running timer.')) return;
+      if (
+        this._guardTimerFromWorkoutReplace(
+          () => resetPrefsBtn.click(),
+          'Resetting preferences will reset your running timer.'
+        )
+      )
+        return;
       localStorage.removeItem(STORAGE_KEY);
       this.clearConfigUrl();
       AppState.theme = 'system';
@@ -3206,7 +3441,8 @@ const UI = {
 
   openWorkoutTimer() {
     const wod = AppState.currentWod;
-    if (this.isOutdated || !wod || !wod.items || wod.items.length === 0 || !globalThis.WorkoutTimer) return;
+    if (this.isOutdated || !wod || !wod.items || wod.items.length === 0 || !globalThis.WorkoutTimer)
+      return;
     if (this._isTimerOpen) return;
     if (!WorkoutTimer.getPlan() || WorkoutTimer.getPlan().wod !== wod) {
       WorkoutTimer.setWorkout(wod, { preserveIfSame: true });
@@ -3223,14 +3459,19 @@ const UI = {
     this._clearTimerExitStyles(timerSection);
 
     this._animateWorkspaceFlip(() => {
-      [main, headerInner, footer].forEach(el => {
+      [main, headerInner, footer].forEach((el) => {
         if (!el) return;
         el.classList.remove('max-w-3xl');
         el.classList.add('max-w-3xl', 'lg:max-w-6xl', 'xl:max-w-[1164px]');
       });
 
       if (grid) {
-        grid.classList.add('lg:grid-cols-[minmax(0,1fr)_340px]', 'xl:grid-cols-[minmax(0,1fr)_376px]', 'lg:gap-5', 'lg:items-start');
+        grid.classList.add(
+          'lg:grid-cols-[minmax(0,1fr)_340px]',
+          'xl:grid-cols-[minmax(0,1fr)_376px]',
+          'lg:gap-5',
+          'lg:items-start'
+        );
       }
 
       if (timerSection) {
@@ -3272,9 +3513,10 @@ const UI = {
     const footer = document.getElementById('appFooter');
     const badge = document.getElementById('wodTimeCapBadge');
 
-    const timerRect = (timerSection && !timerSection.classList.contains('hidden'))
-      ? timerSection.getBoundingClientRect()
-      : null;
+    const timerRect =
+      timerSection && !timerSection.classList.contains('hidden')
+        ? timerSection.getBoundingClientRect()
+        : null;
 
     this._clearTimerExitStyles(timerSection);
 
@@ -3290,9 +3532,14 @@ const UI = {
 
     this._animateWorkspaceFlip(() => {
       if (grid) {
-        grid.classList.remove('lg:grid-cols-[minmax(0,1fr)_340px]', 'xl:grid-cols-[minmax(0,1fr)_376px]', 'lg:gap-5', 'lg:items-start');
+        grid.classList.remove(
+          'lg:grid-cols-[minmax(0,1fr)_340px]',
+          'xl:grid-cols-[minmax(0,1fr)_376px]',
+          'lg:gap-5',
+          'lg:items-start'
+        );
       }
-      [main, headerInner, footer].forEach(el => {
+      [main, headerInner, footer].forEach((el) => {
         if (!el) return;
         el.classList.remove('lg:max-w-6xl', 'xl:max-w-[1164px]');
         el.classList.add('max-w-3xl');
@@ -3424,7 +3671,7 @@ const UI = {
 
   _setIconState(root, selector, activeKey) {
     if (!root) return;
-    root.querySelectorAll(selector).forEach(el => {
+    root.querySelectorAll(selector).forEach((el) => {
       const key = el.getAttribute(selector.slice(1, -1));
       const isMatch = key === activeKey;
       if (el.classList.contains('hidden') === isMatch) {
@@ -3441,19 +3688,28 @@ const UI = {
     const textEl = document.getElementById('wodTimeCapText');
     if (!badge) return;
 
-    const nextText = (isOpen && status !== 'idle' && liveClockText)
-      ? liveClockText
-      : (AppState.currentWod ? WorkoutGenerator.getClockBadgeLabel(AppState.currentWod) : '');
+    const nextText =
+      isOpen && status !== 'idle' && liveClockText
+        ? liveClockText
+        : AppState.currentWod
+          ? WorkoutGenerator.getClockBadgeLabel(AppState.currentWod)
+          : '';
     const stateKey = `${isOpen}:${status}:${nextText}`;
     if (this._lastTimeCapKey === stateKey) return;
     this._lastTimeCapKey = stateKey;
 
     const isRunning = status === 'running' || status === 'countdown';
     if (isOpen) {
-      this._setClass(badge, 'inline-flex items-center gap-1.5 text-xs sm:text-sm font-mono font-bold tabular-nums text-zinc-950 dark:text-volt bg-sky-50 dark:bg-volt/15 border border-volt-600/50 dark:border-volt/60 px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0 transition cursor-pointer');
+      this._setClass(
+        badge,
+        'inline-flex items-center gap-1.5 text-xs sm:text-sm font-mono font-bold tabular-nums text-zinc-950 dark:text-volt bg-sky-50 dark:bg-volt/15 border border-volt-600/50 dark:border-volt/60 px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0 transition cursor-pointer'
+      );
       this._setIconState(badge, '[data-cap-icon]', isRunning ? 'pause' : 'timer');
     } else {
-      this._setClass(badge, 'inline-flex items-center gap-1.5 text-xs sm:text-sm font-mono font-bold tabular-nums text-zinc-800 dark:text-zinc-200 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-volt px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0 transition cursor-pointer');
+      this._setClass(
+        badge,
+        'inline-flex items-center gap-1.5 text-xs sm:text-sm font-mono font-bold tabular-nums text-zinc-800 dark:text-zinc-200 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-volt px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0 transition cursor-pointer'
+      );
       this._setIconState(badge, '[data-cap-icon]', 'play');
     }
 
@@ -3501,10 +3757,14 @@ const UI = {
     };
 
     const isRunning = snap.status === 'running' || snap.status === 'countdown';
-    const toggleIconKey = isRunning ? 'pause' : (snap.status === 'finished' ? 'restart' : 'play');
+    const toggleIconKey = isRunning ? 'pause' : snap.status === 'finished' ? 'restart' : 'play';
     const toggleLabelText = isRunning
       ? 'Pause'
-      : (snap.status === 'paused' ? 'Resume' : (snap.status === 'finished' ? 'Restart' : 'Start'));
+      : snap.status === 'paused'
+        ? 'Resume'
+        : snap.status === 'finished'
+          ? 'Restart'
+          : 'Start';
     const muteIconKey = snap.isMuted ? 'off' : 'on';
     const ratio = Math.round(Math.max(0, Math.min(1, (snap.progressPct || 0) / 100)) * 1000) / 1000;
     const nextTransform = `scaleX(${ratio})`;
@@ -3524,47 +3784,53 @@ const UI = {
       snap.isMuted ? 1 : 0
     ].join('|');
 
-    roots.forEach(root => {
+    roots.forEach((root) => {
       if (root._lastSnapKey === snapKey) return;
       root._lastSnapKey = snapKey;
 
-      root.querySelectorAll('[data-timer-clock]').forEach(el => {
+      root.querySelectorAll('[data-timer-clock]').forEach((el) => {
         this._setText(el, snap.primaryDisplay);
       });
-      root.querySelectorAll('[data-timer-secondary]').forEach(el => {
+      root.querySelectorAll('[data-timer-secondary]').forEach((el) => {
         this._setText(el, snap.secondaryDisplay || '');
       });
-      root.querySelectorAll('[data-timer-phase]').forEach(el => {
+      root.querySelectorAll('[data-timer-phase]').forEach((el) => {
         this._setText(el, snap.phaseLabel);
-        let base = 'px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider whitespace-nowrap';
+        let base =
+          'px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider whitespace-nowrap';
         if (el.hasAttribute('data-timer-phase-row1')) {
-          base = 'hidden min-[360px]:inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider whitespace-nowrap shrink-0';
+          base =
+            'hidden min-[360px]:inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider whitespace-nowrap shrink-0';
         } else if (el.hasAttribute('data-timer-phase-xs')) {
-          base = 'inline-block min-[360px]:hidden px-1.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider whitespace-nowrap shrink-0';
+          base =
+            'inline-block min-[360px]:hidden px-1.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider whitespace-nowrap shrink-0';
         }
         this._setClass(el, `${base} ${tonePhaseClasses[snap.phaseTone] || tonePhaseClasses.idle}`);
       });
-      root.querySelectorAll('[data-timer-subphase]').forEach(el => {
+      root.querySelectorAll('[data-timer-subphase]').forEach((el) => {
         this._setText(el, snap.subPhaseLabel || '');
       });
-      root.querySelectorAll('[data-timer-status-dot]').forEach(el => {
+      root.querySelectorAll('[data-timer-status-dot]').forEach((el) => {
         const sizeCls = el.closest('#timerFocusCard') ? 'w-2.5 h-2.5' : 'w-2 h-2';
-        this._setClass(el, `${sizeCls} rounded-full shrink-0 ${toneDotClasses[snap.phaseTone] || toneDotClasses.idle}`);
+        this._setClass(
+          el,
+          `${sizeCls} rounded-full shrink-0 ${toneDotClasses[snap.phaseTone] || toneDotClasses.idle}`
+        );
       });
-      root.querySelectorAll('[data-timer-progress]').forEach(el => {
+      root.querySelectorAll('[data-timer-progress]').forEach((el) => {
         if (el.style.transform !== nextTransform) {
           el.style.transform = nextTransform;
         }
         this._setClass(el, progressClass);
       });
-      root.querySelectorAll('[data-timer-toggle-label]').forEach(el => {
+      root.querySelectorAll('[data-timer-toggle-label]').forEach((el) => {
         this._setText(el, toggleLabelText);
       });
       this._setIconState(root, '[data-timer-toggle-icon]', toggleIconKey);
       this._setIconState(root, '[data-timer-mute-icon]', muteIconKey);
 
       // Active / next movement lines
-      root.querySelectorAll('[data-timer-active-line]').forEach(el => {
+      root.querySelectorAll('[data-timer-active-line]').forEach((el) => {
         if (snap.liveTargetText) {
           this._setText(el, snap.liveTargetText);
         } else if (snap.format === 'AMRAP') {
@@ -3576,22 +3842,26 @@ const UI = {
         }
       });
 
-      root.querySelectorAll('[data-timer-next-line]').forEach(el => {
+      root.querySelectorAll('[data-timer-next-line]').forEach((el) => {
         this._setText(el, snap.nextTargetText ? `Next: ${snap.nextTargetText}` : '');
       });
 
-      root.querySelectorAll('[data-timer-compact-right]').forEach(el => {
-        const showForTimeFinish = snap.format === 'FOR_TIME' && (snap.status === 'running' || snap.status === 'paused');
+      root.querySelectorAll('[data-timer-compact-right]').forEach((el) => {
+        const showForTimeFinish =
+          snap.format === 'FOR_TIME' && (snap.status === 'running' || snap.status === 'paused');
         if (snap.format === 'AMRAP' || showForTimeFinish) {
           this._setText(el, '');
           el.classList.add('hidden');
         } else {
           el.classList.remove('hidden');
-          this._setText(el, snap.nextTargetText ? `Next: ${snap.nextTargetText}` : (snap.secondaryDisplay || ''));
+          this._setText(
+            el,
+            snap.nextTargetText ? `Next: ${snap.nextTargetText}` : snap.secondaryDisplay || ''
+          );
         }
       });
 
-      root.querySelectorAll('[data-timer-compact-minus]').forEach(btn => {
+      root.querySelectorAll('[data-timer-compact-minus]').forEach((btn) => {
         const show = snap.format === 'AMRAP';
         btn.classList.toggle('hidden', !show);
         btn.classList.toggle('inline-flex', show);
@@ -3607,16 +3877,22 @@ const UI = {
         }
       }
 
-      root.querySelectorAll('[data-timer-rounds-count]').forEach(el => {
+      root.querySelectorAll('[data-timer-rounds-count]').forEach((el) => {
         this._setText(el, String(snap.rounds || 0));
       });
 
       // Contextual mobile / focus button (+1 Rnd for AMRAP, Finish for For Time)
-      root.querySelectorAll('[data-timer-context-btn]').forEach(btn => {
+      root.querySelectorAll('[data-timer-context-btn]').forEach((btn) => {
         if (snap.format === 'AMRAP') {
           btn.classList.remove('hidden');
-          this._setText(btn, btn.closest('#wodTimerCompactCard') ? '+1 Rnd' : `+1 Rnd (${snap.rounds})`);
-        } else if (snap.format === 'FOR_TIME' && (snap.status === 'running' || snap.status === 'paused')) {
+          this._setText(
+            btn,
+            btn.closest('#wodTimerCompactCard') ? '+1 Rnd' : `+1 Rnd (${snap.rounds})`
+          );
+        } else if (
+          snap.format === 'FOR_TIME' &&
+          (snap.status === 'running' || snap.status === 'paused')
+        ) {
           btn.classList.remove('hidden');
           this._setText(btn, 'Finish');
         } else {
@@ -3650,7 +3926,8 @@ const UI = {
         }
         if (amrapBox) amrapBox.classList.toggle('hidden', snap.format !== 'AMRAP');
         if (forTimeBox) {
-          const showFinish = snap.format === 'FOR_TIME' && (snap.status === 'running' || snap.status === 'paused');
+          const showFinish =
+            snap.format === 'FOR_TIME' && (snap.status === 'running' || snap.status === 'paused');
           forTimeBox.classList.toggle('hidden', !showFinish);
         }
       }
@@ -3668,12 +3945,12 @@ const UI = {
 
     const hasStationHighlight = Boolean(
       snap &&
-      this._isTimerOpen &&
-      (snap.format === 'EMOM' || snap.format === 'INTERVALS') &&
-      snap.status !== 'idle' &&
-      snap.status !== 'finished' &&
-      snap.activeItemIndex !== null &&
-      snap.activeItemIndex !== undefined
+        this._isTimerOpen &&
+        (snap.format === 'EMOM' || snap.format === 'INTERVALS') &&
+        snap.status !== 'idle' &&
+        snap.status !== 'finished' &&
+        snap.activeItemIndex !== null &&
+        snap.activeItemIndex !== undefined
     );
 
     const highlightKey = hasStationHighlight
@@ -3703,7 +3980,8 @@ const UI = {
         if (badgeRow) {
           const tag = document.createElement('span');
           tag.dataset.timerRowTag = 'now';
-          tag.className = 'font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-volt-600 text-white dark:bg-volt dark:text-zinc-950 whitespace-nowrap';
+          tag.className =
+            'font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-volt-600 text-white dark:bg-volt dark:text-zinc-950 whitespace-nowrap';
           tag.textContent = snap.ascendingTarget ? `NOW • ${snap.ascendingTarget}` : 'NOW';
           badgeRow.prepend(tag);
         }
@@ -3714,7 +3992,8 @@ const UI = {
           if (badgeRow) {
             const tag = document.createElement('span');
             tag.dataset.timerRowTag = 'next';
-            tag.className = 'font-mono text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 whitespace-nowrap';
+            tag.className =
+              'font-mono text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 whitespace-nowrap';
             tag.textContent = 'NEXT';
             badgeRow.prepend(tag);
           }
@@ -3722,7 +4001,10 @@ const UI = {
       }
     });
 
-    if (globalThis.BiomechanicalStickAnimator && typeof BiomechanicalStickAnimator.notifyStateChange === 'function') {
+    if (
+      globalThis.BiomechanicalStickAnimator &&
+      typeof BiomechanicalStickAnimator.notifyStateChange === 'function'
+    ) {
       BiomechanicalStickAnimator.notifyStateChange();
     }
 
@@ -3762,7 +4044,10 @@ const UI = {
     this._lastFocusKey = focusKey;
 
     BiomechanicalStickAnimator.unregisterCanvasesIn(area);
-    if ((snap.format === 'EMOM' || snap.format === 'INTERVALS') && typeof snap.activeItemIndex === 'number') {
+    if (
+      (snap.format === 'EMOM' || snap.format === 'INTERVALS') &&
+      typeof snap.activeItemIndex === 'number'
+    ) {
       const item = wod.items[snap.activeItemIndex];
       const mov = item?.movement;
       if (!mov) return;
@@ -3790,12 +4075,16 @@ const UI = {
     // AMRAP / FOR_TIME / EVERY_MIN: compact checklist of all movements so you always see the WOD
     area.innerHTML = `
       <div class="rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800/80 divide-y divide-zinc-200/70 dark:divide-zinc-800/70">
-        ${wod.items.map(it => `
+        ${wod.items
+          .map(
+            (it) => `
           <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs">
             <span class="font-bold text-zinc-900 dark:text-zinc-100 truncate">${escapeHtml(it.prescriptionText || it.movement?.name || '')}</span>
             <span class="font-mono font-bold px-2 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 whitespace-nowrap shrink-0">${escapeHtml(it.repsDisplay)}</span>
           </div>
-        `).join('')}
+        `
+          )
+          .join('')}
       </div>
     `;
   },
@@ -3805,9 +4094,13 @@ const UI = {
     el.classList.remove(animClass);
     void el.offsetWidth;
     el.classList.add(animClass);
-    el.addEventListener('animationend', () => {
-      el.classList.remove(animClass);
-    }, { once: true });
+    el.addEventListener(
+      'animationend',
+      () => {
+        el.classList.remove(animClass);
+      },
+      { once: true }
+    );
   },
 
   animateTimerRefresh() {
@@ -3818,19 +4111,21 @@ const UI = {
     [
       document.getElementById('wodTimerCompactCard'),
       document.getElementById('wodTimerDesktopCard')
-    ].forEach(card => {
+    ].forEach((card) => {
       this._pulseOnce(card, 'wod-card-refresh');
     });
 
-    timerSection.querySelectorAll('[data-timer-accent]').forEach(bar => {
+    timerSection.querySelectorAll('[data-timer-accent]').forEach((bar) => {
       this._pulseOnce(bar, 'accent-glow-sweep');
     });
-    timerSection.querySelectorAll('[data-timer-clock], [data-timer-phase]').forEach(el => {
+    timerSection.querySelectorAll('[data-timer-clock], [data-timer-phase]').forEach((el) => {
       this._pulseOnce(el, 'rep-pulse');
     });
-    timerSection.querySelectorAll('[data-timer-active-line], [data-timer-secondary]').forEach(el => {
-      this._pulseOnce(el, 'text-pulse');
-    });
+    timerSection
+      .querySelectorAll('[data-timer-active-line], [data-timer-secondary]')
+      .forEach((el) => {
+        this._pulseOnce(el, 'text-pulse');
+      });
   },
 
   _extensionsInitialized: false,
@@ -3867,11 +4162,15 @@ const UI = {
   handleTimerCue(cue, snap) {
     if (!cue) return;
     if (cue.type === 'countdown_pip') {
-      document.querySelectorAll('#wodTimerSection [data-timer-clock], #timerFocusModal [data-timer-clock]').forEach(el => {
-        el.classList.remove('timer-warning-tick');
-        void el.offsetWidth;
-        el.classList.add('timer-warning-tick');
-      });
+      document
+        .querySelectorAll(
+          '#wodTimerSection [data-timer-clock], #timerFocusModal [data-timer-clock]'
+        )
+        .forEach((el) => {
+          el.classList.remove('timer-warning-tick');
+          void el.offsetWidth;
+          el.classList.add('timer-warning-tick');
+        });
       return;
     }
 
@@ -3881,14 +4180,17 @@ const UI = {
       document.getElementById('timerFocusCard')
     ].filter(Boolean);
 
-    pulseTargets.forEach(el => {
+    pulseTargets.forEach((el) => {
       el.classList.remove('timer-cue-pulse');
       void el.offsetWidth;
       el.classList.add('timer-cue-pulse');
     });
 
     const accentBar = document.getElementById('wodAccentBar');
-    if (accentBar && (cue.type === 'minute_change' || cue.type === 'complete' || cue.type === 'time_cap')) {
+    if (
+      accentBar &&
+      (cue.type === 'minute_change' || cue.type === 'complete' || cue.type === 'time_cap')
+    ) {
       accentBar.classList.remove('accent-glow-sweep');
       void accentBar.offsetWidth;
       accentBar.classList.add('accent-glow-sweep');
@@ -3913,12 +4215,12 @@ globalThis.WodrollExtensions = {
     this._items.push(ext);
     if (UI._extensionsInitialized) {
       if (typeof ext.onInit === 'function') {
-        Promise.resolve(ext.onInit(UI._getExtensionContext())).catch(err => {
+        Promise.resolve(ext.onInit(UI._getExtensionContext())).catch((err) => {
           console.warn("[WODROLL] Late extension 'onInit' failed:", err);
         });
       }
       if (AppState.currentWod && typeof ext.onWodDisplayed === 'function') {
-        Promise.resolve(ext.onWodDisplayed(AppState.currentWod)).catch(err => {
+        Promise.resolve(ext.onWodDisplayed(AppState.currentWod)).catch((err) => {
           console.warn("[WODROLL] Late extension 'onWodDisplayed' failed:", err);
         });
       }

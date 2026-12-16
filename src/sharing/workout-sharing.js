@@ -1,5 +1,3 @@
-
-
 const WOD_SHARE_FORMATS = ['AMRAP', 'EMOM', 'FOR_TIME', 'INTERVALS'];
 const WOD_SHARE_INTENSITIES = ['moderate', 'standard', 'high'];
 const WOD_SHARE_DURATIONS = ['short', 'medium', 'long'];
@@ -27,7 +25,7 @@ function shareScheme(value) {
 
 function findShareMovement(id) {
   if (typeof id !== 'string' && typeof id !== 'number') return null;
-  return (globalThis.MOVEMENTS_DB || []).find(m => m.id === id) || null;
+  return (globalThis.MOVEMENTS_DB || []).find((m) => m.id === id) || null;
 }
 
 /**
@@ -60,7 +58,14 @@ function sanitizeLegacyShareData(data) {
       og: ci.og ? 1 : 0,
       bcl: shareText(ci.bcl),
       alt: altMov ? { mov: altMov, txt: shareText(ci.alt.txt), rv: shareScheme(ci.alt.rv) } : null,
-      sc: scMov ? { mov: scMov, nt: shareText(ci.sc.nt), txt: shareText(ci.sc.txt), rv: shareScheme(ci.sc.rv) } : null
+      sc: scMov
+        ? {
+            mov: scMov,
+            nt: shareText(ci.sc.nt),
+            txt: shareText(ci.sc.txt),
+            rv: shareScheme(ci.sc.rv)
+          }
+        : null
     });
   }
 
@@ -87,33 +92,140 @@ function sanitizeLegacyShareData(data) {
 // Never reorder or remove entries from these arrays: existing v2 links map these
 // byte codes directly to these string IDs regardless of MOVEMENTS_DB / CLASSICAL_BENCHMARKS order.
 const V2_CANONICAL_MOVEMENT_IDS = Object.freeze([
-  'pushups', 'knee_pushups', 'pike_pushups', 'hspu', 'ring_dips', 'parallel_bar_dips',
-  'kb_strict_press', 'db_strict_press', 'bb_strict_press', 'kb_push_press', 'db_push_press',
-  'bb_push_press', 'kb_push_jerk', 'db_push_jerk', 'bb_push_jerk', 'pullups', 'chin_ups',
-  'bar_hang', 'bar_muscle_up', 'ring_muscle_up', 'ring_rows', 'bar_inverted_rows',
-  'table_rows', 'doorway_towel_rows', 'superman_pulls', 'kb_bent_row', 'db_renegade_row',
-  'bb_bent_row', 'kb_hang_power_clean', 'db_hang_power_clean', 'bb_hang_power_clean',
-  'air_squats', 'step_back_lunges', 'walking_lunges', 'bulgarian_split_squats',
-  'kb_bulgarian_split_squats', 'db_bulgarian_split_squats', 'bb_bulgarian_split_squats',
-  'jumping_lunges', 'pistol_squats', 'goblet_squats', 'db_front_squats', 'bb_front_squats',
-  'kb_deadlifts', 'db_deadlifts', 'bb_deadlifts', 'kb_rdl', 'db_rdl', 'bb_rdl', 'rfe_rdl',
-  'kb_rfe_rdl', 'db_rfe_rdl', 'bb_rfe_rdl', 'kb_swings', 'situps', 'v_ups', 'tuck_ups',
-  'knee_plank', 'plank', 'straight_arm_plank', 'side_plank', 'l_sit', 'hanging_knee_raises',
-  'toes_to_bar', 'bike_erg_cal', 'row_erg_cal', 'ski_erg_cal', 'double_unders',
-  'single_unders', 'jumping_jacks', 'run', 'mountain_climbers', 'burpees',
-  'athletic_up_downs', 'box_jumps', 'box_step_ups', 'wall_balls', 'man_makers',
-  'devil_press', 'kb_thrusters', 'db_thrusters', 'bb_thrusters', 'bb_squat_snatch',
-  'db_snatch', 'kb_snatch'
+  'pushups',
+  'knee_pushups',
+  'pike_pushups',
+  'hspu',
+  'ring_dips',
+  'parallel_bar_dips',
+  'kb_strict_press',
+  'db_strict_press',
+  'bb_strict_press',
+  'kb_push_press',
+  'db_push_press',
+  'bb_push_press',
+  'kb_push_jerk',
+  'db_push_jerk',
+  'bb_push_jerk',
+  'pullups',
+  'chin_ups',
+  'bar_hang',
+  'bar_muscle_up',
+  'ring_muscle_up',
+  'ring_rows',
+  'bar_inverted_rows',
+  'table_rows',
+  'doorway_towel_rows',
+  'superman_pulls',
+  'kb_bent_row',
+  'db_renegade_row',
+  'bb_bent_row',
+  'kb_hang_power_clean',
+  'db_hang_power_clean',
+  'bb_hang_power_clean',
+  'air_squats',
+  'step_back_lunges',
+  'walking_lunges',
+  'bulgarian_split_squats',
+  'kb_bulgarian_split_squats',
+  'db_bulgarian_split_squats',
+  'bb_bulgarian_split_squats',
+  'jumping_lunges',
+  'pistol_squats',
+  'goblet_squats',
+  'db_front_squats',
+  'bb_front_squats',
+  'kb_deadlifts',
+  'db_deadlifts',
+  'bb_deadlifts',
+  'kb_rdl',
+  'db_rdl',
+  'bb_rdl',
+  'rfe_rdl',
+  'kb_rfe_rdl',
+  'db_rfe_rdl',
+  'bb_rfe_rdl',
+  'kb_swings',
+  'situps',
+  'v_ups',
+  'tuck_ups',
+  'knee_plank',
+  'plank',
+  'straight_arm_plank',
+  'side_plank',
+  'l_sit',
+  'hanging_knee_raises',
+  'toes_to_bar',
+  'bike_erg_cal',
+  'row_erg_cal',
+  'ski_erg_cal',
+  'double_unders',
+  'single_unders',
+  'jumping_jacks',
+  'run',
+  'mountain_climbers',
+  'burpees',
+  'athletic_up_downs',
+  'box_jumps',
+  'box_step_ups',
+  'wall_balls',
+  'man_makers',
+  'devil_press',
+  'kb_thrusters',
+  'db_thrusters',
+  'bb_thrusters',
+  'bb_squat_snatch',
+  'db_snatch',
+  'kb_snatch'
 ]);
 const V2_MOVEMENT_ID_TO_CODE = new Map(V2_CANONICAL_MOVEMENT_IDS.map((id, i) => [id, i]));
 
 const V2_CANONICAL_BENCHMARK_IDS = Object.freeze([
-  'cindy', 'chelsea', 'fran', 'annie', 'helen', 'mary', 'angie', 'barbara', 'diane',
-  'elizabeth', 'grace', 'isabel', 'jackie', 'karen', 'kelly', 'eva', 'nancy', 'amanda',
-  'nicole', 'grettel', 'ingrid', 'murph', 'nate', 'dt', 'jt', 'michael', 'badger',
-  'danny', 'hansen', 'loredo', 'rene', 'the_seven', 'glen', 'chad', 'severin', 'josh',
-  'holleyman', 'jason', 'hyrox_erg_sim', 'erg_bw_crusher', 'iron_bell_engine',
-  'death_by_burpees', 'death_by_pullups', 'death_by_thrusters', 'death_by_calories',
+  'cindy',
+  'chelsea',
+  'fran',
+  'annie',
+  'helen',
+  'mary',
+  'angie',
+  'barbara',
+  'diane',
+  'elizabeth',
+  'grace',
+  'isabel',
+  'jackie',
+  'karen',
+  'kelly',
+  'eva',
+  'nancy',
+  'amanda',
+  'nicole',
+  'grettel',
+  'ingrid',
+  'murph',
+  'nate',
+  'dt',
+  'jt',
+  'michael',
+  'badger',
+  'danny',
+  'hansen',
+  'loredo',
+  'rene',
+  'the_seven',
+  'glen',
+  'chad',
+  'severin',
+  'josh',
+  'holleyman',
+  'jason',
+  'hyrox_erg_sim',
+  'erg_bw_crusher',
+  'iron_bell_engine',
+  'death_by_burpees',
+  'death_by_pullups',
+  'death_by_thrusters',
+  'death_by_calories',
   'death_by_kb_swings'
 ]);
 const V2_BENCHMARK_ID_TO_CODE = new Map(V2_CANONICAL_BENCHMARK_IDS.map((id, i) => [id, i]));
@@ -145,10 +257,7 @@ const WorkoutSharing = {
     for (let i = 0; i < uint8.length; i++) {
       binary += String.fromCharCode(uint8[i]);
     }
-    return btoa(binary)
-      .replace(/\+/g, '-')
-      .replace(/\//g, '_')
-      .replace(/=+$/, '');
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   },
 
   fromBase64Url(str) {
@@ -165,7 +274,9 @@ const WorkoutSharing = {
   async compress(jsonStr) {
     if (typeof CompressionStream !== 'undefined') {
       try {
-        const stream = new Blob([jsonStr]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+        const stream = new Blob([jsonStr])
+          .stream()
+          .pipeThrough(new CompressionStream('deflate-raw'));
         const buf = await new Response(stream).arrayBuffer();
         return 'z.' + this.toBase64Url(new Uint8Array(buf));
       } catch (e) {
@@ -269,19 +380,19 @@ const WorkoutSharing = {
     let item = null;
     if (code < canonicalList.length) {
       const targetId = canonicalList[code];
-      item = catalog.find(entry => entry.id === targetId) || null;
+      item = catalog.find((entry) => entry.id === targetId) || null;
     } else if (code === 126) {
       if (offsetObj.pos + 2 > bytes.length) return null;
       const h16 = (bytes[offsetObj.pos] << 8) | bytes[offsetObj.pos + 1];
       offsetObj.pos += 2;
-      item = catalog.find(entry => entry.id && this.hashId16(entry.id) === h16) || null;
+      item = catalog.find((entry) => entry.id && this.hashId16(entry.id) === h16) || null;
     } else if (code === 127) {
       if (offsetObj.pos >= bytes.length) return null;
       const len = bytes[offsetObj.pos++];
       if (offsetObj.pos + len > bytes.length) return null;
       const targetId = new TextDecoder().decode(bytes.slice(offsetObj.pos, offsetObj.pos + len));
       offsetObj.pos += len;
-      item = catalog.find(entry => entry.id === targetId) || null;
+      item = catalog.find((entry) => entry.id === targetId) || null;
     }
     return { item, flag };
   },
@@ -300,19 +411,24 @@ const WorkoutSharing = {
     const intensityIdx = Math.max(0, WOD_SHARE_INTENSITIES.indexOf(intensity));
     const isBenchmark = Boolean(wod.isBenchmark);
 
-    const byte0 = (2 & 0b111)
-      | ((isBenchmark ? 1 : 0) << 3)
-      | ((formatIdx & 0b11) << 4)
-      | ((intensityIdx & 0b11) << 6);
+    const byte0 =
+      (2 & 0b111) |
+      ((isBenchmark ? 1 : 0) << 3) |
+      ((formatIdx & 0b11) << 4) |
+      ((intensityIdx & 0b11) << 6);
 
     if (isBenchmark) {
-      const bm = bms.find(b => b.id === wod.benchmarkId || b.title === wod.title);
+      const bm = bms.find((b) => b.id === wod.benchmarkId || b.title === wod.title);
       if (!bm || wod.title !== bm.title || wod.format !== bm.format) return null;
 
       const items = wod.items;
       if (items.length > 255) return null;
-      const isModified = items.length !== bm.items.length ||
-        items.some((it, i) => !it.movement || it.movement.id !== bm.items[i].movementId || !it.benchmarkCustomLabel);
+      const isModified =
+        items.length !== bm.items.length ||
+        items.some(
+          (it, i) =>
+            !it.movement || it.movement.id !== bm.items[i].movementId || !it.benchmarkCustomLabel
+        );
 
       if (!isModified) {
         const out = [byte0];
@@ -326,11 +442,11 @@ const WorkoutSharing = {
       for (let i = 0; i < items.length; i++) {
         const it = items[i];
         const movId = it.movement?.id;
-        if (!movId || !db.some(m => m.id === movId)) return null;
-        const stationModified = i >= bm.items.length ||
-          movId !== bm.items[i].movementId ||
-          !it.benchmarkCustomLabel;
-        if (!this.writeCatalogRef(out, movId, stationModified, V2_MOVEMENT_ID_TO_CODE, db)) return null;
+        if (!movId || !db.some((m) => m.id === movId)) return null;
+        const stationModified =
+          i >= bm.items.length || movId !== bm.items[i].movementId || !it.benchmarkCustomLabel;
+        if (!this.writeCatalogRef(out, movId, stationModified, V2_MOVEMENT_ID_TO_CODE, db))
+          return null;
         if (stationModified) {
           if (!this.writeCompactScheme(out, it.customScheme)) return null;
         }
@@ -349,10 +465,12 @@ const WorkoutSharing = {
     const durationIdx = Math.max(0, WOD_SHARE_DURATIONS.indexOf(durationCategory));
     const isDescendingCouplet = Boolean(wod.isDescendingCouplet);
 
-    if (items.some(it => !it.movement?.id || !db.some(m => m.id === it.movement.id))) return null;
+    if (items.some((it) => !it.movement?.id || !db.some((m) => m.id === it.movement.id)))
+      return null;
 
-    const movements = items.map(it => it.movement);
-    const hasVeryHighSkill = isDescendingCouplet && movements.some(m => (m.intensity || 1.8) >= 5.0);
+    const movements = items.map((it) => it.movement);
+    const hasVeryHighSkill =
+      isDescendingCouplet && movements.some((m) => (m.intensity || 1.8) >= 5.0);
     const context = {
       durationCategory,
       intensity,
@@ -363,7 +481,7 @@ const WorkoutSharing = {
       rounds: rounds || undefined
     };
 
-    const itemIsCustom = items.map(it => {
+    const itemIsCustom = items.map((it) => {
       const actual = it.customScheme;
       if (isDescendingCouplet) {
         const expected = wg.getDescendingCoupletScheme(it.movement, intensity, hasVeryHighSkill);
@@ -375,7 +493,7 @@ const WorkoutSharing = {
     });
 
     const hasCustomSchemes = itemIsCustom.some(Boolean);
-    const hasOptionalMask = items.some(it => Boolean(it.isOptionalGear));
+    const hasOptionalMask = items.some((it) => Boolean(it.isOptionalGear));
     const expectedTitle = wg.generateName({
       format,
       isDescendingCouplet,
@@ -387,21 +505,23 @@ const WorkoutSharing = {
     const hasCustomTitle = Boolean(wod.title && wod.title !== expectedTitle);
     const hasOverrides = hasCustomSchemes || hasCustomTitle;
 
-    const byte1 = (durationIdx & 0b11)
-      | ((isDescendingCouplet ? 1 : 0) << 2)
-      | ((items.length & 0b111) << 3)
-      | ((hasOptionalMask ? 1 : 0) << 6)
-      | ((hasOverrides ? 1 : 0) << 7);
+    const byte1 =
+      (durationIdx & 0b11) |
+      ((isDescendingCouplet ? 1 : 0) << 2) |
+      ((items.length & 0b111) << 3) |
+      ((hasOptionalMask ? 1 : 0) << 6) |
+      ((hasOverrides ? 1 : 0) << 7);
 
     const out = [byte0, byte1, minutes, rounds];
     for (let i = 0; i < items.length; i++) {
-      if (!this.writeCatalogRef(out, items[i].movement.id, false, V2_MOVEMENT_ID_TO_CODE, db)) return null;
+      if (!this.writeCatalogRef(out, items[i].movement.id, false, V2_MOVEMENT_ID_TO_CODE, db))
+        return null;
     }
 
     if (hasOptionalMask) {
       let mask = 0;
       items.forEach((it, idx) => {
-        if (it.isOptionalGear) mask |= (1 << idx);
+        if (it.isOptionalGear) mask |= 1 << idx;
       });
       out.push(mask);
     }
@@ -456,7 +576,7 @@ const WorkoutSharing = {
         if (!movRef) return null;
         const stationModified = movRef.flag;
         const mov = movRef.item || db[0];
-        const stationIndex = (bm.format === 'EMOM' || bm.format === 'INTERVALS') ? i : null;
+        const stationIndex = bm.format === 'EMOM' || bm.format === 'INTERVALS' ? i : null;
         if (stationModified) {
           const customScheme = this.readCompactScheme(bytes, offset);
           newItems.push({
@@ -499,7 +619,7 @@ const WorkoutSharing = {
       movements.push(movRef.item || db[0]);
     }
 
-    const optionalMask = (hasOptionalMask && offset.pos < bytes.length) ? bytes[offset.pos++] : 0;
+    const optionalMask = hasOptionalMask && offset.pos < bytes.length ? bytes[offset.pos++] : 0;
     const customSchemes = new Array(numItems).fill(null);
     let customTitle = null;
 
@@ -510,14 +630,14 @@ const WorkoutSharing = {
           customSchemes[i] = this.readCompactScheme(bytes, offset);
         }
       }
-      if ((overrideFlags & 2) && offset.pos < bytes.length) {
+      if (overrideFlags & 2 && offset.pos < bytes.length) {
         const titleLen = bytes[offset.pos++];
         customTitle = new TextDecoder().decode(bytes.slice(offset.pos, offset.pos + titleLen));
         offset.pos += titleLen;
       }
     }
 
-    const usedIds = new Set(movements.map(m => m.id));
+    const usedIds = new Set(movements.map((m) => m.id));
     const context = {
       durationCategory,
       intensity,
@@ -527,23 +647,25 @@ const WorkoutSharing = {
       roundMovements: movements,
       rounds: rounds || undefined
     };
-    const hasVeryHighSkill = isDescendingCouplet && movements.some(m => (m.intensity || 1.8) >= 5.0);
+    const hasVeryHighSkill =
+      isDescendingCouplet && movements.some((m) => (m.intensity || 1.8) >= 5.0);
 
     const items = movements.map((mov, idx) => {
-      const stationIndex = (format === 'EMOM' || format === 'INTERVALS') ? idx : null;
+      const stationIndex = format === 'EMOM' || format === 'INTERVALS' ? idx : null;
       let scheme = customSchemes[idx];
       if ((scheme === null || scheme === undefined) && isDescendingCouplet) {
         scheme = wg.getDescendingCoupletScheme(mov, intensity, hasVeryHighSkill);
       }
       const built = wg.buildItemPrescription(mov, format, stationIndex, scheme, usedIds, context);
-      if (hasOptionalMask && ((optionalMask >> idx) & 1)) {
+      if (hasOptionalMask && (optionalMask >> idx) & 1) {
         built.isOptionalGear = true;
         if (!built.alternative && globalThis.AppState) {
           const alt = globalThis.AppState.resolveUniqueAlternative(mov, usedIds);
           if (alt) {
             const repVal = wg.convertCustomScheme(mov, alt, format, scheme, context);
-            const unit = alt.unit === 'cal' ? 'Cal' : (alt.unit === 'm' ? 'm' : (alt.unit === 'sec' ? 's' : ''));
-            const unitSep = (alt.unit === 'm' || alt.unit === 'sec') ? '' : ' ';
+            const unit =
+              alt.unit === 'cal' ? 'Cal' : alt.unit === 'm' ? 'm' : alt.unit === 'sec' ? 's' : '';
+            const unitSep = alt.unit === 'm' || alt.unit === 'sec' ? '' : ' ';
             built.alternative = {
               movement: alt,
               repVal,
@@ -557,8 +679,13 @@ const WorkoutSharing = {
     });
 
     const coupletSchemeOverride = isDescendingCouplet
-      ? (customSchemes.find(s => typeof s === 'string' && /^\d+(\s*-\s*\d+)+$/.test(s)) || null)
-      : (format === 'EMOM' && movements.length === 1 && !rounds && typeof customSchemes[0] === 'string' ? customSchemes[0] : null);
+      ? customSchemes.find((s) => typeof s === 'string' && /^\d+(\s*-\s*\d+)+$/.test(s)) || null
+      : format === 'EMOM' &&
+          movements.length === 1 &&
+          !rounds &&
+          typeof customSchemes[0] === 'string'
+        ? customSchemes[0]
+        : null;
 
     const meta = wg.buildAlgorithmicWodMetadata({
       format,
@@ -570,14 +697,16 @@ const WorkoutSharing = {
       schemeOverride: coupletSchemeOverride
     });
 
-    const title = customTitle || wg.generateName({
-      format,
-      isDescendingCouplet,
-      movements,
-      durationCategory,
-      totalMinutes: minutes,
-      rounds: rounds || undefined
-    });
+    const title =
+      customTitle ||
+      wg.generateName({
+        format,
+        isDescendingCouplet,
+        movements,
+        durationCategory,
+        totalMinutes: minutes,
+        rounds: rounds || undefined
+      });
 
     return {
       isBenchmark: false,
@@ -633,7 +762,7 @@ const WorkoutSharing = {
       dc: wod.durationCategory || undefined,
       rn: wod.rounds || undefined,
       ic: wod.isDescendingCouplet ? 1 : 0,
-      it: (wod.items || []).map(i => ({
+      it: (wod.items || []).map((i) => ({
         id: i.movement.id,
         fk: i.formatKey,
         si: i.stationIndex,
@@ -645,8 +774,17 @@ const WorkoutSharing = {
         ct: i.copyText || undefined,
         og: i.isOptionalGear ? 1 : 0,
         bcl: i.benchmarkCustomLabel || undefined,
-        alt: i.alternative ? { id: i.alternative.movement.id, txt: i.alternative.text, rv: i.alternative.repVal } : null,
-        sc: i.scaleDown ? { id: i.scaleDown.movement.id, nt: i.scaleDown.note, txt: i.scaleDown.text, rv: i.scaleDown.repVal } : null
+        alt: i.alternative
+          ? { id: i.alternative.movement.id, txt: i.alternative.text, rv: i.alternative.repVal }
+          : null,
+        sc: i.scaleDown
+          ? {
+              id: i.scaleDown.movement.id,
+              nt: i.scaleDown.note,
+              txt: i.scaleDown.text,
+              rv: i.scaleDown.repVal
+            }
+          : null
       }))
     };
     return await this.compress(JSON.stringify(compact));
@@ -663,7 +801,7 @@ const WorkoutSharing = {
           const binaryDecoded = this.decodeWodBinary(bytes);
           if (binaryDecoded) return binaryDecoded;
         }
-      } catch { }
+      } catch {}
     }
 
     const jsonStr = await this.decompress(trimmed);
@@ -691,7 +829,13 @@ const WorkoutSharing = {
       }
       if (mov.unit === 'm' && /^\d+$/.test(String(repsDisplay).trim())) {
         repsDisplay = `${String(repsDisplay).trim()}m`;
-      } else if ((!mov.unit || mov.unit === 'reps') && fk !== 'INTERVALS' && repsDisplay && !/\breps?\b/i.test(repsDisplay) && !/\bCal\b/i.test(repsDisplay)) {
+      } else if (
+        (!mov.unit || mov.unit === 'reps') &&
+        fk !== 'INTERVALS' &&
+        repsDisplay &&
+        !/\breps?\b/i.test(repsDisplay) &&
+        !/\bCal\b/i.test(repsDisplay)
+      ) {
         const parenIdx = repsDisplay.indexOf('(');
         if (parenIdx > 0) {
           repsDisplay = `${repsDisplay.slice(0, parenIdx).trim()} reps ${repsDisplay.slice(parenIdx).trim()}`;
@@ -706,29 +850,42 @@ const WorkoutSharing = {
         customScheme: ci.cs || null,
         emomMinuteBadge,
         repsDisplay,
-        loadBadge: ci.lb !== undefined ? (ci.lb || null) : (mov.load || null),
+        loadBadge: ci.lb !== undefined ? ci.lb || null : mov.load || null,
         prescriptionText: ci.pt || '',
         copyText: ci.ct || ci.pt || '',
         isOptionalGear: Boolean(ci.og),
         benchmarkCustomLabel: ci.bcl,
-        alternative: ci.alt ? {
-          movement: ci.alt.mov,
-          text: ci.alt.txt,
-          repVal: ci.alt.rv
-        } : null,
-        scaleDown: ci.sc ? {
-          movement: ci.sc.mov,
-          note: ci.sc.nt,
-          text: ci.sc.txt,
-          repVal: ci.sc.rv
-        } : null
+        alternative: ci.alt
+          ? {
+              movement: ci.alt.mov,
+              text: ci.alt.txt,
+              repVal: ci.alt.rv
+            }
+          : null,
+        scaleDown: ci.sc
+          ? {
+              movement: ci.sc.mov,
+              note: ci.sc.nt,
+              text: ci.sc.txt,
+              repVal: ci.sc.rv
+            }
+          : null
       };
     });
 
     const isBenchmark = Boolean(data.ib);
     const restoredWod = {
-      title: data.t || (globalThis.WorkoutGenerator ? globalThis.WorkoutGenerator.generateName({ format: data.f, items, durationCategory: data.dc, isDescendingCouplet: Boolean(data.ic) }) : 'CUSTOM WOD'),
-      badgeType: (!isBenchmark && data.bt && data.bt !== 'CHECK FILTERS') ? 'ALGORITHMIC' : data.bt,
+      title:
+        data.t ||
+        (globalThis.WorkoutGenerator
+          ? globalThis.WorkoutGenerator.generateName({
+              format: data.f,
+              items,
+              durationCategory: data.dc,
+              isDescendingCouplet: Boolean(data.ic)
+            })
+          : 'CUSTOM WOD'),
+      badgeType: !isBenchmark && data.bt && data.bt !== 'CHECK FILTERS' ? 'ALGORITHMIC' : data.bt,
       format: data.f,
       minutes: data.m,
       badgeFormat: data.bf,
@@ -742,7 +899,10 @@ const WorkoutSharing = {
       rounds: data.rn,
       isDescendingCouplet: Boolean(
         data.ic ||
-        (!data.ib && data.f === 'FOR_TIME' && typeof data.bf === 'string' && data.bf.includes('-'))
+          (!data.ib &&
+            data.f === 'FOR_TIME' &&
+            typeof data.bf === 'string' &&
+            data.bf.includes('-'))
       ),
       items
     };
@@ -753,30 +913,65 @@ const WorkoutSharing = {
       totalMinutes: restoredWod.minutes,
       capMinutes: restoredWod.minutes,
       numStations: items.length,
-      roundMovements: items.map(it => it.movement),
+      roundMovements: items.map((it) => it.movement),
       rounds: restoredWod.rounds
     };
 
     // Attach alternatives or scale-downs if missing
     items.forEach((item) => {
       if (!item.alternative && item.isOptionalGear) {
-        const alt = globalThis.AppState.resolveUniqueAlternative(item.movement, new Set(items.map(it => it.movement.id)));
+        const alt = globalThis.AppState.resolveUniqueAlternative(
+          item.movement,
+          new Set(items.map((it) => it.movement.id))
+        );
         if (alt) {
           const repVal = globalThis.WorkoutGenerator?.convertCustomScheme
-            ? globalThis.WorkoutGenerator.convertCustomScheme(item.movement, alt, item.formatKey, item.customScheme, context)
+            ? globalThis.WorkoutGenerator.convertCustomScheme(
+                item.movement,
+                alt,
+                item.formatKey,
+                item.customScheme,
+                context
+              )
             : item.repsDisplay;
-          const unit = alt.unit === 'cal' ? 'Cal' : (alt.unit === 'm' ? 'm' : (alt.unit === 'sec' ? 's' : ''));
-          item.alternative = { movement: alt, repVal, text: `${repVal} ${unit} ${alt.name}`.replace(/\s+/g, ' ').trim() };
+          const unit =
+            alt.unit === 'cal' ? 'Cal' : alt.unit === 'm' ? 'm' : alt.unit === 'sec' ? 's' : '';
+          item.alternative = {
+            movement: alt,
+            repVal,
+            text: `${repVal} ${unit} ${alt.name}`.replace(/\s+/g, ' ').trim()
+          };
         }
       }
       if (!item.scaleDown) {
-        const sc = globalThis.AppState.resolveScaleDown(item.movement, new Set(items.map(it => it.movement.id)));
+        const sc = globalThis.AppState.resolveScaleDown(
+          item.movement,
+          new Set(items.map((it) => it.movement.id))
+        );
         if (sc) {
           const repVal = globalThis.WorkoutGenerator?.convertCustomScheme
-            ? globalThis.WorkoutGenerator.convertCustomScheme(item.movement, sc.movement, item.formatKey, item.customScheme, context)
+            ? globalThis.WorkoutGenerator.convertCustomScheme(
+                item.movement,
+                sc.movement,
+                item.formatKey,
+                item.customScheme,
+                context
+              )
             : item.repsDisplay;
-          const unit = sc.movement.unit === 'cal' ? 'Cal' : (sc.movement.unit === 'm' ? 'm' : (sc.movement.unit === 'sec' ? 's' : ''));
-          item.scaleDown = { movement: sc.movement, repVal, note: sc.note, text: `${repVal} ${unit} ${sc.movement.name}`.replace(/\s+/g, ' ').trim() };
+          const unit =
+            sc.movement.unit === 'cal'
+              ? 'Cal'
+              : sc.movement.unit === 'm'
+                ? 'm'
+                : sc.movement.unit === 'sec'
+                  ? 's'
+                  : '';
+          item.scaleDown = {
+            movement: sc.movement,
+            repVal,
+            note: sc.note,
+            text: `${repVal} ${unit} ${sc.movement.name}`.replace(/\s+/g, ' ').trim()
+          };
         }
       }
     });
@@ -800,20 +995,31 @@ const WorkoutSharing = {
     const includeHard = appState.includeHardMovements ? 1 : 0;
     const modeIdx = Math.max(0, modes.indexOf(appState.mode || 'smart'));
     const formatIdx = Math.max(0, formats.indexOf(appState.format || 'ANY'));
-    const hasCustomMov = typeof appState.hasCustomMovementExclusions === 'function'
-      ? (appState.hasCustomMovementExclusions() ? 1 : 0)
-      : 0;
+    const hasCustomMov =
+      typeof appState.hasCustomMovementExclusions === 'function'
+        ? appState.hasCustomMovementExclusions()
+          ? 1
+          : 0
+        : 0;
 
     // v2 format: 6-byte base (supports up to 17 equipment items) + optional 12-byte bitmask (up to 96 movements)
     const byteLen = hasCustomMov ? 18 : 6;
     const bytes = new Uint8Array(byteLen);
 
     // Byte 0: version=2 (0..2) | theme (3..4) | duration (5..6) | includeHard (7)
-    bytes[0] = (2 & 0b111) | ((themeIdx & 0b11) << 3) | ((durationIdx & 0b11) << 5) | ((includeHard & 1) << 7);
+    bytes[0] =
+      (2 & 0b111) |
+      ((themeIdx & 0b11) << 3) |
+      ((durationIdx & 0b11) << 5) |
+      ((includeHard & 1) << 7);
 
     // Byte 1: mode (0..1) | format (2..4) | hasCustomMov (5) | eq[0] (6..7)
     const eq0 = catalog[0] ? (eqStateMap[appState.equipmentStates[catalog[0].id]] ?? 0) : 2;
-    bytes[1] = (modeIdx & 0b11) | ((formatIdx & 0b111) << 2) | ((hasCustomMov & 1) << 5) | ((eq0 & 0b11) << 6);
+    bytes[1] =
+      (modeIdx & 0b11) |
+      ((formatIdx & 0b111) << 2) |
+      ((hasCustomMov & 1) << 5) |
+      ((eq0 & 0b11) << 6);
 
     // Bytes 2..5: eq[1..16] (4 items per byte, 2 bits each)
     for (let i = 1; i < catalog.length && i <= 16; i++) {
@@ -827,7 +1033,7 @@ const WorkoutSharing = {
     if (hasCustomMov && appState.excludedMovements) {
       for (let i = 0; i < db.length && i < 96; i++) {
         if (appState.excludedMovements.has(db[i].id)) {
-          bytes[6 + (i >> 3)] |= (1 << (i & 7));
+          bytes[6 + (i >> 3)] |= 1 << (i & 7);
         }
       }
     }
@@ -865,9 +1071,19 @@ const WorkoutSharing = {
     const equipmentStates = {};
     if (version === 1) {
       const v1EqIds = [
-        'bodyweight', 'running_area', 'pullup_bar', 'rings_dips',
-        'kettlebell', 'dumbbell', 'barbell', 'bike_erg',
-        'row_erg', 'ski_erg', 'jump_rope', 'plyo_box', 'wall_ball'
+        'bodyweight',
+        'running_area',
+        'pullup_bar',
+        'rings_dips',
+        'kettlebell',
+        'dumbbell',
+        'barbell',
+        'bike_erg',
+        'row_erg',
+        'ski_erg',
+        'jump_rope',
+        'plyo_box',
+        'wall_ball'
       ];
       equipmentStates[v1EqIds[0]] = eqStates[(bytes[1] >> 6) & 0b11] || 'off';
       for (let i = 1; i < v1EqIds.length; i++) {
@@ -893,7 +1109,9 @@ const WorkoutSharing = {
       }
     }
 
-    const anyUsable = Object.values(equipmentStates).some(s => s === 'available' || s === 'optional');
+    const anyUsable = Object.values(equipmentStates).some(
+      (s) => s === 'available' || s === 'optional'
+    );
     if (!anyUsable) {
       equipmentStates.bodyweight = 'available';
     }
@@ -909,7 +1127,7 @@ const WorkoutSharing = {
         }
       }
     } else if (!includeHardMovements) {
-      db.forEach(m => {
+      db.forEach((m) => {
         if (m.difficulty === 'hard') excludedMovements.add(m.id);
       });
     }
@@ -1017,7 +1235,8 @@ const WorkoutSharing = {
     const input = urlOrPayload.trim();
     if (!input) return null;
 
-    const looksLikeUrl = /^[a-z][a-z0-9+.-]*:/i.test(input) || input.includes('?') || input.includes('#');
+    const looksLikeUrl =
+      /^[a-z][a-z0-9+.-]*:/i.test(input) || input.includes('?') || input.includes('#');
     if (!looksLikeUrl) {
       const wod = await this.decodeWod(input);
       if (!wod) return null;
@@ -1027,7 +1246,8 @@ const WorkoutSharing = {
     const url = new URL(input, 'https://wodroll.local');
     const hash = (url.hash || '').replace(/^#/, '');
     let payload = url.searchParams.get('wod') || url.searchParams.get('share');
-    const usedBareHash = !payload && (hash.startsWith('z.') || hash.startsWith('u.') || hash.startsWith('w.'));
+    const usedBareHash =
+      !payload && (hash.startsWith('z.') || hash.startsWith('u.') || hash.startsWith('w.'));
     if (usedBareHash) {
       payload = hash;
     } else if (!payload && hash) {
@@ -1040,7 +1260,10 @@ const WorkoutSharing = {
     if (!wod) return null;
     const shortPayload = await this.encodeWod(wod);
 
-    if (url.protocol === 'file:' || (!url.searchParams.has('wod') && !url.searchParams.has('share') && hash)) {
+    if (
+      url.protocol === 'file:' ||
+      (!url.searchParams.has('wod') && !url.searchParams.has('share') && hash)
+    ) {
       url.search = '';
       url.hash = 'wod=' + shortPayload;
     } else {
@@ -1100,9 +1323,17 @@ const WorkoutSharing = {
         if (lines.length === maxLines) {
           if (current) {
             const rest = [current, ...words.slice(i + 1)].join(' ');
-            lines[maxLines - 1] = this.truncateCanvasText(ctx, `${lines[maxLines - 1]} ${rest}`, maxWidth);
+            lines[maxLines - 1] = this.truncateCanvasText(
+              ctx,
+              `${lines[maxLines - 1]} ${rest}`,
+              maxWidth
+            );
           } else if (i < words.length - 1) {
-            lines[maxLines - 1] = this.truncateCanvasText(ctx, `${lines[maxLines - 1]} ${words.slice(i + 1).join(' ')}`, maxWidth);
+            lines[maxLines - 1] = this.truncateCanvasText(
+              ctx,
+              `${lines[maxLines - 1]} ${words.slice(i + 1).join(' ')}`,
+              maxWidth
+            );
           }
           return lines;
         }
@@ -1110,7 +1341,11 @@ const WorkoutSharing = {
     }
     if (current) {
       if (lines.length >= maxLines) {
-        lines[maxLines - 1] = this.truncateCanvasText(ctx, `${lines[maxLines - 1]} ${current}`, maxWidth);
+        lines[maxLines - 1] = this.truncateCanvasText(
+          ctx,
+          `${lines[maxLines - 1]} ${current}`,
+          maxWidth
+        );
       } else {
         lines.push(current);
       }
@@ -1148,69 +1383,72 @@ const WorkoutSharing = {
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
 
-    const isLight = typeof globalThis.renderFrame?.isLightTheme === 'function'
-      ? globalThis.renderFrame.isLightTheme()
-      : false;
+    const isLight =
+      typeof globalThis.renderFrame?.isLightTheme === 'function'
+        ? globalThis.renderFrame.isLightTheme()
+        : false;
 
-    const theme = isLight ? {
-      outerBg: '#f8fafc',
-      outerGrid: 'rgba(15, 23, 42, 0.035)',
-      cardBg: '#ffffff',
-      cardBorder: '#e4e4e7',
-      rowBg: '#fafafa',
-      rowBorder: '#e4e4e7',
-      thumbBg: '#f4f4f5',
-      thumbBorder: '#e4e4e7',
-      barBg: '#fafafa',
-      barBorder: '#e4e4e7',
-      primaryBg: '#09090b',
-      primaryFg: '#ffffff',
-      mutedPillBg: '#f4f4f5',
-      mutedPillFg: '#52525b',
-      mutedPillBorder: '#e4e4e7',
-      emomBg: 'rgba(14, 165, 233, 0.14)',
-      emomFg: '#0369a1',
-      emomBorder: 'rgba(14, 165, 233, 0.34)',
-      amberBorder: 'rgba(217, 119, 6, 0.55)',
-      amberText: '#b45309',
-      textPrimary: '#09090b',
-      textSecondary: '#27272a',
-      textMuted: '#64748b',
-      accent: '#0284c7',
-      divider: '#e4e4e7',
-      gradStart: '#18181b',
-      gradMid: '#0284c7',
-      gradEnd: '#18181b'
-    } : {
-      outerBg: '#09090b',
-      outerGrid: 'rgba(255, 255, 255, 0.03)',
-      cardBg: '#121215',
-      cardBorder: '#27272a',
-      rowBg: '#09090b',
-      rowBorder: '#27272a',
-      thumbBg: '#18181b',
-      thumbBorder: '#27272a',
-      barBg: '#09090b',
-      barBorder: '#27272a',
-      primaryBg: '#38bdf8',
-      primaryFg: '#09090b',
-      mutedPillBg: '#18181b',
-      mutedPillFg: '#a1a1aa',
-      mutedPillBorder: '#27272a',
-      emomBg: 'rgba(56, 189, 248, 0.16)',
-      emomFg: '#7dd3fc',
-      emomBorder: 'rgba(56, 189, 248, 0.35)',
-      amberBorder: 'rgba(245, 158, 11, 0.48)',
-      amberText: '#fbbf24',
-      textPrimary: '#fafafa',
-      textSecondary: '#d4d4d8',
-      textMuted: '#a1a1aa',
-      accent: '#38bdf8',
-      divider: '#27272a',
-      gradStart: '#38bdf8',
-      gradMid: '#e4e4e7',
-      gradEnd: '#38bdf8'
-    };
+    const theme = isLight
+      ? {
+          outerBg: '#f8fafc',
+          outerGrid: 'rgba(15, 23, 42, 0.035)',
+          cardBg: '#ffffff',
+          cardBorder: '#e4e4e7',
+          rowBg: '#fafafa',
+          rowBorder: '#e4e4e7',
+          thumbBg: '#f4f4f5',
+          thumbBorder: '#e4e4e7',
+          barBg: '#fafafa',
+          barBorder: '#e4e4e7',
+          primaryBg: '#09090b',
+          primaryFg: '#ffffff',
+          mutedPillBg: '#f4f4f5',
+          mutedPillFg: '#52525b',
+          mutedPillBorder: '#e4e4e7',
+          emomBg: 'rgba(14, 165, 233, 0.14)',
+          emomFg: '#0369a1',
+          emomBorder: 'rgba(14, 165, 233, 0.34)',
+          amberBorder: 'rgba(217, 119, 6, 0.55)',
+          amberText: '#b45309',
+          textPrimary: '#09090b',
+          textSecondary: '#27272a',
+          textMuted: '#64748b',
+          accent: '#0284c7',
+          divider: '#e4e4e7',
+          gradStart: '#18181b',
+          gradMid: '#0284c7',
+          gradEnd: '#18181b'
+        }
+      : {
+          outerBg: '#09090b',
+          outerGrid: 'rgba(255, 255, 255, 0.03)',
+          cardBg: '#121215',
+          cardBorder: '#27272a',
+          rowBg: '#09090b',
+          rowBorder: '#27272a',
+          thumbBg: '#18181b',
+          thumbBorder: '#27272a',
+          barBg: '#09090b',
+          barBorder: '#27272a',
+          primaryBg: '#38bdf8',
+          primaryFg: '#09090b',
+          mutedPillBg: '#18181b',
+          mutedPillFg: '#a1a1aa',
+          mutedPillBorder: '#27272a',
+          emomBg: 'rgba(56, 189, 248, 0.16)',
+          emomFg: '#7dd3fc',
+          emomBorder: 'rgba(56, 189, 248, 0.35)',
+          amberBorder: 'rgba(245, 158, 11, 0.48)',
+          amberText: '#fbbf24',
+          textPrimary: '#fafafa',
+          textSecondary: '#d4d4d8',
+          textMuted: '#a1a1aa',
+          accent: '#38bdf8',
+          divider: '#27272a',
+          gradStart: '#38bdf8',
+          gradMid: '#e4e4e7',
+          gradEnd: '#38bdf8'
+        };
 
     const wg = globalThis.WorkoutGenerator;
     const sansFamily = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
@@ -1266,17 +1504,18 @@ const WorkoutSharing = {
     const badgeY = 68;
 
     if (wod.badgeFormat) {
-      badgeX += this.drawPillBadge(ctx, {
-        x: badgeX,
-        y: badgeY,
-        h: 32,
-        padX: 14,
-        text: String(wod.badgeFormat).toUpperCase(),
-        font: `800 14px ${monoFamily}`,
-        bg: theme.primaryBg,
-        fg: theme.primaryFg,
-        radius: 8
-      }) + 10;
+      badgeX +=
+        this.drawPillBadge(ctx, {
+          x: badgeX,
+          y: badgeY,
+          h: 32,
+          padX: 14,
+          text: String(wod.badgeFormat).toUpperCase(),
+          font: `800 14px ${monoFamily}`,
+          bg: theme.primaryBg,
+          fg: theme.primaryFg,
+          radius: 8
+        }) + 10;
     }
     if (wod.badgeType) {
       this.drawPillBadge(ctx, {
@@ -1334,9 +1573,12 @@ const WorkoutSharing = {
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    const clockLabel = wg && typeof wg.getClockBadgeLabel === 'function'
-      ? wg.getClockBadgeLabel(wod)
-      : (wod.minutes ? `${wod.minutes}:00` : '');
+    const clockLabel =
+      wg && typeof wg.getClockBadgeLabel === 'function'
+        ? wg.getClockBadgeLabel(wod)
+        : wod.minutes
+          ? `${wod.minutes}:00`
+          : '';
     let clockReserveW = 20;
     if (clockLabel) {
       ctx.save();
@@ -1375,9 +1617,10 @@ const WorkoutSharing = {
       clockReserveW = clockPillW + 32;
     }
 
-    const headerText = wg && typeof wg.formatBannerPrescriptionHeader === 'function'
-      ? wg.formatBannerPrescriptionHeader(wod.prescriptionHeader, wod.format)
-      : (wod.prescriptionHeader || '');
+    const headerText =
+      wg && typeof wg.formatBannerPrescriptionHeader === 'function'
+        ? wg.formatBannerPrescriptionHeader(wod.prescriptionHeader, wod.format)
+        : wod.prescriptionHeader || '';
     ctx.save();
     ctx.font = `700 21px ${sansFamily}`;
     ctx.fillStyle = theme.textPrimary;
@@ -1407,11 +1650,11 @@ const WorkoutSharing = {
       ctx.restore();
     } else {
       const count = items.length;
-      const gap = count <= 3 ? 16 : (count === 4 ? 12 : 8);
+      const gap = count <= 3 ? 16 : count === 4 ? 12 : 8;
       const rowH = Math.min(168, Math.floor((listMaxH - gap * (count - 1)) / count));
       const compact = rowH < 96;
       const thumbSize = Math.min(126, rowH - (compact ? 16 : 24));
-      const titleFontSize = count <= 3 ? 27 : (count === 4 ? 23 : (rowH >= 96 ? 21 : 19));
+      const titleFontSize = count <= 3 ? 27 : count === 4 ? 23 : rowH >= 96 ? 21 : 19;
 
       for (let i = 0; i < count; i++) {
         const item = items[i];
@@ -1460,45 +1703,48 @@ const WorkoutSharing = {
 
         let bx = infoX;
         if (item.emomMinuteBadge) {
-          bx += this.drawPillBadge(ctx, {
-            x: bx,
-            y: blockTopY,
-            h: badgeH,
-            padX: compact ? 8 : 11,
-            text: String(item.emomMinuteBadge),
-            font: badgeFont,
-            bg: theme.emomBg,
-            fg: theme.emomFg,
-            border: theme.emomBorder,
-            radius: 7
-          }) + 8;
+          bx +=
+            this.drawPillBadge(ctx, {
+              x: bx,
+              y: blockTopY,
+              h: badgeH,
+              padX: compact ? 8 : 11,
+              text: String(item.emomMinuteBadge),
+              font: badgeFont,
+              bg: theme.emomBg,
+              fg: theme.emomFg,
+              border: theme.emomBorder,
+              radius: 7
+            }) + 8;
         }
         if (item.repsDisplay) {
-          bx += this.drawPillBadge(ctx, {
-            x: bx,
-            y: blockTopY,
-            h: badgeH,
-            padX: compact ? 9 : 12,
-            text: String(item.repsDisplay),
-            font: badgeFont,
-            bg: theme.primaryBg,
-            fg: theme.primaryFg,
-            radius: 7
-          }) + 8;
+          bx +=
+            this.drawPillBadge(ctx, {
+              x: bx,
+              y: blockTopY,
+              h: badgeH,
+              padX: compact ? 9 : 12,
+              text: String(item.repsDisplay),
+              font: badgeFont,
+              bg: theme.primaryBg,
+              fg: theme.primaryFg,
+              radius: 7
+            }) + 8;
         }
         if (item.loadBadge) {
-          bx += this.drawPillBadge(ctx, {
-            x: bx,
-            y: blockTopY,
-            h: badgeH,
-            padX: compact ? 8 : 11,
-            text: String(item.loadBadge),
-            font: badgeFont,
-            bg: theme.mutedPillBg,
-            fg: theme.textSecondary,
-            border: theme.mutedPillBorder,
-            radius: 7
-          }) + 8;
+          bx +=
+            this.drawPillBadge(ctx, {
+              x: bx,
+              y: blockTopY,
+              h: badgeH,
+              padX: compact ? 8 : 11,
+              text: String(item.loadBadge),
+              font: badgeFont,
+              bg: theme.mutedPillBg,
+              fg: theme.textSecondary,
+              border: theme.mutedPillBorder,
+              radius: 7
+            }) + 8;
         }
 
         const patLabel = globalThis.PATTERNS?.[mov.pattern]?.label;
@@ -1519,7 +1765,11 @@ const WorkoutSharing = {
         ctx.fillStyle = theme.textPrimary;
         ctx.textBaseline = 'top';
         ctx.textAlign = 'left';
-        const movName = this.truncateCanvasText(ctx, item.prescriptionText || mov.name || '', infoW);
+        const movName = this.truncateCanvasText(
+          ctx,
+          item.prescriptionText || mov.name || '',
+          infoW
+        );
         ctx.fillText(movName, infoX, titleY);
         ctx.restore();
 
@@ -1527,16 +1777,22 @@ const WorkoutSharing = {
         if (hasNote) {
           const noteY = titleY + titleFontSize + 9;
           const isAlt = Boolean((item.isOptionalGear || item.isMissingGear) && item.alternative);
-          const notePrefix = isAlt ? 'OR SUB: ' : (item.scaleDown ? 'SCALE: ' : 'OR SUB: ');
+          const notePrefix = isAlt ? 'OR SUB: ' : item.scaleDown ? 'SCALE: ' : 'OR SUB: ';
           const noteText = isAlt
             ? item.alternative.text
-            : (item.scaleDown ? item.scaleDown.text : item.alternative.text);
+            : item.scaleDown
+              ? item.scaleDown.text
+              : item.alternative.text;
           ctx.save();
           ctx.font = `600 15px ${sansFamily}`;
           ctx.fillStyle = isAlt ? theme.amberText : theme.textMuted;
           ctx.textBaseline = 'top';
           ctx.textAlign = 'left';
-          ctx.fillText(this.truncateCanvasText(ctx, `${notePrefix}${noteText}`, infoW), infoX, noteY);
+          ctx.fillText(
+            this.truncateCanvasText(ctx, `${notePrefix}${noteText}`, infoW),
+            infoX,
+            noteY
+          );
           ctx.restore();
         }
       }
@@ -1588,13 +1844,13 @@ const WorkoutSharing = {
     let shareUrl = '';
     try {
       shareUrl = await this.createShareUrl(wod);
-    } catch { }
+    } catch {}
     const canvas = this.renderWodCardCanvas(wod, shareUrl);
     if (!canvas || typeof canvas.toBlob !== 'function') {
       throw new Error('Canvas toBlob unavailable');
     }
     return await new Promise((resolve, reject) => {
-      canvas.toBlob(blob => {
+      canvas.toBlob((blob) => {
         if (blob) resolve(blob);
         else reject(new Error('Canvas toBlob returned null'));
       }, 'image/png');
@@ -1610,18 +1866,17 @@ const WorkoutSharing = {
     ) {
       try {
         const blobPromise = this.renderWodCardBlob(wod);
-        await navigator.clipboard.write([
-          new ClipboardItem({ 'image/png': blobPromise })
-        ]);
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]);
         return { mode: 'image' };
       } catch (err) {
         console.warn('Image clipboard failed, falling back to text:', err);
       }
     }
 
-    const fallbackText = typeof fallbackTextOrBuilder === 'function'
-      ? await fallbackTextOrBuilder()
-      : fallbackTextOrBuilder;
+    const fallbackText =
+      typeof fallbackTextOrBuilder === 'function'
+        ? await fallbackTextOrBuilder()
+        : fallbackTextOrBuilder;
     await this.copyToClipboard(fallbackText);
     return { mode: 'text' };
   },

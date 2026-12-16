@@ -34,13 +34,18 @@ export function jsonSnapshot(fileUrl) {
     finish() {
       if (writing) {
         if (!exists && process.env.CI) {
-          assert.fail(`Snapshot file ${fileUrl.pathname} is missing in CI. Generate and commit it.`);
+          assert.fail(
+            `Snapshot file ${fileUrl.pathname} is missing in CI. Generate and commit it.`
+          );
         }
         fs.writeFileSync(fileUrl, JSON.stringify(collected, null, 2) + '\n');
         return;
       }
-      assert.deepStrictEqual(Object.keys(collected).sort(), Object.keys(stored).sort(),
-        `Snapshot cases were added or removed. ${UPDATE_HINT}`);
+      assert.deepStrictEqual(
+        Object.keys(collected).sort(),
+        Object.keys(stored).sort(),
+        `Snapshot cases were added or removed. ${UPDATE_HINT}`
+      );
     }
   };
 }

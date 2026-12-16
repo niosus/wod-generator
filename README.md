@@ -101,15 +101,15 @@ wod-generator/
     └── ui/                   # DOM rendering and event handling
 ```
 
-| Directory | What lives there |
-| --- | --- |
-| [`src/data`](src/data) | Plain data and tiny helpers: the 14-item equipment catalog and presets (`equipment.js`, `presets.js`), movement patterns (`patterns.js`), the movement database with equipment, difficulty, scale-downs, fallbacks and cues (`movements.js`), scaling ladders and `ProgressionEngine` (`progressions.js`), and the classic benchmark WODs (`benchmarks.js`). |
-| [`src/generator`](src/generator) | `WorkoutGenerator` (`workout-generator.js`): the solver that turns the current settings (mode, format, duration, gear, intensity) into a workout. It handles rep/intensity scaling, naming, and avoids repeating recent workouts via a least-recently-used history. |
-| [`src/sharing`](src/sharing) | `WorkoutSharing` (`workout-sharing.js`): encodes and decodes workout and settings links, and renders the 1080×1080 PNG workout card. See [Share links](#share-links). |
-| [`src/state`](src/state) | `AppState` (`app-state.js`): the single state container (equipment, filters, theme, recent workouts), persisted to `localStorage`, plus the resolvers that keep substitutions collision-free. |
-| [`src/timer`](src/timer) | `WorkoutTimer` (`workout-timer.js`): a workout-aware timer engine with Web Audio cues and Screen Wake Lock. |
-| [`src/animator`](src/animator) | The 2D skeletal engine: rigid segment constants, 2-bone IK/FK solvers and splines (`math.js`), pure per-movement pose functions (`poses.js`), the invariant audit used by `validate_kinematics.js` (`validator.js`), the multi-view canvas renderer (`renderer.js`) and the canvas registry / animation loop (`animator.js`). |
-| [`src/ui`](src/ui) | DOM rendering, modals, clipboard/share actions, theme handling and event bindings (`ui.js`), the progression graph (`progression-graph.js`), the tree-shaken Lucide icon registry (`lucide-icons.js`) and the HTML-escaping helper (`html.js`). |
+| Directory                        | What lives there                                                                                                                                                                                                                                                                                                                                             |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`src/data`](src/data)           | Plain data and tiny helpers: the 14-item equipment catalog and presets (`equipment.js`, `presets.js`), movement patterns (`patterns.js`), the movement database with equipment, difficulty, scale-downs, fallbacks and cues (`movements.js`), scaling ladders and `ProgressionEngine` (`progressions.js`), and the classic benchmark WODs (`benchmarks.js`). |
+| [`src/generator`](src/generator) | `WorkoutGenerator` (`workout-generator.js`): the solver that turns the current settings (mode, format, duration, gear, intensity) into a workout. It handles rep/intensity scaling, naming, and avoids repeating recent workouts via a least-recently-used history.                                                                                          |
+| [`src/sharing`](src/sharing)     | `WorkoutSharing` (`workout-sharing.js`): encodes and decodes workout and settings links, and renders the 1080×1080 PNG workout card. See [Share links](#share-links).                                                                                                                                                                                        |
+| [`src/state`](src/state)         | `AppState` (`app-state.js`): the single state container (equipment, filters, theme, recent workouts), persisted to `localStorage`, plus the resolvers that keep substitutions collision-free.                                                                                                                                                                |
+| [`src/timer`](src/timer)         | `WorkoutTimer` (`workout-timer.js`): a workout-aware timer engine with Web Audio cues and Screen Wake Lock.                                                                                                                                                                                                                                                  |
+| [`src/animator`](src/animator)   | The 2D skeletal engine: rigid segment constants, 2-bone IK/FK solvers and splines (`math.js`), pure per-movement pose functions (`poses.js`), the invariant audit used by `validate_kinematics.js` (`validator.js`), the multi-view canvas renderer (`renderer.js`) and the canvas registry / animation loop (`animator.js`).                                |
+| [`src/ui`](src/ui)               | DOM rendering, modals, clipboard/share actions, theme handling and event bindings (`ui.js`), the progression graph (`progression-graph.js`), the tree-shaken Lucide icon registry (`lucide-icons.js`) and the HTML-escaping helper (`html.js`).                                                                                                              |
 
 ### Share links
 
@@ -144,13 +144,13 @@ npm run preview   # serve the built bundle locally
 
 ### Tests
 
-| Command | What it runs |
-| --- | --- |
-| `npm test` | The fast suite (about a second): the [kinematics audit](#kinematics-audit) plus the `node:test` unit and snapshot tests in `test/`. |
-| `npm run test:e2e` | Playwright (Chromium) against the built site. Needs the browser once: `npx playwright install chromium`. Screenshot comparisons are skipped outside Linux. |
-| `npm run test:e2e:docker` | The same, inside the pinned Playwright Linux image (needs Docker), including the screenshot comparisons. This matches CI. |
+| Command                   | What it runs                                                                                                                                               |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm test`                | The fast suite (about a second): the [kinematics audit](#kinematics-audit) plus the `node:test` unit and snapshot tests in `test/`.                        |
+| `npm run test:e2e`        | Playwright (Chromium) against the built site. Needs the browser once: `npx playwright install chromium`. Screenshot comparisons are skipped outside Linux. |
+| `npm run test:e2e:docker` | The same, inside the pinned Playwright Linux image (needs Docker), including the screenshot comparisons. This matches CI.                                  |
 
-When a change is *meant* to alter generator output or poses, regenerate the unit snapshots and review the diff before committing:
+When a change is _meant_ to alter generator output or poses, regenerate the unit snapshots and review the diff before committing:
 
 ```bash
 npm run test:update-snapshots

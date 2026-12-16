@@ -24,13 +24,17 @@ const GARBAGE = {
   'non-object JSON in the legacy key': { [LEGACY_PREFS_KEY]: '[1, 2, 3]' }
 };
 
-const BROKEN_CFG_LINKS = ['?cfg=!!!not-base64!!!', '?cfg=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', '#cfg=%E0%A4%A'];
+const BROKEN_CFG_LINKS = [
+  '?cfg=!!!not-base64!!!',
+  '?cfg=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+  '#cfg=%E0%A4%A'
+];
 
 // Each kind of garbage is paired with one broken setup link.
 Object.entries(GARBAGE).forEach(([name, entries], i) => {
   const path = BROKEN_CFG_LINKS[i];
   test(`app loads and rolls with ${name} and ${path}`, async ({ page }) => {
-    await page.addInitScript(e => {
+    await page.addInitScript((e) => {
       // Seed once per test, not on every navigation inside it.
       if (sessionStorage.getItem('__seeded')) return;
       sessionStorage.setItem('__seeded', '1');
@@ -45,10 +49,13 @@ Object.entries(GARBAGE).forEach(([name, entries], i) => {
     await expect.poll(async () => (await readWorkout(page)).title).not.toBe(first.title);
     const after = await readWorkout(page);
     expect(after.movementIds.length).toBeGreaterThan(0);
-    expect(after.prescriptions.every(p => p.length > 0)).toBe(true);
+    expect(after.prescriptions.every((p) => p.length > 0)).toBe(true);
 
     // Whatever the app saved back is valid.
-    const prefs = await page.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), PREFS_KEY);
+    const prefs = await page.evaluate(
+      (k) => JSON.parse(localStorage.getItem(k) || 'null'),
+      PREFS_KEY
+    );
     if (prefs) {
       expect(['system', 'light', 'dark']).toContain(prefs.theme);
       expect(['smart', 'algorithmic', 'benchmark']).toContain(prefs.mode);
@@ -60,7 +67,7 @@ Object.entries(GARBAGE).forEach(([name, entries], i) => {
       }
       expect(prefs.equipmentStates).not.toHaveProperty('hoverboard');
       expect(prefs.excludedMovements).not.toContain('not-a-movement');
-      expect(prefs.excludedMovements.every(id => typeof id === 'string')).toBe(true);
+      expect(prefs.excludedMovements.every((id) => typeof id === 'string')).toBe(true);
     }
   });
 });

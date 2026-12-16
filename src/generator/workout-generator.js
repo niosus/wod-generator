@@ -1,6 +1,4 @@
-import {
-  ProgressionEngine
-} from '../data/index.js';
+import { ProgressionEngine } from '../data/index.js';
 
 const MOVEMENT_NAME_TOKENS = {
   run: ['TARMAC', 'PAVEMENT', 'BLACKTOP', 'STRIDE', 'TRACK'],
@@ -57,7 +55,13 @@ const MOVEMENT_NAME_TOKENS = {
   bb_rdl: ['BARBELL', 'IRON BAR', 'COLLAR TO COLLAR', 'HINGE', 'FLOOR PULL'],
   bb_rfe_rdl: ['BARBELL', 'IRON BAR', 'COLLAR TO COLLAR', 'SINGLE LEG', 'HINGE'],
   bb_bent_row: ['BARBELL', 'IRON BAR', 'COLLAR TO COLLAR', 'BENT ROW', 'FLOOR PULL'],
-  bb_bulgarian_split_squats: ['BARBELL', 'IRON BAR', 'COLLAR TO COLLAR', 'SPLIT SQUAT', 'BACK RACK'],
+  bb_bulgarian_split_squats: [
+    'BARBELL',
+    'IRON BAR',
+    'COLLAR TO COLLAR',
+    'SPLIT SQUAT',
+    'BACK RACK'
+  ],
   pistol_squats: ['PISTOL', 'SINGLE LEG', 'ONE LEG', 'BALANCE POINT'],
   bulgarian_split_squats: ['SPLIT STANCE', 'DEEP LUNGE', 'SINGLE LEG', 'BACK STEP'],
   step_back_lunges: ['SPLIT STANCE', 'DEEP LUNGE', 'SINGLE LEG', 'BACK STEP'],
@@ -166,13 +170,76 @@ const MOVEMENT_NAME_TOKENS = {
 };
 
 const FORMAT_NAME_SUFFIXES = {
-  FOR_TIME_COUPLET: ['FAST TWITCH', 'REDLINE', 'SHORT FUSE', 'DROP SET', 'BURNDOWN', 'BELL LAP', 'QUICK DRAW', 'NO BRAKES', 'FLASHPOINT', 'SPRINT'],
-  FOR_TIME_ROUNDS: ['PACEKEEPER', 'SPLIT TIME', 'NEGATIVE SPLIT', 'BEAT THE CAP', 'CLOSING SPEED', 'CLOCKWORK', 'STEADY BLEED', 'FIVE GEAR', 'STRAIGHT THROUGH'],
-  EMOM: ['ON THE BEEP', 'SWING SHIFT', 'METRONOME', 'MINUTE BY MINUTE', 'CADENCE', 'TOP OF THE MINUTE', 'STATION TO STATION', 'CLOCKWORK', 'SIXTY SECOND TAX'],
-  INTERVALS: ['TWENTY ON TEN', 'EIGHT COUNT', 'SHORT REST', 'REPEAT OFFENDER', 'SHARP BURSTS', 'TABATA TAX', 'STOP & GO', 'EIGHT ROUNDS DEEP'],
-  AMRAP_SHORT: ['OPEN THROTTLE', 'FAST TURNOVER', 'REDLINE PACE', 'HIGH CADENCE', 'SHORT TRACK', 'NO CEILING'],
-  AMRAP_MEDIUM: ['SECOND WIND', 'STEADY GRIND', 'LAP COUNTER', 'SUSTAINED OUTPUT', 'WORKING CAP', 'ENGINE ROOM', 'DEEP WATER'],
-  AMRAP_LONG: ['LONG HAUL', 'DEEP WATER', 'ENDURANCE TAX', 'DIESEL PACE', 'ROUND AFTER ROUND', 'THIRTY MINUTE GRIT', 'IRON LUNGS']
+  FOR_TIME_COUPLET: [
+    'FAST TWITCH',
+    'REDLINE',
+    'SHORT FUSE',
+    'DROP SET',
+    'BURNDOWN',
+    'BELL LAP',
+    'QUICK DRAW',
+    'NO BRAKES',
+    'FLASHPOINT',
+    'SPRINT'
+  ],
+  FOR_TIME_ROUNDS: [
+    'PACEKEEPER',
+    'SPLIT TIME',
+    'NEGATIVE SPLIT',
+    'BEAT THE CAP',
+    'CLOSING SPEED',
+    'CLOCKWORK',
+    'STEADY BLEED',
+    'FIVE GEAR',
+    'STRAIGHT THROUGH'
+  ],
+  EMOM: [
+    'ON THE BEEP',
+    'SWING SHIFT',
+    'METRONOME',
+    'MINUTE BY MINUTE',
+    'CADENCE',
+    'TOP OF THE MINUTE',
+    'STATION TO STATION',
+    'CLOCKWORK',
+    'SIXTY SECOND TAX'
+  ],
+  INTERVALS: [
+    'TWENTY ON TEN',
+    'EIGHT COUNT',
+    'SHORT REST',
+    'REPEAT OFFENDER',
+    'SHARP BURSTS',
+    'TABATA TAX',
+    'STOP & GO',
+    'EIGHT ROUNDS DEEP'
+  ],
+  AMRAP_SHORT: [
+    'OPEN THROTTLE',
+    'FAST TURNOVER',
+    'REDLINE PACE',
+    'HIGH CADENCE',
+    'SHORT TRACK',
+    'NO CEILING'
+  ],
+  AMRAP_MEDIUM: [
+    'SECOND WIND',
+    'STEADY GRIND',
+    'LAP COUNTER',
+    'SUSTAINED OUTPUT',
+    'WORKING CAP',
+    'ENGINE ROOM',
+    'DEEP WATER'
+  ],
+  AMRAP_LONG: [
+    'LONG HAUL',
+    'DEEP WATER',
+    'ENDURANCE TAX',
+    'DIESEL PACE',
+    'ROUND AFTER ROUND',
+    'THIRTY MINUTE GRIT',
+    'IRON LUNGS'
+  ]
 };
 
 const FORMAT_HEADLINE_MODIFIERS = {
@@ -188,83 +255,243 @@ const FORMAT_HEADLINE_MODIFIERS = {
 const WOD_ARCHETYPE_RULES = [
   {
     id: 'run_bar',
-    match: p => p.ids.has('run') && (p.equipments.has('pullup_bar') || p.ids.has('pullups') || p.ids.has('chin_ups')),
-    names: ['CHALK & LUNGS', 'DEAD HANG MILE', 'BAR & PAVEMENT', 'TARMAC & LATS', 'STRIDE & PULL', 'BLACKTOP & CHALK']
+    match: (p) =>
+      p.ids.has('run') &&
+      (p.equipments.has('pullup_bar') || p.ids.has('pullups') || p.ids.has('chin_ups')),
+    names: [
+      'CHALK & LUNGS',
+      'DEAD HANG MILE',
+      'BAR & PAVEMENT',
+      'TARMAC & LATS',
+      'STRIDE & PULL',
+      'BLACKTOP & CHALK'
+    ]
   },
   {
     id: 'run_kb',
-    match: p => p.ids.has('run') && p.equipments.has('kettlebell'),
-    names: ['BELL & PAVEMENT', 'KETTLE MILE', 'IRON STRIDE', 'SWING & STRIDE', 'CAST IRON PACE', 'BALLISTIC LUNGS']
+    match: (p) => p.ids.has('run') && p.equipments.has('kettlebell'),
+    names: [
+      'BELL & PAVEMENT',
+      'KETTLE MILE',
+      'IRON STRIDE',
+      'SWING & STRIDE',
+      'CAST IRON PACE',
+      'BALLISTIC LUNGS'
+    ]
   },
   {
     id: 'kb_bar_rings',
-    match: p => p.equipments.has('kettlebell') && (p.equipments.has('pullup_bar') || p.equipments.has('gym_rings')),
-    names: ['CHALK & KETTLE', 'SWING & KIP', 'BELL & BAR', 'IRON & RINGS', 'PENDULUM & PULL', 'HOOK & BELL']
+    match: (p) =>
+      p.equipments.has('kettlebell') &&
+      (p.equipments.has('pullup_bar') || p.equipments.has('gym_rings')),
+    names: [
+      'CHALK & KETTLE',
+      'SWING & KIP',
+      'BELL & BAR',
+      'IRON & RINGS',
+      'PENDULUM & PULL',
+      'HOOK & BELL'
+    ]
   },
   {
     id: 'kb_heavy',
-    match: p => p.kbCount >= 2 || (p.ids.has('kb_swings') && ['goblet_squats', 'kb_snatch', 'kb_hang_power_clean', 'kb_thrusters'].some(id => p.ids.has(id))),
-    names: ['CAST IRON FOUNDRY', 'SWING SHIFT', 'FORGED STEEL', 'BELL RINGER', 'BALLISTIC IRON', 'CANNONBALL']
+    match: (p) =>
+      p.kbCount >= 2 ||
+      (p.ids.has('kb_swings') &&
+        ['goblet_squats', 'kb_snatch', 'kb_hang_power_clean', 'kb_thrusters'].some((id) =>
+          p.ids.has(id)
+        )),
+    names: [
+      'CAST IRON FOUNDRY',
+      'SWING SHIFT',
+      'FORGED STEEL',
+      'BELL RINGER',
+      'BALLISTIC IRON',
+      'CANNONBALL'
+    ]
   },
   {
     id: 'bb_gymnastics',
-    match: p => p.equipments.has('barbell') && (p.equipments.has('pullup_bar') || p.equipments.has('gym_rings') || p.ids.has('burpees') || p.ids.has('hspu') || p.ids.has('toes_to_bar') || p.ids.has('pistol_squats')),
-    names: ['BARBELL & CHALK', 'COLLAR TO COLLAR', 'CLEAN & KIP', 'IRON & OXYGEN', 'RACK & PULL', 'REDLINE BARBELL']
+    match: (p) =>
+      p.equipments.has('barbell') &&
+      (p.equipments.has('pullup_bar') ||
+        p.equipments.has('gym_rings') ||
+        p.ids.has('burpees') ||
+        p.ids.has('hspu') ||
+        p.ids.has('toes_to_bar') ||
+        p.ids.has('pistol_squats')),
+    names: [
+      'BARBELL & CHALK',
+      'COLLAR TO COLLAR',
+      'CLEAN & KIP',
+      'IRON & OXYGEN',
+      'RACK & PULL',
+      'REDLINE BARBELL'
+    ]
   },
   {
     id: 'db_featured',
-    match: p => p.equipments.has('dumbbell'),
-    names: ["DEVIL'S DUE", 'HEX HEAD HUSTLE', 'DOUBLE DUMBBELL', 'DUMBBELL TAX', 'HEAVY HANDLES', 'FLOOR TO OVERHEAD']
+    match: (p) => p.equipments.has('dumbbell'),
+    names: [
+      "DEVIL'S DUE",
+      'HEX HEAD HUSTLE',
+      'DOUBLE DUMBBELL',
+      'DUMBBELL TAX',
+      'HEAVY HANDLES',
+      'FLOOR TO OVERHEAD'
+    ]
   },
   {
     id: 'high_skill_gym',
-    match: p => ['hspu', 'ring_muscle_up', 'bar_muscle_up', 'pistol_squats', 'l_sit', 'toes_to_bar'].some(id => p.ids.has(id)),
-    names: ['GRAVITY CHECK', 'FALSE GRIP', 'INVERTED TAX', 'CHALK DUST', 'STRICT LIABILITY', 'HIGH WIRE', 'HOLLOW BODY', 'ABOVE THE RINGS']
+    match: (p) =>
+      ['hspu', 'ring_muscle_up', 'bar_muscle_up', 'pistol_squats', 'l_sit', 'toes_to_bar'].some(
+        (id) => p.ids.has(id)
+      ),
+    names: [
+      'GRAVITY CHECK',
+      'FALSE GRIP',
+      'INVERTED TAX',
+      'CHALK DUST',
+      'STRICT LIABILITY',
+      'HIGH WIRE',
+      'HOLLOW BODY',
+      'ABOVE THE RINGS'
+    ]
   },
   {
     id: 'rope_core',
-    match: p => (p.ids.has('double_unders') || p.ids.has('single_unders')) && (p.patterns.has('HINGE_CORE') || p.equipments.has('bodyweight')),
-    names: ['WIRE & CORE', 'WHIP & SNAP', 'FAST WRISTS', 'ROPE BURN', 'FLIGHT TIME', 'CORD & MIDLINE', 'DOUBLE TAP']
+    match: (p) =>
+      (p.ids.has('double_unders') || p.ids.has('single_unders')) &&
+      (p.patterns.has('HINGE_CORE') || p.equipments.has('bodyweight')),
+    names: [
+      'WIRE & CORE',
+      'WHIP & SNAP',
+      'FAST WRISTS',
+      'ROPE BURN',
+      'FLIGHT TIME',
+      'CORD & MIDLINE',
+      'DOUBLE TAP'
+    ]
   },
   {
     id: 'erg_weighted',
-    match: p => (p.equipments.has('row_erg') || p.equipments.has('bike_erg') || p.equipments.has('ski_erg')) && (p.equipments.has('kettlebell') || p.equipments.has('dumbbell') || p.equipments.has('barbell') || p.ids.has('burpees') || p.ids.has('athletic_up_downs')),
-    names: ['DAMPER TEN', 'FLYWHEEL & IRON', 'CALORIE TAX', 'ERG & FLOOR', 'HEADWIND', 'PULL THE CHAIN', 'FAN & FLOOR']
+    match: (p) =>
+      (p.equipments.has('row_erg') ||
+        p.equipments.has('bike_erg') ||
+        p.equipments.has('ski_erg')) &&
+      (p.equipments.has('kettlebell') ||
+        p.equipments.has('dumbbell') ||
+        p.equipments.has('barbell') ||
+        p.ids.has('burpees') ||
+        p.ids.has('athletic_up_downs')),
+    names: [
+      'DAMPER TEN',
+      'FLYWHEEL & IRON',
+      'CALORIE TAX',
+      'ERG & FLOOR',
+      'HEADWIND',
+      'PULL THE CHAIN',
+      'FAN & FLOOR'
+    ]
   },
   {
     id: 'wallball_combo',
-    match: p => p.ids.has('wall_balls') && (p.equipments.has('plyo_box') || p.equipments.has('row_erg') || p.equipments.has('bike_erg') || p.equipments.has('ski_erg') || p.ids.has('burpees')),
-    names: ['TARGET PRACTICE', 'TWENTY FOOT TARGET', 'PAINT THE LINE', 'MEDICINE & LUNGS', 'SQUAT & THROW', 'BOX & BALL']
+    match: (p) =>
+      p.ids.has('wall_balls') &&
+      (p.equipments.has('plyo_box') ||
+        p.equipments.has('row_erg') ||
+        p.equipments.has('bike_erg') ||
+        p.equipments.has('ski_erg') ||
+        p.ids.has('burpees')),
+    names: [
+      'TARGET PRACTICE',
+      'TWENTY FOOT TARGET',
+      'PAINT THE LINE',
+      'MEDICINE & LUNGS',
+      'SQUAT & THROW',
+      'BOX & BALL'
+    ]
   },
   {
     id: 'grip_tax',
-    match: p => p.gripCount >= 2,
-    names: ['FOREARM TAX', 'HOOK GRIP', 'DEAD HANG GRIT', 'CHALK BUCKET', 'KNUCKLE DOWN', 'WHITE KNUCKLE', 'NEVER DROP']
+    match: (p) => p.gripCount >= 2,
+    names: [
+      'FOREARM TAX',
+      'HOOK GRIP',
+      'DEAD HANG GRIT',
+      'CHALK BUCKET',
+      'KNUCKLE DOWN',
+      'WHITE KNUCKLE',
+      'NEVER DROP'
+    ]
   },
   {
     id: 'leg_burner',
-    match: p => p.legCount >= 2,
-    names: ['JELLY LEGS', 'QUAD TAX', 'LACTIC TRACK', 'HEAVY WHEELS', 'SPLIT & STRIDE', 'PISTOL PACE', 'BELOW PARALLEL']
+    match: (p) => p.legCount >= 2,
+    names: [
+      'JELLY LEGS',
+      'QUAD TAX',
+      'LACTIC TRACK',
+      'HEAVY WHEELS',
+      'SPLIT & STRIDE',
+      'PISTOL PACE',
+      'BELOW PARALLEL'
+    ]
   },
   {
     id: 'pure_bodyweight',
-    match: p => p.isPureBodyweight,
-    names: ['NO IRON NEEDED', 'OWN YOUR WEIGHT', 'BODYWEIGHT TAX', 'CALISTHENIC PACE', 'FLOOR & FRAME', 'DECK & BAR', 'GRAVITY ALONE', 'CLEAN REPS']
+    match: (p) => p.isPureBodyweight,
+    names: [
+      'NO IRON NEEDED',
+      'OWN YOUR WEIGHT',
+      'BODYWEIGHT TAX',
+      'CALISTHENIC PACE',
+      'FLOOR & FRAME',
+      'DECK & BAR',
+      'GRAVITY ALONE',
+      'CLEAN REPS'
+    ]
   },
   {
     id: 'couplet_21_15_9',
-    match: p => p.format === 'FOR_TIME' && p.isDescendingCouplet,
-    names: ['FAST TWITCH', 'REDLINE COUPLET', 'SHORT FUSE', 'FINAL NINE', 'DROP SET', 'NO BRAKES', 'TWENTY ONE DOWN', 'SPRINT COUPLET']
+    match: (p) => p.format === 'FOR_TIME' && p.isDescendingCouplet,
+    names: [
+      'FAST TWITCH',
+      'REDLINE COUPLET',
+      'SHORT FUSE',
+      'FINAL NINE',
+      'DROP SET',
+      'NO BRAKES',
+      'TWENTY ONE DOWN',
+      'SPRINT COUPLET'
+    ]
   },
   {
     id: 'emom_rotation',
-    match: p => p.format === 'EMOM',
-    names: ['ON THE BEEP', 'SWING SHIFT', 'CLOCKWORK', 'MINUTE BY MINUTE', 'BEAT THE BEEP', 'STATION TO STATION', 'METRONOME', 'TOP OF THE MINUTE']
+    match: (p) => p.format === 'EMOM',
+    names: [
+      'ON THE BEEP',
+      'SWING SHIFT',
+      'CLOCKWORK',
+      'MINUTE BY MINUTE',
+      'BEAT THE BEEP',
+      'STATION TO STATION',
+      'METRONOME',
+      'TOP OF THE MINUTE'
+    ]
   },
   {
     id: 'tabata_intervals',
-    match: p => p.format === 'INTERVALS',
-    names: ['TWENTY ON TEN', 'EIGHT COUNT', 'TABATA TAX', 'SHORT REST', 'SHARP BURSTS', 'REPEAT OFFENDER', 'EIGHT ROUNDS DEEP']
+    match: (p) => p.format === 'INTERVALS',
+    names: [
+      'TWENTY ON TEN',
+      'EIGHT COUNT',
+      'TABATA TAX',
+      'SHORT REST',
+      'SHARP BURSTS',
+      'REPEAT OFFENDER',
+      'EIGHT ROUNDS DEEP'
+    ]
   }
 ];
 
@@ -320,7 +547,10 @@ const WorkoutGenerator = {
       }
     }
     if (typeof repVal === 'string' && /^\d+(\s*-\s*\d+)+$/.test(repVal.trim())) {
-      const halves = repVal.split('-').map(n => Math.round(Number(n.trim()) / 2)).join('-');
+      const halves = repVal
+        .split('-')
+        .map((n) => Math.round(Number(n.trim()) / 2))
+        .join('-');
       return compact ? `(${halves} L/R)` : `(${halves} L / R)`;
     }
     return '';
@@ -357,12 +587,15 @@ const WorkoutGenerator = {
   },
 
   isEveryMinEmomContext(formatKey, context = {}) {
-    const stations = context.numStations || (context.roundMovements ? context.roundMovements.length : 1);
-    return formatKey === 'EMOM' &&
+    const stations =
+      context.numStations || (context.roundMovements ? context.roundMovements.length : 1);
+    return (
+      formatKey === 'EMOM' &&
       Boolean(context.rounds) &&
       Boolean(context.totalMinutes) &&
       context.rounds === context.totalMinutes &&
-      stations > 1;
+      stations > 1
+    );
   },
 
   isChipperContext(formatKey, context = {}) {
@@ -390,8 +623,14 @@ const WorkoutGenerator = {
       return '15, 30, 45, ...';
     }
     const fastCadenceIds = new Set([
-      'air_squats', 'situps', 'jumping_jacks', 'mountain_climbers',
-      'kb_swings', 'wall_balls', 'walking_lunges', 'step_back_lunges'
+      'air_squats',
+      'situps',
+      'jumping_jacks',
+      'mountain_climbers',
+      'kb_swings',
+      'wall_balls',
+      'walking_lunges',
+      'step_back_lunges'
     ]);
     if (mov && fastCadenceIds.has(mov.id)) {
       if (tier === 'moderate') return '2, 4, 6, ...';
@@ -408,7 +647,7 @@ const WorkoutGenerator = {
     const start = match ? parseInt(match[1], 10) : 1;
     const second = match ? parseInt(match[2], 10) : start + 1;
     const step = Math.max(1, second - start);
-    const unitLabel = mov?.unit === 'cal' ? 'Cal' : (step > 1 ? 'Reps' : 'Rep');
+    const unitLabel = mov?.unit === 'cal' ? 'Cal' : step > 1 ? 'Reps' : 'Rep';
     return `Ascending EMOM • Min 1 = ${start}, +${step} ${unitLabel}/Min Until Failure:`;
   },
 
@@ -429,7 +668,10 @@ const WorkoutGenerator = {
     let out = header.trim();
 
     // "For Time (25 Min Cap): Rest..." -> "For Time — Rest..." (or "For Time:" if nothing follows)
-    out = out.replace(/^For Time\s*\(\d+\s*Min(?:ute)?s?\s*(?:Time\s*)?Cap\)\s*:\s*(.+)$/i, 'For Time — $1');
+    out = out.replace(
+      /^For Time\s*\(\d+\s*Min(?:ute)?s?\s*(?:Time\s*)?Cap\)\s*:\s*(.+)$/i,
+      'For Time — $1'
+    );
     out = out.replace(/^For Time\s*\(\d+\s*Min(?:ute)?s?\s*(?:Time\s*)?Cap\)\s*:$/i, 'For Time:');
     // Trailing "(16 Min Cap)" or "(16 Min Time Cap)"
     out = out.replace(/\s*\(\d+\s*Min(?:ute)?s?\s*(?:Time\s*)?Cap\)/gi, '');
@@ -450,7 +692,10 @@ const WorkoutGenerator = {
       return 'AMRAP • Max Rounds & Reps:';
     }
 
-    return out.replace(/\s{2,}/g, ' ').replace(/\s+:/g, ':').trim();
+    return out
+      .replace(/\s{2,}/g, ' ')
+      .replace(/\s+:/g, ':')
+      .trim();
   },
 
   pickRandom(arr) {
@@ -528,11 +773,20 @@ const WorkoutGenerator = {
   },
 
   buildNamingProfile(sortedMovements, format, durationCategory, isDescendingCouplet) {
-    const ids = new Set(sortedMovements.map(m => m.id));
-    const equipments = new Set(sortedMovements.map(m => m.equipment));
-    const patterns = new Set(sortedMovements.map(m => m.pattern));
+    const ids = new Set(sortedMovements.map((m) => m.id));
+    const equipments = new Set(sortedMovements.map((m) => m.equipment));
+    const patterns = new Set(sortedMovements.map((m) => m.pattern));
     const gripGear = new Set(['pullup_bar', 'gym_rings', 'kettlebell', 'dumbbell', 'barbell']);
-    const legIds = new Set(['box_jumps', 'box_step_ups', 'run', 'wall_balls', 'kb_thrusters', 'db_thrusters', 'bb_thrusters', 'bb_squat_snatch']);
+    const legIds = new Set([
+      'box_jumps',
+      'box_step_ups',
+      'run',
+      'wall_balls',
+      'kb_thrusters',
+      'db_thrusters',
+      'bb_thrusters',
+      'bb_squat_snatch'
+    ]);
     const calisthenicsGear = new Set(['bodyweight', 'pullup_bar', 'gym_rings', 'parallel_bars']);
 
     return {
@@ -542,10 +796,10 @@ const WorkoutGenerator = {
       format,
       durationCategory,
       isDescendingCouplet,
-      kbCount: sortedMovements.filter(m => m.equipment === 'kettlebell').length,
-      gripCount: sortedMovements.filter(m => gripGear.has(m.equipment)).length,
-      legCount: sortedMovements.filter(m => m.pattern === 'SQUAT' || legIds.has(m.id)).length,
-      isPureBodyweight: sortedMovements.every(m => calisthenicsGear.has(m.equipment))
+      kbCount: sortedMovements.filter((m) => m.equipment === 'kettlebell').length,
+      gripCount: sortedMovements.filter((m) => gripGear.has(m.equipment)).length,
+      legCount: sortedMovements.filter((m) => m.pattern === 'SQUAT' || legIds.has(m.id)).length,
+      isPureBodyweight: sortedMovements.every((m) => calisthenicsGear.has(m.equipment))
     };
   },
 
@@ -556,11 +810,13 @@ const WorkoutGenerator = {
   generateName(context = {}) {
     const rawMovements = Array.isArray(context.movements)
       ? context.movements
-      : (Array.isArray(context.items) ? context.items.map(it => it?.movement || it) : []);
+      : Array.isArray(context.items)
+        ? context.items.map((it) => it?.movement || it)
+        : [];
 
     const seenIds = new Set();
     const sortedMovements = rawMovements
-      .filter(m => {
+      .filter((m) => {
         if (!m || !m.id || seenIds.has(m.id)) return false;
         seenIds.add(m.id);
         return true;
@@ -575,23 +831,28 @@ const WorkoutGenerator = {
     const durationCategory = context.durationCategory || 'medium';
     const isDescendingCouplet = Boolean(context.isDescendingCouplet);
 
-    const sigKey = `${format}:${sortedMovements.map(m => m.id).join('-')}`;
+    const sigKey = `${format}:${sortedMovements.map((m) => m.id).join('-')}`;
     const hash = this.hashString(sigKey);
 
     const shareSignificantWord = (a, b) => {
-      const wordsA = new Set(a.split(/[\s&/-]+/).filter(w => w.length >= 3));
-      return b.split(/[\s&/-]+/).some(w => w.length >= 3 && wordsA.has(w));
+      const wordsA = new Set(a.split(/[\s&/-]+/).filter((w) => w.length >= 3));
+      return b.split(/[\s&/-]+/).some((w) => w.length >= 3 && wordsA.has(w));
     };
 
     const candidateSet = new Set();
-    const addCandidate = name => {
+    const addCandidate = (name) => {
       if (name && typeof name === 'string') {
         candidateSet.add(name.trim());
       }
     };
 
-    const profile = this.buildNamingProfile(sortedMovements, format, durationCategory, isDescendingCouplet);
-    WOD_ARCHETYPE_RULES.forEach(rule => {
+    const profile = this.buildNamingProfile(
+      sortedMovements,
+      format,
+      durationCategory,
+      isDescendingCouplet
+    );
+    WOD_ARCHETYPE_RULES.forEach((rule) => {
       if (rule.match(profile)) {
         rule.names.forEach(addCandidate);
       }
@@ -600,7 +861,7 @@ const WorkoutGenerator = {
     // Movement-pair titles (<TokenA> & <TokenB>) from distinct movement token lists
     const tokenLists = [];
     const seenTokenKeys = new Set();
-    sortedMovements.forEach(mov => {
+    sortedMovements.forEach((mov) => {
       const tokens = this.getMovementNameTokens(mov);
       const key = tokens.join('|');
       if (!seenTokenKeys.has(key)) {
@@ -630,7 +891,7 @@ const WorkoutGenerator = {
     const suffixes = FORMAT_NAME_SUFFIXES[bucket] || FORMAT_NAME_SUFFIXES.AMRAP_MEDIUM;
     const modifiers = FORMAT_HEADLINE_MODIFIERS[bucket] || FORMAT_HEADLINE_MODIFIERS.AMRAP_MEDIUM;
 
-    sortedMovements.forEach(mov => {
+    sortedMovements.forEach((mov) => {
       const tokens = this.getMovementNameTokens(mov);
       for (const tok of tokens) {
         if (tok.includes('&')) continue;
@@ -644,7 +905,8 @@ const WorkoutGenerator = {
         }
         for (const suf of suffixes) {
           const sufWords = suf.split(/\s+/).length;
-          if (tokWords + sufWords > 3 || suf.includes('&') || shareSignificantWord(tok, suf)) continue;
+          if (tokWords + sufWords > 3 || suf.includes('&') || shareSignificantWord(tok, suf))
+            continue;
           const combo = `${tok} ${suf}`;
           if (combo.length <= 24) {
             addCandidate(combo);
@@ -669,24 +931,34 @@ const WorkoutGenerator = {
     const clamped = Math.max(minVal, Math.min(maxVal, Math.round(val)));
     if (unit === 'cal') {
       const standardCals = [8, 10, 12, 14, 15, 18, 20, 22, 25, 30];
-      return standardCals.reduce((prev, curr) => Math.abs(curr - clamped) < Math.abs(prev - clamped) ? curr : prev);
+      return standardCals.reduce((prev, curr) =>
+        Math.abs(curr - clamped) < Math.abs(prev - clamped) ? curr : prev
+      );
     }
     if (unit === 'm') {
       const standardDist = [100, 200, 300, 400, 800];
-      return standardDist.reduce((prev, curr) => Math.abs(curr - clamped) < Math.abs(prev - clamped) ? curr : prev);
+      return standardDist.reduce((prev, curr) =>
+        Math.abs(curr - clamped) < Math.abs(prev - clamped) ? curr : prev
+      );
     }
     if (clamped <= 7) return clamped;
     if (clamped <= 16) {
       const standardMid = [6, 8, 10, 12, 14, 15, 16];
-      return standardMid.reduce((prev, curr) => Math.abs(curr - clamped) < Math.abs(prev - clamped) ? curr : prev);
+      return standardMid.reduce((prev, curr) =>
+        Math.abs(curr - clamped) < Math.abs(prev - clamped) ? curr : prev
+      );
     }
     if (clamped <= 30) {
       const standardLarge = [18, 20, 22, 24, 25, 30];
-      return standardLarge.reduce((prev, curr) => Math.abs(curr - clamped) < Math.abs(prev - clamped) ? curr : prev);
+      return standardLarge.reduce((prev, curr) =>
+        Math.abs(curr - clamped) < Math.abs(prev - clamped) ? curr : prev
+      );
     }
     if (clamped <= 60) {
       const standardHuge = [30, 35, 40, 45, 50, 55, 60];
-      return standardHuge.reduce((prev, curr) => Math.abs(curr - clamped) < Math.abs(prev - clamped) ? curr : prev);
+      return standardHuge.reduce((prev, curr) =>
+        Math.abs(curr - clamped) < Math.abs(prev - clamped) ? curr : prev
+      );
     }
     return Math.round(clamped / 5) * 5;
   },
@@ -709,35 +981,52 @@ const WorkoutGenerator = {
     // Calculate muscular overlap across other movements in the round
     let muscularOverlapCount = 0;
     if (Array.isArray(mov.muscleFocus) && roundMovements.length > 1) {
-      roundMovements.forEach(other => {
+      roundMovements.forEach((other) => {
         if (other && other.id !== mov.id && Array.isArray(other.muscleFocus)) {
-          const hasSharedMuscle = other.muscleFocus.some(m => mov.muscleFocus.includes(m));
+          const hasSharedMuscle = other.muscleFocus.some((m) => mov.muscleFocus.includes(m));
           if (hasSharedMuscle) muscularOverlapCount++;
         }
       });
     }
 
     // Fatigue modifier: reduce reps per station if multiple exercises fatigue the same muscles
-    const interferenceMod = muscularOverlapCount > 0 ? (1 / (1 + 0.30 * muscularOverlapCount)) : 1.0;
+    const interferenceMod = muscularOverlapCount > 0 ? 1 / (1 + 0.3 * muscularOverlapCount) : 1.0;
 
     const isEveryMinEmom = this.isEveryMinEmomContext(formatKey, context);
     const isChipper = this.isChipperContext(formatKey, context);
     const everyMinStations = context.numStations || roundMovements.length || 2;
-    const everyMinScale = everyMinStations >= 3 ? 0.40 : 0.55;
+    const everyMinScale = everyMinStations >= 3 ? 0.4 : 0.55;
 
     // Unit-specific overrides for meters, calories, and seconds
     if (unit === 'sec') {
-      const baseSec = (mov.reps && mov.reps[formatKey === 'EMOM' ? 'emom' : (formatKey === 'FOR_TIME' ? 'forTime' : 'amrap')]) || 40;
-      const intensityFactor = intensityLevel === 'moderate' ? 0.75 : (intensityLevel === 'high' ? 1.25 : 1.0);
+      const baseSec =
+        (mov.reps &&
+          mov.reps[
+            formatKey === 'EMOM' ? 'emom' : formatKey === 'FOR_TIME' ? 'forTime' : 'amrap'
+          ]) ||
+        40;
+      const intensityFactor =
+        intensityLevel === 'moderate' ? 0.75 : intensityLevel === 'high' ? 1.25 : 1.0;
       if (isEveryMinEmom) {
-        return this.ensureEvenUnilateralValue(mov, Math.max(10, Math.min(25, Math.round((baseSec * intensityFactor * everyMinScale) / 5) * 5)));
+        return this.ensureEvenUnilateralValue(
+          mov,
+          Math.max(
+            10,
+            Math.min(25, Math.round((baseSec * intensityFactor * everyMinScale) / 5) * 5)
+          )
+        );
       }
       if (isChipper) {
-        const chipSec = (intensityLevel === 'moderate' ? 45 : (intensityLevel === 'high' ? 75 : 60)) * (duration === 'long' ? 1.15 : 1.0);
+        const chipSec =
+          (intensityLevel === 'moderate' ? 45 : intensityLevel === 'high' ? 75 : 60) *
+          (duration === 'long' ? 1.15 : 1.0);
         return this.ensureEvenUnilateralValue(mov, Math.round(chipSec / 5) * 5);
       }
-      const durFactor = duration === 'short' ? 0.9 : (duration === 'long' ? 1.1 : 1.0);
-      return this.ensureEvenUnilateralValue(mov, Math.round((baseSec * intensityFactor * durFactor) / 5) * 5);
+      const durFactor = duration === 'short' ? 0.9 : duration === 'long' ? 1.1 : 1.0;
+      return this.ensureEvenUnilateralValue(
+        mov,
+        Math.round((baseSec * intensityFactor * durFactor) / 5) * 5
+      );
     }
     if (unit === 'm') {
       const distMult = mov.id === 'bike_erg_meters' ? 2 : 1;
@@ -768,60 +1057,61 @@ const WorkoutGenerator = {
     }
     if (unit === 'cal') {
       if (formatKey === 'EMOM') {
-        const baseCal = intensityLevel === 'moderate' ? 12 : (intensityLevel === 'high' ? 18 : 15);
+        const baseCal = intensityLevel === 'moderate' ? 12 : intensityLevel === 'high' ? 18 : 15;
         if (isEveryMinEmom) {
           return Math.max(4, Math.round(baseCal * everyMinScale));
         }
-        const durMod = duration === 'short' ? 1.05 : (duration === 'long' ? 0.95 : 1.0);
+        const durMod = duration === 'short' ? 1.05 : duration === 'long' ? 0.95 : 1.0;
         return this.snapToStandardReps(baseCal * durMod, 'cal');
       }
       if (isChipper) {
-        const baseCal = intensityLevel === 'moderate' ? 25 : (intensityLevel === 'high' ? 45 : 35);
+        const baseCal = intensityLevel === 'moderate' ? 25 : intensityLevel === 'high' ? 45 : 35;
         const durMod = duration === 'long' ? 1.25 : 1.0;
         return Math.round((baseCal * durMod) / 5) * 5;
       }
-      const baseCal = intensityLevel === 'moderate' ? 12 : (intensityLevel === 'high' ? 20 : 16);
+      const baseCal = intensityLevel === 'moderate' ? 12 : intensityLevel === 'high' ? 20 : 16;
       return this.snapToStandardReps(baseCal, 'cal');
     }
 
     // Jump rope specific logic
     if (mov.id === 'double_unders') {
       if (formatKey === 'EMOM') {
-        const baseDU = intensityLevel === 'moderate' ? 35 : (intensityLevel === 'high' ? 60 : 45);
+        const baseDU = intensityLevel === 'moderate' ? 35 : intensityLevel === 'high' ? 60 : 45;
         if (isEveryMinEmom) return Math.max(10, Math.round((baseDU * everyMinScale) / 5) * 5);
         return Math.round(baseDU / 5) * 5;
       }
       if (isChipper) {
-        const baseDU = intensityLevel === 'moderate' ? 60 : (intensityLevel === 'high' ? 110 : 80);
+        const baseDU = intensityLevel === 'moderate' ? 60 : intensityLevel === 'high' ? 110 : 80;
         return Math.round((baseDU * (duration === 'long' ? 1.2 : 1.0)) / 5) * 5;
       }
       if (formatKey === 'FOR_TIME') {
-        const baseDU = intensityLevel === 'moderate' ? 35 : (intensityLevel === 'high' ? 60 : 45);
+        const baseDU = intensityLevel === 'moderate' ? 35 : intensityLevel === 'high' ? 60 : 45;
         return Math.round(baseDU / 5) * 5;
       }
-      const baseDU = intensityLevel === 'moderate' ? 30 : (intensityLevel === 'high' ? 50 : 40);
+      const baseDU = intensityLevel === 'moderate' ? 30 : intensityLevel === 'high' ? 50 : 40;
       return Math.round(baseDU / 5) * 5;
     }
     if (mov.id === 'single_unders') {
       if (formatKey === 'EMOM') {
-        const baseSU = intensityLevel === 'moderate' ? 60 : (intensityLevel === 'high' ? 95 : 75);
+        const baseSU = intensityLevel === 'moderate' ? 60 : intensityLevel === 'high' ? 95 : 75;
         if (isEveryMinEmom) return Math.max(15, Math.round((baseSU * everyMinScale) / 5) * 5);
         return Math.round(baseSU / 5) * 5;
       }
       if (isChipper) {
-        const baseSU = intensityLevel === 'moderate' ? 90 : (intensityLevel === 'high' ? 160 : 120);
+        const baseSU = intensityLevel === 'moderate' ? 90 : intensityLevel === 'high' ? 160 : 120;
         return Math.round((baseSU * (duration === 'long' ? 1.2 : 1.0)) / 5) * 5;
       }
-      const baseSU = intensityLevel === 'moderate' ? 50 : (intensityLevel === 'high' ? 80 : 60);
+      const baseSU = intensityLevel === 'moderate' ? 50 : intensityLevel === 'high' ? 80 : 60;
       return Math.round(baseSU / 5) * 5;
     }
 
     // 1. EMOM Format: Target ~40-50 seconds of consistent work per minute (leaving 10-20s rest)
     if (formatKey === 'EMOM') {
-      const baseEmom = (mov.reps && mov.reps.emom) ? mov.reps.emom : 12;
+      const baseEmom = mov.reps && mov.reps.emom ? mov.reps.emom : 12;
       // Intensity factor: moderate ~0.80, standard ~1.00, high ~1.25 (fitter athletes complete faster)
-      const intensityFactor = intensityLevel === 'moderate' ? 0.80 : (intensityLevel === 'high' ? 1.25 : 1.00);
-      const durFactor = duration === 'short' ? 1.05 : (duration === 'long' ? 0.95 : 1.0);
+      const intensityFactor =
+        intensityLevel === 'moderate' ? 0.8 : intensityLevel === 'high' ? 1.25 : 1.0;
+      const durFactor = duration === 'short' ? 1.05 : duration === 'long' ? 0.95 : 1.0;
 
       let rawReps = baseEmom * intensityFactor * durFactor * interferenceMod;
       if (isEveryMinEmom) {
@@ -830,31 +1120,66 @@ const WorkoutGenerator = {
       }
 
       // Safety ceilings calibrated by tier (fitter athletes clear higher rep targets within 60s)
-      if (mov.id === 'pushups') rawReps = Math.min(rawReps, intensityLevel === 'high' ? 18 : (intensityLevel === 'standard' ? 15 : 12));
-      else if (mov.id === 'burpees') rawReps = Math.min(rawReps, intensityLevel === 'high' ? 14 : (intensityLevel === 'standard' ? 12 : 10));
-      else if (mov.id === 'pullups') rawReps = Math.min(rawReps, intensityLevel === 'high' ? 12 : (intensityLevel === 'standard' ? 10 : 8));
-      else if (mov.id === 'chest_to_bar') rawReps = Math.min(rawReps, intensityLevel === 'high' ? 10 : (intensityLevel === 'standard' ? 8 : 6));
-      else if (mov.id === 'hspu') rawReps = Math.min(rawReps, intensityLevel === 'high' ? 10 : (intensityLevel === 'standard' ? 8 : 6));
-      else if (mov.id === 'ring_muscle_up' || mov.id === 'bar_muscle_up') rawReps = Math.min(rawReps, intensityLevel === 'high' ? 6 : (intensityLevel === 'standard' ? 4 : 3));
-      else if (mov.id === 'ring_dips' || mov.id === 'parallel_bar_dips') rawReps = Math.min(rawReps, intensityLevel === 'high' ? 14 : (intensityLevel === 'standard' ? 10 : 8));
+      if (mov.id === 'pushups')
+        rawReps = Math.min(
+          rawReps,
+          intensityLevel === 'high' ? 18 : intensityLevel === 'standard' ? 15 : 12
+        );
+      else if (mov.id === 'burpees')
+        rawReps = Math.min(
+          rawReps,
+          intensityLevel === 'high' ? 14 : intensityLevel === 'standard' ? 12 : 10
+        );
+      else if (mov.id === 'pullups')
+        rawReps = Math.min(
+          rawReps,
+          intensityLevel === 'high' ? 12 : intensityLevel === 'standard' ? 10 : 8
+        );
+      else if (mov.id === 'chest_to_bar')
+        rawReps = Math.min(
+          rawReps,
+          intensityLevel === 'high' ? 10 : intensityLevel === 'standard' ? 8 : 6
+        );
+      else if (mov.id === 'hspu')
+        rawReps = Math.min(
+          rawReps,
+          intensityLevel === 'high' ? 10 : intensityLevel === 'standard' ? 8 : 6
+        );
+      else if (mov.id === 'ring_muscle_up' || mov.id === 'bar_muscle_up')
+        rawReps = Math.min(
+          rawReps,
+          intensityLevel === 'high' ? 6 : intensityLevel === 'standard' ? 4 : 3
+        );
+      else if (mov.id === 'ring_dips' || mov.id === 'parallel_bar_dips')
+        rawReps = Math.min(
+          rawReps,
+          intensityLevel === 'high' ? 14 : intensityLevel === 'standard' ? 10 : 8
+        );
 
       return this.ensureEvenUnilateralValue(mov, this.snapToStandardReps(rawReps, unit, 3, 50));
     }
 
     // Intensity scaling multiplier for FOR_TIME and AMRAP
-    const intensityScale = intensityLevel === 'moderate' ? 0.8 : (intensityLevel === 'high' ? 1.25 : 1.0);
-    const durFactor = duration === 'short' ? 1.05 : (duration === 'long' ? 0.90 : 1.0);
+    const intensityScale =
+      intensityLevel === 'moderate' ? 0.8 : intensityLevel === 'high' ? 1.25 : 1.0;
+    const durFactor = duration === 'short' ? 1.05 : duration === 'long' ? 0.9 : 1.0;
 
     // 2. FOR_TIME Format: Scale around movement's calibrated forTime baseline
     if (formatKey === 'FOR_TIME') {
-      const baseForTime = (mov.reps && mov.reps.forTime) ? mov.reps.forTime : 15;
+      const baseForTime = mov.reps && mov.reps.forTime ? mov.reps.forTime : 15;
       if (isChipper) {
         const chipperMult = duration === 'long' ? 3.2 : 2.6;
         let rawChipper = baseForTime * chipperMult * intensityScale * interferenceMod;
         if (intensity >= 5.0) {
-          rawChipper = Math.min(rawChipper, intensityLevel === 'high' ? 25 : (intensityLevel === 'moderate' ? 15 : 20));
+          rawChipper = Math.min(
+            rawChipper,
+            intensityLevel === 'high' ? 25 : intensityLevel === 'moderate' ? 15 : 20
+          );
         }
-        const snapped = rawChipper >= 20 ? Math.round(rawChipper / 5) * 5 : this.snapToStandardReps(rawChipper, unit, 6, 100);
+        const snapped =
+          rawChipper >= 20
+            ? Math.round(rawChipper / 5) * 5
+            : this.snapToStandardReps(rawChipper, unit, 6, 100);
         return this.ensureEvenUnilateralValue(mov, Math.min(100, Math.max(8, snapped)));
       }
       const rawReps = baseForTime * intensityScale * durFactor * interferenceMod;
@@ -862,7 +1187,7 @@ const WorkoutGenerator = {
     }
 
     // 3. AMRAP Format (Default): Scale around movement's calibrated amrap baseline
-    const baseAmrap = (mov.reps && mov.reps.amrap) ? mov.reps.amrap : 12;
+    const baseAmrap = mov.reps && mov.reps.amrap ? mov.reps.amrap : 12;
     const rawReps = baseAmrap * intensityScale * durFactor * interferenceMod;
     return this.ensureEvenUnilateralValue(mov, this.snapToStandardReps(rawReps, unit, 3, 80));
   },
@@ -875,15 +1200,17 @@ const WorkoutGenerator = {
     if (!Array.isArray(pool) || pool.length === 0) return [];
 
     // 1. Suppress ladder regression steps when higher-level steps on the same ladder are active
-    const effectivePool = ProgressionEngine && typeof ProgressionEngine.filterPoolToHardestLadderMovements === 'function'
-      ? ProgressionEngine.filterPoolToHardestLadderMovements(pool)
-      : pool;
+    const effectivePool =
+      ProgressionEngine &&
+      typeof ProgressionEngine.filterPoolToHardestLadderMovements === 'function'
+        ? ProgressionEngine.filterPoolToHardestLadderMovements(pool)
+        : pool;
 
     let sourcePool = effectivePool.length >= count ? effectivePool : pool;
 
     // Strict Hard Movement Protection: never select hard movements when includeHardMovements is off
     if (!globalThis.AppState?.includeHardMovements) {
-      sourcePool = sourcePool.filter(m => m.difficulty !== 'hard');
+      sourcePool = sourcePool.filter((m) => m.difficulty !== 'hard');
     }
 
     // 2. Pattern-level Easy filter:
@@ -892,14 +1219,14 @@ const WorkoutGenerator = {
     // in any pattern where normal, hard, or standalone movements exist.
     if (globalThis.AppState?.activeDiffFilter !== 'easy') {
       const byPat = {};
-      sourcePool.forEach(m => {
+      sourcePool.forEach((m) => {
         if (!byPat[m.pattern]) byPat[m.pattern] = [];
         byPat[m.pattern].push(m);
       });
 
       const filtered = [];
-      Object.values(byPat).forEach(movs => {
-        const eligible = movs.filter(m => m.difficulty !== 'easy' || m.standalone);
+      Object.values(byPat).forEach((movs) => {
+        const eligible = movs.filter((m) => m.difficulty !== 'easy' || m.standalone);
         if (eligible.length > 0) {
           filtered.push(...eligible);
         } else {
@@ -929,7 +1256,7 @@ const WorkoutGenerator = {
     const sourcePool = this.getSelectionSourcePool(pool, count);
 
     const byPattern = {};
-    sourcePool.forEach(m => {
+    sourcePool.forEach((m) => {
       if (!byPattern[m.pattern]) byPattern[m.pattern] = [];
       byPattern[m.pattern].push(m);
     });
@@ -954,15 +1281,18 @@ const WorkoutGenerator = {
     for (const pat of availablePatterns) {
       if (selected.length >= count) break;
       const famFiltered = byPattern[pat].filter(isFreshChoice);
-      const poseFiltered = famFiltered.length > 0 ? famFiltered : byPattern[pat].filter(m => !usedPoseTypes.has(m.poseType));
+      const poseFiltered =
+        famFiltered.length > 0
+          ? famFiltered
+          : byPattern[pat].filter((m) => !usedPoseTypes.has(m.poseType));
       const candidate = this.pickRandom(poseFiltered.length > 0 ? poseFiltered : byPattern[pat]);
       markSelected(candidate);
     }
 
-    const remaining = this.shuffle(sourcePool.filter(m => !usedIds.has(m.id)));
+    const remaining = this.shuffle(sourcePool.filter((m) => !usedIds.has(m.id)));
     while (selected.length < count && remaining.length > 0) {
       let pickIdx = remaining.findIndex(isFreshChoice);
-      if (pickIdx < 0) pickIdx = remaining.findIndex(m => !usedPoseTypes.has(m.poseType));
+      if (pickIdx < 0) pickIdx = remaining.findIndex((m) => !usedPoseTypes.has(m.poseType));
       const next = pickIdx >= 0 ? remaining.splice(pickIdx, 1)[0] : remaining.pop();
       markSelected(next);
     }
@@ -987,18 +1317,27 @@ const WorkoutGenerator = {
     if (typeof customScheme === 'string') {
       if (/^\d+(\s*-\s*\d+)+$/.test(customScheme)) {
         if (sourceMov?.id === 'double_unders' && targetMov?.id === 'single_unders') {
-          return customScheme.split('-').map(n => Math.round(Number(n.trim()) * 2)).join('-');
+          return customScheme
+            .split('-')
+            .map((n) => Math.round(Number(n.trim()) * 2))
+            .join('-');
         }
         if (sourceMov?.id === 'single_unders' && targetMov?.id === 'double_unders') {
-          return customScheme.split('-').map(n => Math.max(5, Math.round(Number(n.trim()) / 2))).join('-');
+          return customScheme
+            .split('-')
+            .map((n) => Math.max(5, Math.round(Number(n.trim()) / 2)))
+            .join('-');
         }
         if (srcUnit === tgtUnit) {
           if (this.isUnilateral(targetMov)) {
             const sep = customScheme.includes(' - ') ? ' - ' : '-';
-            return customScheme.split('-').map(n => {
-              const v = Math.round(Number(n.trim()));
-              return v % 2 !== 0 ? Math.max(2, v - 1) : v;
-            }).join(sep);
+            return customScheme
+              .split('-')
+              .map((n) => {
+                const v = Math.round(Number(n.trim()));
+                return v % 2 !== 0 ? Math.max(2, v - 1) : v;
+              })
+              .join(sep);
           }
           return customScheme;
         }
@@ -1007,7 +1346,9 @@ const WorkoutGenerator = {
       if (!Number.isNaN(numVal) && String(numVal) === customScheme.trim()) {
         customScheme = numVal;
       } else {
-        return srcUnit === tgtUnit ? customScheme : this.calculateDynamicReps(targetMov, formatKey, context);
+        return srcUnit === tgtUnit
+          ? customScheme
+          : this.calculateDynamicReps(targetMov, formatKey, context);
       }
     }
 
@@ -1018,15 +1359,23 @@ const WorkoutGenerator = {
           return Math.round(customScheme * 2);
         }
         if (sourceMov?.id === 'single_unders' && targetMov?.id === 'double_unders') {
-          return Math.max(5, Math.round((customScheme / 2) / 5) * 5);
+          return Math.max(5, Math.round(customScheme / 2 / 5) * 5);
         }
         return this.ensureEvenUnilateralValue(targetMov, customScheme);
       }
 
       // 2. Different units: convert based on relative work volume
-      const repKey = formatKey === 'EMOM' ? 'emom' : (formatKey === 'FOR_TIME' ? 'forTime' : 'amrap');
-      const srcBase = (sourceMov?.reps && sourceMov.reps[repKey]) || (sourceMov?.reps && sourceMov.reps.forTime) || (sourceMov?.reps && sourceMov.reps.amrap) || 15;
-      const tgtBase = (targetMov?.reps && targetMov.reps[repKey]) || (targetMov?.reps && targetMov.reps.forTime) || (targetMov?.reps && targetMov.reps.amrap) || 15;
+      const repKey = formatKey === 'EMOM' ? 'emom' : formatKey === 'FOR_TIME' ? 'forTime' : 'amrap';
+      const srcBase =
+        (sourceMov?.reps && sourceMov.reps[repKey]) ||
+        (sourceMov?.reps && sourceMov.reps.forTime) ||
+        (sourceMov?.reps && sourceMov.reps.amrap) ||
+        15;
+      const tgtBase =
+        (targetMov?.reps && targetMov.reps[repKey]) ||
+        (targetMov?.reps && targetMov.reps.forTime) ||
+        (targetMov?.reps && targetMov.reps.amrap) ||
+        15;
       const ratio = tgtBase / srcBase;
       const rawVal = customScheme * ratio;
 
@@ -1042,8 +1391,10 @@ const WorkoutGenerator = {
         return this.ensureEvenUnilateralValue(targetMov, Math.max(10, Math.round(rawVal / 5) * 5));
       }
       // Target is standard repetitions
-      if (rawVal >= 100) return this.ensureEvenUnilateralValue(targetMov, Math.round(rawVal / 10) * 10);
-      if (rawVal >= 20) return this.ensureEvenUnilateralValue(targetMov, Math.round(rawVal / 5) * 5);
+      if (rawVal >= 100)
+        return this.ensureEvenUnilateralValue(targetMov, Math.round(rawVal / 10) * 10);
+      if (rawVal >= 20)
+        return this.ensureEvenUnilateralValue(targetMov, Math.round(rawVal / 5) * 5);
       return this.ensureEvenUnilateralValue(targetMov, Math.max(3, Math.round(rawVal)));
     }
 
@@ -1085,15 +1436,23 @@ const WorkoutGenerator = {
       text = text.replace(/\(\s*1,600\s*m\s*\)/gi, '').trim();
     }
 
-    if (typeof repsVal === 'number' || (typeof repsVal === 'string' && /^\d+$/.test(repsVal.trim()))) {
-      const numEscaped = String(repsVal).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (
+      typeof repsVal === 'number' ||
+      (typeof repsVal === 'string' && /^\d+$/.test(repsVal.trim()))
+    ) {
+      const numEscaped = String(repsVal)
+        .trim()
+        .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       text = text.replace(new RegExp(`^${numEscaped}\\s+`), '');
     }
 
     text = text.replace(/\(\s*Inside each minute\s*\)/gi, '').trim();
 
     if (typeof repsVal === 'string' && repsVal.includes('-')) {
-      const commaList = repsVal.split('-').map(s => s.trim()).join(', ');
+      const commaList = repsVal
+        .split('-')
+        .map((s) => s.trim())
+        .join(', ');
       text = text.replace(`(${commaList})`, '').trim();
     }
 
@@ -1128,26 +1487,41 @@ const WorkoutGenerator = {
    * Formats a single movement prescription and attaches collision-free
    * Optional Equipment alternatives and Scale-Down progressions.
    */
-  buildItemPrescription(mov, formatKey, stationIndex = null, customScheme = null, usedMovementIds = new Set(), context = {}) {
+  buildItemPrescription(
+    mov,
+    formatKey,
+    stationIndex = null,
+    customScheme = null,
+    usedMovementIds = new Set(),
+    context = {}
+  ) {
     const isOptionalGear = globalThis.AppState.isEquipmentOptional(mov.equipment);
     const isMissingGear = !globalThis.AppState.isEquipmentUsable(mov.equipment);
-    const repVal = customScheme !== null && customScheme !== undefined
-      ? customScheme
-      : this.calculateDynamicReps(mov, formatKey, context);
+    const repVal =
+      customScheme !== null && customScheme !== undefined
+        ? customScheme
+        : this.calculateDynamicReps(mov, formatKey, context);
 
-    const unitLabel = mov.unit === 'cal' ? 'Cal' : (mov.unit === 'm' ? 'm' : (mov.unit === 'sec' ? 's' : ''));
-    const badgeUnitLabel = mov.unit === 'cal' ? 'Cal' : (mov.unit === 'm' ? 'm' : (mov.unit === 'sec' ? 's' : 'reps'));
-    const loadBadge = context.customLoad !== undefined ? context.customLoad : (mov.load || null);
+    const unitLabel =
+      mov.unit === 'cal' ? 'Cal' : mov.unit === 'm' ? 'm' : mov.unit === 'sec' ? 's' : '';
+    const badgeUnitLabel =
+      mov.unit === 'cal' ? 'Cal' : mov.unit === 'm' ? 'm' : mov.unit === 'sec' ? 's' : 'reps';
+    const loadBadge = context.customLoad !== undefined ? context.customLoad : mov.load || null;
     const loadSuffix = loadBadge ? ` (${loadBadge})` : '';
     const uniCompact = this.formatUnilateralBreakdown(mov, repVal, formatKey, true);
     const uniFull = this.formatUnilateralBreakdown(mov, repVal, formatKey, false);
 
-    const hasTrailingUnit = unitLabel && typeof repVal === 'string' && repVal.trim().endsWith(unitLabel);
-    const unitSep = (mov.unit === 'm' || mov.unit === 'sec') ? '' : ' ';
+    const hasTrailingUnit =
+      unitLabel && typeof repVal === 'string' && repVal.trim().endsWith(unitLabel);
+    const unitSep = mov.unit === 'm' || mov.unit === 'sec' ? '' : ' ';
     const unitText = unitLabel && !hasTrailingUnit ? `${unitSep}${unitLabel}` : '';
-    const hasTrailingBadgeUnit = badgeUnitLabel && typeof repVal === 'string' && repVal.trim().toLowerCase().endsWith(badgeUnitLabel.toLowerCase());
-    const badgeUnitSep = (mov.unit === 'm' || mov.unit === 'sec') ? '' : ' ';
-    const badgeUnitText = badgeUnitLabel && !hasTrailingBadgeUnit ? `${badgeUnitSep}${badgeUnitLabel}` : '';
+    const hasTrailingBadgeUnit =
+      badgeUnitLabel &&
+      typeof repVal === 'string' &&
+      repVal.trim().toLowerCase().endsWith(badgeUnitLabel.toLowerCase());
+    const badgeUnitSep = mov.unit === 'm' || mov.unit === 'sec' ? '' : ' ';
+    const badgeUnitText =
+      badgeUnitLabel && !hasTrailingBadgeUnit ? `${badgeUnitSep}${badgeUnitLabel}` : '';
     const isAscendingScheme = typeof repVal === 'string' && repVal.includes('...');
     const isEveryMin = this.isEveryMinEmomContext(formatKey, context);
 
@@ -1164,19 +1538,35 @@ const WorkoutGenerator = {
 
     let repsDisplay = `${repVal}${badgeUnitText}${uniCompact ? ' ' + uniCompact : ''}`.trim();
     let prescriptionText = mov.name;
-    let copyText = `${repVal}${unitText} ${mov.name}${loadSuffix}${uniFull ? ' ' + uniFull : ''}`.replace(/\s+/g, ' ').trim();
+    let copyText = `${repVal}${unitText} ${mov.name}${loadSuffix}${uniFull ? ' ' + uniFull : ''}`
+      .replace(/\s+/g, ' ')
+      .trim();
 
     if (formatKey === 'EMOM' && isAscendingScheme) {
-      copyText = `Min N: ${repVal}${unitText} ${mov.name}${loadSuffix}${uniFull ? ' ' + uniFull : ''}`.replace(/\s+/g, ' ').trim();
+      copyText =
+        `Min N: ${repVal}${unitText} ${mov.name}${loadSuffix}${uniFull ? ' ' + uniFull : ''}`
+          .replace(/\s+/g, ' ')
+          .trim();
     } else if (formatKey === 'EMOM' && isEveryMin) {
-      copyText = `Every Min: ${repVal}${unitText} ${mov.name}${loadSuffix}${uniFull ? ' ' + uniFull : ''}`.replace(/\s+/g, ' ').trim();
+      copyText =
+        `Every Min: ${repVal}${unitText} ${mov.name}${loadSuffix}${uniFull ? ' ' + uniFull : ''}`
+          .replace(/\s+/g, ' ')
+          .trim();
     } else if (formatKey === 'EMOM' && stationIndex !== null) {
-      copyText = `Minute ${stationIndex + 1}: ${repVal}${unitText} ${mov.name}${loadSuffix}${uniFull ? ' ' + uniFull : ''}`.replace(/\s+/g, ' ').trim();
+      copyText =
+        `Minute ${stationIndex + 1}: ${repVal}${unitText} ${mov.name}${loadSuffix}${uniFull ? ' ' + uniFull : ''}`
+          .replace(/\s+/g, ' ')
+          .trim();
     } else if (formatKey === 'INTERVALS' && stationIndex !== null) {
       const split = this.getIntervalSplit(context.intensity);
       repsDisplay = `8x ${split.work}s:${split.rest}s${uniCompact ? ' ' + uniCompact : ''}`;
-      prescriptionText = `${mov.name} (${split.work}s Work / ${split.rest}s Rest)`.replace(/\s+/g, ' ').trim();
-      copyText = `Block ${stationIndex + 1} (4 Min): 8x (${split.work}s Max ${mov.name}${loadSuffix} ${uniFull || ''} / ${split.rest}s Rest)`.replace(/\s+/g, ' ').trim();
+      prescriptionText = `${mov.name} (${split.work}s Work / ${split.rest}s Rest)`
+        .replace(/\s+/g, ' ')
+        .trim();
+      copyText =
+        `Block ${stationIndex + 1} (4 Min): 8x (${split.work}s Max ${mov.name}${loadSuffix} ${uniFull || ''} / ${split.rest}s Rest)`
+          .replace(/\s+/g, ' ')
+          .trim();
     }
 
     const formatDerivedPrescription = (targetMov, extra = {}) => {
@@ -1188,19 +1578,36 @@ const WorkoutGenerator = {
           movement: targetMov,
           repVal: null,
           ...extra,
-          text: `${targetMov.name}${targetLoad} (${split.work}s:${split.rest}s${uni ? ' ' + uni : ''})`.replace(/\s+/g, ' ').trim()
+          text: `${targetMov.name}${targetLoad} (${split.work}s:${split.rest}s${uni ? ' ' + uni : ''})`
+            .replace(/\s+/g, ' ')
+            .trim()
         };
       }
-      const repValDerived = this.convertCustomScheme(mov, targetMov, formatKey, customScheme, context);
-      const unitDerived = targetMov.unit === 'cal' ? 'Cal' : (targetMov.unit === 'm' ? 'm' : (targetMov.unit === 'sec' ? 's' : ''));
-      const unitSepDerived = (targetMov.unit === 'm' || targetMov.unit === 'sec') ? '' : ' ';
+      const repValDerived = this.convertCustomScheme(
+        mov,
+        targetMov,
+        formatKey,
+        customScheme,
+        context
+      );
+      const unitDerived =
+        targetMov.unit === 'cal'
+          ? 'Cal'
+          : targetMov.unit === 'm'
+            ? 'm'
+            : targetMov.unit === 'sec'
+              ? 's'
+              : '';
+      const unitSepDerived = targetMov.unit === 'm' || targetMov.unit === 'sec' ? '' : ' ';
       const unitStrDerived = unitDerived ? `${unitSepDerived}${unitDerived}` : '';
       const uni = this.formatUnilateralBreakdown(targetMov, repValDerived, formatKey, false);
       return {
         movement: targetMov,
         repVal: repValDerived,
         ...extra,
-        text: `${repValDerived}${unitStrDerived} ${targetMov.name}${targetLoad}${uni ? ' ' + uni : ''}`.replace(/\s+/g, ' ').trim()
+        text: `${repValDerived}${unitStrDerived} ${targetMov.name}${targetLoad}${uni ? ' ' + uni : ''}`
+          .replace(/\s+/g, ' ')
+          .trim()
       };
     };
 
@@ -1209,15 +1616,17 @@ const WorkoutGenerator = {
     let altOptions = [];
     if (isOptionalGear || isMissingGear) {
       const wodActiveIds = context.roundMovements
-        ? new Set(context.roundMovements.map(m => m.id))
+        ? new Set(context.roundMovements.map((m) => m.id))
         : usedMovementIds;
-      const optionMovs = (typeof globalThis.AppState.resolveAlternativeOptions === 'function')
-        ? globalThis.AppState.resolveAlternativeOptions(mov, wodActiveIds)
-        : [];
-      altOptions = optionMovs.map(optMov => formatDerivedPrescription(optMov));
+      const optionMovs =
+        typeof globalThis.AppState.resolveAlternativeOptions === 'function'
+          ? globalThis.AppState.resolveAlternativeOptions(mov, wodActiveIds)
+          : [];
+      altOptions = optionMovs.map((optMov) => formatDerivedPrescription(optMov));
 
       if (altOptions.length > 0) {
-        altPrescription = altOptions.find(o => !usedMovementIds.has(o.movement.id)) || altOptions[0];
+        altPrescription =
+          altOptions.find((o) => !usedMovementIds.has(o.movement.id)) || altOptions[0];
       } else {
         const fallbackMov = globalThis.AppState.resolveUniqueAlternative(mov, usedMovementIds);
         if (fallbackMov) {
@@ -1231,7 +1640,9 @@ const WorkoutGenerator = {
     let scaleDownPrescription = null;
     const scaleResolved = globalThis.AppState.resolveScaleDown(mov, usedMovementIds);
     if (scaleResolved) {
-      scaleDownPrescription = formatDerivedPrescription(scaleResolved.movement, { note: scaleResolved.note });
+      scaleDownPrescription = formatDerivedPrescription(scaleResolved.movement, {
+        note: scaleResolved.note
+      });
     }
 
     // Register assigned options to usedMovementIds so subsequent stations do not duplicate them
@@ -1257,7 +1668,7 @@ const WorkoutGenerator = {
   },
 
   buildWodContext(wod, intensityOverride = null) {
-    const roundMovements = (wod.items || []).map(it => it.movement);
+    const roundMovements = (wod.items || []).map((it) => it.movement);
     return {
       durationCategory: wod.durationCategory || globalThis.AppState?.duration || 'medium',
       intensity: this.normalizeIntensity(intensityOverride || wod.intensity),
@@ -1275,7 +1686,7 @@ const WorkoutGenerator = {
    */
   refreshWodCollisionFreeMetadata(wod) {
     if (!wod || !Array.isArray(wod.items)) return wod;
-    const usedIds = new Set(wod.items.map(it => it.movement.id));
+    const usedIds = new Set(wod.items.map((it) => it.movement.id));
     const context = this.buildWodContext(wod);
     const headerLoad = wod.isBenchmark ? this.extractLoadFromText(wod.prescriptionHeader) : null;
 
@@ -1283,13 +1694,23 @@ const WorkoutGenerator = {
       const built = this.buildItemPrescription(
         item.movement,
         item.formatKey || wod.format,
-        item.stationIndex !== undefined ? item.stationIndex : ((wod.format === 'EMOM' || wod.format === 'INTERVALS') ? idx : null),
+        item.stationIndex !== undefined
+          ? item.stationIndex
+          : wod.format === 'EMOM' || wod.format === 'INTERVALS'
+            ? idx
+            : null,
         item.customScheme,
         usedIds,
         context
       );
       if (wod.isBenchmark && item.benchmarkCustomLabel) {
-        this.applyBenchmarkItemFormatting(built, item.movement, item.benchmarkCustomLabel, wod.format, headerLoad);
+        this.applyBenchmarkItemFormatting(
+          built,
+          item.movement,
+          item.benchmarkCustomLabel,
+          wod.format,
+          headerLoad
+        );
       }
       if (item.altDismissed && built.movement.id === item.movement.id) {
         built.altDismissed = true;
@@ -1308,23 +1729,25 @@ const WorkoutGenerator = {
     const tier = this.normalizeIntensity(newIntensity);
     wod.intensity = tier;
 
-    const roundMovements = wod.items.map(it => it.movement);
-    const usedIds = new Set(roundMovements.map(m => m.id));
+    const roundMovements = wod.items.map((it) => it.movement);
+    const usedIds = new Set(roundMovements.map((m) => m.id));
     const context = this.buildWodContext(wod, tier);
 
     const isCouplet = Boolean(
       wod.isDescendingCouplet ||
-      (wod.format === 'FOR_TIME' && typeof wod.badgeFormat === 'string' && wod.badgeFormat.includes('-'))
+        (wod.format === 'FOR_TIME' &&
+          typeof wod.badgeFormat === 'string' &&
+          wod.badgeFormat.includes('-'))
     );
     const isAscendingEmom = Boolean(
       wod.format === 'EMOM' &&
-      wod.items.length === 1 &&
-      (wod.rounds === 0 || String(wod.items[0]?.customScheme || '').includes('...'))
+        wod.items.length === 1 &&
+        (wod.rounds === 0 || String(wod.items[0]?.customScheme || '').includes('...'))
     );
     if (isCouplet) {
       wod.isDescendingCouplet = true;
-      const hasVeryHighSkill = roundMovements.some(m => (m.intensity || 1.8) >= 5.0);
-      const schemeSampleMov = roundMovements.every(m => this.isUnilateral(m))
+      const hasVeryHighSkill = roundMovements.some((m) => (m.intensity || 1.8) >= 5.0);
+      const schemeSampleMov = roundMovements.every((m) => this.isUnilateral(m))
         ? { unit: 'reps', unilateral: 'split' }
         : { unit: 'reps' };
       const scheme = this.getDescendingCoupletScheme(schemeSampleMov, tier, hasVeryHighSkill);
@@ -1341,17 +1764,29 @@ const WorkoutGenerator = {
       wod.prescriptionHeader = `Tabata • ${split.work}s Work / ${split.rest}s Rest:`;
     }
 
-    const hasVeryHighSkill = isCouplet && roundMovements.some(m => (m.intensity || 1.8) >= 5.0);
+    const hasVeryHighSkill = isCouplet && roundMovements.some((m) => (m.intensity || 1.8) >= 5.0);
 
     wod.items = wod.items.map((item, idx) => {
       const formatKey = item.formatKey || wod.format;
-      const stationIndex = item.stationIndex !== undefined
-        ? item.stationIndex
-        : ((formatKey === 'EMOM' || formatKey === 'INTERVALS') ? idx : null);
+      const stationIndex =
+        item.stationIndex !== undefined
+          ? item.stationIndex
+          : formatKey === 'EMOM' || formatKey === 'INTERVALS'
+            ? idx
+            : null;
       const customScheme = isCouplet
         ? this.getDescendingCoupletScheme(item.movement, tier, hasVeryHighSkill)
-        : (isAscendingEmom ? this.getAscendingEmomScheme(item.movement, tier) : null);
-      return this.buildItemPrescription(item.movement, formatKey, stationIndex, customScheme, usedIds, context);
+        : isAscendingEmom
+          ? this.getAscendingEmomScheme(item.movement, tier)
+          : null;
+      return this.buildItemPrescription(
+        item.movement,
+        formatKey,
+        stationIndex,
+        customScheme,
+        usedIds,
+        context
+      );
     });
 
     return wod;
@@ -1364,10 +1799,12 @@ const WorkoutGenerator = {
     if (!wod) return '';
     if (wod.isBenchmark) {
       const id = wod.benchmarkId || wod.id || wod.title;
-      return `bm:${String(id).toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+      return `bm:${String(id)
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '')}`;
     }
     const itemIds = (wod.items || [])
-      .map(it => it.movement?.id)
+      .map((it) => it.movement?.id)
       .filter(Boolean)
       .sort()
       .join('-');
@@ -1379,10 +1816,12 @@ const WorkoutGenerator = {
     if (!wod) return '';
     if (wod.isBenchmark) {
       const id = wod.benchmarkId || wod.id || wod.title;
-      return `bm:${String(id).toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+      return `bm:${String(id)
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '')}`;
     }
     return (wod.items || [])
-      .map(it => it.movement?.id)
+      .map((it) => it.movement?.id)
       .filter(Boolean)
       .sort()
       .join('-');
@@ -1391,7 +1830,9 @@ const WorkoutGenerator = {
   getBenchmarkSignature(bm) {
     if (!bm) return '';
     const id = bm.id || bm.title;
-    return `bm:${String(id).toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+    return `bm:${String(id)
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '')}`;
   },
 
   _binomial(n, k) {
@@ -1414,11 +1855,11 @@ const WorkoutGenerator = {
     if (sourcePool.length <= count) return 1;
 
     const byPattern = {};
-    sourcePool.forEach(m => {
+    sourcePool.forEach((m) => {
       if (!byPattern[m.pattern]) byPattern[m.pattern] = [];
       byPattern[m.pattern].push(m);
     });
-    const sizes = Object.values(byPattern).map(arr => arr.length);
+    const sizes = Object.values(byPattern).map((arr) => arr.length);
 
     if (sizes.length >= count) {
       const dp = new Array(count + 1).fill(0);
@@ -1451,14 +1892,14 @@ const WorkoutGenerator = {
     if (formatKey === 'AMRAP') {
       if (durationCategory === 'short') {
         const raw = poolLength >= 3 ? [2, 3] : [Math.min(2, poolLength)];
-        return Array.from(new Set(raw.map(c => Math.min(c, poolLength))));
+        return Array.from(new Set(raw.map((c) => Math.min(c, poolLength))));
       }
       const raw = poolLength >= 4 ? [3, 4] : [poolLength >= 3 ? 3 : Math.min(2, poolLength)];
-      return Array.from(new Set(raw.map(c => Math.min(c, poolLength))));
+      return Array.from(new Set(raw.map((c) => Math.min(c, poolLength))));
     }
     if (formatKey === 'EMOM') {
-      const raw = poolLength >= 3 ? [1, 2, 3, 4] : (poolLength === 2 ? [1, 2] : [1]);
-      return Array.from(new Set(raw.map(c => Math.min(c, poolLength))));
+      const raw = poolLength >= 3 ? [1, 2, 3, 4] : poolLength === 2 ? [1, 2] : [1];
+      return Array.from(new Set(raw.map((c) => Math.min(c, poolLength))));
     }
     if (formatKey === 'FOR_TIME') {
       const sizes = new Set();
@@ -1471,11 +1912,11 @@ const WorkoutGenerator = {
     if (formatKey === 'INTERVALS') {
       if (durationCategory === 'short') {
         const raw = poolLength >= 3 ? [2, 3] : [Math.min(2, poolLength)];
-        return Array.from(new Set(raw.map(c => Math.min(c, poolLength))));
+        return Array.from(new Set(raw.map((c) => Math.min(c, poolLength))));
       }
       if (durationCategory === 'medium') {
         const raw = poolLength >= 4 ? [4, 5] : [poolLength];
-        return Array.from(new Set(raw.map(c => Math.min(c, poolLength))));
+        return Array.from(new Set(raw.map((c) => Math.min(c, poolLength))));
       }
       return [Math.min(poolLength, 6)];
     }
@@ -1487,12 +1928,12 @@ const WorkoutGenerator = {
     const format = globalThis.AppState.format || 'ANY';
     const duration = globalThis.AppState.duration || 'medium';
 
-    const broaderBenchmarks = benchmarks.filter(b => {
+    const broaderBenchmarks = benchmarks.filter((b) => {
       const matchesPool = globalThis.AppState.isBenchmarkEligible(b);
       const matchesFormat = format === 'ANY' || b.format === format;
       return matchesPool && matchesFormat;
     });
-    const eligibleBenchmarks = broaderBenchmarks.filter(b => b.durationCategory === duration);
+    const eligibleBenchmarks = broaderBenchmarks.filter((b) => b.durationCategory === duration);
 
     return { eligibleBenchmarks, broaderBenchmarks };
   },
@@ -1532,13 +1973,19 @@ const WorkoutGenerator = {
 
     let algoCount = 0;
     if (mode === 'smart' || mode === 'algorithmic') {
-      const formatsToCount = format === 'ANY' ? ['AMRAP', 'EMOM', 'FOR_TIME', 'INTERVALS'] : [format];
+      const formatsToCount =
+        format === 'ANY' ? ['AMRAP', 'EMOM', 'FOR_TIME', 'INTERVALS'] : [format];
       for (const fmt of formatsToCount) {
-        const stationCounts = this._getAlgorithmicStationCounts(effectivePool.length, fmt, duration);
+        const stationCounts = this._getAlgorithmicStationCounts(
+          effectivePool.length,
+          fmt,
+          duration
+        );
         for (const k of stationCounts) {
-          const targetPool = (fmt === 'EMOM' && k === 1)
-            ? effectivePool.filter(m => !m.unit || m.unit === 'reps' || m.unit === 'cal')
-            : effectivePool;
+          const targetPool =
+            fmt === 'EMOM' && k === 1
+              ? effectivePool.filter((m) => !m.unit || m.unit === 'reps' || m.unit === 'cal')
+              : effectivePool;
           if (targetPool.length > 0) {
             algoCount += this.countBalancedCombinations(targetPool, k);
           }
@@ -1548,12 +1995,14 @@ const WorkoutGenerator = {
 
     if (mode === 'benchmark') {
       const exactCount = eligibleBenchmarks.length;
-      const fallbackBenchmarkCount = exactCount > 0
-        ? exactCount
-        : (broaderBenchmarks.length > 0 ? broaderBenchmarks.length : totalBenchmarksCatalog);
-      const fallbackScope = exactCount > 0
-        ? null
-        : (broaderBenchmarks.length > 0 ? 'broader' : 'all');
+      const fallbackBenchmarkCount =
+        exactCount > 0
+          ? exactCount
+          : broaderBenchmarks.length > 0
+            ? broaderBenchmarks.length
+            : totalBenchmarksCatalog;
+      const fallbackScope =
+        exactCount > 0 ? null : broaderBenchmarks.length > 0 ? 'broader' : 'all';
 
       return {
         totalCount: exactCount,
@@ -1606,16 +2055,19 @@ const WorkoutGenerator = {
 
     // 1. CLASSICS ONLY MODE
     if (globalThis.AppState.mode === 'benchmark') {
-      const candidateList = eligibleBenchmarks.length > 0
-        ? eligibleBenchmarks
-        : (broaderBenchmarks.length > 0 ? broaderBenchmarks : globalThis.CLASSICAL_BENCHMARKS);
+      const candidateList =
+        eligibleBenchmarks.length > 0
+          ? eligibleBenchmarks
+          : broaderBenchmarks.length > 0
+            ? broaderBenchmarks
+            : globalThis.CLASSICAL_BENCHMARKS;
 
       if (candidateList.length === 0) {
         return this.createFallbackEmptyWod();
       }
 
       // Filter out benchmarks seen in the last 5 workouts AND exclude the currently shown workout
-      const nonRecent = candidateList.filter(b => {
+      const nonRecent = candidateList.filter((b) => {
         const sig = this.getBenchmarkSignature(b);
         return sig !== currentWodSig && !globalThis.AppState.isRecentWorkout(sig, 5);
       });
@@ -1625,9 +2077,10 @@ const WorkoutGenerator = {
         chosen = this.pickRandom(nonRecent);
       } else {
         // When pool <= 5, exclude current workout if possible and pick Least Recently Used (LRU)
-        const candidates = candidateList.length > 1
-          ? candidateList.filter(b => this.getBenchmarkSignature(b) !== currentWodSig)
-          : candidateList;
+        const candidates =
+          candidateList.length > 1
+            ? candidateList.filter((b) => this.getBenchmarkSignature(b) !== currentWodSig)
+            : candidateList;
 
         candidates.sort((a, b) => {
           const idxA = globalThis.AppState.getRecentIndex(this.getBenchmarkSignature(a));
@@ -1643,8 +2096,12 @@ const WorkoutGenerator = {
     }
 
     // 2. SMART HYBRID MODE (Benchmark chance: 35%, but ONLY if a fresh benchmark is available)
-    if (globalThis.AppState.mode === 'smart' && eligibleBenchmarks.length > 0 && Math.random() < 0.35) {
-      const freshBenchmarks = eligibleBenchmarks.filter(b => {
+    if (
+      globalThis.AppState.mode === 'smart' &&
+      eligibleBenchmarks.length > 0 &&
+      Math.random() < 0.35
+    ) {
+      const freshBenchmarks = eligibleBenchmarks.filter((b) => {
         const sig = this.getBenchmarkSignature(b);
         return sig !== currentWodSig && !globalThis.AppState.isRecentWorkout(sig, 5);
       });
@@ -1704,11 +2161,12 @@ const WorkoutGenerator = {
   },
 
   formatBenchmarkWod(bm) {
-    const usedIds = new Set(bm.items.map(i => i.movementId));
+    const usedIds = new Set(bm.items.map((i) => i.movementId));
     const headerLoad = this.extractLoadFromText(bm.prescriptionHeader);
     const enrichedItems = bm.items.map((item, idx) => {
-      const mov = globalThis.MOVEMENTS_DB.find(m => m.id === item.movementId) || globalThis.MOVEMENTS_DB[0];
-      const stationIdx = (bm.format === 'EMOM' || bm.format === 'INTERVALS') ? idx : null;
+      const mov =
+        globalThis.MOVEMENTS_DB.find((m) => m.id === item.movementId) || globalThis.MOVEMENTS_DB[0];
+      const stationIdx = bm.format === 'EMOM' || bm.format === 'INTERVALS' ? idx : null;
       const built = this.buildItemPrescription(mov, bm.format, stationIdx, item.reps, usedIds);
       this.applyBenchmarkItemFormatting(built, mov, item.label, bm.format, headerLoad);
       return built;
@@ -1737,19 +2195,30 @@ const WorkoutGenerator = {
    * for algorithmic workouts so both generation and compact binary share decoding
    * stay 100% consistent.
    */
-  buildAlgorithmicWodMetadata({ format, isDescendingCouplet = false, minutes = 15, rounds = 0, intensity = 'standard', movements = [], schemeOverride = null }) {
+  buildAlgorithmicWodMetadata({
+    format,
+    isDescendingCouplet = false,
+    minutes = 15,
+    rounds = 0,
+    intensity = 'standard',
+    movements = [],
+    schemeOverride = null
+  }) {
     const tier = this.normalizeIntensity(intensity);
-    const patternList = movements.map(s => globalThis.PATTERNS[s.pattern]?.label || s.pattern);
+    const patternList = movements.map((s) => globalThis.PATTERNS[s.pattern]?.label || s.pattern);
 
     if (format === 'EMOM') {
-      const isAscending = movements.length === 1 && (!rounds || (typeof schemeOverride === 'string' && schemeOverride.includes('...')));
+      const isAscending =
+        movements.length === 1 &&
+        (!rounds || (typeof schemeOverride === 'string' && schemeOverride.includes('...')));
       if (isAscending) {
         const scheme = schemeOverride || this.getAscendingEmomScheme(movements[0], tier);
         return {
           badgeFormat: `${minutes} MIN DEATH BY`,
           difficultyLabel: 'Ascending EMOM (Until Failure)',
           prescriptionHeader: this.formatAscendingEmomHeader(scheme, movements[0]),
-          stimulus: 'Start controlled—the early minutes feel like a warm-up, then metabolic redline hits abruptly in the final 3–4 minutes.',
+          stimulus:
+            'Start controlled—the early minutes feel like a warm-up, then metabolic redline hits abruptly in the final 3–4 minutes.',
           logic: `Escalating ${patternList[0] || 'Work'} density test builds local muscular stamina and anaerobic threshold under a strict 60-second clock.`,
           standardRepScheme: null
         };
@@ -1761,7 +2230,8 @@ const WorkoutGenerator = {
           badgeFormat: `${minutes} MIN EMOM`,
           difficultyLabel: `Every Minute (${movements.length}-Movement Set)`,
           prescriptionHeader: 'Every Minute on the Minute:',
-          stimulus: 'Complete all movements inside each minute in ~40–45 seconds, leaving 15–20 seconds to breathe before the next beep.',
+          stimulus:
+            'Complete all movements inside each minute in ~40–45 seconds, leaving 15–20 seconds to breathe before the next beep.',
           logic: `Combines ${patternList.join(' + ')} inside every 60-second window for sustained aerobic and muscular density.`,
           standardRepScheme: null
         };
@@ -1771,7 +2241,8 @@ const WorkoutGenerator = {
         badgeFormat: `${minutes} MIN EMOM`,
         difficultyLabel: `${movements.length}-Station Rotation (${rounds} Rounds)`,
         prescriptionHeader: `EMOM • Rotate 1 Movement/Min (${rounds} Rounds):`,
-        stimulus: 'Target ~40–50 seconds of consistent work each minute, leaving 10–20 seconds to breathe and transition to the next station.',
+        stimulus:
+          'Target ~40–50 seconds of consistent work each minute, leaving 10–20 seconds to breathe and transition to the next station.',
         logic: `Alternates ${patternList.join(' → ')} across alternating minutes so local muscle groups recover while systemic heart rate stays high.`,
         standardRepScheme: null
       };
@@ -1779,16 +2250,19 @@ const WorkoutGenerator = {
 
     if (format === 'FOR_TIME') {
       if (isDescendingCouplet) {
-        const hasVeryHighSkill = movements.some(m => (m.intensity || 1.8) >= 5.0);
-        const schemeSampleMov = movements.every(m => this.isUnilateral(m))
+        const hasVeryHighSkill = movements.some((m) => (m.intensity || 1.8) >= 5.0);
+        const schemeSampleMov = movements.every((m) => this.isUnilateral(m))
           ? { unit: 'reps', unilateral: 'split' }
           : { unit: 'reps' };
-        const standardRepScheme = schemeOverride || this.getDescendingCoupletScheme(schemeSampleMov, tier, hasVeryHighSkill);
+        const standardRepScheme =
+          schemeOverride ||
+          this.getDescendingCoupletScheme(schemeSampleMov, tier, hasVeryHighSkill);
         return {
           badgeFormat: `${standardRepScheme} FOR TIME`,
           difficultyLabel: 'Descending Couplet',
           prescriptionHeader: `${standardRepScheme} Reps For Time:`,
-          stimulus: 'Classic anaerobic threshold couplet. Push the opening set aggressively and fight through the fatigue on set 2.',
+          stimulus:
+            'Classic anaerobic threshold couplet. Push the opening set aggressively and fight through the fatigue on set 2.',
           logic: `Complementary ${patternList.join(' + ')} couplet eliminates muscular interference during high-speed cycling.`,
           standardRepScheme
         };
@@ -1799,7 +2273,8 @@ const WorkoutGenerator = {
           badgeFormat: 'CHIPPER FOR TIME',
           difficultyLabel: `${movements.length}-Movement Chipper`,
           prescriptionHeader: 'For Time (Complete All Reps Before Moving On):',
-          stimulus: 'Break high-volume sets early (sets of 5–10 with quick 5-second rests) to protect grip and keep moving smoothly.',
+          stimulus:
+            'Break high-volume sets early (sets of 5–10 with quick 5-second rests) to protect grip and keep moving smoothly.',
           logic: `Sequential ${patternList.join(' → ')} chipper spreads muscular fatigue across distinct movement patterns.`,
           standardRepScheme: null
         };
@@ -1809,7 +2284,8 @@ const WorkoutGenerator = {
         badgeFormat: `${rounds} ROUNDS FOR TIME`,
         difficultyLabel: `Balanced ${movements.length}-Movement Metcon`,
         prescriptionHeader: `${rounds} Rounds For Time:`,
-        stimulus: 'Aim for consistent round splits within 10 seconds of each other. Smooth transitions beat early redlining.',
+        stimulus:
+          'Aim for consistent round splits within 10 seconds of each other. Smooth transitions beat early redlining.',
         logic: `Synergistic ${patternList.join(' + ')} sequence engineered for continuous multi-round output.`,
         standardRepScheme: null
       };
@@ -1828,9 +2304,14 @@ const WorkoutGenerator = {
     }
 
     // Default: AMRAP
-    const amrapGroupLabel = movements.length === 2
-      ? 'Couplet'
-      : (movements.length === 4 ? 'Quartet' : (movements.length >= 5 ? 'Chipper' : 'Triplet'));
+    const amrapGroupLabel =
+      movements.length === 2
+        ? 'Couplet'
+        : movements.length === 4
+          ? 'Quartet'
+          : movements.length >= 5
+            ? 'Chipper'
+            : 'Triplet';
     return {
       badgeFormat: `${minutes} MIN AMRAP`,
       difficultyLabel: `Balanced ${movements.length}-Movement ${amrapGroupLabel}`,
@@ -1842,9 +2323,10 @@ const WorkoutGenerator = {
   },
 
   generateAlgorithmicWod(pool) {
-    const chosenFormat = globalThis.AppState.format === 'ANY'
-      ? this.pickRandom(['AMRAP', 'EMOM', 'FOR_TIME', 'INTERVALS'])
-      : globalThis.AppState.format;
+    const chosenFormat =
+      globalThis.AppState.format === 'ANY'
+        ? this.pickRandom(['AMRAP', 'EMOM', 'FOR_TIME', 'INTERVALS'])
+        : globalThis.AppState.format;
 
     const durationCategory = globalThis.AppState.duration || 'medium';
     const initialIntensity = 'standard';
@@ -1857,13 +2339,14 @@ const WorkoutGenerator = {
     const dom = durationMap[durationCategory] || durationMap.medium;
 
     if (chosenFormat === 'EMOM') {
-      const ascendingPool = pool.filter(m => !m.unit || m.unit === 'reps' || m.unit === 'cal');
-      const useAscending = ascendingPool.length >= 1 && (pool.length === 1 || Math.random() < 0.20);
+      const ascendingPool = pool.filter((m) => !m.unit || m.unit === 'reps' || m.unit === 'cal');
+      const useAscending = ascendingPool.length >= 1 && (pool.length === 1 || Math.random() < 0.2);
 
       if (useAscending) {
         const selected = this.selectBalancedMovements(ascendingPool, 1);
-        const usedIds = new Set(selected.map(m => m.id));
-        const totalMinutes = durationCategory === 'short' ? 12 : (durationCategory === 'long' ? 24 : 20);
+        const usedIds = new Set(selected.map((m) => m.id));
+        const totalMinutes =
+          durationCategory === 'short' ? 12 : durationCategory === 'long' ? 24 : 20;
         const scheme = this.getAscendingEmomScheme(selected[0], initialIntensity);
         const context = {
           durationCategory,
@@ -1873,7 +2356,9 @@ const WorkoutGenerator = {
           roundMovements: selected,
           rounds: 0
         };
-        const items = [this.buildItemPrescription(selected[0], 'EMOM', 0, scheme, usedIds, context)];
+        const items = [
+          this.buildItemPrescription(selected[0], 'EMOM', 0, scheme, usedIds, context)
+        ];
         const meta = this.buildAlgorithmicWodMetadata({
           format: 'EMOM',
           minutes: totalMinutes,
@@ -1885,7 +2370,13 @@ const WorkoutGenerator = {
 
         return {
           isBenchmark: false,
-          title: this.generateName({ format: 'EMOM', movements: selected, durationCategory, totalMinutes, rounds: 0 }),
+          title: this.generateName({
+            format: 'EMOM',
+            movements: selected,
+            durationCategory,
+            totalMinutes,
+            rounds: 0
+          }),
           badgeType: 'ALGORITHMIC',
           format: 'EMOM',
           minutes: totalMinutes,
@@ -1903,9 +2394,12 @@ const WorkoutGenerator = {
 
       const numStations = pool.length >= 3 ? this.pickRandom([2, 3, 4]) : Math.min(2, pool.length);
       const selected = this.selectBalancedMovements(pool, numStations);
-      const usedIds = new Set(selected.map(m => m.id));
+      const usedIds = new Set(selected.map((m) => m.id));
       const baseMin = this.pickRandom(dom.emom);
-      const totalMinutes = Math.max(numStations * 2, Math.round(baseMin / numStations) * numStations);
+      const totalMinutes = Math.max(
+        numStations * 2,
+        Math.round(baseMin / numStations) * numStations
+      );
       const rounds = totalMinutes / numStations;
 
       const context = {
@@ -1931,7 +2425,13 @@ const WorkoutGenerator = {
 
       return {
         isBenchmark: false,
-        title: this.generateName({ format: 'EMOM', movements: selected, durationCategory, totalMinutes, rounds }),
+        title: this.generateName({
+          format: 'EMOM',
+          movements: selected,
+          durationCategory,
+          totalMinutes,
+          rounds
+        }),
         badgeType: 'ALGORITHMIC',
         format: 'EMOM',
         minutes: totalMinutes,
@@ -1950,21 +2450,36 @@ const WorkoutGenerator = {
     if (chosenFormat === 'FOR_TIME') {
       const is21_15_9 = durationCategory === 'short' && Math.random() < 0.45 && pool.length >= 2;
       const ftRoll = Math.random();
-      const isChipper = !is21_15_9 && durationCategory !== 'short' && pool.length >= 4 && ftRoll < (durationCategory === 'long' ? 0.35 : 0.30);
-      const isQuartetRounds = !is21_15_9 && !isChipper && durationCategory !== 'short' && pool.length >= 4 && ftRoll < 0.58;
+      const isChipper =
+        !is21_15_9 &&
+        durationCategory !== 'short' &&
+        pool.length >= 4 &&
+        ftRoll < (durationCategory === 'long' ? 0.35 : 0.3);
+      const isQuartetRounds =
+        !is21_15_9 &&
+        !isChipper &&
+        durationCategory !== 'short' &&
+        pool.length >= 4 &&
+        ftRoll < 0.58;
 
       const numMovements = is21_15_9
         ? 2
-        : (isChipper
-          ? (durationCategory === 'long' && pool.length >= 5 ? 5 : 4)
-          : (isQuartetRounds ? 4 : (pool.length >= 3 ? 3 : Math.min(2, pool.length))));
+        : isChipper
+          ? durationCategory === 'long' && pool.length >= 5
+            ? 5
+            : 4
+          : isQuartetRounds
+            ? 4
+            : pool.length >= 3
+              ? 3
+              : Math.min(2, pool.length);
       const selected = this.selectBalancedMovements(pool, numMovements);
-      const usedIds = new Set(selected.map(m => m.id));
+      const usedIds = new Set(selected.map((m) => m.id));
       const capMinutes = dom.forTimeCap;
 
       if (is21_15_9) {
         // High skill or heavy movement downshifts from 21-15-9 to 15-12-9
-        const hasVeryHighSkill = selected.some(m => (m.intensity || 1.8) >= 5.0);
+        const hasVeryHighSkill = selected.some((m) => (m.intensity || 1.8) >= 5.0);
 
         const context = {
           durationCategory,
@@ -1975,7 +2490,7 @@ const WorkoutGenerator = {
           roundMovements: selected
         };
 
-        const items = selected.map(mov => {
+        const items = selected.map((mov) => {
           const scheme = this.getDescendingCoupletScheme(mov, initialIntensity, hasVeryHighSkill);
           return this.buildItemPrescription(mov, 'FOR_TIME', null, scheme, usedIds, context);
         });
@@ -1990,7 +2505,13 @@ const WorkoutGenerator = {
 
         return {
           isBenchmark: false,
-          title: this.generateName({ format: 'FOR_TIME', isDescendingCouplet: true, movements: selected, durationCategory, totalMinutes: capMinutes }),
+          title: this.generateName({
+            format: 'FOR_TIME',
+            isDescendingCouplet: true,
+            movements: selected,
+            durationCategory,
+            totalMinutes: capMinutes
+          }),
           badgeType: 'ALGORITHMIC',
           format: 'FOR_TIME',
           minutes: capMinutes,
@@ -2005,7 +2526,7 @@ const WorkoutGenerator = {
           logic: meta.logic
         };
       } else {
-        const rounds = isChipper ? 1 : (isQuartetRounds ? Math.max(3, dom.rounds - 1) : dom.rounds);
+        const rounds = isChipper ? 1 : isQuartetRounds ? Math.max(3, dom.rounds - 1) : dom.rounds;
         const context = {
           durationCategory,
           intensity: initialIntensity,
@@ -2016,7 +2537,7 @@ const WorkoutGenerator = {
           rounds
         };
 
-        const items = selected.map(mov =>
+        const items = selected.map((mov) =>
           this.buildItemPrescription(mov, 'FOR_TIME', null, null, usedIds, context)
         );
 
@@ -2031,7 +2552,14 @@ const WorkoutGenerator = {
 
         return {
           isBenchmark: false,
-          title: this.generateName({ format: 'FOR_TIME', isDescendingCouplet: false, movements: selected, durationCategory, totalMinutes: capMinutes, rounds }),
+          title: this.generateName({
+            format: 'FOR_TIME',
+            isDescendingCouplet: false,
+            movements: selected,
+            durationCategory,
+            totalMinutes: capMinutes,
+            rounds
+          }),
           badgeType: 'ALGORITHMIC',
           format: 'FOR_TIME',
           minutes: capMinutes,
@@ -2049,10 +2577,14 @@ const WorkoutGenerator = {
     }
 
     if (chosenFormat === 'INTERVALS') {
-      const blockCounts = this._getAlgorithmicStationCounts(pool.length, 'INTERVALS', durationCategory);
+      const blockCounts = this._getAlgorithmicStationCounts(
+        pool.length,
+        'INTERVALS',
+        durationCategory
+      );
       const numMovements = this.pickRandom(blockCounts);
       const selected = this.selectBalancedMovements(pool, numMovements);
-      const usedIds = new Set(selected.map(m => m.id));
+      const usedIds = new Set(selected.map((m) => m.id));
       const totalMinutes = numMovements * 4;
 
       const context = {
@@ -2076,7 +2608,12 @@ const WorkoutGenerator = {
 
       return {
         isBenchmark: false,
-        title: this.generateName({ format: 'INTERVALS', movements: selected, durationCategory, totalMinutes }),
+        title: this.generateName({
+          format: 'INTERVALS',
+          movements: selected,
+          durationCategory,
+          totalMinutes
+        }),
         badgeType: 'ALGORITHMIC',
         format: 'INTERVALS',
         minutes: totalMinutes,
@@ -2096,7 +2633,7 @@ const WorkoutGenerator = {
     const amrapCounts = this._getAlgorithmicStationCounts(pool.length, 'AMRAP', durationCategory);
     const numMovements = this.pickRandom(amrapCounts);
     const selected = this.selectBalancedMovements(pool, numMovements);
-    const usedIds = new Set(selected.map(m => m.id));
+    const usedIds = new Set(selected.map((m) => m.id));
 
     const context = {
       durationCategory,
@@ -2106,7 +2643,7 @@ const WorkoutGenerator = {
       roundMovements: selected
     };
 
-    const items = selected.map(mov =>
+    const items = selected.map((mov) =>
       this.buildItemPrescription(mov, 'AMRAP', null, null, usedIds, context)
     );
 
@@ -2119,7 +2656,12 @@ const WorkoutGenerator = {
 
     return {
       isBenchmark: false,
-      title: this.generateName({ format: 'AMRAP', movements: selected, durationCategory, totalMinutes }),
+      title: this.generateName({
+        format: 'AMRAP',
+        movements: selected,
+        durationCategory,
+        totalMinutes
+      }),
       badgeType: 'ALGORITHMIC',
       format: 'AMRAP',
       minutes: totalMinutes,
@@ -2145,7 +2687,8 @@ const WorkoutGenerator = {
       difficultyLabel: 'Pool Empty',
       prescriptionHeader: 'Please enable at least 1 equipment type & movement on the left panel:',
       items: [],
-      stimulus: 'Set at least one Equipment card to HAVE or OPTIONAL in Step 1, or click "Normal Only" in Step 2.',
+      stimulus:
+        'Set at least one Equipment card to HAVE or OPTIONAL in Step 1, or click "Normal Only" in Step 2.',
       logic: 'The constraint solver requires at least one enabled movement in your whitelist.'
     };
   }
@@ -2156,9 +2699,4 @@ globalThis.FORMAT_NAME_SUFFIXES = FORMAT_NAME_SUFFIXES;
 globalThis.WOD_ARCHETYPE_RULES = WOD_ARCHETYPE_RULES;
 globalThis.WorkoutGenerator = WorkoutGenerator;
 
-export {
-  MOVEMENT_NAME_TOKENS,
-  FORMAT_NAME_SUFFIXES,
-  WOD_ARCHETYPE_RULES,
-  WorkoutGenerator
-};
+export { MOVEMENT_NAME_TOKENS, FORMAT_NAME_SUFFIXES, WOD_ARCHETYPE_RULES, WorkoutGenerator };

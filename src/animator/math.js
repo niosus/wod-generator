@@ -16,7 +16,7 @@ function smoothstep(t) {
 
 function sampleSpline(points, t) {
   const n = points.length;
-  const scaled = ((t % 1) + 1) % 1 * n;
+  const scaled = (((t % 1) + 1) % 1) * n;
   const i1 = Math.floor(scaled) % n;
   const i0 = (i1 - 1 + n) % n;
   const i2 = (i1 + 1) % n;
@@ -27,13 +27,16 @@ function sampleSpline(points, t) {
 
   const res = {};
   for (const k of Object.keys(points[0])) {
-    const p0 = points[i0][k], p1 = points[i1][k], p2 = points[i2][k], p3 = points[i3][k];
-    res[k] = 0.5 * (
-      (2 * p1) +
-      (-p0 + p2) * u +
-      (2 * p0 - 5 * p1 + 4 * p2 - p3) * u2 +
-      (-p0 + 3 * p1 - 3 * p2 + p3) * u3
-    );
+    const p0 = points[i0][k],
+      p1 = points[i1][k],
+      p2 = points[i2][k],
+      p3 = points[i3][k];
+    res[k] =
+      0.5 *
+      (2 * p1 +
+        (-p0 + p2) * u +
+        (2 * p0 - 5 * p1 + 4 * p2 - p3) * u2 +
+        (-p0 + 3 * p1 - 3 * p2 + p3) * u3);
   }
   return res;
 }
@@ -65,7 +68,7 @@ function sampleTimedKeyframes(kfs, normT) {
 
 function sampleKeyframes(keyframes, normT) {
   const n = keyframes.length;
-  const scaled = ((normT % 1) + 1) % 1 * n;
+  const scaled = (((normT % 1) + 1) % 1) * n;
   const i0 = Math.floor(scaled) % n;
   const i1 = (i0 + 1) % n;
   const localT = smoothstep(scaled - Math.floor(scaled));
@@ -95,7 +98,7 @@ function solveIK(rx, ry, tx, ty, L1, L2, bendSide = 1) {
   let dist = Math.hypot(dx, dy);
 
   const minDist = Math.abs(L1 - L2) + 2.0;
-  const maxDist = (L1 + L2) - 0.08;
+  const maxDist = L1 + L2 - 0.08;
 
   if (dist < 0.001) {
     dx = maxDist;
@@ -121,8 +124,8 @@ function solveIK(rx, ry, tx, ty, L1, L2, bendSide = 1) {
   const my = ry + a * uy;
 
   const sign = bendSide >= 0 ? 1 : -1;
-  const jx = mx + sign * (-uy) * h;
-  const jy = my + sign * (ux) * h;
+  const jx = mx + sign * -uy * h;
+  const jy = my + sign * ux * h;
 
   return {
     jx,
@@ -137,28 +140,47 @@ function solveIK(rx, ry, tx, ty, L1, L2, bendSide = 1) {
  * bendDir (bx, by, bz) steers the joint plane perpendicular to root -> target.
  */
 function solveIK3D(sx, sy, sz, tx, ty, tz, L1, L2, bendX = 0, bendY = 1, bendZ = 0) {
-  let dx = tx - sx, dy = ty - sy, dz = tz - sz;
+  let dx = tx - sx,
+    dy = ty - sy,
+    dz = tz - sz;
   let d = Math.hypot(dx, dy, dz);
   const minD = Math.abs(L1 - L2) + 1.0;
-  const maxD = (L1 + L2) - 0.08;
+  const maxD = L1 + L2 - 0.08;
   if (d < 0.001) {
-    dx = maxD; dy = 0; dz = 0; d = maxD;
+    dx = maxD;
+    dy = 0;
+    dz = 0;
+    d = maxD;
   } else if (d > maxD) {
-    dx = (dx / d) * maxD; dy = (dy / d) * maxD; dz = (dz / d) * maxD; d = maxD;
+    dx = (dx / d) * maxD;
+    dy = (dy / d) * maxD;
+    dz = (dz / d) * maxD;
+    d = maxD;
   } else if (d < minD) {
-    dx = (dx / d) * minD; dy = (dy / d) * minD; dz = (dz / d) * minD; d = minD;
+    dx = (dx / d) * minD;
+    dy = (dy / d) * minD;
+    dz = (dz / d) * minD;
+    d = minD;
   }
-  const ux = dx / d, uy = dy / d, uz = dz / d;
+  const ux = dx / d,
+    uy = dy / d,
+    uz = dz / d;
   const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d);
   const h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
   const dot = bendX * ux + bendY * uy + bendZ * uz;
-  let px = bendX - dot * ux, py = bendY - dot * uy, pz = bendZ - dot * uz;
+  let px = bendX - dot * ux,
+    py = bendY - dot * uy,
+    pz = bendZ - dot * uz;
   let pl = Math.hypot(px, py, pz);
   if (pl < 1e-5) {
-    px = -uy; py = ux; pz = 0;
+    px = -uy;
+    py = ux;
+    pz = 0;
     pl = Math.hypot(px, py, pz) || 1;
   }
-  px /= pl; py /= pl; pz /= pl;
+  px /= pl;
+  py /= pl;
+  pz /= pl;
   return {
     jx: sx + a * ux + h * px,
     jy: sy + a * uy + h * py,
@@ -208,7 +230,7 @@ function solveFrontArm(sx, sy, hx, hy, isLeft) {
   let dy = hy - sy;
   let dist = Math.hypot(dx, dy);
   const minDist = Math.abs(L_UPPER_ARM - L_FOREARM) + 2.0;
-  const maxDist = (L_UPPER_ARM + L_FOREARM) - 0.8;
+  const maxDist = L_UPPER_ARM + L_FOREARM - 0.8;
 
   if (dist < 0.001) {
     dx = isLeft ? -minDist : minDist;
@@ -232,10 +254,10 @@ function solveFrontArm(sx, sy, hx, hy, isLeft) {
   const my = sy + a * uy;
   // Outward normal branch:
   // Left arm always bends outward to the left (jx <= mx); Right arm always bends outward to the right (jx >= mx).
-  const outwardSign = uy <= 0 ? (isLeft ? -1 : 1) : (isLeft ? 1 : -1);
+  const outwardSign = uy <= 0 ? (isLeft ? -1 : 1) : isLeft ? 1 : -1;
   return {
-    jx: mx + outwardSign * (-uy) * h,
-    jy: my + outwardSign * (ux) * h,
+    jx: mx + outwardSign * -uy * h,
+    jy: my + outwardSign * ux * h,
     ex: sx + dx,
     ey: sy + dy
   };
@@ -250,7 +272,7 @@ function solveFrontLeg(hx, hy, ax, ay, isLeft) {
   let dx = ax - hx;
   let dy = ay - hy;
   let dist = Math.hypot(dx, dy);
-  const maxDist = (L_THIGH + L_SHIN) - 0.5;
+  const maxDist = L_THIGH + L_SHIN - 0.5;
   const minDist = Math.abs(L_THIGH - L_SHIN) + 2.0;
   if (dist > maxDist) {
     dx = (dx / dist) * maxDist;
@@ -269,8 +291,8 @@ function solveFrontLeg(hx, hy, ax, ay, isLeft) {
   const my = hy + a * uy;
   const sign = isLeft ? 1 : -1; // For downward vector (ux=0, uy=1), (-uy, ux) = (-1, 0) which is Left!
   return {
-    jx: mx + sign * (-uy) * h,
-    jy: my + sign * (ux) * h,
+    jx: mx + sign * -uy * h,
+    jy: my + sign * ux * h,
     ex: hx + dx,
     ey: hy + dy
   };
@@ -288,7 +310,17 @@ function torsoFromHip(hipX, hipY, spineAngle, facingDir = 1, neckOffsetRad = 0) 
   const headAngle = spineAngle + clampedNeck;
   const headX = shoulderX + Math.cos(headAngle) * L_NECK;
   const headY = shoulderY + Math.sin(headAngle) * L_NECK;
-  return { hipX, hipY, shoulderX, shoulderY, headX, headY, spineAngle, facingDir, neckOffsetRad: clampedNeck };
+  return {
+    hipX,
+    hipY,
+    shoulderX,
+    shoulderY,
+    headX,
+    headY,
+    spineAngle,
+    facingDir,
+    neckOffsetRad: clampedNeck
+  };
 }
 
 /**

@@ -38,16 +38,18 @@ const report = BiomechanicalStickAnimator.validateAllPoses(uniquePoseTypes);
 const allOk = fallbackFailures.length === 0 && report.passed === report.total;
 
 if (jsonMode) {
-  console.log(JSON.stringify({
-    movements: MOVEMENTS_DB.length,
-    uniquePoseTypes: report.total,
-    framesPerPose: 120,
-    totalFrames: report.total * 120,
-    passed: report.passed,
-    total: report.total,
-    fallbackFailures,
-    ok: allOk
-  }));
+  console.log(
+    JSON.stringify({
+      movements: MOVEMENTS_DB.length,
+      uniquePoseTypes: report.total,
+      framesPerPose: 120,
+      totalFrames: report.total * 120,
+      passed: report.passed,
+      total: report.total,
+      fallbackFailures,
+      ok: allOk
+    })
+  );
   if (!allOk) process.exit(1);
 } else {
   if (fallbackFailures.length > 0) {

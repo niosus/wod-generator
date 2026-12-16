@@ -26,27 +26,76 @@ const GROUP_BLOCKS = {
   // Push
   dips: { label: 'Supported Dips', movementIds: ['ring_dips', 'parallel_bar_dips'] },
   bench_dips: { label: 'Box / Couch Dips', movementIds: ['box_dips', 'couch_dips'] },
-  elevated_pike_pushup: { label: 'Elevated Pike Push-Ups', movementIds: ['box_pike_pushups', 'couch_pike_pushups'] },
-  elevated_pushup: { label: 'Elevated Push-Ups', movementIds: ['ring_pushups', 'pbar_pushups', 'box_decline_pushups'] },
-  pushup_var: { label: 'Push-Up Variations', movementIds: ['diamond_pushups', 'hand_release_pushups', 'pushups'] },
+  elevated_pike_pushup: {
+    label: 'Elevated Pike Push-Ups',
+    movementIds: ['box_pike_pushups', 'couch_pike_pushups']
+  },
+  elevated_pushup: {
+    label: 'Elevated Push-Ups',
+    movementIds: ['ring_pushups', 'pbar_pushups', 'box_decline_pushups']
+  },
+  pushup_var: {
+    label: 'Push-Up Variations',
+    movementIds: ['diamond_pushups', 'hand_release_pushups', 'pushups']
+  },
   push_jerk: { label: 'Push Jerk', movementIds: ['bb_push_jerk', 'db_push_jerk', 'kb_push_jerk'] },
-  strict_press: { label: 'Strict Press', movementIds: ['bb_strict_press', 'db_strict_press', 'kb_strict_press'] },
-  push_press: { label: 'Push Press', movementIds: ['bb_push_press', 'db_push_press', 'kb_push_press'] },
+  strict_press: {
+    label: 'Strict Press',
+    movementIds: ['bb_strict_press', 'db_strict_press', 'kb_strict_press']
+  },
+  push_press: {
+    label: 'Push Press',
+    movementIds: ['bb_push_press', 'db_push_press', 'kb_push_press']
+  },
   // Pull
   muscle_up: { label: 'Muscle-Up', movementIds: ['ring_muscle_up', 'bar_muscle_up'] },
-  vertical_pull: { label: 'Pull-Ups & Chin-Ups', movementIds: ['ring_pullups', 'pullups', 'chin_ups'] },
+  vertical_pull: {
+    label: 'Pull-Ups & Chin-Ups',
+    movementIds: ['ring_pullups', 'pullups', 'chin_ups']
+  },
   bar_hang: { label: 'Bar Hangs', movementIds: ['active_bar_hang', 'bar_hang'] },
-  inverted_row: { label: 'Inverted Rows', movementIds: ['ring_rows', 'bar_inverted_rows', 'table_rows'] },
-  bent_row: { label: 'Bent-Over Rows', movementIds: ['bb_bent_row', 'db_renegade_row', 'kb_bent_row'] },
+  inverted_row: {
+    label: 'Inverted Rows',
+    movementIds: ['ring_rows', 'bar_inverted_rows', 'table_rows']
+  },
+  bent_row: {
+    label: 'Bent-Over Rows',
+    movementIds: ['bb_bent_row', 'db_renegade_row', 'kb_bent_row']
+  },
   // Squat
-  overhead_squat: { label: 'Overhead Squat', movementIds: ['bb_overhead_squat', 'db_overhead_squat', 'kb_overhead_squat'] },
-  loaded_squat: { label: 'Loaded Squat', movementIds: ['bb_front_squats', 'bb_back_squat', 'db_front_squats', 'goblet_squats'] },
-  loaded_lunge: { label: 'Loaded Lunge', movementIds: ['bb_front_rack_lunges', 'kb_rack_lunges', 'db_walking_lunges'] },
-  loaded_split_squat: { label: 'Loaded Split Squat', movementIds: ['bb_bulgarian_split_squats', 'db_bulgarian_split_squats', 'kb_bulgarian_split_squats'] },
+  overhead_squat: {
+    label: 'Overhead Squat',
+    movementIds: ['bb_overhead_squat', 'db_overhead_squat', 'kb_overhead_squat']
+  },
+  loaded_squat: {
+    label: 'Loaded Squat',
+    movementIds: ['bb_front_squats', 'bb_back_squat', 'db_front_squats', 'goblet_squats']
+  },
+  loaded_lunge: {
+    label: 'Loaded Lunge',
+    movementIds: ['bb_front_rack_lunges', 'kb_rack_lunges', 'db_walking_lunges']
+  },
+  loaded_split_squat: {
+    label: 'Loaded Split Squat',
+    movementIds: [
+      'bb_bulgarian_split_squats',
+      'db_bulgarian_split_squats',
+      'kb_bulgarian_split_squats'
+    ]
+  },
   // Hinge & Olympic
-  clean_and_jerk: { label: 'Clean & Jerk', movementIds: ['bb_clean_and_jerk', 'db_clean_and_jerk', 'kb_clean_and_jerk'] },
-  power_clean: { label: 'Power Clean', movementIds: ['bb_power_clean', 'db_power_clean', 'kb_clean'] },
-  hang_power_clean: { label: 'Hang Power Clean', movementIds: ['bb_hang_power_clean', 'db_hang_power_clean', 'kb_hang_power_clean'] },
+  clean_and_jerk: {
+    label: 'Clean & Jerk',
+    movementIds: ['bb_clean_and_jerk', 'db_clean_and_jerk', 'kb_clean_and_jerk']
+  },
+  power_clean: {
+    label: 'Power Clean',
+    movementIds: ['bb_power_clean', 'db_power_clean', 'kb_clean']
+  },
+  hang_power_clean: {
+    label: 'Hang Power Clean',
+    movementIds: ['bb_hang_power_clean', 'db_hang_power_clean', 'kb_hang_power_clean']
+  },
   deadlift: { label: 'Deadlift', movementIds: ['bb_deadlifts', 'db_deadlifts', 'kb_deadlifts'] },
   rdl: { label: 'Romanian Deadlift', movementIds: ['bb_rdl', 'db_rdl', 'kb_rdl'] },
   rfe_rdl: { label: 'RFE Single-Leg RDL', movementIds: ['bb_rfe_rdl', 'db_rfe_rdl', 'kb_rfe_rdl'] },
@@ -56,18 +105,39 @@ const GROUP_BLOCKS = {
   sdhp: { label: 'Sumo Deadlift High Pull', movementIds: ['bb_sdhp', 'kb_sdhp'] },
   // Core & Plank
   l_sit: { label: 'L-Sit Hold', movementIds: ['pbar_l_sit', 'l_sit'] },
-  leg_raise: { label: 'Suspended Leg Raises', movementIds: ['ring_leg_raises', 'hanging_leg_raises', 'pbar_leg_raises'] },
-  knee_raise: { label: 'Suspended Knee Raises', movementIds: ['ring_knee_raises', 'pbar_knee_raises', 'hanging_knee_raises'] },
+  leg_raise: {
+    label: 'Suspended Leg Raises',
+    movementIds: ['ring_leg_raises', 'hanging_leg_raises', 'pbar_leg_raises']
+  },
+  knee_raise: {
+    label: 'Suspended Knee Raises',
+    movementIds: ['ring_knee_raises', 'pbar_knee_raises', 'hanging_knee_raises']
+  },
   twists: { label: 'Twists', movementIds: ['kb_twists', 'db_twists', 'med_ball_twists', 'twists'] },
   situp: { label: 'Sit-Ups', movementIds: ['med_ball_situps', 'situps'] },
-  plank_var: { label: 'Plank Variations', movementIds: ['plank_up_downs', 'plank_shoulder_taps', 'straight_arm_plank', 'side_plank'] },
+  plank_var: {
+    label: 'Plank Variations',
+    movementIds: ['plank_up_downs', 'plank_shoulder_taps', 'straight_arm_plank', 'side_plank']
+  },
   support_hold: { label: 'Support Hold', movementIds: ['ring_support_hold', 'pbar_support_hold'] },
-  overhead_carry: { label: 'Overhead Carry / March', movementIds: ['kb_overhead_carry', 'db_overhead_carry'] },
-  farmers_carry: { label: "Farmer's Carry / March", movementIds: ['db_farmers_carry', 'kb_farmers_carry'] },
-  suitcase_carry: { label: 'Suitcase Carry / March', movementIds: ['kb_suitcase_carry', 'db_suitcase_carry'] },
+  overhead_carry: {
+    label: 'Overhead Carry / March',
+    movementIds: ['kb_overhead_carry', 'db_overhead_carry']
+  },
+  farmers_carry: {
+    label: "Farmer's Carry / March",
+    movementIds: ['db_farmers_carry', 'kb_farmers_carry']
+  },
+  suitcase_carry: {
+    label: 'Suitcase Carry / March',
+    movementIds: ['kb_suitcase_carry', 'db_suitcase_carry']
+  },
   // Cardio
   erg_cal: { label: 'Erg Calories', movementIds: ['bike_erg_cal', 'row_erg_cal', 'ski_erg_cal'] },
-  erg_meters: { label: 'Run & Erg Distance', movementIds: ['row_erg_meters', 'ski_erg_meters', 'run', 'bike_erg_meters'] }
+  erg_meters: {
+    label: 'Run & Erg Distance',
+    movementIds: ['row_erg_meters', 'ski_erg_meters', 'run', 'bike_erg_meters']
+  }
 };
 
 const STACK_TREES = [
@@ -88,7 +158,14 @@ const STACK_TREES = [
     label: 'Pull-Ups & Rows',
     pattern: 'PULL',
     columns: [
-      { 0: 'group:muscle_up', 1: 'chest_to_bar', 2: 'group:vertical_pull', 3: 'group:inverted_row', 4: 'doorway_towel_rows', 5: 'superman_pulls' },
+      {
+        0: 'group:muscle_up',
+        1: 'chest_to_bar',
+        2: 'group:vertical_pull',
+        3: 'group:inverted_row',
+        4: 'doorway_towel_rows',
+        5: 'superman_pulls'
+      },
       { 2: 'db_plank_renegade_row', 3: 'group:bent_row' },
       { 2: 'group:bar_hang' }
     ]
@@ -99,7 +176,13 @@ const STACK_TREES = [
     pattern: 'SQUAT',
     columns: [
       { 2: 'broad_jumps', 3: 'jump_squats' },
-      { 0: 'pistol_squats', 1: 'jumping_lunges', 2: 'walking_lunges', 3: 'step_back_lunges', 4: 'air_squats' },
+      {
+        0: 'pistol_squats',
+        1: 'jumping_lunges',
+        2: 'walking_lunges',
+        3: 'step_back_lunges',
+        4: 'air_squats'
+      },
       { 2: 'bulgarian_split_squats', 3: 'cossack_squats', 4: 'wall_sit' },
       { 0: 'group:thruster', 1: 'group:overhead_squat', 2: 'group:loaded_squat' },
       { 1: 'group:loaded_lunge', 2: 'group:loaded_split_squat' }
@@ -130,7 +213,14 @@ const STACK_TREES = [
     label: 'Core & Planks',
     pattern: 'HINGE_CORE',
     columns: [
-      { 0: 'toes_to_bar', 1: 'knees_to_elbows', 2: 'group:knee_raise', 3: 'v_ups', 4: 'tuck_ups', 5: 'group:situp' },
+      {
+        0: 'toes_to_bar',
+        1: 'knees_to_elbows',
+        2: 'group:knee_raise',
+        3: 'v_ups',
+        4: 'tuck_ups',
+        5: 'group:situp'
+      },
       { 0: 'group:l_sit', 1: 'group:leg_raise', 3: 'hollow_rocks', 4: 'hollow_hold' },
       { 0: 'ring_fallouts', 3: 'plank', 4: 'knee_plank', 5: 'group:twists' },
       { 1: 'group:support_hold', 2: 'group:plank_var', 3: 'bear_crawls' },
@@ -293,17 +383,22 @@ class ProgressionGraphView {
 
     this._applySearch();
     const eligible = this._getEligibleTrees();
-    if (!eligible.some(t => t.id === this._activeTreeId)) {
+    if (!eligible.some((t) => t.id === this._activeTreeId)) {
       this._activeTreeId = this._pickBestTreeForFilter();
     } else if (this._searchMatchMovIds.size > 0) {
       const activeTree = this._treeById.get(this._activeTreeId);
-      const activeHasMatch = activeTree?.blocks.some(b => b.movements.some(m => this._searchMatchMovIds.has(m.id)));
+      const activeHasMatch = activeTree?.blocks.some((b) =>
+        b.movements.some((m) => this._searchMatchMovIds.has(m.id))
+      );
       if (!activeHasMatch) {
         this._activeTreeId = this._pickBestTreeForFilter();
       }
     }
 
-    if (this._selectedId && !this._blockByTreeAndMov.has(`${this._activeTreeId}:${this._selectedId}`)) {
+    if (
+      this._selectedId &&
+      !this._blockByTreeAndMov.has(`${this._activeTreeId}:${this._selectedId}`)
+    ) {
       this._selectedId = null;
     }
 
@@ -313,7 +408,9 @@ class ProgressionGraphView {
   }
 
   selectNode(movId, centerOnNode = false) {
-    const block = this._blockByTreeAndMov.get(`${this._activeTreeId}:${movId}`) || this._blockByMovId.get(movId);
+    const block =
+      this._blockByTreeAndMov.get(`${this._activeTreeId}:${movId}`) ||
+      this._blockByMovId.get(movId);
     if (!block) return;
     this._selectedId = movId;
     if (block.treeId !== this._activeTreeId) {
@@ -351,7 +448,9 @@ class ProgressionGraphView {
   }
 
   focusNode(movId, durationMs = 360) {
-    const block = this._blockByTreeAndMov.get(`${this._activeTreeId}:${movId}`) || this._blockByMovId.get(movId);
+    const block =
+      this._blockByTreeAndMov.get(`${this._activeTreeId}:${movId}`) ||
+      this._blockByMovId.get(movId);
     if (!block || !this._viewportEl || block.treeId !== this._activeTreeId) return;
     const vw = this._viewportEl.clientWidth || 360;
     const vh = this._viewportEl.clientHeight || 300;
@@ -404,26 +503,26 @@ class ProgressionGraphView {
     this._blockById.clear();
     this._blockByMovId.clear();
     this._blockByTreeAndMov.clear();
-    this._movById = new Map(MOVEMENTS_DB.map(m => [m.id, m]));
+    this._movById = new Map(MOVEMENTS_DB.map((m) => [m.id, m]));
     this._trees = [];
     this._treeById.clear();
     this._adjScaleIn.clear();
     this._adjScaleOut.clear();
     this._adjPeers.clear();
 
-    MOVEMENTS_DB.forEach(m => {
+    MOVEMENTS_DB.forEach((m) => {
       this._adjScaleIn.set(m.id, []);
       this._adjPeers.set(m.id, []);
     });
 
     // Movement-level adjacency
-    MOVEMENTS_DB.forEach(mov => {
+    MOVEMENTS_DB.forEach((mov) => {
       if (!mov.scaleDownId || !this._movById.has(mov.scaleDownId)) return;
       this._adjScaleOut.set(mov.id, mov.scaleDownId);
       this._adjScaleIn.get(mov.scaleDownId).push(mov.id);
     });
-    (ProgressionEngine.getPeerGroups() || []).forEach(group => {
-      const ids = group.movementIds.filter(id => this._movById.has(id));
+    (ProgressionEngine.getPeerGroups() || []).forEach((group) => {
+      const ids = group.movementIds.filter((id) => this._movById.has(id));
       for (let i = 0; i < ids.length; i++) {
         for (let j = i + 1; j < ids.length; j++) {
           this._adjPeers.get(ids[i]).push(ids[j]);
@@ -444,14 +543,17 @@ class ProgressionGraphView {
       if (!movPrimaryTreeMap.has(id)) movPrimaryTreeMap.set(id, treeId);
       if (targetHasBw) treeMovTargetHasBw.set(`${treeId}:${id}`, true);
     };
-    STACK_TREES.forEach(treeDef => {
-      treeDef.columns.forEach(colObj => {
-        Object.values(colObj).forEach(spec => {
-          const cellIds = (typeof spec === 'string' && spec.startsWith('group:'))
-            ? (GROUP_BLOCKS[spec.slice(6)]?.movementIds || [])
-            : [spec];
-          const hasBw = cellIds.some(id => this._movById.get(id)?.equipment === 'bodyweight');
-          cellIds.forEach(id => { addMovTree(id, treeDef.id, hasBw); });
+    STACK_TREES.forEach((treeDef) => {
+      treeDef.columns.forEach((colObj) => {
+        Object.values(colObj).forEach((spec) => {
+          const cellIds =
+            typeof spec === 'string' && spec.startsWith('group:')
+              ? GROUP_BLOCKS[spec.slice(6)]?.movementIds || []
+              : [spec];
+          const hasBw = cellIds.some((id) => this._movById.get(id)?.equipment === 'bodyweight');
+          cellIds.forEach((id) => {
+            addMovTree(id, treeDef.id, hasBw);
+          });
         });
       });
     });
@@ -459,7 +561,7 @@ class ProgressionGraphView {
     const getBlockPortals = (treeId, movs) => {
       const portals = [];
       const seen = new Set();
-      movs.forEach(m => {
+      movs.forEach((m) => {
         if (!m.scaleDownId) return;
         const targetTrees = movTreeSetMap.get(m.scaleDownId);
         if (!targetTrees || targetTrees.has(treeId)) return;
@@ -468,18 +570,25 @@ class ProgressionGraphView {
           seen.add(m.scaleDownId);
           const targetMov = this._movById.get(m.scaleDownId);
           if (targetMov) {
-            portals.push({ targetId: targetMov.id, targetName: targetMov.name, targetTreeId: targetTree, kind: 'scale' });
+            portals.push({
+              targetId: targetMov.id,
+              targetName: targetMov.name,
+              targetTreeId: targetTree,
+              kind: 'scale'
+            });
           }
         }
       });
 
-      const allRequireGear = movs.length > 0 && movs.every(m => m.equipment !== 'bodyweight');
-      const hasIntraBwScaleDown = movs.some(m => m.scaleDownId && treeMovTargetHasBw.get(`${treeId}:${m.scaleDownId}`));
+      const allRequireGear = movs.length > 0 && movs.every((m) => m.equipment !== 'bodyweight');
+      const hasIntraBwScaleDown = movs.some(
+        (m) => m.scaleDownId && treeMovTargetHasBw.get(`${treeId}:${m.scaleDownId}`)
+      );
       if (portals.length === 0 && allRequireGear && !hasIntraBwScaleDown) {
         let bwAlt = null;
         let fallbackBwAlt = null;
         for (const m of movs) {
-          for (const cid of (m.fallbackCandidates || [])) {
+          for (const cid of m.fallbackCandidates || []) {
             const fc = this._movById.get(cid);
             if (!fc || fc.equipment !== 'bodyweight') continue;
             if (!fallbackBwAlt) fallbackBwAlt = fc;
@@ -497,7 +606,7 @@ class ProgressionGraphView {
             targetName: chosen.name,
             targetTreeId: movTreeSetMap.get(chosen.id)?.has(treeId)
               ? treeId
-              : (movPrimaryTreeMap.get(chosen.id) || treeId),
+              : movPrimaryTreeMap.get(chosen.id) || treeId,
             kind: 'alt'
           });
         }
@@ -511,7 +620,7 @@ class ProgressionGraphView {
       let baseH = SINGLE_H;
       if (typeof spec === 'string' && spec.startsWith('group:')) {
         const g = GROUP_BLOCKS[spec.slice(6)];
-        movs = (g ? g.movementIds : []).map(id => this._movById.get(id)).filter(Boolean);
+        movs = (g ? g.movementIds : []).map((id) => this._movById.get(id)).filter(Boolean);
         baseH = GROUP_HEADER_H + movs.length * GROUP_ITEM_H + GROUP_PAD_BOTTOM;
       } else {
         const mov = this._movById.get(spec);
@@ -522,10 +631,10 @@ class ProgressionGraphView {
     };
 
     // Second pass: lay out each tree independently in compact local coordinates
-    STACK_TREES.forEach(treeDef => {
+    STACK_TREES.forEach((treeDef) => {
       const rowMaxH = new Map();
       let maxRow = 0;
-      treeDef.columns.forEach(colObj => {
+      treeDef.columns.forEach((colObj) => {
         Object.entries(colObj).forEach(([rStr, spec]) => {
           const r = Number(rStr);
           maxRow = Math.max(maxRow, r);
@@ -555,14 +664,20 @@ class ProgressionGraphView {
             const g = GROUP_BLOCKS[gKey];
             if (!g) return;
             const movs = g.movementIds
-              .map(id => this._movById.get(id))
+              .map((id) => this._movById.get(id))
               .filter(Boolean)
               .sort((a, b) => (b.intensity || 0) - (a.intensity || 0));
             if (movs.length === 0) return;
 
             const portals = getBlockPortals(treeDef.id, movs);
-            const h = GROUP_HEADER_H + movs.length * GROUP_ITEM_H + GROUP_PAD_BOTTOM + (portals.length > 0 ? PORTAL_H : 0);
-            const blockId = this._blockById.has(`grp_${gKey}`) ? `${treeDef.id}__grp_${gKey}` : `grp_${gKey}`;
+            const h =
+              GROUP_HEADER_H +
+              movs.length * GROUP_ITEM_H +
+              GROUP_PAD_BOTTOM +
+              (portals.length > 0 ? PORTAL_H : 0);
+            const blockId = this._blockById.has(`grp_${gKey}`)
+              ? `${treeDef.id}__grp_${gKey}`
+              : `grp_${gKey}`;
             const block = {
               id: blockId,
               type: 'group',
@@ -582,7 +697,7 @@ class ProgressionGraphView {
             treeBlocks.push(block);
             this._blocks.push(block);
             this._blockById.set(block.id, block);
-            movs.forEach(m => {
+            movs.forEach((m) => {
               placedMovIds.add(m.id);
               this._blockByTreeAndMov.set(`${treeDef.id}:${m.id}`, block);
               if (!this._blockByMovId.has(m.id)) this._blockByMovId.set(m.id, block);
@@ -592,7 +707,9 @@ class ProgressionGraphView {
             if (!mov) return;
             const portals = getBlockPortals(treeDef.id, [mov]);
             const h = SINGLE_H + (portals.length > 0 ? PORTAL_H : 0);
-            const blockId = this._blockById.has(`mov_${mov.id}`) ? `${treeDef.id}__mov_${mov.id}` : `mov_${mov.id}`;
+            const blockId = this._blockById.has(`mov_${mov.id}`)
+              ? `${treeDef.id}__mov_${mov.id}`
+              : `mov_${mov.id}`;
             const block = {
               id: blockId,
               type: 'single',
@@ -622,8 +739,8 @@ class ProgressionGraphView {
       // Intra-tree blue scale-down edges only
       const edgeKeys = new Set();
       const treeEdges = [];
-      treeBlocks.forEach(srcBlock => {
-        srcBlock.movements.forEach(mov => {
+      treeBlocks.forEach((srcBlock) => {
+        srcBlock.movements.forEach((mov) => {
           if (!mov.scaleDownId) return;
           const tgtBlock = this._blockByTreeAndMov.get(`${treeDef.id}:${mov.scaleDownId}`);
           if (!tgtBlock || srcBlock.id === tgtBlock.id) return;
@@ -634,7 +751,10 @@ class ProgressionGraphView {
         });
       });
 
-      const width = WORLD_PAD_X * 2 + treeDef.columns.length * BLOCK_W + Math.max(0, treeDef.columns.length - 1) * COL_GAP;
+      const width =
+        WORLD_PAD_X * 2 +
+        treeDef.columns.length * BLOCK_W +
+        Math.max(0, treeDef.columns.length - 1) * COL_GAP;
       const height = Math.max(240, yCursor - ROW_GAP + WORLD_PAD_Y);
 
       const treeObj = {
@@ -655,8 +775,10 @@ class ProgressionGraphView {
     this._searchMatchMovIds.clear();
     if (!q) return;
 
-    MOVEMENTS_DB.forEach(mov => {
-      const eqName = (EQUIPMENT_CATALOG.find(e => e.id === mov.equipment)?.name || 'Bodyweight').toLowerCase();
+    MOVEMENTS_DB.forEach((mov) => {
+      const eqName = (
+        EQUIPMENT_CATALOG.find((e) => e.id === mov.equipment)?.name || 'Bodyweight'
+      ).toLowerCase();
       const patLabel = (PATTERNS[mov.pattern]?.label || mov.pattern).toLowerCase();
       const block = this._blockByMovId.get(mov.id);
       if (
@@ -677,13 +799,17 @@ class ProgressionGraphView {
   _getEligibleTrees() {
     const pat = this._patternFilter || 'ALL';
     if (pat === 'ALL') return this._trees;
-    return this._trees.filter(t => t.pattern === pat || t.blocks.some(b => b.movements.some(m => m.pattern === pat)));
+    return this._trees.filter(
+      (t) => t.pattern === pat || t.blocks.some((b) => b.movements.some((m) => m.pattern === pat))
+    );
   }
 
   _pickBestTreeForFilter() {
     const eligible = this._getEligibleTrees();
     if (this._searchMatchMovIds.size > 0) {
-      const withMatch = eligible.find(t => t.blocks.some(b => b.movements.some(m => this._searchMatchMovIds.has(m.id))));
+      const withMatch = eligible.find((t) =>
+        t.blocks.some((b) => b.movements.some((m) => this._searchMatchMovIds.has(m.id)))
+      );
       if (withMatch) return withMatch.id;
     }
     return (eligible[0] || this._trees[0]).id;
@@ -694,7 +820,7 @@ class ProgressionGraphView {
     const selBlock = this._blockByTreeAndMov.get(`${tree.id}:${this._selectedId}`);
     if (!selBlock) return null;
     const blockIds = new Set([selBlock.id]);
-    tree.edges.forEach(e => {
+    tree.edges.forEach((e) => {
       if (e.source === selBlock.id) blockIds.add(e.target);
       if (e.target === selBlock.id) blockIds.add(e.source);
     });
@@ -760,7 +886,7 @@ class ProgressionGraphView {
       for (const slotIdx of order) {
         if (!tracks[slotIdx + 2]) tracks[slotIdx + 2] = [];
         const occupied = tracks[slotIdx + 2];
-        const collides = occupied.some(seg => {
+        const collides = occupied.some((seg) => {
           const sameTargetOppSide = seg.targetId === targetId && seg.side !== side;
           const margin = sameTargetOppSide ? 0.5 : 4;
           return Math.min(xMax, seg.xMax) - Math.max(xMin, seg.xMin) > margin;
@@ -773,78 +899,92 @@ class ProgressionGraphView {
       return 0;
     };
 
-    return tree.edges.map(edge => {
-      const a = this._blockById.get(edge.source);
-      const b = this._blockById.get(edge.target);
-      if (!a || !b) return null;
-      const exclude = new Set([a.id, b.id]);
+    return tree.edges
+      .map((edge) => {
+        const a = this._blockById.get(edge.source);
+        const b = this._blockById.get(edge.target);
+        if (!a || !b) return null;
+        const exclude = new Set([a.id, b.id]);
 
-      const startX = a.cx;
-      const startY = a.y + a.h;
-      const endX = b.cx;
-      const endY = b.y - 4;
+        const startX = a.cx;
+        const startY = a.y + a.h;
+        const endX = b.cx;
+        const endY = b.y - 4;
 
-      if (Math.abs(startX - endX) < 6 && endY > startY && !this._hasBlockBetweenVertical(tree, startX, startY, endY, exclude)) {
-        return {
-          edge,
-          d: this._roundedPolyPath([{ x: startX, y: startY }, { x: endX, y: endY }])
-        };
-      }
-
-      const rowBottom = tree.rowBottoms.get(a.row) || startY;
-      const xMin = Math.min(startX, endX);
-      const xMax = Math.max(startX, endX);
-      const side = startX < endX ? 'left' : 'right';
-      const outGutterY = rowBottom + 18 + allocRowYOffset(a.row, xMin, xMax, edge.target, side);
-      const inGutterY = b.y - 20 + allocOffset(`in-${b.row}`, 5, 5);
-
-      if (b.row === a.row + 1 && !this._hasBlockBetweenVertical(tree, endX, outGutterY, endY, exclude)) {
-        return {
-          edge,
-          d: this._roundedPolyPath([
-            { x: startX, y: startY },
-            { x: startX, y: outGutterY },
-            { x: endX, y: outGutterY },
-            { x: endX, y: endY }
-          ])
-        };
-      }
-
-      if (b.row > a.row) {
-        let laneX = Math.abs(startX - endX) < 6
-          ? a.x - COL_GAP * 0.48 + allocOffset(`v-${a.col}`, 5, 4)
-          : (startX < endX ? b.x - COL_GAP * 0.48 : b.x + b.w + COL_GAP * 0.48) + allocOffset(`v-${b.col}`, 5, 4);
-
-        if (this._hasBlockBetweenVertical(tree, laneX, outGutterY, inGutterY, exclude)) {
-          laneX = a.x + a.w + COL_GAP * 0.48;
+        if (
+          Math.abs(startX - endX) < 6 &&
+          endY > startY &&
+          !this._hasBlockBetweenVertical(tree, startX, startY, endY, exclude)
+        ) {
+          return {
+            edge,
+            d: this._roundedPolyPath([
+              { x: startX, y: startY },
+              { x: endX, y: endY }
+            ])
+          };
         }
 
+        const rowBottom = tree.rowBottoms.get(a.row) || startY;
+        const xMin = Math.min(startX, endX);
+        const xMax = Math.max(startX, endX);
+        const side = startX < endX ? 'left' : 'right';
+        const outGutterY = rowBottom + 18 + allocRowYOffset(a.row, xMin, xMax, edge.target, side);
+        const inGutterY = b.y - 20 + allocOffset(`in-${b.row}`, 5, 5);
+
+        if (
+          b.row === a.row + 1 &&
+          !this._hasBlockBetweenVertical(tree, endX, outGutterY, endY, exclude)
+        ) {
+          return {
+            edge,
+            d: this._roundedPolyPath([
+              { x: startX, y: startY },
+              { x: startX, y: outGutterY },
+              { x: endX, y: outGutterY },
+              { x: endX, y: endY }
+            ])
+          };
+        }
+
+        if (b.row > a.row) {
+          let laneX =
+            Math.abs(startX - endX) < 6
+              ? a.x - COL_GAP * 0.48 + allocOffset(`v-${a.col}`, 5, 4)
+              : (startX < endX ? b.x - COL_GAP * 0.48 : b.x + b.w + COL_GAP * 0.48) +
+                allocOffset(`v-${b.col}`, 5, 4);
+
+          if (this._hasBlockBetweenVertical(tree, laneX, outGutterY, inGutterY, exclude)) {
+            laneX = a.x + a.w + COL_GAP * 0.48;
+          }
+
+          return {
+            edge,
+            d: this._roundedPolyPath([
+              { x: startX, y: startY },
+              { x: startX, y: outGutterY },
+              { x: laneX, y: outGutterY },
+              { x: laneX, y: inGutterY },
+              { x: endX, y: inGutterY },
+              { x: endX, y: endY }
+            ])
+          };
+        }
+
+        const enterX = b.x - COL_GAP * 0.45;
         return {
           edge,
           d: this._roundedPolyPath([
             { x: startX, y: startY },
             { x: startX, y: outGutterY },
-            { x: laneX, y: outGutterY },
-            { x: laneX, y: inGutterY },
-            { x: endX, y: inGutterY },
+            { x: enterX, y: outGutterY },
+            { x: enterX, y: b.y - 18 },
+            { x: endX, y: b.y - 18 },
             { x: endX, y: endY }
           ])
         };
-      }
-
-      const enterX = b.x - COL_GAP * 0.45;
-      return {
-        edge,
-        d: this._roundedPolyPath([
-          { x: startX, y: startY },
-          { x: startX, y: outGutterY },
-          { x: enterX, y: outGutterY },
-          { x: enterX, y: b.y - 18 },
-          { x: endX, y: b.y - 18 },
-          { x: endX, y: endY }
-        ])
-      };
-    }).filter(Boolean);
+      })
+      .filter(Boolean);
   }
 
   _getBadgeMeta(mov) {
@@ -856,12 +996,21 @@ class ProgressionGraphView {
       };
     }
     if (mov.difficulty === 'hard') {
-      return { label: 'HARD', cls: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30' };
+      return {
+        label: 'HARD',
+        cls: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30'
+      };
     }
     if (mov.difficulty === 'easy') {
-      return { label: 'EASY', cls: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' };
+      return {
+        label: 'EASY',
+        cls: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+      };
     }
-    return { label: 'NORMAL', cls: 'bg-volt-600/10 text-volt-700 dark:bg-volt/15 dark:text-volt border-volt-600/30 dark:border-volt/30' };
+    return {
+      label: 'NORMAL',
+      cls: 'bg-volt-600/10 text-volt-700 dark:bg-volt/15 dark:text-volt border-volt-600/30 dark:border-volt/30'
+    };
   }
 
   _renderStackPills() {
@@ -869,28 +1018,34 @@ class ProgressionGraphView {
     const eligible = this._getEligibleTrees();
     const hasSearch = this._searchMatchMovIds.size > 0;
 
-    this._stackBarEl.innerHTML = eligible.map(tree => {
-      const isActive = tree.id === this._activeTreeId;
-      const matchCount = hasSearch
-        ? tree.blocks.reduce((sum, b) => sum + b.movements.filter(m => this._searchMatchMovIds.has(m.id)).length, 0)
-        : 0;
-      const countTag = matchCount > 0
-        ? ` <span class="ml-1 px-1 rounded bg-volt/25 text-volt-800 dark:text-volt">${matchCount}</span>`
-        : '';
+    this._stackBarEl.innerHTML = eligible
+      .map((tree) => {
+        const isActive = tree.id === this._activeTreeId;
+        const matchCount = hasSearch
+          ? tree.blocks.reduce(
+              (sum, b) => sum + b.movements.filter((m) => this._searchMatchMovIds.has(m.id)).length,
+              0
+            )
+          : 0;
+        const countTag =
+          matchCount > 0
+            ? ` <span class="ml-1 px-1 rounded bg-volt/25 text-volt-800 dark:text-volt">${matchCount}</span>`
+            : '';
 
-      return `
+        return `
         <button type="button" data-stack-jump="${tree.id}"
           class="stack-pill-btn px-2.5 py-1 rounded-lg text-[10px] font-mono font-semibold border transition whitespace-nowrap shrink-0 ${
             isActive
               ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-volt dark:text-zinc-950 dark:border-volt'
-              : (matchCount > 0
+              : matchCount > 0
                 ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white border-volt-600/60 dark:border-volt/60'
-                : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600')
+                : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600'
           }">
           ${tree.label}${countTag}
         </button>
       `;
-    }).join('');
+      })
+      .join('');
   }
 
   _renderActiveTree() {
@@ -911,13 +1066,15 @@ class ProgressionGraphView {
     const builtEdges = this._buildTreeEdgePaths(tree);
 
     const scalePaths = builtEdges.map(({ edge: e, d }) => {
-      const isFocusedEdge = focus ? (e.source === focus.focusBlockId || e.target === focus.focusBlockId) : false;
+      const isFocusedEdge = focus
+        ? e.source === focus.focusBlockId || e.target === focus.focusBlockId
+        : false;
       const srcBlock = this._blockById.get(e.source);
       const tgtBlock = this._blockById.get(e.target);
-      const isSearchEdge = hasSearch && (
-        srcBlock?.movements.some(m => this._searchMatchMovIds.has(m.id)) ||
-        tgtBlock?.movements.some(m => this._searchMatchMovIds.has(m.id))
-      );
+      const isSearchEdge =
+        hasSearch &&
+        (srcBlock?.movements.some((m) => this._searchMatchMovIds.has(m.id)) ||
+          tgtBlock?.movements.some((m) => this._searchMatchMovIds.has(m.id)));
 
       let opacity = 0.82;
       if (focus) opacity = isFocusedEdge ? 1 : 0.25;
@@ -949,56 +1106,68 @@ class ProgressionGraphView {
       </div>
     `;
 
-    const blocksHtml = tree.blocks.map(b => {
-      const isBlockFocused = focus ? focus.neighborBlockIds.has(b.id) : false;
-      const isSelectedBlock = focus ? focus.focusBlockId === b.id : false;
-      const hasSearchHit = hasSearch && b.movements.some(m => this._searchMatchMovIds.has(m.id));
+    const blocksHtml = tree.blocks
+      .map((b) => {
+        const isBlockFocused = focus ? focus.neighborBlockIds.has(b.id) : false;
+        const isSelectedBlock = focus ? focus.focusBlockId === b.id : false;
+        const hasSearchHit =
+          hasSearch && b.movements.some((m) => this._searchMatchMovIds.has(m.id));
 
-      let opacityCls = 'opacity-100';
-      if (focus) opacityCls = isBlockFocused ? 'opacity-100' : 'opacity-30';
-      else if (hasSearch) opacityCls = hasSearchHit ? 'opacity-100' : 'opacity-30';
+        let opacityCls = 'opacity-100';
+        if (focus) opacityCls = isBlockFocused ? 'opacity-100' : 'opacity-30';
+        else if (hasSearch) opacityCls = hasSearchHit ? 'opacity-100' : 'opacity-30';
 
-      const portalFooterHtml = b.portals.length > 0
-        ? `
+        const portalFooterHtml =
+          b.portals.length > 0
+            ? `
           <div class="pt-1 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center gap-1 overflow-hidden shrink-0">
-            ${b.portals.slice(0, 1).map(p => {
-              const isAlt = p.kind === 'alt';
-              const crossMark = p.targetTreeId !== this._activeTreeId ? ' ↗' : '';
-              const cls = isAlt
-                ? 'bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/30 text-amber-700 dark:text-amber-300'
-                : 'bg-blue-500/10 hover:bg-blue-500/20 border-blue-500/25 text-blue-700 dark:text-blue-300';
-              const label = isAlt ? `⇄ No gear: ${p.targetName}${crossMark}` : `↓ ${p.targetName} ↗`;
-              const title = isAlt
-                ? `No-gear alternative: ${p.targetName}${this._treeById.get(p.targetTreeId)?.label ? ` (${this._treeById.get(p.targetTreeId).label})` : ''}`
-                : `Jump to ${p.targetName} in ${this._treeById.get(p.targetTreeId)?.label || ''}`;
-              return `
+            ${b.portals
+              .slice(0, 1)
+              .map((p) => {
+                const isAlt = p.kind === 'alt';
+                const crossMark = p.targetTreeId !== this._activeTreeId ? ' ↗' : '';
+                const cls = isAlt
+                  ? 'bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/30 text-amber-700 dark:text-amber-300'
+                  : 'bg-blue-500/10 hover:bg-blue-500/20 border-blue-500/25 text-blue-700 dark:text-blue-300';
+                const label = isAlt
+                  ? `⇄ No gear: ${p.targetName}${crossMark}`
+                  : `↓ ${p.targetName} ↗`;
+                const title = isAlt
+                  ? `No-gear alternative: ${p.targetName}${this._treeById.get(p.targetTreeId)?.label ? ` (${this._treeById.get(p.targetTreeId).label})` : ''}`
+                  : `Jump to ${p.targetName} in ${this._treeById.get(p.targetTreeId)?.label || ''}`;
+                return `
                 <button type="button" data-portal-target="${p.targetId}"
                   class="w-full px-1.5 py-0.5 rounded border text-[8px] font-mono font-semibold truncate text-center transition ${cls}"
                   title="${title}">
                   ${label}
                 </button>
               `;
-            }).join('')}
+              })
+              .join('')}
           </div>
         `
-        : '';
+            : '';
 
-      if (b.type === 'single') {
-        const mov = b.movements[0];
-        const eqName = EQUIPMENT_CATALOG.find(e => e.id === mov.equipment)?.name || 'Bodyweight';
-        const eqState = AppState.equipmentStates[mov.equipment] || 'off';
-        const badge = this._getBadgeMeta(mov);
-        const isSelected = mov.id === this._selectedId;
-        const ringCls = isSelected
-          ? 'border-blue-600 dark:border-volt ring-2 ring-blue-500/30 dark:ring-volt/30 shadow-md'
-          : (hasSearchHit
-            ? 'border-volt-600 dark:border-volt ring-1 ring-volt/40'
-            : 'border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600');
-        const statusPill = eqState === 'off'
-          ? `<span class="text-[8px] font-mono uppercase px-1 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">Off</span>`
-          : (eqState === 'optional' ? `<span class="text-[8px] font-mono uppercase px-1 rounded bg-amber-600/15 text-amber-800 dark:text-amber-300">Opt</span>` : '');
+        if (b.type === 'single') {
+          const mov = b.movements[0];
+          const eqName =
+            EQUIPMENT_CATALOG.find((e) => e.id === mov.equipment)?.name || 'Bodyweight';
+          const eqState = AppState.equipmentStates[mov.equipment] || 'off';
+          const badge = this._getBadgeMeta(mov);
+          const isSelected = mov.id === this._selectedId;
+          const ringCls = isSelected
+            ? 'border-blue-600 dark:border-volt ring-2 ring-blue-500/30 dark:ring-volt/30 shadow-md'
+            : hasSearchHit
+              ? 'border-volt-600 dark:border-volt ring-1 ring-volt/40'
+              : 'border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600';
+          const statusPill =
+            eqState === 'off'
+              ? `<span class="text-[8px] font-mono uppercase px-1 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">Off</span>`
+              : eqState === 'optional'
+                ? `<span class="text-[8px] font-mono uppercase px-1 rounded bg-amber-600/15 text-amber-800 dark:text-amber-300">Opt</span>`
+                : '';
 
-        return `
+          return `
           <div
             data-graph-block="${b.id}"
             data-graph-node="${mov.id}"
@@ -1029,30 +1198,35 @@ class ProgressionGraphView {
             ${portalFooterHtml}
           </div>
         `;
-      }
+        }
 
-      const groupBorder = isSelectedBlock
-        ? 'border-blue-600 dark:border-volt ring-2 ring-blue-500/25 dark:ring-volt/25 shadow-md'
-        : (hasSearchHit
-          ? 'border-volt-600 dark:border-volt ring-1 ring-volt/40'
-          : 'border-dashed border-orange-400/70 dark:border-orange-500/45');
+        const groupBorder = isSelectedBlock
+          ? 'border-blue-600 dark:border-volt ring-2 ring-blue-500/25 dark:ring-volt/25 shadow-md'
+          : hasSearchHit
+            ? 'border-volt-600 dark:border-volt ring-1 ring-volt/40'
+            : 'border-dashed border-orange-400/70 dark:border-orange-500/45';
 
-      const rowsHtml = b.movements.map(mov => {
-        const eqName = EQUIPMENT_CATALOG.find(e => e.id === mov.equipment)?.name || 'Bodyweight';
-        const eqState = AppState.equipmentStates[mov.equipment] || 'off';
-        const isMovSel = mov.id === this._selectedId;
-        const isMovHit = hasSearch && this._searchMatchMovIds.has(mov.id);
-        const badge = this._getBadgeMeta(mov);
-        const rowCls = isMovSel
-          ? 'bg-blue-50 dark:bg-volt/15 border-blue-500 dark:border-volt'
-          : (isMovHit
-            ? 'bg-volt/10 border-volt-600 dark:border-volt'
-            : 'bg-zinc-50 dark:bg-zinc-950/70 border-zinc-200/80 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600');
-        const statusDot = eqState === 'off'
-          ? `<span class="text-[7px] font-mono uppercase px-1 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-500">Off</span>`
-          : (eqState === 'optional' ? `<span class="text-[7px] font-mono uppercase px-1 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300">Opt</span>` : '');
+        const rowsHtml = b.movements
+          .map((mov) => {
+            const eqName =
+              EQUIPMENT_CATALOG.find((e) => e.id === mov.equipment)?.name || 'Bodyweight';
+            const eqState = AppState.equipmentStates[mov.equipment] || 'off';
+            const isMovSel = mov.id === this._selectedId;
+            const isMovHit = hasSearch && this._searchMatchMovIds.has(mov.id);
+            const badge = this._getBadgeMeta(mov);
+            const rowCls = isMovSel
+              ? 'bg-blue-50 dark:bg-volt/15 border-blue-500 dark:border-volt'
+              : isMovHit
+                ? 'bg-volt/10 border-volt-600 dark:border-volt'
+                : 'bg-zinc-50 dark:bg-zinc-950/70 border-zinc-200/80 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600';
+            const statusDot =
+              eqState === 'off'
+                ? `<span class="text-[7px] font-mono uppercase px-1 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-500">Off</span>`
+                : eqState === 'optional'
+                  ? `<span class="text-[7px] font-mono uppercase px-1 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300">Opt</span>`
+                  : '';
 
-        return `
+            return `
           <div
             data-graph-node="${mov.id}"
             class="h-[30px] px-1.5 rounded-lg border ${rowCls} cursor-pointer flex items-center gap-1.5 min-w-0 transition-colors"
@@ -1069,9 +1243,10 @@ class ProgressionGraphView {
             </div>
           </div>
         `;
-      }).join('');
+          })
+          .join('');
 
-      return `
+        return `
         <div
           data-graph-block="${b.id}"
           style="left:${b.x}px; top:${b.y}px; width:${b.w}px; height:${b.h}px;"
@@ -1089,11 +1264,14 @@ class ProgressionGraphView {
           ${portalFooterHtml}
         </div>
       `;
-    }).join('');
+      })
+      .join('');
 
     this._cardsLayerEl.innerHTML = headerHtml + blocksHtml;
-    this._cardsLayerEl.querySelectorAll('canvas[data-graph-pose]').forEach(canvas => {
-      BiomechanicalStickAnimator.registerCanvas(canvas, canvas.dataset.graphPose, { mode: 'static' });
+    this._cardsLayerEl.querySelectorAll('canvas[data-graph-pose]').forEach((canvas) => {
+      BiomechanicalStickAnimator.registerCanvas(canvas, canvas.dataset.graphPose, {
+        mode: 'static'
+      });
     });
   }
 
@@ -1104,16 +1282,18 @@ class ProgressionGraphView {
     const focus = this._getFocusBlockSet(tree);
     const hasSearch = this._searchMatchMovIds.size > 0;
 
-    this._svgEl.querySelectorAll('path[data-edge-src]').forEach(path => {
+    this._svgEl.querySelectorAll('path[data-edge-src]').forEach((path) => {
       const src = path.dataset.edgeSrc;
       const tgt = path.dataset.edgeTgt;
-      const isFocusedEdge = focus ? (src === focus.focusBlockId || tgt === focus.focusBlockId) : false;
+      const isFocusedEdge = focus
+        ? src === focus.focusBlockId || tgt === focus.focusBlockId
+        : false;
       const srcBlock = this._blockById.get(src);
       const tgtBlock = this._blockById.get(tgt);
-      const isSearchEdge = hasSearch && (
-        srcBlock?.movements.some(m => this._searchMatchMovIds.has(m.id)) ||
-        tgtBlock?.movements.some(m => this._searchMatchMovIds.has(m.id))
-      );
+      const isSearchEdge =
+        hasSearch &&
+        (srcBlock?.movements.some((m) => this._searchMatchMovIds.has(m.id)) ||
+          tgtBlock?.movements.some((m) => this._searchMatchMovIds.has(m.id)));
 
       let opacity = 0.82;
       if (focus) opacity = isFocusedEdge ? 1 : 0.25;
@@ -1125,20 +1305,22 @@ class ProgressionGraphView {
       path.setAttribute('marker-end', isFocusedEdge ? 'url(#blueArrowActive)' : 'url(#blueArrow)');
     });
 
-    this._cardsLayerEl.querySelectorAll('[data-graph-block]').forEach(el => {
+    this._cardsLayerEl.querySelectorAll('[data-graph-block]').forEach((el) => {
       const id = el.dataset.graphBlock;
       const block = this._blockById.get(id);
       const isFocused = focus ? focus.neighborBlockIds.has(id) : false;
-      const hasHit = hasSearch && block?.movements.some(m => this._searchMatchMovIds.has(m.id));
+      const hasHit = hasSearch && block?.movements.some((m) => this._searchMatchMovIds.has(m.id));
       el.classList.remove('opacity-30', 'opacity-100');
       if (focus) el.classList.add(isFocused ? 'opacity-100' : 'opacity-30');
       else if (hasSearch) el.classList.add(hasHit ? 'opacity-100' : 'opacity-30');
       else el.classList.add('opacity-100');
     });
 
-    this._cardsLayerEl.querySelectorAll('[data-graph-node]').forEach(el => {
+    this._cardsLayerEl.querySelectorAll('[data-graph-node]').forEach((el) => {
       const movId = el.dataset.graphNode;
-      const block = this._blockByTreeAndMov.get(`${this._activeTreeId}:${movId}`) || this._blockByMovId.get(movId);
+      const block =
+        this._blockByTreeAndMov.get(`${this._activeTreeId}:${movId}`) ||
+        this._blockByMovId.get(movId);
       const isSel = movId === this._selectedId;
       if (block?.type === 'single') {
         el.classList.toggle('border-blue-600', isSel);
@@ -1169,7 +1351,9 @@ class ProgressionGraphView {
 
   _applyTransform(animate = false, durationMs = 200) {
     if (!this._worldEl) return;
-    this._worldEl.style.transition = animate ? `transform ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)` : 'none';
+    this._worldEl.style.transition = animate
+      ? `transform ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`
+      : 'none';
     this._worldEl.style.transform = `translate3d(${this._cam.tx}px, ${this._cam.ty}px, 0) scale(${this._cam.zoom})`;
   }
 
@@ -1186,7 +1370,9 @@ class ProgressionGraphView {
     };
 
     vp.addEventListener('pointerdown', (e) => {
-      const isInteractiveTarget = Boolean(e.target.closest('[data-graph-action]') || e.target.closest('[data-portal-target]'));
+      const isInteractiveTarget = Boolean(
+        e.target.closest('[data-graph-action]') || e.target.closest('[data-portal-target]')
+      );
       if (this._pointers.size === 0 && isInteractiveTarget) return;
       const pos = getLocalPos(e);
       const wasEmpty = this._pointers.size === 0;
@@ -1231,7 +1417,10 @@ class ProgressionGraphView {
         const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
         const midX = (pts[0].x + pts[1].x) / 2;
         const midY = (pts[0].y + pts[1].y) / 2;
-        const nextZoom = Math.min(1.6, Math.max(0.28, this._pinchStart.zoom * (dist / this._pinchStart.dist)));
+        const nextZoom = Math.min(
+          1.6,
+          Math.max(0.28, this._pinchStart.zoom * (dist / this._pinchStart.dist))
+        );
         this._cam.zoom = nextZoom;
         this._cam.tx = midX - this._pinchStart.worldMidX * nextZoom;
         this._cam.ty = midY - this._pinchStart.worldMidY * nextZoom;
@@ -1244,7 +1433,9 @@ class ProgressionGraphView {
         const dy = pos.y - this._panStart.y;
         if (!this._dragMoved && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
           this._dragMoved = true;
-          try { vp.setPointerCapture(e.pointerId); } catch {}
+          try {
+            vp.setPointerCapture(e.pointerId);
+          } catch {}
         }
         if (this._dragMoved) {
           this._cam.tx = this._panStart.tx + dx;
@@ -1256,7 +1447,12 @@ class ProgressionGraphView {
 
     const onPointerEnd = (e) => {
       const hadPointer = this._pointers.has(e.pointerId);
-      const wasTap = e.type === 'pointerup' && hadPointer && !this._dragMoved && !this._wasMultiTouch && this._pointers.size === 1;
+      const wasTap =
+        e.type === 'pointerup' &&
+        hadPointer &&
+        !this._dragMoved &&
+        !this._wasMultiTouch &&
+        this._pointers.size === 1;
       const downNodeId = this._downNodeId;
       this._pointers.delete(e.pointerId);
       if (this._pointers.size < 2) this._pinchStart = null;
@@ -1271,7 +1467,8 @@ class ProgressionGraphView {
       }
 
       if (wasTap) {
-        if (e.target.closest('[data-portal-target]') || e.target.closest('[data-graph-action]')) return;
+        if (e.target.closest('[data-portal-target]') || e.target.closest('[data-graph-action]'))
+          return;
         const movId = e.target.closest('[data-graph-node]')?.dataset.graphNode || downNodeId;
         if (movId) {
           this._selectedId = movId;
@@ -1298,7 +1495,7 @@ class ProgressionGraphView {
         if (vw <= 0 || vh <= 0) return;
         const prev = this._lastViewportSize;
         const widthChanged = Math.abs(vw - prev.w) > 40;
-        const becameVisible = (prev.w === 0 || prev.h === 0);
+        const becameVisible = prev.w === 0 || prev.h === 0;
         this._lastViewportSize = { w: vw, h: vh };
         if (becameVisible || widthChanged) {
           this._fitActiveTree(false);
@@ -1307,18 +1504,22 @@ class ProgressionGraphView {
       this._resizeObserver.observe(vp);
     }
 
-    vp.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      const pos = getLocalPos(e);
-      const wx = (pos.x - this._cam.tx) / this._cam.zoom;
-      const wy = (pos.y - this._cam.ty) / this._cam.zoom;
-      const factor = e.deltaY < 0 ? 1.12 : 0.89;
-      const nextZoom = Math.min(1.6, Math.max(0.28, this._cam.zoom * factor));
-      this._cam.zoom = nextZoom;
-      this._cam.tx = pos.x - wx * nextZoom;
-      this._cam.ty = pos.y - wy * nextZoom;
-      this._applyTransform(false);
-    }, { passive: false });
+    vp.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        const pos = getLocalPos(e);
+        const wx = (pos.x - this._cam.tx) / this._cam.zoom;
+        const wy = (pos.y - this._cam.ty) / this._cam.zoom;
+        const factor = e.deltaY < 0 ? 1.12 : 0.89;
+        const nextZoom = Math.min(1.6, Math.max(0.28, this._cam.zoom * factor));
+        this._cam.zoom = nextZoom;
+        this._cam.tx = pos.x - wx * nextZoom;
+        this._cam.ty = pos.y - wy * nextZoom;
+        this._applyTransform(false);
+      },
+      { passive: false }
+    );
 
     rootEl.addEventListener('click', (e) => {
       const actionBtn = e.target.closest('[data-graph-action]');
@@ -1373,7 +1574,8 @@ class ProgressionGraphView {
 
     this._keyHandler = (e) => {
       if (!this._selectedId || !this._viewportEl || this._viewportEl.offsetParent === null) return;
-      if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName))
+        return;
 
       if (e.key === 'ArrowDown') {
         const next = this._adjScaleOut.get(this._selectedId);
