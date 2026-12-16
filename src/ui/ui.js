@@ -420,9 +420,132 @@ const UI = {
   },
 
   // ===========================================================================
+  // RUNNING-TIMER GUARD
+  // ===========================================================================
+  // A started timer (counting down, running or paused) is not thrown away by a
+  // settings change or a new roll without asking first.
+  _hasTimerInProgress() {
+    if (!this._isTimerOpen || !globalThis.WorkoutTimer) return false;
+    const status = WorkoutTimer.getStatus();
+    return status === 'countdown' || status === 'running' || status === 'paused';
+  },
+
+  _captureGeneratorSettings() {
+    return {
+      equipmentStates: { ...AppState.equipmentStates },
+      includeHardMovements: AppState.includeHardMovements,
+      excludedMovements: new Set(AppState.excludedMovements),
+      mode: AppState.mode,
+      format: AppState.format,
+      duration: AppState.duration
+    };
+  },
+
+  _restoreGeneratorSettings(settings) {
+    AppState.equipmentStates = { ...settings.equipmentStates };
+    AppState.includeHardMovements = settings.includeHardMovements;
+    AppState.excludedMovements = new Set(settings.excludedMovements);
+    AppState.mode = settings.mode;
+    AppState.format = settings.format;
+    AppState.duration = settings.duration;
+    AppState.saveToStorage();
+    this.renderEquipmentGrid();
+    this.renderMovementMatrix();
+    this.renderParameterControls();
+  },
+
+  _runWithTimerResetAllowed(fn) {
+    this._timerResetAllowed = true;
+    try {
+      fn();
+    } finally {
+      this._timerResetAllowed = false;
+    }
+  },
+
+  // Called by markWodOutdated(true) after a setting has already changed.
+  // Returns true when the change is held while the user decides: "Reset timer"
+  // applies it as before, "Keep timer" reverts every change made since the
+  // workout was last up to date. One prompt covers a burst of changes.
+  _guardTimerFromSettingsChange() {
+    if (this._timerResetAllowed || !this._acceptedSettings || !this._hasTimerInProgress()) return false;
+    if (this._timerResetPrompt) return true;
+    const accepted = this._acceptedSettings;
+    this._confirmTimerReset('Changing this will reset your running timer.').then(reset => {
+      if (reset) this._runWithTimerResetAllowed(() => this.markWodOutdated(true));
+      else this._restoreGeneratorSettings(accepted);
+    });
+    return true;
+  },
+
+  // For actions that replace the workout on purpose (roll, benchmark, reset
+  // preferences). Call before the action changes anything. Returns true when
+  // the action must stop; "Reset timer" re-runs it with the guard lifted.
+  _guardTimerFromWorkoutReplace(rerun, message = 'Rolling a new workout will reset your running timer.') {
+    if (this._timerResetAllowed || !this._hasTimerInProgress()) return false;
+    if (!this._timerResetPrompt) {
+      this._confirmTimerReset(message).then(reset => {
+        if (reset) this._runWithTimerResetAllowed(rerun);
+      });
+    }
+    return true;
+  },
+
+  // Shows the native <dialog>. Resolves true for "Reset timer", false for
+  // "Keep timer" (Escape and other close requests count as Keep).
+  _confirmTimerReset(message) {
+    if (this._timerResetPrompt) return this._timerResetPrompt;
+    const dialog = document.getElementById('timerResetDialog');
+    const keepBtn = document.getElementById('timerResetKeepBtn');
+    const resetBtn = document.getElementById('timerResetConfirmBtn');
+    if (!dialog || !keepBtn || !resetBtn || typeof dialog.showModal !== 'function') {
+      return Promise.resolve(true); // no dialog support: behave as before
+    }
+    const desc = document.getElementById('timerResetDialogDesc');
+    if (desc) desc.textContent = message;
+
+    this._timerResetPrompt = new Promise(resolve => {
+      const onKeep = () => finish(false);
+      const onReset = () => finish(true);
+      const onCancel = e => {
+        e.preventDefault();
+        finish(false);
+      };
+      // Capture on window so the app's global Escape handler (which closes
+      // the modal underneath) never sees this key press.
+      const onKey = e => {
+        if (e.key !== 'Escape') return;
+        e.preventDefault();
+        e.stopPropagation();
+        finish(false);
+      };
+      const finish = reset => {
+        keepBtn.removeEventListener('click', onKeep);
+        resetBtn.removeEventListener('click', onReset);
+        dialog.removeEventListener('cancel', onCancel);
+        window.removeEventListener('keydown', onKey, true);
+        if (dialog.open) dialog.close();
+        this._timerResetPrompt = null;
+        resolve(reset);
+      };
+      keepBtn.addEventListener('click', onKeep);
+      resetBtn.addEventListener('click', onReset);
+      dialog.addEventListener('cancel', onCancel);
+      window.addEventListener('keydown', onKey, true);
+      dialog.showModal();
+      keepBtn.focus();
+    });
+    return this._timerResetPrompt;
+  },
+
+  // ===========================================================================
   // OUTDATED STATE & QUICK BAR SYNC
   // ===========================================================================
   markWodOutdated(isOutdated = true) {
+    if (isOutdated && this._guardTimerFromSettingsChange()) return;
+    // The settings this workout (and any timer on it) now reflect; "Keep
+    // timer" in the reset prompt restores them.
+    this._acceptedSettings = this._captureGeneratorSettings();
     this.isOutdated = isOutdated;
     const card = document.getElementById('wodCardContainer');
     const badge = document.getElementById('wodOutdatedBadge');
@@ -1102,6 +1225,7 @@ const UI = {
   },
 
   generateAndDisplayWod() {
+    if (this._guardTimerFromWorkoutReplace(() => this.generateAndDisplayWod())) return;
     this.clearSharedUrl();
     const wod = WorkoutGenerator.generate();
     this.displayWod(wod);
@@ -2860,6 +2984,7 @@ const UI = {
       if (!card) return;
       const bm = CLASSICAL_BENCHMARKS.find(b => b.id === card.dataset.loadBenchmark);
       if (bm) {
+        if (this._guardTimerFromWorkoutReplace(() => card.click(), 'Loading this workout will reset your running timer.')) return;
         this.clearSharedUrl();
         this.displayWod(WorkoutGenerator.formatBenchmarkWod(bm));
         this.closeBenchmarksModal();
@@ -2992,7 +3117,9 @@ const UI = {
     }
 
     // Reset Preferences Button
-    document.getElementById('resetPrefsBtn').addEventListener('click', () => {
+    const resetPrefsBtn = document.getElementById('resetPrefsBtn');
+    resetPrefsBtn.addEventListener('click', () => {
+      if (this._guardTimerFromWorkoutReplace(() => resetPrefsBtn.click(), 'Resetting preferences will reset your running timer.')) return;
       localStorage.removeItem(STORAGE_KEY);
       this.clearConfigUrl();
       AppState.theme = 'system';
