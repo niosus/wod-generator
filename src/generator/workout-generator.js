@@ -1,4 +1,24 @@
-import { ProgressionEngine } from '../data/index.js';
+import {
+  CLASSICAL_BENCHMARKS,
+  MOVEMENTS_DB,
+  MOVEMENT_IDS,
+  PATTERNS,
+  ProgressionEngine
+} from '../data/index.js';
+import { AppState } from '../state/app-state.js';
+import { SelectionQueries } from '../state/selection-queries.js';
+
+// Leg-dominant movements the naming rules count toward a "legs" theme.
+const LEG_DRIVE_MOVEMENT_IDS = new Set([
+  'box_jumps',
+  'box_step_ups',
+  MOVEMENT_IDS.RUN,
+  'wall_balls',
+  'kb_thrusters',
+  'db_thrusters',
+  'bb_thrusters',
+  'bb_squat_snatch'
+]);
 
 const MOVEMENT_NAME_TOKENS = {
   run: ['TARMAC', 'PAVEMENT', 'BLACKTOP', 'STRIDE', 'TRACK'],
@@ -495,7 +515,37 @@ const WOD_ARCHETYPE_RULES = [
   }
 ];
 
+/**
+ * Everything one roll may read. Generator methods use this.ctx instead of
+ * globals:
+ *   state      settings plus SelectionQueries (mode, format, duration,
+ *              includeHardMovements, activeDiffFilter, currentWod, pools,
+ *              gear substitutions, recent-workout lookups)
+ *   movements  the movement list
+ *   benchmarks the classical benchmark list
+ *   rng        () => number in [0, 1)
+ * Called on WorkoutGenerator itself, this.ctx is the live AppState context,
+ * so UI callers keep working unchanged. generateWorkout() runs the methods on
+ * a fresh object whose ctx is built from its arguments.
+ */
+function liveContext() {
+  return {
+    state: AppState,
+    movements: globalThis.MOVEMENTS_DB,
+    benchmarks: globalThis.CLASSICAL_BENCHMARKS || [],
+    rng: Math.random
+  };
+}
+
+function withContext(ctx, fn) {
+  return fn(Object.create(WorkoutGenerator, { ctx: { value: ctx } }));
+}
+
 const WorkoutGenerator = {
+  get ctx() {
+    return liveContext();
+  },
+
   INTENSITY_TIERS: ['moderate', 'standard', 'high'],
 
   normalizeIntensity(level) {
@@ -612,12 +662,12 @@ const WorkoutGenerator = {
       if (tier === 'high') return '7, 8, 9, ...';
       return '5, 6, 7, ...';
     }
-    if (mov && mov.id === 'double_unders') {
+    if (mov && mov.id === MOVEMENT_IDS.DOUBLE_UNDERS) {
       if (tier === 'moderate') return '5, 10, 15, ...';
       if (tier === 'high') return '15, 30, 45, ...';
       return '10, 20, 30, ...';
     }
-    if (mov && mov.id === 'single_unders') {
+    if (mov && mov.id === MOVEMENT_IDS.SINGLE_UNDERS) {
       if (tier === 'moderate') return '10, 20, 30, ...';
       if (tier === 'high') return '20, 40, 60, ...';
       return '15, 30, 45, ...';
@@ -699,13 +749,13 @@ const WorkoutGenerator = {
   },
 
   pickRandom(arr) {
-    return arr[Math.floor(Math.random() * arr.length)];
+    return arr[Math.floor(this.ctx.rng() * arr.length)];
   },
 
   shuffle(arr) {
     const copy = [...arr];
     for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(this.ctx.rng() * (i + 1));
       [copy[i], copy[j]] = [copy[j], copy[i]];
     }
     return copy;
@@ -777,16 +827,7 @@ const WorkoutGenerator = {
     const equipments = new Set(sortedMovements.map((m) => m.equipment));
     const patterns = new Set(sortedMovements.map((m) => m.pattern));
     const gripGear = new Set(['pullup_bar', 'gym_rings', 'kettlebell', 'dumbbell', 'barbell']);
-    const legIds = new Set([
-      'box_jumps',
-      'box_step_ups',
-      'run',
-      'wall_balls',
-      'kb_thrusters',
-      'db_thrusters',
-      'bb_thrusters',
-      'bb_squat_snatch'
-    ]);
+    const legIds = LEG_DRIVE_MOVEMENT_IDS;
     const calisthenicsGear = new Set(['bodyweight', 'pullup_bar', 'gym_rings', 'parallel_bars']);
 
     return {
@@ -972,7 +1013,7 @@ const WorkoutGenerator = {
    * 4) Muscular interference: reduces local rep load if multiple exercises share prime movers
    */
   calculateDynamicReps(mov, formatKey, context = {}) {
-    const duration = context.durationCategory || globalThis.AppState?.duration || 'medium';
+    const duration = context.durationCategory || this.ctx.state.duration || 'medium';
     const intensityLevel = this.normalizeIntensity(context.intensity);
     const intensity = mov.intensity || 1.8;
     const unit = mov.unit || 'reps';
@@ -1029,7 +1070,7 @@ const WorkoutGenerator = {
       );
     }
     if (unit === 'm') {
-      const distMult = mov.id === 'bike_erg_meters' ? 2 : 1;
+      const distMult = mov.id === MOVEMENT_IDS.BIKE_ERG_METERS ? 2 : 1;
       if (formatKey === 'EMOM') {
         if (isEveryMinEmom) return (intensityLevel === 'high' ? 150 : 100) * distMult;
         if (intensityLevel === 'moderate') return 150 * distMult;
@@ -1074,7 +1115,7 @@ const WorkoutGenerator = {
     }
 
     // Jump rope specific logic
-    if (mov.id === 'double_unders') {
+    if (mov.id === MOVEMENT_IDS.DOUBLE_UNDERS) {
       if (formatKey === 'EMOM') {
         const baseDU = intensityLevel === 'moderate' ? 35 : intensityLevel === 'high' ? 60 : 45;
         if (isEveryMinEmom) return Math.max(10, Math.round((baseDU * everyMinScale) / 5) * 5);
@@ -1091,7 +1132,7 @@ const WorkoutGenerator = {
       const baseDU = intensityLevel === 'moderate' ? 30 : intensityLevel === 'high' ? 50 : 40;
       return Math.round(baseDU / 5) * 5;
     }
-    if (mov.id === 'single_unders') {
+    if (mov.id === MOVEMENT_IDS.SINGLE_UNDERS) {
       if (formatKey === 'EMOM') {
         const baseSU = intensityLevel === 'moderate' ? 60 : intensityLevel === 'high' ? 95 : 75;
         if (isEveryMinEmom) return Math.max(15, Math.round((baseSU * everyMinScale) / 5) * 5);
@@ -1120,37 +1161,37 @@ const WorkoutGenerator = {
       }
 
       // Safety ceilings calibrated by tier (fitter athletes clear higher rep targets within 60s)
-      if (mov.id === 'pushups')
+      if (mov.id === MOVEMENT_IDS.PUSHUPS)
         rawReps = Math.min(
           rawReps,
           intensityLevel === 'high' ? 18 : intensityLevel === 'standard' ? 15 : 12
         );
-      else if (mov.id === 'burpees')
+      else if (mov.id === MOVEMENT_IDS.BURPEES)
         rawReps = Math.min(
           rawReps,
           intensityLevel === 'high' ? 14 : intensityLevel === 'standard' ? 12 : 10
         );
-      else if (mov.id === 'pullups')
+      else if (mov.id === MOVEMENT_IDS.PULLUPS)
         rawReps = Math.min(
           rawReps,
           intensityLevel === 'high' ? 12 : intensityLevel === 'standard' ? 10 : 8
         );
-      else if (mov.id === 'chest_to_bar')
+      else if (mov.id === MOVEMENT_IDS.CHEST_TO_BAR)
         rawReps = Math.min(
           rawReps,
           intensityLevel === 'high' ? 10 : intensityLevel === 'standard' ? 8 : 6
         );
-      else if (mov.id === 'hspu')
+      else if (mov.id === MOVEMENT_IDS.HSPU)
         rawReps = Math.min(
           rawReps,
           intensityLevel === 'high' ? 10 : intensityLevel === 'standard' ? 8 : 6
         );
-      else if (mov.id === 'ring_muscle_up' || mov.id === 'bar_muscle_up')
+      else if (mov.id === MOVEMENT_IDS.RING_MUSCLE_UP || mov.id === MOVEMENT_IDS.BAR_MUSCLE_UP)
         rawReps = Math.min(
           rawReps,
           intensityLevel === 'high' ? 6 : intensityLevel === 'standard' ? 4 : 3
         );
-      else if (mov.id === 'ring_dips' || mov.id === 'parallel_bar_dips')
+      else if (mov.id === MOVEMENT_IDS.RING_DIPS || mov.id === MOVEMENT_IDS.PARALLEL_BAR_DIPS)
         rawReps = Math.min(
           rawReps,
           intensityLevel === 'high' ? 14 : intensityLevel === 'standard' ? 10 : 8
@@ -1209,7 +1250,7 @@ const WorkoutGenerator = {
     let sourcePool = effectivePool.length >= count ? effectivePool : pool;
 
     // Strict Hard Movement Protection: never select hard movements when includeHardMovements is off
-    if (!globalThis.AppState?.includeHardMovements) {
+    if (!this.ctx.state.includeHardMovements) {
       sourcePool = sourcePool.filter((m) => m.difficulty !== 'hard');
     }
 
@@ -1217,7 +1258,7 @@ const WorkoutGenerator = {
     // Unless the athlete explicitly requested the "easy" tier,
     // never select an "easy" movement (except standalone movements like Glute Bridges)
     // in any pattern where normal, hard, or standalone movements exist.
-    if (globalThis.AppState?.activeDiffFilter !== 'easy') {
+    if (this.ctx.state.activeDiffFilter !== 'easy') {
       const byPat = {};
       sourcePool.forEach((m) => {
         if (!byPat[m.pattern]) byPat[m.pattern] = [];
@@ -1316,13 +1357,19 @@ const WorkoutGenerator = {
 
     if (typeof customScheme === 'string') {
       if (/^\d+(\s*-\s*\d+)+$/.test(customScheme)) {
-        if (sourceMov?.id === 'double_unders' && targetMov?.id === 'single_unders') {
+        if (
+          sourceMov?.id === MOVEMENT_IDS.DOUBLE_UNDERS &&
+          targetMov?.id === MOVEMENT_IDS.SINGLE_UNDERS
+        ) {
           return customScheme
             .split('-')
             .map((n) => Math.round(Number(n.trim()) * 2))
             .join('-');
         }
-        if (sourceMov?.id === 'single_unders' && targetMov?.id === 'double_unders') {
+        if (
+          sourceMov?.id === MOVEMENT_IDS.SINGLE_UNDERS &&
+          targetMov?.id === MOVEMENT_IDS.DOUBLE_UNDERS
+        ) {
           return customScheme
             .split('-')
             .map((n) => Math.max(5, Math.round(Number(n.trim()) / 2)))
@@ -1355,10 +1402,16 @@ const WorkoutGenerator = {
     if (typeof customScheme === 'number') {
       // 1. Same units: retain scheme (with specific jump-rope scale adjustments)
       if (srcUnit === tgtUnit) {
-        if (sourceMov?.id === 'double_unders' && targetMov?.id === 'single_unders') {
+        if (
+          sourceMov?.id === MOVEMENT_IDS.DOUBLE_UNDERS &&
+          targetMov?.id === MOVEMENT_IDS.SINGLE_UNDERS
+        ) {
           return Math.round(customScheme * 2);
         }
-        if (sourceMov?.id === 'single_unders' && targetMov?.id === 'double_unders') {
+        if (
+          sourceMov?.id === MOVEMENT_IDS.SINGLE_UNDERS &&
+          targetMov?.id === MOVEMENT_IDS.DOUBLE_UNDERS
+        ) {
           return Math.max(5, Math.round(customScheme / 2 / 5) * 5);
         }
         return this.ensureEvenUnilateralValue(targetMov, customScheme);
@@ -1495,8 +1548,8 @@ const WorkoutGenerator = {
     usedMovementIds = new Set(),
     context = {}
   ) {
-    const isOptionalGear = globalThis.AppState.isEquipmentOptional(mov.equipment);
-    const isMissingGear = !globalThis.AppState.isEquipmentUsable(mov.equipment);
+    const isOptionalGear = this.ctx.state.isEquipmentOptional(mov.equipment);
+    const isMissingGear = !this.ctx.state.isEquipmentUsable(mov.equipment);
     const repVal =
       customScheme !== null && customScheme !== undefined
         ? customScheme
@@ -1619,8 +1672,8 @@ const WorkoutGenerator = {
         ? new Set(context.roundMovements.map((m) => m.id))
         : usedMovementIds;
       const optionMovs =
-        typeof globalThis.AppState.resolveAlternativeOptions === 'function'
-          ? globalThis.AppState.resolveAlternativeOptions(mov, wodActiveIds)
+        typeof this.ctx.state.resolveAlternativeOptions === 'function'
+          ? this.ctx.state.resolveAlternativeOptions(mov, wodActiveIds)
           : [];
       altOptions = optionMovs.map((optMov) => formatDerivedPrescription(optMov));
 
@@ -1628,7 +1681,7 @@ const WorkoutGenerator = {
         altPrescription =
           altOptions.find((o) => !usedMovementIds.has(o.movement.id)) || altOptions[0];
       } else {
-        const fallbackMov = globalThis.AppState.resolveUniqueAlternative(mov, usedMovementIds);
+        const fallbackMov = this.ctx.state.resolveUniqueAlternative(mov, usedMovementIds);
         if (fallbackMov) {
           altPrescription = formatDerivedPrescription(fallbackMov);
           altOptions = [altPrescription];
@@ -1638,7 +1691,7 @@ const WorkoutGenerator = {
 
     // 2. Scale-Down Progression Badge (collision-free against usedMovementIds)
     let scaleDownPrescription = null;
-    const scaleResolved = globalThis.AppState.resolveScaleDown(mov, usedMovementIds);
+    const scaleResolved = this.ctx.state.resolveScaleDown(mov, usedMovementIds);
     if (scaleResolved) {
       scaleDownPrescription = formatDerivedPrescription(scaleResolved.movement, {
         note: scaleResolved.note
@@ -1670,7 +1723,7 @@ const WorkoutGenerator = {
   buildWodContext(wod, intensityOverride = null) {
     const roundMovements = (wod.items || []).map((it) => it.movement);
     return {
-      durationCategory: wod.durationCategory || globalThis.AppState?.duration || 'medium',
+      durationCategory: wod.durationCategory || this.ctx.state.duration || 'medium',
       intensity: this.normalizeIntensity(intensityOverride || wod.intensity),
       totalMinutes: wod.minutes,
       capMinutes: wod.minutes,
@@ -1924,12 +1977,12 @@ const WorkoutGenerator = {
   },
 
   getMatchingBenchmarks() {
-    const benchmarks = globalThis.CLASSICAL_BENCHMARKS || [];
-    const format = globalThis.AppState.format || 'ANY';
-    const duration = globalThis.AppState.duration || 'medium';
+    const benchmarks = this.ctx.benchmarks;
+    const format = this.ctx.state.format || 'ANY';
+    const duration = this.ctx.state.duration || 'medium';
 
     const broaderBenchmarks = benchmarks.filter((b) => {
-      const matchesPool = globalThis.AppState.isBenchmarkEligible(b);
+      const matchesPool = this.ctx.state.isBenchmarkEligible(b);
       const matchesFormat = format === 'ANY' || b.format === format;
       return matchesPool && matchesFormat;
     });
@@ -1943,15 +1996,15 @@ const WorkoutGenerator = {
    * eligible classical benchmarks) in the current selection pool.
    */
   getSelectionWorkoutStats() {
-    const activePool = globalThis.AppState.getActiveMovementPool();
-    const hardestPool = globalThis.AppState.getHardestAllowedMovementPool();
+    const activePool = this.ctx.state.getActiveMovementPool();
+    const hardestPool = this.ctx.state.getHardestAllowedMovementPool();
     const ladderPool = hardestPool.length > 0 ? hardestPool : activePool;
     const selectablePool = this.getSelectionSourcePool(ladderPool, 1);
     const effectivePool = selectablePool.length > 0 ? selectablePool : ladderPool;
-    const mode = globalThis.AppState.mode || 'smart';
-    const format = globalThis.AppState.format || 'ANY';
-    const duration = globalThis.AppState.duration || 'medium';
-    const totalBenchmarksCatalog = (globalThis.CLASSICAL_BENCHMARKS || []).length;
+    const mode = this.ctx.state.mode || 'smart';
+    const format = this.ctx.state.format || 'ANY';
+    const duration = this.ctx.state.duration || 'medium';
+    const totalBenchmarksCatalog = this.ctx.benchmarks.length;
 
     if (activePool.length === 0) {
       return {
@@ -2036,40 +2089,52 @@ const WorkoutGenerator = {
   },
 
   /**
-   * Main Generator Entrypoint:
-   * Keeps track of the last workouts shown to the user and guarantees that:
+   * Main Generator Entrypoint (thin wrapper around generateWorkout):
+   * reads the live AppState, rolls with Math.random, and records the result in
+   * AppState's recent-workout history. The selection guarantees:
    * 1) The exact same workout currently displayed is NEVER repeated consecutively.
    * 2) Any workout shown within the last 5 workouts is excluded whenever the candidate pool allows.
    * 3) If candidate pool has fewer than 5 unique options, cycles through them via Least-Recently-Used (LRU).
    */
   generate() {
-    const activePool = globalThis.AppState.getActiveMovementPool();
+    const { wod, isFallback } = withContext(liveContext(), (gen) => gen.generateFromContext());
+    if (!isFallback) AppState.addRecentWorkout(this.getWodSignature(wod));
+    return wod;
+  },
+
+  /**
+   * Pure core of generate(): reads only this.ctx and returns
+   * { wod, isFallback }. isFallback marks the "nothing to roll" placeholder,
+   * which generate() does not record in the recent-workout history.
+   */
+  generateFromContext() {
+    const activePool = this.ctx.state.getActiveMovementPool();
     if (activePool.length === 0) {
-      return this.createFallbackEmptyWod();
+      return { wod: this.createFallbackEmptyWod(), isFallback: true };
     }
 
-    const currentWodSig = this.getWodSignature(globalThis.AppState.currentWod);
-    const currentMovSig = this.getWodMovementSignature(globalThis.AppState.currentWod);
+    const currentWodSig = this.getWodSignature(this.ctx.state.currentWod);
+    const currentMovSig = this.getWodMovementSignature(this.ctx.state.currentWod);
 
     const { eligibleBenchmarks, broaderBenchmarks } = this.getMatchingBenchmarks();
 
     // 1. CLASSICS ONLY MODE
-    if (globalThis.AppState.mode === 'benchmark') {
+    if (this.ctx.state.mode === 'benchmark') {
       const candidateList =
         eligibleBenchmarks.length > 0
           ? eligibleBenchmarks
           : broaderBenchmarks.length > 0
             ? broaderBenchmarks
-            : globalThis.CLASSICAL_BENCHMARKS;
+            : this.ctx.benchmarks;
 
       if (candidateList.length === 0) {
-        return this.createFallbackEmptyWod();
+        return { wod: this.createFallbackEmptyWod(), isFallback: true };
       }
 
       // Filter out benchmarks seen in the last 5 workouts AND exclude the currently shown workout
       const nonRecent = candidateList.filter((b) => {
         const sig = this.getBenchmarkSignature(b);
-        return sig !== currentWodSig && !globalThis.AppState.isRecentWorkout(sig, 5);
+        return sig !== currentWodSig && !this.ctx.state.isRecentWorkout(sig, 5);
       });
 
       let chosen = null;
@@ -2083,41 +2148,33 @@ const WorkoutGenerator = {
             : candidateList;
 
         candidates.sort((a, b) => {
-          const idxA = globalThis.AppState.getRecentIndex(this.getBenchmarkSignature(a));
-          const idxB = globalThis.AppState.getRecentIndex(this.getBenchmarkSignature(b));
+          const idxA = this.ctx.state.getRecentIndex(this.getBenchmarkSignature(a));
+          const idxB = this.ctx.state.getRecentIndex(this.getBenchmarkSignature(b));
           return idxA - idxB;
         });
         chosen = candidates[0];
       }
 
-      const wod = this.formatBenchmarkWod(chosen);
-      globalThis.AppState.addRecentWorkout(this.getWodSignature(wod));
-      return wod;
+      return { wod: this.formatBenchmarkWod(chosen), isFallback: false };
     }
 
     // 2. SMART HYBRID MODE (Benchmark chance: 35%, but ONLY if a fresh benchmark is available)
-    if (
-      globalThis.AppState.mode === 'smart' &&
-      eligibleBenchmarks.length > 0 &&
-      Math.random() < 0.35
-    ) {
+    if (this.ctx.state.mode === 'smart' && eligibleBenchmarks.length > 0 && this.ctx.rng() < 0.35) {
       const freshBenchmarks = eligibleBenchmarks.filter((b) => {
         const sig = this.getBenchmarkSignature(b);
-        return sig !== currentWodSig && !globalThis.AppState.isRecentWorkout(sig, 5);
+        return sig !== currentWodSig && !this.ctx.state.isRecentWorkout(sig, 5);
       });
 
       if (freshBenchmarks.length > 0) {
         const chosen = this.pickRandom(freshBenchmarks);
-        const wod = this.formatBenchmarkWod(chosen);
-        globalThis.AppState.addRecentWorkout(this.getWodSignature(wod));
-        return wod;
+        return { wod: this.formatBenchmarkWod(chosen), isFallback: false };
       }
       // If all eligible benchmarks were already shown in the last 5 workouts,
       // fall through to algorithmic generation to create a fresh custom workout!
     }
 
     // 3. ALGORITHMIC GENERATION (Deduplicated against last 5 workouts + current WOD)
-    const hardestPool = globalThis.AppState.getHardestAllowedMovementPool();
+    const hardestPool = this.ctx.state.getHardestAllowedMovementPool();
     const effectivePool = hardestPool.length > 0 ? hardestPool : activePool;
 
     let bestCandidate = null;
@@ -2133,9 +2190,9 @@ const WorkoutGenerator = {
         continue;
       }
 
-      const inLast5 = globalThis.AppState.isRecentWorkout(sig, 5);
+      const inLast5 = this.ctx.state.isRecentWorkout(sig, 5);
       const inLastMov = currentMovSig && movSig === currentMovSig;
-      const recentIndex = globalThis.AppState.getRecentIndex(sig);
+      const recentIndex = this.ctx.state.getRecentIndex(sig);
 
       // Ideal candidate: not in last 5 workouts AND does not duplicate the current movement set
       if (!inLast5 && !inLastMov) {
@@ -2156,16 +2213,16 @@ const WorkoutGenerator = {
     }
 
     const finalWod = bestCandidate || this.generateAlgorithmicWod(effectivePool);
-    globalThis.AppState.addRecentWorkout(this.getWodSignature(finalWod));
-    return finalWod;
+    return { wod: finalWod, isFallback: false };
   },
 
   formatBenchmarkWod(bm) {
     const usedIds = new Set(bm.items.map((i) => i.movementId));
     const headerLoad = this.extractLoadFromText(bm.prescriptionHeader);
     const enrichedItems = bm.items.map((item, idx) => {
-      const mov =
-        globalThis.MOVEMENTS_DB.find((m) => m.id === item.movementId) || globalThis.MOVEMENTS_DB[0];
+      // TODO: an unknown movementId silently becomes the first movement in the
+      // list. Kept as is for now; it should fail loudly or skip the item.
+      const mov = this.ctx.movements.find((m) => m.id === item.movementId) || this.ctx.movements[0];
       const stationIdx = bm.format === 'EMOM' || bm.format === 'INTERVALS' ? idx : null;
       const built = this.buildItemPrescription(mov, bm.format, stationIdx, item.reps, usedIds);
       this.applyBenchmarkItemFormatting(built, mov, item.label, bm.format, headerLoad);
@@ -2205,7 +2262,7 @@ const WorkoutGenerator = {
     schemeOverride = null
   }) {
     const tier = this.normalizeIntensity(intensity);
-    const patternList = movements.map((s) => globalThis.PATTERNS[s.pattern]?.label || s.pattern);
+    const patternList = movements.map((s) => PATTERNS[s.pattern]?.label || s.pattern);
 
     if (format === 'EMOM') {
       const isAscending =
@@ -2324,11 +2381,11 @@ const WorkoutGenerator = {
 
   generateAlgorithmicWod(pool) {
     const chosenFormat =
-      globalThis.AppState.format === 'ANY'
+      this.ctx.state.format === 'ANY'
         ? this.pickRandom(['AMRAP', 'EMOM', 'FOR_TIME', 'INTERVALS'])
-        : globalThis.AppState.format;
+        : this.ctx.state.format;
 
-    const durationCategory = globalThis.AppState.duration || 'medium';
+    const durationCategory = this.ctx.state.duration || 'medium';
     const initialIntensity = 'standard';
 
     const durationMap = {
@@ -2340,7 +2397,7 @@ const WorkoutGenerator = {
 
     if (chosenFormat === 'EMOM') {
       const ascendingPool = pool.filter((m) => !m.unit || m.unit === 'reps' || m.unit === 'cal');
-      const useAscending = ascendingPool.length >= 1 && (pool.length === 1 || Math.random() < 0.2);
+      const useAscending = ascendingPool.length >= 1 && (pool.length === 1 || this.ctx.rng() < 0.2);
 
       if (useAscending) {
         const selected = this.selectBalancedMovements(ascendingPool, 1);
@@ -2448,8 +2505,8 @@ const WorkoutGenerator = {
     }
 
     if (chosenFormat === 'FOR_TIME') {
-      const is21_15_9 = durationCategory === 'short' && Math.random() < 0.45 && pool.length >= 2;
-      const ftRoll = Math.random();
+      const is21_15_9 = durationCategory === 'short' && this.ctx.rng() < 0.45 && pool.length >= 2;
+      const ftRoll = this.ctx.rng();
       const isChipper =
         !is21_15_9 &&
         durationCategory !== 'short' &&
@@ -2694,9 +2751,68 @@ const WorkoutGenerator = {
   }
 };
 
+/**
+ * Pure workout generator: the same arguments always give the same workout.
+ * Reads no globals, writes nothing, and does not mutate its arguments.
+ *
+ * @param {object} settings
+ * @param {'smart'|'algorithmic'|'benchmark'} [settings.mode='smart']
+ * @param {'ANY'|'AMRAP'|'EMOM'|'FOR_TIME'|'INTERVALS'} [settings.format='ANY']
+ * @param {'short'|'medium'|'long'} [settings.duration='medium']
+ * @param {Record<string, 'available'|'optional'|'off'>} settings.equipmentStates
+ * @param {Iterable<string>} [settings.excludedMovements=[]] movement ids
+ * @param {boolean} [settings.includeHardMovements=false]
+ * @param {string} [settings.activeDiffFilter='ALL'] 'easy' keeps easy movements selectable
+ * @param {object} deps
+ * @param {() => number} deps.rng random source returning [0, 1)
+ * @param {string[]} [deps.recentWorkouts=[]] recent signatures, oldest first
+ * @param {object|null} [deps.currentWod=null] workout on screen; never rolled again
+ * @param {object[]} [deps.movements=MOVEMENTS_DB]
+ * @param {object[]} [deps.benchmarks=CLASSICAL_BENCHMARKS]
+ * @returns {object} the workout. Record it with
+ *   WorkoutGenerator.getWodSignature(wod) to keep it out of the next rolls.
+ */
+function generateWorkout(settings, deps) {
+  return generateWorkoutResult(settings, deps).wod;
+}
+
+// generateWorkout plus whether the result is the empty-pool placeholder.
+function generateWorkoutResult(settings, deps = {}) {
+  const {
+    rng,
+    recentWorkouts = [],
+    currentWod = null,
+    movements = MOVEMENTS_DB,
+    benchmarks = CLASSICAL_BENCHMARKS
+  } = deps;
+  if (typeof rng !== 'function') {
+    throw new TypeError('generateWorkout: deps.rng must be a function returning [0, 1)');
+  }
+  const state = {
+    ...SelectionQueries,
+    mode: settings.mode ?? 'smart',
+    format: settings.format ?? 'ANY',
+    duration: settings.duration ?? 'medium',
+    equipmentStates: settings.equipmentStates,
+    excludedMovements: new Set(settings.excludedMovements ?? []),
+    includeHardMovements: settings.includeHardMovements ?? false,
+    activeDiffFilter: settings.activeDiffFilter ?? 'ALL',
+    currentWod,
+    recentWorkoutSignatures: recentWorkouts,
+    movementsDb: movements
+  };
+  return withContext({ state, movements, benchmarks, rng }, (gen) => gen.generateFromContext());
+}
+
 globalThis.MOVEMENT_NAME_TOKENS = MOVEMENT_NAME_TOKENS;
 globalThis.FORMAT_NAME_SUFFIXES = FORMAT_NAME_SUFFIXES;
 globalThis.WOD_ARCHETYPE_RULES = WOD_ARCHETYPE_RULES;
 globalThis.WorkoutGenerator = WorkoutGenerator;
 
-export { MOVEMENT_NAME_TOKENS, FORMAT_NAME_SUFFIXES, WOD_ARCHETYPE_RULES, WorkoutGenerator };
+export {
+  MOVEMENT_NAME_TOKENS,
+  FORMAT_NAME_SUFFIXES,
+  WOD_ARCHETYPE_RULES,
+  WorkoutGenerator,
+  generateWorkout
+};
