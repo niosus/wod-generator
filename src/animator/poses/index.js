@@ -1,0 +1,16 @@
+/**
+ * Pose registry: poseType -> handler. Assembled from the per-pattern modules;
+ * a poseType listed twice is a bug and fails at load time.
+ */
+import { ERG_POSES } from './erg.js';
+
+const MODULES = [ERG_POSES];
+
+/** @type {Map<string, (ctx: object) => (object | undefined)>} */
+export const POSES = new Map();
+for (const module of MODULES) {
+  for (const [poseType, handler] of Object.entries(module)) {
+    if (POSES.has(poseType)) throw new Error(`Duplicate pose handler for "${poseType}"`);
+    POSES.set(poseType, handler);
+  }
+}
