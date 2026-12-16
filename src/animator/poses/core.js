@@ -122,14 +122,7 @@ export function situp(ctx) {
     const { shoulderX, shoulderY } = frame.torso;
 
     const legAngle = -0.18 + rock;
-    const legBack = this.solveFK(
-      hipX - 2,
-      hipY,
-      legAngle - 0.02,
-      legAngle + 0.02,
-      L_THIGH,
-      L_SHIN
-    );
+    const legBack = this.solveFK(hipX - 2, hipY, legAngle - 0.02, legAngle + 0.02, L_THIGH, L_SHIN);
     const legFront = this.solveFK(hipX, hipY, legAngle - 0.02, legAngle + 0.02, L_THIGH, L_SHIN);
     addLimb(
       'legB',
@@ -497,14 +490,7 @@ export function situp(ctx) {
     const { shoulderX, shoulderY } = frame.torso;
 
     const legAngle = this.lerp(-0.14, -1.12, p);
-    const legBack = this.solveFK(
-      hipX - 2,
-      hipY,
-      legAngle - 0.03,
-      legAngle + 0.03,
-      L_THIGH,
-      L_SHIN
-    );
+    const legBack = this.solveFK(hipX - 2, hipY, legAngle - 0.03, legAngle + 0.03, L_THIGH, L_SHIN);
     const legFront = this.solveFK(hipX, hipY, legAngle - 0.03, legAngle + 0.03, L_THIGH, L_SHIN);
     addLimb(
       'legB',
@@ -898,16 +884,7 @@ export function plank(ctx) {
     const hipY = shoulderY - Math.sin(st.plank) * L_TORSO;
     frame.torso = this.torsoFromHip(hipX, hipY, st.plank, 1, 0);
 
-    const legBack = this.solveLegToePivot(
-      hipX - 2,
-      hipY,
-      st.toeX - 2,
-      165,
-      L_THIGH,
-      L_SHIN,
-      -1,
-      1
-    );
+    const legBack = this.solveLegToePivot(hipX - 2, hipY, st.toeX - 2, 165, L_THIGH, L_SHIN, -1, 1);
     const legFront = this.solveLegToePivot(hipX, hipY, st.toeX, 165, L_THIGH, L_SHIN, -1, 1);
     const farArm = this.solveIK(
       shoulderX - 2,
@@ -1449,5 +1426,5 @@ export const CORE_POSES = {
   lsit: plank,
   plank_shoulder_tap: plank,
   plank_up_down: plank,
-  db_plank_renegade_row: plank,
+  db_plank_renegade_row: plank
 };

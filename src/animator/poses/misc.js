@@ -184,15 +184,7 @@ export function burpee(ctx) {
       L_FOREARM,
       1
     );
-    const armFront = this.solveIK(
-      shoulderX,
-      shoulderY,
-      st.fwx,
-      st.fwy,
-      L_UPPER_ARM,
-      L_FOREARM,
-      1
-    );
+    const armFront = this.solveIK(shoulderX, shoulderY, st.fwx, st.fwy, L_UPPER_ARM, L_FOREARM, 1);
 
     addLimb(
       'armB',
@@ -1725,5 +1717,5 @@ export const MISC_POSES = {
   med_ball_clean: medBall,
   med_ball_slam: medBall,
   bar_facing_burpee: barFacingBurpee,
-  wall_walk: wallWalk,
+  wall_walk: wallWalk
 };

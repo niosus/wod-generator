@@ -769,8 +769,7 @@ export function dip(ctx) {
     const shoulderY =
       poseType === 'pbar_support_hold'
         ? 33.3 + breath * 0.2
-        : 35 +
-          (poseType === 'pbar_knee_raise' || poseType === 'pbar_leg_raise' ? 0 : breath * 0.4);
+        : 35 + (poseType === 'pbar_knee_raise' || poseType === 'pbar_leg_raise' ? 0 : breath * 0.4);
     const spineAngle =
       poseType === 'pbar_knee_raise'
         ? this.lerp(-1.54, -1.62, p)
@@ -1398,5 +1397,5 @@ export const PUSH_POSES = {
   kb_thruster: overheadPress,
   db_thruster: overheadPress,
   thruster: overheadPress,
-  wall_ball: overheadPress,
+  wall_ball: overheadPress
 };

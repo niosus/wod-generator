@@ -1310,5 +1310,5 @@ export const PULL_POSES = {
   table_row_side: invertedRow,
   towel_row_side: invertedRow,
   superman_pull_side: supermanBackExtension,
-  back_extension: supermanBackExtension,
+  back_extension: supermanBackExtension
 };

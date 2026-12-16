@@ -1619,5 +1619,5 @@ export const LOCOMOTION_POSES = {
   high_knees: highKnees,
   broad_jump: broadJump,
   bear_crawl: bearCrawl,
-  run,
+  run
 };

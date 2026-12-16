@@ -11,7 +11,16 @@ import { PULL_POSES } from './pull.js';
 import { PUSH_POSES } from './push.js';
 import { SQUAT_POSES } from './squat.js';
 
-const MODULES = [CORE_POSES, ERG_POSES, HINGE_POSES, LOCOMOTION_POSES, MISC_POSES, PULL_POSES, PUSH_POSES, SQUAT_POSES];
+const MODULES = [
+  CORE_POSES,
+  ERG_POSES,
+  HINGE_POSES,
+  LOCOMOTION_POSES,
+  MISC_POSES,
+  PULL_POSES,
+  PUSH_POSES,
+  SQUAT_POSES
+];
 
 /** @type {Map<string, (ctx: object) => (object | undefined)>} */
 export const POSES = new Map();
