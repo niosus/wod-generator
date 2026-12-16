@@ -42,9 +42,11 @@ const LIGHT_COLOR_MAP = {
 };
 
 const isLightTheme = () => {
-  return typeof document !== 'undefined' &&
+  return (
+    typeof document !== 'undefined' &&
     document.documentElement &&
-    !document.documentElement.classList.contains('dark');
+    !document.documentElement.classList.contains('dark')
+  );
 };
 
 const resolveThemeColor = (color, isLight = isLightTheme()) => {
@@ -61,9 +63,24 @@ const lerpAngle = (a, b, t) => {
 };
 
 const drawLimb = (ctx, limb, isLight) => {
-  const { x1, y1, jx, jy, x2, y2, width, endType, footDir, surfaceY, name, jz = 0, z2 = 0, soleAngle: fixedSoleAngle = null } = limb;
+  const {
+    x1,
+    y1,
+    jx,
+    jy,
+    x2,
+    y2,
+    width,
+    endType,
+    footDir,
+    surfaceY,
+    name,
+    jz = 0,
+    z2 = 0,
+    soleAngle: fixedSoleAngle = null
+  } = limb;
   const isFar = Boolean(name && name.endsWith('B'));
-  const cInk = isLight ? (isFar ? '#52525b' : '#09090b') : (isFar ? '#a1a1aa' : '#fafafa');
+  const cInk = isLight ? (isFar ? '#52525b' : '#09090b') : isFar ? '#a1a1aa' : '#fafafa';
   const cOutline = isLight ? '#ffffff' : '#09090b';
 
   const drawJoint = () => {
@@ -96,7 +113,7 @@ const drawLimb = (ctx, limb, isLight) => {
   if (endType === 'hand' && jz > z2) {
     // Joint/elbow is closer to the camera than the fist: draw forearm + fist first, then upper arm + elbow on top
     ctx.strokeStyle = cOutline;
-    ctx.lineWidth = (width - 0.5) + 2.6;
+    ctx.lineWidth = width - 0.5 + 2.6;
     ctx.beginPath();
     ctx.moveTo(jx, jy);
     ctx.lineTo(x2, y2);
@@ -133,7 +150,7 @@ const drawLimb = (ctx, limb, isLight) => {
   ctx.lineTo(jx, jy);
   ctx.stroke();
 
-  ctx.lineWidth = (width - 0.5) + 2.6;
+  ctx.lineWidth = width - 0.5 + 2.6;
   ctx.beginPath();
   ctx.moveTo(jx, jy);
   ctx.lineTo(x2, y2);
@@ -241,7 +258,10 @@ const drawSideTorso = (ctx, t, isLight) => {
   ctx.lineTo(t.shoulderX, t.shoulderY);
   ctx.stroke();
 
-  const joints = [[t.hipX, t.hipY], [t.shoulderX, t.shoulderY]];
+  const joints = [
+    [t.hipX, t.hipY],
+    [t.shoulderX, t.shoulderY]
+  ];
   for (const [px, py] of joints) {
     ctx.fillStyle = cInk;
     ctx.strokeStyle = cOutline;
@@ -364,12 +384,12 @@ const drawMedBall = (ctx, pr, isLight) => {
   ctx.stroke();
 };
 
-const isKettlebellMidground = (pr, frame) => (
+const isKettlebellMidground = (pr, frame) =>
   Boolean(pr.midground) ||
   frame.poseType === 'kb_deadlift' ||
   (frame.poseType === 'kb_swing' && pr.y > 118) ||
-  (frame.poseType === 'kb_snatch' && (pr.y > 118 || frame.props.some(p => p.type === 'hud_badge' && p.second)))
-);
+  (frame.poseType === 'kb_snatch' &&
+    (pr.y > 118 || frame.props.some((p) => p.type === 'hud_badge' && p.second)));
 
 const drawKettlebell = (ctx, pr, isLight) => {
   ctx.save();
@@ -409,7 +429,15 @@ const drawParallettes = (ctx, pr, isLight) => {
 /**
  * Shared Concept2 flywheel shroud with perforated intake grille, spinning turbine vanes, and damper lever.
  */
-const drawConcept2Flywheel = (ctx, cx, cy, r, spinAngle, isLight, damperAngle = -Math.PI * 0.32) => {
+const drawConcept2Flywheel = (
+  ctx,
+  cx,
+  cy,
+  r,
+  spinAngle,
+  isLight,
+  damperAngle = -Math.PI * 0.32
+) => {
   ctx.save();
   ctx.fillStyle = resolveThemeColor('rgba(15, 23, 42, 0.88)', isLight);
   ctx.strokeStyle = resolveThemeColor('#475569', isLight);
@@ -527,8 +555,10 @@ const drawBikeErg = (ctx, pr, isLight) => {
   ctx.strokeStyle = resolveThemeColor('#334155', isLight);
   ctx.lineWidth = 4;
   ctx.beginPath();
-  ctx.moveTo(56, 166); ctx.lineTo(82, 166);
-  ctx.moveTo(134, 166); ctx.lineTo(162, 166);
+  ctx.moveTo(56, 166);
+  ctx.lineTo(82, 166);
+  ctx.moveTo(134, 166);
+  ctx.lineTo(162, 166);
   ctx.stroke();
 
   ctx.fillStyle = resolveThemeColor('#1e293b', isLight);
@@ -536,7 +566,8 @@ const drawBikeErg = (ctx, pr, isLight) => {
   ctx.fillRect(150, 164.5, 11, 4.5);
   drawCasterWheel(ctx, 163, 165.5, isLight);
 
-  const headX = 122, headY = 102;
+  const headX = 122,
+    headY = 102;
   const collarX = pr.crankX + (pr.seatX - pr.crankX) * 0.36;
   const collarY = pr.crankY + (pr.seatY - pr.crankY) * 0.36;
 
@@ -692,8 +723,10 @@ const drawRowErg = (ctx, pr, isLight) => {
   ctx.strokeStyle = resolveThemeColor('#334155', isLight);
   ctx.lineWidth = 3.8;
   ctx.beginPath();
-  ctx.moveTo(24, 153); ctx.lineTo(20, 167);
-  ctx.moveTo(29, 153); ctx.lineTo(33, 167);
+  ctx.moveTo(24, 153);
+  ctx.lineTo(20, 167);
+  ctx.moveTo(29, 153);
+  ctx.lineTo(33, 167);
   ctx.stroke();
   ctx.fillStyle = resolveThemeColor('#1e293b', isLight);
   ctx.fillRect(18, 165.5, 17, 4);
@@ -702,9 +735,12 @@ const drawRowErg = (ctx, pr, isLight) => {
   ctx.strokeStyle = resolveThemeColor('#334155', isLight);
   ctx.lineWidth = 3.8;
   ctx.beginPath();
-  ctx.moveTo(149, 144); ctx.lineTo(140, 167);
-  ctx.moveTo(161, 138); ctx.lineTo(170, 167);
-  ctx.moveTo(143, 159); ctx.lineTo(167, 159);
+  ctx.moveTo(149, 144);
+  ctx.lineTo(140, 167);
+  ctx.moveTo(161, 138);
+  ctx.lineTo(170, 167);
+  ctx.moveTo(143, 159);
+  ctx.lineTo(167, 159);
   ctx.stroke();
   ctx.fillStyle = resolveThemeColor('#1e293b', isLight);
   ctx.fillRect(137, 165.5, 8, 4);
@@ -837,8 +873,10 @@ const drawSkiErgBackground = (ctx, pr, isLight) => {
   ctx.strokeStyle = resolveThemeColor('#475569', isLight);
   ctx.lineWidth = 3.4;
   ctx.beginPath();
-  ctx.moveTo(130, 166.5); ctx.lineTo(147, 134);
-  ctx.moveTo(161, 166.5); ctx.lineTo(153, 134);
+  ctx.moveTo(130, 166.5);
+  ctx.lineTo(147, 134);
+  ctx.moveTo(161, 166.5);
+  ctx.lineTo(153, 134);
   ctx.stroke();
 
   // Main upright column + upper mast
@@ -939,7 +977,7 @@ const drawSkiErgMidground = (ctx, pr, isLight) => {
 const drawJumpRope = (ctx, pr, behind, isLight) => {
   const { isDoubleUnder, ropePhase, leftHandX, rightHandX, handY } = pr;
   const ropeInFront = Math.sin(ropePhase) >= 0;
-  const ctrlFor = (phase) => ((89.5 + Math.cos(phase) * 79.5) - 0.25 * handY) / 0.75;
+  const ctrlFor = (phase) => (89.5 + Math.cos(phase) * 79.5 - 0.25 * handY) / 0.75;
   ctx.save();
   if (behind || ropeInFront) {
     ctx.strokeStyle = resolveThemeColor(isDoubleUnder ? '#38bdf8' : '#bef264', isLight);
@@ -1001,8 +1039,10 @@ const drawBackgroundProp = (ctx, pr, frame, isLight) => {
       ctx.strokeStyle = resolveThemeColor('#334155', isLight);
       ctx.lineWidth = 4.5;
       ctx.beginPath();
-      ctx.moveTo(postL, pr.barY); ctx.lineTo(postL, floorY);
-      ctx.moveTo(postR, pr.barY); ctx.lineTo(postR, floorY);
+      ctx.moveTo(postL, pr.barY);
+      ctx.lineTo(postL, floorY);
+      ctx.moveTo(postR, pr.barY);
+      ctx.lineTo(postR, floorY);
       ctx.stroke();
       // Far parallel rail
       ctx.strokeStyle = resolveThemeColor('#475569', isLight);
@@ -1018,8 +1058,10 @@ const drawBackgroundProp = (ctx, pr, frame, isLight) => {
       ctx.strokeStyle = resolveThemeColor('#334155', isLight);
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.moveTo(32, 10); ctx.lineTo(32, bottomY);
-      ctx.moveTo(168, 10); ctx.lineTo(168, bottomY);
+      ctx.moveTo(32, 10);
+      ctx.lineTo(32, bottomY);
+      ctx.moveTo(168, 10);
+      ctx.lineTo(168, bottomY);
       ctx.stroke();
       ctx.strokeStyle = resolveThemeColor('#64748b', isLight);
       ctx.lineWidth = 5.5;
@@ -1054,7 +1096,7 @@ const drawBackgroundProp = (ctx, pr, frame, isLight) => {
       ctx.moveTo(pr.pillarX, 20);
       ctx.lineTo(pr.pillarX, frame.floorY);
       ctx.stroke();
-      const arm = frame.limbs.find(l => l.name === 'arm');
+      const arm = frame.limbs.find((l) => l.name === 'arm');
       const hx = arm ? arm.x2 : pr.handX;
       const hy = arm ? arm.y2 : pr.handY;
       ctx.strokeStyle = resolveThemeColor('#e2e8f0', isLight);
@@ -1170,8 +1212,10 @@ const drawBackgroundProp = (ctx, pr, frame, isLight) => {
       ctx.strokeStyle = resolveThemeColor('rgba(190, 242, 100, 0.35)', isLight);
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(44, 148); ctx.lineTo(44, 164);
-      ctx.moveTo(152, 148); ctx.lineTo(152, 164);
+      ctx.moveTo(44, 148);
+      ctx.lineTo(44, 164);
+      ctx.moveTo(152, 148);
+      ctx.lineTo(152, 164);
       ctx.stroke();
       break;
     case 'jump_rope':
@@ -1190,7 +1234,8 @@ const drawDumbbell = (ctx, pr, isLight, isFar) => {
   ctx.strokeStyle = resolveThemeColor(isFar ? '#64748b' : '#cbd5e1', isLight);
   ctx.lineWidth = isFar ? 2 : 2.4;
   ctx.beginPath();
-  ctx.moveTo(-hw, 0); ctx.lineTo(hw, 0);
+  ctx.moveTo(-hw, 0);
+  ctx.lineTo(hw, 0);
   ctx.stroke();
   ctx.fillStyle = resolveThemeColor(isFar ? '#b45309' : '#f59e0b', isLight);
   ctx.strokeStyle = resolveThemeColor(isFar ? '#92400e' : '#fef08a', isLight);
@@ -1372,7 +1417,10 @@ const drawForegroundProp = (ctx, pr, frame, isLight) => {
     case 'hud_badge': {
       ctx.font = 'bold 10px "Fira Code", monospace';
       const w = ctx.measureText(pr.text).width + 10;
-      ctx.fillStyle = resolveThemeColor(pr.second ? 'rgba(56, 189, 248, 0.18)' : 'rgba(190, 242, 100, 0.18)', isLight);
+      ctx.fillStyle = resolveThemeColor(
+        pr.second ? 'rgba(56, 189, 248, 0.18)' : 'rgba(190, 242, 100, 0.18)',
+        isLight
+      );
       ctx.fillRect(14, 14, w, 18);
       ctx.fillStyle = resolveThemeColor(pr.second ? '#38bdf8' : '#bef264', isLight);
       ctx.fillText(pr.text, 19, 26);
@@ -1413,12 +1461,18 @@ function renderFrame(ctx, frame, isLightOverride = null) {
   if (frame.view === 'front') {
     drawFrontTorso(ctx, frame.frontTorso, isLight, false);
     for (const pr of frame.props) if (!pr.behindLegs) drawMidgroundProp(ctx, pr, frame, isLight);
-    const backArms = frame.limbs.filter((l) => l.name.startsWith('arm') && (l.zOrder ?? 0) < 0).sort((a, b) => (a.zOrder ?? 0) - (b.zOrder ?? 0));
+    const backArms = frame.limbs
+      .filter((l) => l.name.startsWith('arm') && (l.zOrder ?? 0) < 0)
+      .sort((a, b) => (a.zOrder ?? 0) - (b.zOrder ?? 0));
     for (const limb of backArms) drawLimb(ctx, limb, isLight);
     for (const pr of frame.props) if (pr.behindLegs) drawMidgroundProp(ctx, pr, frame, isLight);
-    const frontLegs = frame.limbs.filter((l) => !l.name.startsWith('arm')).sort((a, b) => (a.zOrder ?? 0) - (b.zOrder ?? 0));
+    const frontLegs = frame.limbs
+      .filter((l) => !l.name.startsWith('arm'))
+      .sort((a, b) => (a.zOrder ?? 0) - (b.zOrder ?? 0));
     for (const limb of frontLegs) drawLimb(ctx, limb, isLight);
-    const frontArms = frame.limbs.filter((l) => l.name.startsWith('arm') && (l.zOrder ?? 0) >= 0).sort((a, b) => (a.zOrder ?? 0) - (b.zOrder ?? 0));
+    const frontArms = frame.limbs
+      .filter((l) => l.name.startsWith('arm') && (l.zOrder ?? 0) >= 0)
+      .sort((a, b) => (a.zOrder ?? 0) - (b.zOrder ?? 0));
     for (const limb of frontArms) drawLimb(ctx, limb, isLight);
     drawHead(ctx, frame.frontTorso.headX, frame.frontTorso.headY, 9.8, isLight);
   } else {
@@ -1426,9 +1480,11 @@ function renderFrame(ctx, frame, isLightOverride = null) {
     for (const limb of frame.limbs) if (isFar(limb)) drawLimb(ctx, limb, isLight);
     for (const pr of frame.props) drawMidgroundProp(ctx, pr, frame, isLight);
     drawSideTorso(ctx, frame.torso, isLight);
-    for (const limb of frame.limbs) if (!isFar(limb) && !limb.name.startsWith('arm')) drawLimb(ctx, limb, isLight);
+    for (const limb of frame.limbs)
+      if (!isFar(limb) && !limb.name.startsWith('arm')) drawLimb(ctx, limb, isLight);
     for (const pr of frame.props) if (pr.type === 'parallettes') drawParallettes(ctx, pr, isLight);
-    for (const limb of frame.limbs) if (!isFar(limb) && limb.name.startsWith('arm')) drawLimb(ctx, limb, isLight);
+    for (const limb of frame.limbs)
+      if (!isFar(limb) && limb.name.startsWith('arm')) drawLimb(ctx, limb, isLight);
   }
 
   for (const pr of frame.props) drawForegroundProp(ctx, pr, frame, isLight);

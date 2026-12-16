@@ -6,15 +6,15 @@ const PREFS_KEY = 'wodroll_local_prefs_v3';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
-const dialog = page => page.locator('#timerResetDialog');
-const timerSection = page => page.locator('#wodTimerSection');
-const toggle = page => page.locator('[data-timer-action="toggle"]:visible').first();
-const clock = page => page.locator('[data-timer-clock]:visible').first();
-const phase = page => page.locator('[data-timer-phase]:visible').first();
+const dialog = (page) => page.locator('#timerResetDialog');
+const timerSection = (page) => page.locator('#wodTimerSection');
+const toggle = (page) => page.locator('[data-timer-action="toggle"]:visible').first();
+const clock = (page) => page.locator('[data-timer-clock]:visible').first();
+const phase = (page) => page.locator('[data-timer-phase]:visible').first();
 const quickDuration = (page, d) => page.locator(`.quick-duration-btn[data-duration="${d}"]`);
 
-const savedDuration = page =>
-  page.evaluate(key => JSON.parse(localStorage.getItem(key) || '{}').duration, PREFS_KEY);
+const savedDuration = (page) =>
+  page.evaluate((key) => JSON.parse(localStorage.getItem(key) || '{}').duration, PREFS_KEY);
 
 // The quick-bar button for the active duration is the filled one.
 async function expectActiveDuration(page, d) {
@@ -72,7 +72,9 @@ test('no prompt when the timer was never started', async ({ page }) => {
   await expect(dialog(page)).toBeHidden();
 });
 
-test('changing a setting with a running timer asks; Keep reverts it and leaves the timer running', async ({ page }) => {
+test('changing a setting with a running timer asks; Keep reverts it and leaves the timer running', async ({
+  page
+}) => {
   test.setTimeout(45_000);
   const workout = await readWorkout(page);
   await startTimer(page);
@@ -80,7 +82,9 @@ test('changing a setting with a running timer asks; Keep reverts it and leaves t
   await quickDuration(page, 'short').click();
   await expect(dialog(page)).toBeVisible();
   await expect(dialog(page)).toHaveAccessibleName('Reset timer?');
-  await expect(dialog(page)).toHaveAccessibleDescription('Changing this will reset your running timer.');
+  await expect(dialog(page)).toHaveAccessibleDescription(
+    'Changing this will reset your running timer.'
+  );
   await expect(page.locator('#timerResetKeepBtn')).toBeFocused();
   // The timer keeps going while the question is open.
   await expectClockRunning(page);
@@ -130,7 +134,10 @@ test('Escape keeps the timer and leaves the settings modal open', async ({ page 
   await startTimer(page);
   await page.locator('#openAdvancedModalBtn').click();
   await expect(page.locator('#advancedModal')).toBeVisible();
-  const before = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).equipmentStates, PREFS_KEY);
+  const before = await page.evaluate(
+    (key) => JSON.parse(localStorage.getItem(key)).equipmentStates,
+    PREFS_KEY
+  );
 
   // Switch some equipment item to a different state.
   const btn = page.locator('#equipmentGrid .eq-state-btn[data-eq-state="off"]').first();
@@ -142,7 +149,10 @@ test('Escape keeps the timer and leaves the settings modal open', async ({ page 
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toBeHidden();
   await expect(page.locator('#advancedModal')).toBeVisible();
-  const after = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).equipmentStates, PREFS_KEY);
+  const after = await page.evaluate(
+    (key) => JSON.parse(localStorage.getItem(key)).equipmentStates,
+    PREFS_KEY
+  );
   expect(after).toEqual(before);
   await expect(toggle(page)).toHaveText(/pause/i);
   await expectClockRunning(page);
@@ -163,7 +173,9 @@ test('a burst of changes asks once and Keep reverts all of them', async ({ page 
 
   await dialog(page).getByRole('button', { name: 'Keep timer', exact: true }).click();
   await expectActiveDuration(page, 'medium');
-  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).mode, PREFS_KEY)).toBe('smart');
+  expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).mode, PREFS_KEY)).toBe(
+    'smart'
+  );
   await expect(toggle(page)).toHaveText(/pause/i);
 });
 
@@ -174,7 +186,9 @@ test('rolling a new workout with a running timer asks first', async ({ page }) =
 
   await page.locator('#rerollWodBtn').click();
   await expect(dialog(page)).toBeVisible();
-  await expect(dialog(page)).toHaveAccessibleDescription('Rolling a new workout will reset your running timer.');
+  await expect(dialog(page)).toHaveAccessibleDescription(
+    'Rolling a new workout will reset your running timer.'
+  );
   await dialog(page).getByRole('button', { name: 'Keep timer', exact: true }).click();
   expect(await readWorkout(page)).toEqual(workout);
   await expect(toggle(page)).toHaveText(/pause/i);

@@ -2,14 +2,7 @@
  * WODROLL Biomechanical Stick Animator
  * Coordinates 2D IK computation, rendering, active canvas tracking & requestAnimationFrame loop
  */
-import {
-  L_TORSO,
-  L_THIGH,
-  L_SHIN,
-  L_UPPER_ARM,
-  L_FOREARM,
-  L_NECK
-} from './constants.js';
+import { L_TORSO, L_THIGH, L_SHIN, L_UPPER_ARM, L_FOREARM, L_NECK } from './constants.js';
 import { KinematicMath } from './math.js';
 import { computePose } from './poses.js';
 import { validatePose, validateAllPoses } from './validator.js';
@@ -37,12 +30,7 @@ const SIDE_SWITCHABLE_POSES = new Set([
   'db_suitcase_carry'
 ]);
 
-const STATIC_POSE_TYPES = new Set([
-  'bar_hang',
-  'active_bar_hang',
-  'knee_plank',
-  'side_plank'
-]);
+const STATIC_POSE_TYPES = new Set(['bar_hang', 'active_bar_hang', 'knee_plank', 'side_plank']);
 
 const BiomechanicalStickAnimator = {
   // Segment Invariants
@@ -54,28 +42,62 @@ const BiomechanicalStickAnimator = {
   L_NECK,
 
   // Math Solvers
-  lerp(a, b, t) { return KinematicMath.lerp(a, b, t); },
-  clamp(v, min, max) { return KinematicMath.clamp(v, min, max); },
-  smoothstep(t) { return KinematicMath.smoothstep(t); },
-  sampleSpline(p, t) { return KinematicMath.sampleSpline(p, t); },
-  sampleTimedKeyframes(k, t) { return KinematicMath.sampleTimedKeyframes(k, t); },
-  sampleKeyframes(k, t) { return KinematicMath.sampleKeyframes(k, t); },
-  solveIK(rx, ry, tx, ty, L1, L2, b) { return KinematicMath.solveIK(rx, ry, tx, ty, L1, L2, b); },
-  solveLegToePivot(hx, hy, tx, ty, L1, L2, b, d) { return KinematicMath.solveLegToePivot(hx, hy, tx, ty, L1, L2, b, d); },
-  solveFK(rx, ry, a1, a2, L1, L2) { return KinematicMath.solveFK(rx, ry, a1, a2, L1, L2); },
-  solveFrontArm(sx, sy, hx, hy, l) { return KinematicMath.solveFrontArm(sx, sy, hx, hy, l); },
-  solveFrontLeg(hx, hy, ax, ay, l, k) { return KinematicMath.solveFrontLeg(hx, hy, ax, ay, l, k); },
-  torsoFromHip(hx, hy, s, f, n) { return KinematicMath.torsoFromHip(hx, hy, s, f, n); },
-  torsoFromShoulder(sx, sy, s, f, n) { return KinematicMath.torsoFromShoulder(sx, sy, s, f, n); },
+  lerp(a, b, t) {
+    return KinematicMath.lerp(a, b, t);
+  },
+  clamp(v, min, max) {
+    return KinematicMath.clamp(v, min, max);
+  },
+  smoothstep(t) {
+    return KinematicMath.smoothstep(t);
+  },
+  sampleSpline(p, t) {
+    return KinematicMath.sampleSpline(p, t);
+  },
+  sampleTimedKeyframes(k, t) {
+    return KinematicMath.sampleTimedKeyframes(k, t);
+  },
+  sampleKeyframes(k, t) {
+    return KinematicMath.sampleKeyframes(k, t);
+  },
+  solveIK(rx, ry, tx, ty, L1, L2, b) {
+    return KinematicMath.solveIK(rx, ry, tx, ty, L1, L2, b);
+  },
+  solveLegToePivot(hx, hy, tx, ty, L1, L2, b, d) {
+    return KinematicMath.solveLegToePivot(hx, hy, tx, ty, L1, L2, b, d);
+  },
+  solveFK(rx, ry, a1, a2, L1, L2) {
+    return KinematicMath.solveFK(rx, ry, a1, a2, L1, L2);
+  },
+  solveFrontArm(sx, sy, hx, hy, l) {
+    return KinematicMath.solveFrontArm(sx, sy, hx, hy, l);
+  },
+  solveFrontLeg(hx, hy, ax, ay, l, k) {
+    return KinematicMath.solveFrontLeg(hx, hy, ax, ay, l, k);
+  },
+  torsoFromHip(hx, hy, s, f, n) {
+    return KinematicMath.torsoFromHip(hx, hy, s, f, n);
+  },
+  torsoFromShoulder(sx, sy, s, f, n) {
+    return KinematicMath.torsoFromShoulder(sx, sy, s, f, n);
+  },
 
   // Pose Computation & Validation
   SIDE_SWITCHABLE_POSES,
-  computePose(poseType, timestamp, options = null) { return computePose.call(this, poseType, timestamp, options); },
-  validatePose(poseType, numSteps, cycleMs) { return validatePose.call(this, poseType, numSteps, cycleMs); },
-  validateAllPoses(poseTypes) { return validateAllPoses.call(this, poseTypes); },
+  computePose(poseType, timestamp, options = null) {
+    return computePose.call(this, poseType, timestamp, options);
+  },
+  validatePose(poseType, numSteps, cycleMs) {
+    return validatePose.call(this, poseType, numSteps, cycleMs);
+  },
+  validateAllPoses(poseTypes) {
+    return validateAllPoses.call(this, poseTypes);
+  },
 
   // Canvas 2D Rendering
-  renderFrame(ctx, frame, isLightOverride = null) { return renderFrame(ctx, frame, isLightOverride); },
+  renderFrame(ctx, frame, isLightOverride = null) {
+    return renderFrame(ctx, frame, isLightOverride);
+  },
 
   // Canvas Registry & Low-Power Animation Loop
   TARGET_FPS: 30,
@@ -107,13 +129,14 @@ const BiomechanicalStickAnimator = {
   _prefersReducedMotion() {
     return Boolean(
       typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
     );
   },
 
   _ensureLifecycleListeners() {
-    if (this._lifecycleBound || typeof document === 'undefined' || typeof window === 'undefined') return;
+    if (this._lifecycleBound || typeof document === 'undefined' || typeof window === 'undefined')
+      return;
     this._lifecycleBound = true;
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
@@ -134,32 +157,39 @@ const BiomechanicalStickAnimator = {
     });
     window.addEventListener('pagehide', () => this.stopLoop());
     window.addEventListener('pageshow', () => this._syncLoopState(true));
-    window.addEventListener('resize', () => {
-      for (const meta of this.activeCanvases.values()) {
-        meta.cssW = 0;
-        meta.cssH = 0;
-        meta.hasDrawn = false;
-      }
-      this.refreshVisibility();
-    }, { passive: true });
+    window.addEventListener(
+      'resize',
+      () => {
+        for (const meta of this.activeCanvases.values()) {
+          meta.cssW = 0;
+          meta.cssH = 0;
+          meta.hasDrawn = false;
+        }
+        this.refreshVisibility();
+      },
+      { passive: true }
+    );
   },
 
   _getObserver() {
     if (this._observer || typeof IntersectionObserver === 'undefined') return this._observer;
-    this._observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        const canvas = entry.target;
-        const meta = this.activeCanvases.get(canvas);
-        if (!meta) continue;
-        meta.isIntersecting = Boolean(entry.isIntersecting);
-        if (entry.isIntersecting) {
-          this.visibleCanvases.add(canvas);
-        } else {
-          this.visibleCanvases.delete(canvas);
+    this._observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const canvas = entry.target;
+          const meta = this.activeCanvases.get(canvas);
+          if (!meta) continue;
+          meta.isIntersecting = Boolean(entry.isIntersecting);
+          if (entry.isIntersecting) {
+            this.visibleCanvases.add(canvas);
+          } else {
+            this.visibleCanvases.delete(canvas);
+          }
         }
-      }
-      this._syncLoopState();
-    }, { rootMargin: '80px 0px', threshold: 0 });
+        this._syncLoopState();
+      },
+      { rootMargin: '80px 0px', threshold: 0 }
+    );
     return this._observer;
   },
 
@@ -172,7 +202,11 @@ const BiomechanicalStickAnimator = {
   },
 
   _isCanvasPaused(canvas) {
-    return Boolean(canvas && typeof canvas.closest === 'function' && canvas.closest('.wod-outdated, .wod-row-dimmed'));
+    return Boolean(
+      canvas &&
+        typeof canvas.closest === 'function' &&
+        canvas.closest('.wod-outdated, .wod-row-dimmed')
+    );
   },
 
   _isCanvasAnimating(meta) {
@@ -228,12 +262,17 @@ const BiomechanicalStickAnimator = {
   registerCanvas(canvas, poseType, options = null) {
     if (!canvas) return;
     this._ensureLifecycleListeners();
-    let mode = (options && options.mode) ? options.mode : 'preview';
+    let mode = options && options.mode ? options.mode : 'preview';
     if (this.ANIMATE_ALWAYS && !this._prefersReducedMotion()) mode = 'continuous';
     const previewMs = options && options.previewMs != null ? options.previewMs : null;
-    const effectivePreviewMs = mode === 'preview'
-      ? (previewMs != null ? previewMs : (this._prefersReducedMotion() ? 0 : this.DEFAULT_PREVIEW_MS))
-      : 0;
+    const effectivePreviewMs =
+      mode === 'preview'
+        ? previewMs != null
+          ? previewMs
+          : this._prefersReducedMotion()
+            ? 0
+            : this.DEFAULT_PREVIEW_MS
+        : 0;
     const isPaused = this._isCanvasPaused(canvas);
     const prev = this.activeCanvases.get(canvas);
     if (!prev || prev.poseType !== poseType) {
@@ -276,10 +315,14 @@ const BiomechanicalStickAnimator = {
 
   playPreview(target, durationMs = null) {
     if (!target) return;
-    const dur = durationMs != null ? durationMs : (this._prefersReducedMotion() ? 0 : this.DEFAULT_PREVIEW_MS);
-    const canvases = (target.tagName === 'CANVAS' || target.nodeName === 'CANVAS')
-      ? [target]
-      : (typeof target.querySelectorAll === 'function' ? Array.from(target.querySelectorAll('canvas')) : []);
+    const dur =
+      durationMs != null ? durationMs : this._prefersReducedMotion() ? 0 : this.DEFAULT_PREVIEW_MS;
+    const canvases =
+      target.tagName === 'CANVAS' || target.nodeName === 'CANVAS'
+        ? [target]
+        : typeof target.querySelectorAll === 'function'
+          ? Array.from(target.querySelectorAll('canvas'))
+          : [];
 
     for (const canvas of canvases) {
       const meta = this.activeCanvases.get(canvas);
@@ -288,7 +331,8 @@ const BiomechanicalStickAnimator = {
         meta.previewRemainingMs = 0;
       } else {
         const cycle = 2400;
-        const targetEnd = Math.ceil((meta.animPhaseMs + dur - this.KEY_POSE_MS) / cycle) * cycle + this.KEY_POSE_MS;
+        const targetEnd =
+          Math.ceil((meta.animPhaseMs + dur - this.KEY_POSE_MS) / cycle) * cycle + this.KEY_POSE_MS;
         meta.previewRemainingMs = Math.max(dur * 0.5, targetEnd - meta.animPhaseMs);
       }
     }
@@ -329,13 +373,15 @@ const BiomechanicalStickAnimator = {
       this.unregisterCanvas(container);
     }
     if (typeof container.querySelectorAll === 'function') {
-      container.querySelectorAll('canvas').forEach(c => { this.unregisterCanvas(c); });
+      container.querySelectorAll('canvas').forEach((c) => {
+        this.unregisterCanvas(c);
+      });
     }
   },
 
   pushActiveRoot(el) {
     if (!el) return;
-    this._activeRoots = this._activeRoots.filter(r => r !== el);
+    this._activeRoots = this._activeRoots.filter((r) => r !== el);
     this._activeRoots.push(el);
     if (typeof requestAnimationFrame !== 'undefined') {
       requestAnimationFrame(() => this.refreshVisibility());
@@ -345,7 +391,7 @@ const BiomechanicalStickAnimator = {
 
   removeActiveRoot(el) {
     if (!el) return;
-    this._activeRoots = this._activeRoots.filter(r => r !== el);
+    this._activeRoots = this._activeRoots.filter((r) => r !== el);
     if (typeof requestAnimationFrame !== 'undefined') {
       requestAnimationFrame(() => this.refreshVisibility());
     }
@@ -380,9 +426,13 @@ const BiomechanicalStickAnimator = {
         continue;
       }
       const rect = canvas.getBoundingClientRect();
-      const isVis = rect.width > 0 && rect.height > 0 &&
-        rect.bottom >= -80 && rect.top <= vh + 80 &&
-        rect.right >= -80 && rect.left <= vw + 80;
+      const isVis =
+        rect.width > 0 &&
+        rect.height > 0 &&
+        rect.bottom >= -80 &&
+        rect.top <= vh + 80 &&
+        rect.right >= -80 &&
+        rect.left <= vw + 80;
       meta.isIntersecting = isVis;
       if (isVis) {
         this.visibleCanvases.add(canvas);
@@ -424,14 +474,15 @@ const BiomechanicalStickAnimator = {
     let toggle = existing;
     if (!toggle) {
       toggle = document.createElement('div');
-      toggle.className = 'pose-side-toggle absolute top-1.5 right-1.5 z-10 inline-flex items-center rounded-md bg-white/95 dark:bg-zinc-900/95 border border-zinc-200 dark:border-zinc-700 p-0.5 shadow-sm';
+      toggle.className =
+        'pose-side-toggle absolute top-1.5 right-1.5 z-10 inline-flex items-center rounded-md bg-white/95 dark:bg-zinc-900/95 border border-zinc-200 dark:border-zinc-700 p-0.5 shadow-sm';
       const mkBtn = (side, label, title) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.dataset.poseSideBtn = side;
         btn.title = title;
         btn.textContent = label;
-        btn.addEventListener('click', e => {
+        btn.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
           this.setCanvasSide(canvas, side);
@@ -445,12 +496,13 @@ const BiomechanicalStickAnimator = {
     }
 
     const meta = this.activeCanvases.get(canvas);
-    const activeSide = meta ? (meta.pendingSide || meta.side) : 'right';
-    const baseCls = declaredWidth >= 240
-      ? 'px-2 py-0.5 text-[10px] font-mono rounded transition cursor-pointer leading-tight'
-      : 'px-1.5 py-0.5 text-[9px] font-mono rounded transition cursor-pointer leading-tight';
+    const activeSide = meta ? meta.pendingSide || meta.side : 'right';
+    const baseCls =
+      declaredWidth >= 240
+        ? 'px-2 py-0.5 text-[10px] font-mono rounded transition cursor-pointer leading-tight'
+        : 'px-1.5 py-0.5 text-[9px] font-mono rounded transition cursor-pointer leading-tight';
 
-    toggle.querySelectorAll('button[data-pose-side-btn]').forEach(btn => {
+    toggle.querySelectorAll('button[data-pose-side-btn]').forEach((btn) => {
       const isSelected = btn.dataset.poseSideBtn === activeSide;
       btn.className = isSelected
         ? `${baseCls} font-bold bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950`
@@ -475,7 +527,12 @@ const BiomechanicalStickAnimator = {
   },
 
   _scheduleNextFrame(drawDurationMs = 0, baseSleepMs = this.TIMER_SLEEP_MS) {
-    if (this._loopTimerId !== null || this.rafId !== null || typeof requestAnimationFrame === 'undefined') return;
+    if (
+      this._loopTimerId !== null ||
+      this.rafId !== null ||
+      typeof requestAnimationFrame === 'undefined'
+    )
+      return;
     const sleepMs = Math.max(4, Math.round(baseSleepMs - drawDurationMs));
     this._loopTimerId = setTimeout(() => {
       this._loopTimerId = null;
@@ -488,7 +545,12 @@ const BiomechanicalStickAnimator = {
   },
 
   startLoop() {
-    if (typeof requestAnimationFrame === 'undefined' || this.rafId !== null || this._loopTimerId !== null) return;
+    if (
+      typeof requestAnimationFrame === 'undefined' ||
+      this.rafId !== null ||
+      this._loopTimerId !== null
+    )
+      return;
     if (!this._boundTick) {
       this._boundTick = (timestamp) => this._tick(timestamp);
     }
@@ -522,7 +584,12 @@ const BiomechanicalStickAnimator = {
       }
 
       if (wantsAnim && dt > 0) {
-        if (meta.mode !== 'continuous' && !meta.isHovered && meta.fadeStart === null && meta.previewRemainingMs > 0) {
+        if (
+          meta.mode !== 'continuous' &&
+          !meta.isHovered &&
+          meta.fadeStart === null &&
+          meta.previewRemainingMs > 0
+        ) {
           const step = Math.min(dt, meta.previewRemainingMs);
           meta.animPhaseMs += step;
           meta.previewRemainingMs = Math.max(0, meta.previewRemainingMs - step);
@@ -558,7 +625,12 @@ const BiomechanicalStickAnimator = {
 
       const stillAnimating = this._isCanvasAnimating(meta);
 
-      this.drawPoseOnCanvas(canvas, meta.poseType, meta.animPhaseMs, { side: meta.side, alpha, isLight, meta });
+      this.drawPoseOnCanvas(canvas, meta.poseType, meta.animPhaseMs, {
+        side: meta.side,
+        alpha,
+        isLight,
+        meta
+      });
       meta.hasDrawn = true;
       if (stillAnimating) {
         anyKeepRunning = true;
@@ -569,15 +641,22 @@ const BiomechanicalStickAnimator = {
     }
 
     if (anyKeepRunning) {
-      const drawDuration = typeof performance !== 'undefined' ? Math.max(0, performance.now() - drawStart) : 0;
-      this._scheduleNextFrame(drawDuration, needsSmooth30 ? this.TIMER_SLEEP_MS : this.PREVIEW_SLEEP_MS);
+      const drawDuration =
+        typeof performance !== 'undefined' ? Math.max(0, performance.now() - drawStart) : 0;
+      this._scheduleNextFrame(
+        drawDuration,
+        needsSmooth30 ? this.TIMER_SLEEP_MS : this.PREVIEW_SLEEP_MS
+      );
     } else {
       this._prevTickTs = 0;
     }
   },
 
   drawPoseOnCanvas(canvas, poseType, timestamp, options = null) {
-    const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) ? Math.min(window.devicePixelRatio, 2) : 1;
+    const dpr =
+      typeof window !== 'undefined' && window.devicePixelRatio
+        ? Math.min(window.devicePixelRatio, 2)
+        : 1;
     const meta = options && options.meta ? options.meta : null;
     let cssW = meta && meta.cssW ? meta.cssW : 0;
     let cssH = meta && meta.cssH ? meta.cssH : 0;

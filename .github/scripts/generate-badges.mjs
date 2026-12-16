@@ -28,9 +28,7 @@ try {
   }
 }
 
-const benchmarksCount = Array.isArray(CLASSICAL_BENCHMARKS)
-  ? CLASSICAL_BENCHMARKS.length
-  : 0;
+const benchmarksCount = Array.isArray(CLASSICAL_BENCHMARKS) ? CLASSICAL_BENCHMARKS.length : 0;
 
 const badges = {
   'kinematics.json': {
@@ -63,6 +61,7 @@ for (const [filename, payload] of Object.entries(badges)) {
   writeFileSync(resolve(outDir, filename), JSON.stringify(payload, null, 2) + '\n');
 }
 
-console.log(`Generated badge JSONs in ${outDir}:`, Object.fromEntries(
-  Object.entries(badges).map(([k, v]) => [k, v.message])
-));
+console.log(
+  `Generated badge JSONs in ${outDir}:`,
+  Object.fromEntries(Object.entries(badges).map(([k, v]) => [k, v.message]))
+);

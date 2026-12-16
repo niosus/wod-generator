@@ -1,7 +1,9 @@
 import fs from 'node:fs';
 import { test, expect, gotoApp, readWorkout, MODALS } from './fixtures/test.js';
 
-const SHARE_LINKS = JSON.parse(fs.readFileSync(new URL('./fixtures/share-links.json', import.meta.url), 'utf8'));
+const SHARE_LINKS = JSON.parse(
+  fs.readFileSync(new URL('./fixtures/share-links.json', import.meta.url), 'utf8')
+);
 const PREFS_KEY = 'wodroll_local_prefs_v3';
 
 test.use({ viewport: { width: 1280, height: 800 } });
@@ -29,7 +31,7 @@ test('re-roll renders a workout card with movement rows', async ({ page }) => {
   const after = await readWorkout(page);
   expect(after.movementIds.length).toBeGreaterThan(0);
   expect(after.prescriptions.length).toBe(after.movementIds.length);
-  expect(after.prescriptions.every(p => p.length > 0)).toBe(true);
+  expect(after.prescriptions.every((p) => p.length > 0)).toBe(true);
 });
 
 for (const [name, m] of Object.entries(MODALS)) {
@@ -75,7 +77,10 @@ test.describe('saved share links keep opening the same workout', () => {
     test(link.name, async ({ page, freshPage }) => {
       if (link.format === 'cfg') {
         await gotoApp(page, link.path);
-        const prefs = await page.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), PREFS_KEY);
+        const prefs = await page.evaluate(
+          (k) => JSON.parse(localStorage.getItem(k) || 'null'),
+          PREFS_KEY
+        );
         expect(prefs).toMatchObject(link.expected.prefs);
         await expect(page.locator('html')).toHaveClass(/\bdark\b/);
         // Seeded: opening the same setup link on a fresh device rolls the same workout.
@@ -149,14 +154,25 @@ test('movement demo canvas draws a figure', async ({ page }) => {
   await MODALS.demo.open(page);
   const canvas = page.locator('#demoModalCanvas');
   await expect(canvas).toBeVisible();
-  await expect.poll(() => canvas.evaluate(c => {
-    const ctx = c.getContext('2d');
-    const { data } = ctx.getImageData(0, 0, c.width, c.height);
-    // Count pixels that differ from the first pixel (the background).
-    let differing = 0;
-    for (let i = 0; i < data.length; i += 4) {
-      if (Math.abs(data[i] - data[0]) + Math.abs(data[i + 1] - data[1]) + Math.abs(data[i + 2] - data[2]) + Math.abs(data[i + 3] - data[3]) > 24) differing++;
-    }
-    return differing;
-  })).toBeGreaterThan(200);
+  await expect
+    .poll(() =>
+      canvas.evaluate((c) => {
+        const ctx = c.getContext('2d');
+        const { data } = ctx.getImageData(0, 0, c.width, c.height);
+        // Count pixels that differ from the first pixel (the background).
+        let differing = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          if (
+            Math.abs(data[i] - data[0]) +
+              Math.abs(data[i + 1] - data[1]) +
+              Math.abs(data[i + 2] - data[2]) +
+              Math.abs(data[i + 3] - data[3]) >
+            24
+          )
+            differing++;
+        }
+        return differing;
+      })
+    )
+    .toBeGreaterThan(200);
 });

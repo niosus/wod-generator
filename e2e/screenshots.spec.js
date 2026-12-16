@@ -11,8 +11,10 @@ const VIEWPORTS = {
   desktop: { width: 1280, height: 800 }
 };
 
-test.skip(process.platform !== 'linux' && process.env.PW_SCREENSHOTS !== '1',
-  'Screenshot baselines are rendered on Linux; run via CI or `npm run test:e2e:docker`.');
+test.skip(
+  process.platform !== 'linux' && process.env.PW_SCREENSHOTS !== '1',
+  'Screenshot baselines are rendered on Linux; run via CI or `npm run test:e2e:docker`.'
+);
 
 const BASELINE_VERSION_TEXT = 'v4.0.2';
 
@@ -25,10 +27,12 @@ async function prepare(page) {
   await page.waitForTimeout(800);
   // The footer's version badge shows behind several modals. Pin it to the
   // version the baselines were rendered with, so version bumps don't change them.
-  await page.locator('#appVersionBadge').evaluate((el, text) => { el.textContent = text; }, BASELINE_VERSION_TEXT);
+  await page.locator('#appVersionBadge').evaluate((el, text) => {
+    el.textContent = text;
+  }, BASELINE_VERSION_TEXT);
 }
 
-const shotOptions = page => ({
+const shotOptions = (page) => ({
   // Stick figures animate continuously; their drawing is covered by the
   // node:test frame snapshots instead.
   mask: [page.locator('canvas')],
@@ -42,8 +46,10 @@ for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
 
       test('workout card', async ({ page }) => {
         await prepare(page);
-        await expect(page.locator('#wodCardContainer'))
-          .toHaveScreenshot(`card-${vpName}-${colorScheme}.png`, shotOptions(page));
+        await expect(page.locator('#wodCardContainer')).toHaveScreenshot(
+          `card-${vpName}-${colorScheme}.png`,
+          shotOptions(page)
+        );
       });
 
       for (const [name, m] of Object.entries(MODALS)) {
@@ -52,7 +58,10 @@ for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
           await m.open(page);
           await expect(page.locator(m.modal)).toBeVisible();
           await page.waitForTimeout(600); // open transition
-          await expect(page).toHaveScreenshot(`modal-${name}-${vpName}-${colorScheme}.png`, shotOptions(page));
+          await expect(page).toHaveScreenshot(
+            `modal-${name}-${vpName}-${colorScheme}.png`,
+            shotOptions(page)
+          );
         });
       }
     });

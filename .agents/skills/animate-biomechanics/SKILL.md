@@ -1,10 +1,11 @@
 ---
+
 name: animate-biomechanics
 description: >-
-  Physics, anatomical conventions, rendering z-order rules, and interactive
-  visual reviewer workflow for WODROLL stick-figure animations. Use whenever
-  creating or tuning poses in src/animator/poses.js, renderer props in
-  src/animator/renderer.js, or presenting animations via HTML reviewers.
+Physics, anatomical conventions, rendering z-order rules, and interactive
+visual reviewer workflow for WODROLL stick-figure animations. Use whenever
+creating or tuning poses in src/animator/poses.js, renderer props in
+src/animator/renderer.js, or presenting animations via HTML reviewers.
 ---
 
 # WODROLL Biomechanical Animation & Visual Review
@@ -23,7 +24,7 @@ Follow these physics, anatomy, rendering, and reviewer parity rules whenever bui
    - Lying prone positions (burpees, back extensions, wall walk start) should leave slight crisp clearance or rest intentionally above `floorY = 170` with elbows/hands grounded as appropriate, and keep heads (`headX + 9.5`) clear of props like `floor_barbell`.
 
 3. **Joint Mechanics & Directionality**
-   - **High Knees vs Butt Kicks:** Drive the swing ankle slightly *forward* beneath the raised knee (`ax = baseX + 16 * lift`) so 2-bone IK lifts the knee *above hip height* with the shin dangling cleanly below, rather than pulling the ankle backward toward the glutes.
+   - **High Knees vs Butt Kicks:** Drive the swing ankle slightly _forward_ beneath the raised knee (`ax = baseX + 16 * lift`) so 2-bone IK lifts the knee _above hip height_ with the shin dangling cleanly below, rather than pulling the ankle backward toward the glutes.
    - **Burpee Recovery:** Lower flat/near-flat on the deck, pause briefly if styled, then peel/lever the chest up first while hips stay low before popping the hips up onto toes and snapping feet forward—avoid stiff simultaneous push-up rises, and watch knee `solveIK` downward bends on sprawl/snap transitions (`dist` near `64px` prevents knees from dipping below `floorY`).
    - **Held Implements:** Lock prop angles to forearm/hand angles (`angle: fa` or `twist * ...`) so props rotate naturally with the grip instead of sliding across hands. Check elbow `bendSide` sign carefully when hands drive downward (`med_ball_slam`).
 
@@ -34,6 +35,7 @@ Follow these physics, anatomy, rendering, and reviewer parity rules whenever bui
 ## Interactive Visual Reviewer Workflow (`<agent-embed>`)
 
 When presenting animations in chat for user review:
+
 1. Write a self-contained HTML reviewer to the artifact directory using a **fresh versioned filename** on every iteration (e.g., `batchN-rK-reviewer.html`) to bypass webview caching.
 2. Include **only remaining/unapproved movements** on follow-up rounds once earlier ones are marked good.
 3. Copy `constants.js`, `math.js`, `renderer.js`, and `computePose` logic verbatim from `src/animator/`.

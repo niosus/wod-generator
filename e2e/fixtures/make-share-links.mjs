@@ -9,16 +9,25 @@
 import '../../test/setup-globals.js';
 import { withSeededRandom } from '../../test/helpers/seeded-random.js';
 
-const { WorkoutGenerator, WorkoutSharing, AppState, DEFAULT_EQUIPMENT_STATES } = await import('../../src/core/index.js');
+const { WorkoutGenerator, WorkoutSharing, AppState, DEFAULT_EQUIPMENT_STATES } = await import(
+  '../../src/core/index.js'
+);
 
 function roll(seed, { mode, format, duration, gear = 'default' }) {
   return withSeededRandom(seed, () => {
-    AppState.equipmentStates = gear === 'full'
-      ? Object.fromEntries(Object.keys(DEFAULT_EQUIPMENT_STATES).map(k => [k, 'available']))
-      : { ...DEFAULT_EQUIPMENT_STATES };
+    AppState.equipmentStates =
+      gear === 'full'
+        ? Object.fromEntries(Object.keys(DEFAULT_EQUIPMENT_STATES).map((k) => [k, 'available']))
+        : { ...DEFAULT_EQUIPMENT_STATES };
     AppState.includeHardMovements = false;
     AppState.initDefaultExclusions();
-    Object.assign(AppState, { mode, format, duration, currentWod: null, recentWorkoutSignatures: [] });
+    Object.assign(AppState, {
+      mode,
+      format,
+      duration,
+      currentWod: null,
+      recentWorkoutSignatures: []
+    });
     return WorkoutGenerator.generate();
   });
 }
@@ -41,8 +50,8 @@ async function expectedFor(payload) {
   if (!wod) throw new Error('payload does not decode: ' + payload);
   return {
     title: wod.title,
-    movementIds: wod.items.map(i => i.movement.id),
-    prescriptions: wod.items.map(i => i.prescriptionText)
+    movementIds: wod.items.map((i) => i.movement.id),
+    prescriptions: wod.items.map((i) => i.prescriptionText)
   };
 }
 
@@ -68,20 +77,41 @@ const u = await legacyPayload(intervals, { compressed: false });
 if (!u.startsWith('u.')) throw new Error('expected u. payload');
 await addWod('legacy u. JSON (?wod=u.)', 'u.', `?wod=${u}`, u);
 
-const forTime = roll(15, { mode: 'algorithmic', format: 'FOR_TIME', duration: 'long', gear: 'full' });
+const forTime = roll(15, {
+  mode: 'algorithmic',
+  format: 'FOR_TIME',
+  duration: 'long',
+  gear: 'full'
+});
 const z = await legacyPayload(forTime, { compressed: true });
 if (!z.startsWith('z.')) throw new Error('expected z. payload');
 await addWod('legacy z. deflate (#z.)', 'z.', `#${z}`, z);
 
 // Setup link: dark theme, Classics mode, For Time, long, full gym.
 const cfgState = {
-  theme: 'dark', mode: 'benchmark', format: 'FOR_TIME', duration: 'long', includeHardMovements: false,
-  equipmentStates: Object.fromEntries(Object.keys(DEFAULT_EQUIPMENT_STATES).map(k => [k, 'available']))
+  theme: 'dark',
+  mode: 'benchmark',
+  format: 'FOR_TIME',
+  duration: 'long',
+  includeHardMovements: false,
+  equipmentStates: Object.fromEntries(
+    Object.keys(DEFAULT_EQUIPMENT_STATES).map((k) => [k, 'available'])
+  )
 };
 const cfg = WorkoutSharing.encodeConfig(cfgState);
 links.push({
-  name: 'setup link (?cfg=)', format: 'cfg', path: `?cfg=${cfg}`,
-  expected: { prefs: { theme: 'dark', mode: 'benchmark', format: 'FOR_TIME', duration: 'long', equipmentStates: cfgState.equipmentStates } }
+  name: 'setup link (?cfg=)',
+  format: 'cfg',
+  path: `?cfg=${cfg}`,
+  expected: {
+    prefs: {
+      theme: 'dark',
+      mode: 'benchmark',
+      format: 'FOR_TIME',
+      duration: 'long',
+      equipmentStates: cfgState.equipmentStates
+    }
+  }
 });
 
 console.log(JSON.stringify(links, null, 2));

@@ -15,7 +15,7 @@ after(() => snap.finish());
 
 const FRAMES = 120;
 const CYCLE_MS = 6000; // covers the longest pose cycle (Turkish get-up, 5600ms)
-const poseTypes = [...new Set(MOVEMENTS_DB.map(m => m.poseType))].sort();
+const poseTypes = [...new Set(MOVEMENTS_DB.map((m) => m.poseType))].sort();
 
 // Round so the hash is stable across platforms while still catching any
 // visible change (1e-4 px is far below one rendered pixel).
@@ -24,7 +24,11 @@ const round = (_key, value) => (typeof value === 'number' ? Math.round(value * 1
 function framesHash(poseType, options) {
   const hash = createHash('sha256');
   for (let i = 0; i < FRAMES; i++) {
-    const frame = BiomechanicalStickAnimator.computePose(poseType, (i / FRAMES) * CYCLE_MS, options);
+    const frame = BiomechanicalStickAnimator.computePose(
+      poseType,
+      (i / FRAMES) * CYCLE_MS,
+      options
+    );
     hash.update(JSON.stringify(frame, round));
     hash.update('\n');
   }
@@ -33,7 +37,7 @@ function framesHash(poseType, options) {
 
 test('every movement has a poseType', () => {
   assert.ok(poseTypes.length > 100);
-  assert.ok(poseTypes.every(pt => typeof pt === 'string' && pt.length > 0));
+  assert.ok(poseTypes.every((pt) => typeof pt === 'string' && pt.length > 0));
 });
 
 for (const poseType of poseTypes) {
