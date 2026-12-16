@@ -753,8 +753,4 @@ const ProgressionEngine = {
   }
 };
 
-globalThis.MOVEMENT_PEER_GROUPS = MOVEMENT_PEER_GROUPS;
-globalThis.REGRESSION_RULES = REGRESSION_RULES;
-globalThis.SCALE_LADDERS = SCALE_LADDERS;
-globalThis.ProgressionEngine = ProgressionEngine;
 export { MOVEMENT_PEER_GROUPS, REGRESSION_RULES, SCALE_LADDERS, ProgressionEngine };

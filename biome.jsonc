@@ -28,6 +28,8 @@
   // evaluation order (the built bundle differs), and this repo has side-effecting modules.
   "assist": { "enabled": false },
   "javascript": {
+    // Injected by vite.config.js `define`.
+    "globals": ["__APP_VERSION__"],
     "formatter": {
       "quoteStyle": "single",
       "semicolons": "always",
@@ -42,6 +44,11 @@
     "enabled": true,
     "rules": {
       "preset": "recommended",
+      // Modules talk through explicit imports, not globals (see
+      // test/no-globals.test.js): a bare read of a name nothing declares or
+      // imports fails here, and so does an import cycle.
+      "correctness": { "noUndeclaredVariables": "error" },
+      "suspicious": { "noImportCycles": "error" },
       // Style-only rules with many existing hits. Rewriting them is a mass
       // edit with no bug-fix value, so they stay off rather than churn the code.
       // Math.pow(...) -> ** (19 sites): style only.

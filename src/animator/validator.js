@@ -164,6 +164,4 @@ function validateAllPoses(poseTypes) {
   return { total: poseTypes.length, passed, results };
 }
 
-globalThis.validatePose = validatePose;
-globalThis.validateAllPoses = validateAllPoses;
 export { validatePose, validateAllPoses };

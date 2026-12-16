@@ -531,8 +531,8 @@ const WOD_ARCHETYPE_RULES = [
 function liveContext() {
   return {
     state: AppState,
-    movements: globalThis.MOVEMENTS_DB,
-    benchmarks: globalThis.CLASSICAL_BENCHMARKS || [],
+    movements: MOVEMENTS_DB,
+    benchmarks: CLASSICAL_BENCHMARKS,
     rng: Math.random
   };
 }
@@ -2804,11 +2804,6 @@ function generateWorkoutResult(settings, deps = {}) {
   };
   return withContext({ state, movements, benchmarks, rng }, (gen) => gen.generateFromContext());
 }
-
-globalThis.MOVEMENT_NAME_TOKENS = MOVEMENT_NAME_TOKENS;
-globalThis.FORMAT_NAME_SUFFIXES = FORMAT_NAME_SUFFIXES;
-globalThis.WOD_ARCHETYPE_RULES = WOD_ARCHETYPE_RULES;
-globalThis.WorkoutGenerator = WorkoutGenerator;
 
 export {
   MOVEMENT_NAME_TOKENS,
