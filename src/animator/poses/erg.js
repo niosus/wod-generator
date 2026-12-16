@@ -257,5 +257,5 @@ export function erg(ctx) {
 export const ERG_POSES = {
   bike_erg: erg,
   row_erg: erg,
-  ski_erg: erg,
+  ski_erg: erg
 };

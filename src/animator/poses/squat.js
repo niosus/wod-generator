@@ -438,14 +438,7 @@ export function squat(ctx) {
         second: isSecondArm
       });
       const ohAngle = -1.56;
-      const workArm = this.solveFK(
-        shoulderX,
-        shoulderY,
-        ohAngle,
-        ohAngle,
-        L_UPPER_ARM,
-        L_FOREARM
-      );
+      const workArm = this.solveFK(shoulderX, shoulderY, ohAngle, ohAngle, L_UPPER_ARM, L_FOREARM);
       const freeArm = this.solveIK(
         shoulderX - 2,
         shoulderY,
@@ -652,15 +645,7 @@ export function lunge(ctx) {
     } else if (poseType === 'db_bulgarian_split_squat') {
       const handX = hipX + 2;
       const handY = shoulderY + 46;
-      const armFront = this.solveIK(
-        shoulderX,
-        shoulderY,
-        handX,
-        handY,
-        L_UPPER_ARM,
-        L_FOREARM,
-        1
-      );
+      const armFront = this.solveIK(shoulderX, shoulderY, handX, handY, L_UPPER_ARM, L_FOREARM, 1);
       addLimb(
         'armF',
         'arm',
@@ -1339,5 +1324,5 @@ export const SQUAT_POSES = {
   db_bulgarian_split_squat: lunge,
   bb_bulgarian_split_squat: lunge,
   jumping_lunge: lunge,
-  cossack_squat: cossackSquat,
+  cossack_squat: cossackSquat
 };

@@ -97,15 +97,7 @@ export function swingHingeRow(ctx) {
         L_FOREARM,
         1
       );
-      const armFront = this.solveIK(
-        shoulderX,
-        shoulderY,
-        handX,
-        handY,
-        L_UPPER_ARM,
-        L_FOREARM,
-        1
-      );
+      const armFront = this.solveIK(shoulderX, shoulderY, handX, handY, L_UPPER_ARM, L_FOREARM, 1);
       addLimb(
         'armB',
         'arm',
@@ -254,15 +246,7 @@ export function swingHingeRow(ctx) {
         L_FOREARM,
         1
       );
-      const armFront = this.solveIK(
-        shoulderX,
-        shoulderY,
-        handX,
-        handY,
-        L_UPPER_ARM,
-        L_FOREARM,
-        1
-      );
+      const armFront = this.solveIK(shoulderX, shoulderY, handX, handY, L_UPPER_ARM, L_FOREARM, 1);
       addLimb(
         'armB',
         'arm',
@@ -462,15 +446,7 @@ export function swingHingeRow(ctx) {
 
         const handX = this.lerp(shoulderX + 3, 90, repP);
         const handY = this.lerp(shoulderY + 46, 105, repP);
-        const rowArm = this.solveIK(
-          shoulderX,
-          shoulderY,
-          handX,
-          handY,
-          L_UPPER_ARM,
-          L_FOREARM,
-          1
-        );
+        const rowArm = this.solveIK(shoulderX, shoulderY, handX, handY, L_UPPER_ARM, L_FOREARM, 1);
         const braceArm = this.solveFK(shoulderX - 2, shoulderY, 1.5, 1.5, L_UPPER_ARM, L_FOREARM);
         addLimb(
           isSecondRowArm ? 'armF' : 'armB',
@@ -510,15 +486,7 @@ export function swingHingeRow(ctx) {
       } else {
         const handX = this.lerp(shoulderX + 3, 94, p);
         const handY = this.lerp(shoulderY + 46, 103, p);
-        const rowArm = this.solveIK(
-          shoulderX,
-          shoulderY,
-          handX,
-          handY,
-          L_UPPER_ARM,
-          L_FOREARM,
-          1
-        );
+        const rowArm = this.solveIK(shoulderX, shoulderY, handX, handY, L_UPPER_ARM, L_FOREARM, 1);
         addLimb(
           'arm',
           'arm',
@@ -723,14 +691,7 @@ export function swingHingeRow(ctx) {
     );
 
     if (poseType === 'db_hang_power_clean') {
-      const armBack = this.solveFK(
-        shoulderX - 2,
-        shoulderY,
-        st.ua,
-        st.fa,
-        L_UPPER_ARM,
-        L_FOREARM
-      );
+      const armBack = this.solveFK(shoulderX - 2, shoulderY, st.ua, st.fa, L_UPPER_ARM, L_FOREARM);
       const armFront = this.solveFK(shoulderX, shoulderY, st.ua, st.fa, L_UPPER_ARM, L_FOREARM);
       addLimb(
         'armB',
@@ -1142,15 +1103,7 @@ export function swingHingeRow(ctx) {
         L_FOREARM,
         1
       );
-      const armFront = this.solveIK(
-        shoulderX,
-        shoulderY,
-        handX,
-        handY,
-        L_UPPER_ARM,
-        L_FOREARM,
-        1
-      );
+      const armFront = this.solveIK(shoulderX, shoulderY, handX, handY, L_UPPER_ARM, L_FOREARM, 1);
       addLimb(
         'armB',
         'arm',
@@ -1781,5 +1734,5 @@ export const HINGE_POSES = {
   db_clean_and_jerk: olympicLift,
   kb_clean_and_jerk: olympicLift,
   bb_sdhp: sdhp,
-  kb_sdhp: sdhp,
+  kb_sdhp: sdhp
 };
