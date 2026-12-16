@@ -1,6 +1,4 @@
 import {
-  EQUIPMENT_CATALOG,
-  PATTERNS,
   MOVEMENTS_DB,
   DEFAULT_EQUIPMENT_STATES,
   ProgressionEngine,
@@ -29,16 +27,33 @@ import * as benchmarksModal from './modals/benchmarks-modal.js';
 import * as demoModal from './modals/movement-demo-modal.js';
 import * as scaleModal from './modals/scale-modal.js';
 import * as timerFocusModal from './modals/timer-focus-modal.js';
+import { bindEquipmentGrid, renderEquipmentGrid } from './settings/equipment-grid.js';
+import * as movementMatrix from './settings/movement-matrix.js';
+import { bindParameterControls, renderParameterControls } from './settings/parameter-controls.js';
+import { renderSelectionPoolSummary } from './settings/pool-summary.js';
+import * as quickBar from './settings/quick-bar.js';
 
 const UI = {
-  isOutdated: false,
-  _matrixShowAllEquipment: false,
+  get isOutdated() {
+    return quickBar.isWodOutdated();
+  },
+  set isOutdated(value) {
+    quickBar.setWodOutdated(value);
+  },
+  get _matrixShowAllEquipment() {
+    return movementMatrix.isShowingAllEquipment();
+  },
+  set _matrixShowAllEquipment(value) {
+    movementMatrix.setShowAllEquipment(value);
+  },
+  get _movementGridDirty() {
+    return movementMatrix.isMovementGridDirty();
+  },
   _isTimerOpen: false,
   _lastTimerActiveRow: null,
   _lastFocusKey: null,
   _initialPlaceholderState: 'visible',
   _initialRevealTimer: null,
-  _movementGridDirty: true,
   _lastTimeCapKey: null,
   _lastTimerHighlightKey: null,
 
@@ -582,177 +597,20 @@ const UI = {
     // The settings this workout (and any timer on it) now reflect; "Keep
     // timer" in the reset prompt restores them.
     this._acceptedSettings = this._captureGeneratorSettings();
-    this.isOutdated = isOutdated;
-    const card = document.getElementById('wodCardContainer');
-    const badge = document.getElementById('wodOutdatedBadge');
-    const mainGenBtn = document.getElementById('generateWodBtn');
-    const rerollBtn = document.getElementById('rerollWodBtn');
-    const floatRerollBtn = document.getElementById('floatingRerollBtn');
-    const mainLabel = document.getElementById('generateWodBtnLabel');
-    const rerollLabel = document.getElementById('rerollWodLabel');
-    const floatRerollLabel = document.getElementById('floatingRerollLabel');
-    const mainSideDot = document.getElementById('generateWodSideDot');
-    const rerollSideDot = document.getElementById('rerollSideDot');
-    const floatSideDot = document.getElementById('floatingRerollSideDot');
-
-    const sideDots = [mainSideDot, rerollSideDot, floatSideDot].filter(Boolean);
-    const actionButtons = [mainGenBtn, rerollBtn, floatRerollBtn].filter(Boolean);
-
-    if (isOutdated) {
-      this.closeWorkoutTimer();
-      this.clearConfigUrl();
-      if (card) card.classList.add('wod-outdated');
-      if (badge) {
-        badge.classList.remove('hidden');
-        badge.classList.add('flex');
+    quickBar.markWodOutdated(isOutdated, {
+      onOutdated: () => {
+        this.closeWorkoutTimer();
+        this.clearConfigUrl();
       }
-      if (mainLabel) mainLabel.textContent = 'Update & Roll';
-      if (rerollLabel) rerollLabel.textContent = 'Update';
-      if (floatRerollLabel) floatRerollLabel.textContent = 'Update';
-      sideDots.forEach((dot) => {
-        dot.classList.remove('hidden');
-      });
-
-      actionButtons.forEach((btn) => {
-        btn.classList.remove('btn-bump');
-        void btn.offsetWidth;
-        btn.classList.add('btn-bump');
-        btn.addEventListener(
-          'animationend',
-          () => {
-            btn.classList.remove('btn-bump');
-          },
-          { once: true }
-        );
-      });
-    } else {
-      if (card) card.classList.remove('wod-outdated');
-      if (badge) {
-        badge.classList.add('hidden');
-        badge.classList.remove('flex');
-      }
-      if (mainLabel) mainLabel.textContent = 'Apply & Roll Workout';
-      if (rerollLabel) rerollLabel.textContent = 'Re-Roll';
-      if (floatRerollLabel) floatRerollLabel.textContent = 'Re-Roll';
-      sideDots.forEach((dot) => {
-        dot.classList.add('hidden');
-      });
-      actionButtons.forEach((btn) => {
-        btn.classList.remove('btn-bump');
-      });
-    }
-    lucide.createIcons();
-    if (
-      BiomechanicalStickAnimator &&
-      typeof BiomechanicalStickAnimator.notifyStateChange === 'function'
-    ) {
-      BiomechanicalStickAnimator.notifyStateChange();
-    }
+    });
   },
 
   updateFloatingRerollVisibility() {
-    const floatingBar = document.getElementById('floatingRerollBar');
-    const topRerollBtn = document.getElementById('rerollWodBtn');
-    if (!floatingBar || !topRerollBtn) return;
-
-    const isTopBtnHidden = topRerollBtn.offsetParent === null;
-    const header = document.querySelector('header');
-    const headerBottom = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
-    const rect = topRerollBtn.getBoundingClientRect();
-    const isTopBtnOffScreen =
-      !isTopBtnHidden && (rect.bottom <= headerBottom + 4 || rect.top >= window.innerHeight);
-    const shouldShow = isTopBtnOffScreen && this._activeModalCount === 0;
-
-    floatingBar.classList.toggle('opacity-100', shouldShow);
-    floatingBar.classList.toggle('translate-y-0', shouldShow);
-    floatingBar.classList.toggle('pointer-events-auto', shouldShow);
-    floatingBar.classList.toggle('opacity-0', !shouldShow);
-    floatingBar.classList.toggle('translate-y-10', !shouldShow);
-    floatingBar.classList.toggle('pointer-events-none', !shouldShow);
-    floatingBar.classList.toggle('invisible', !shouldShow);
+    quickBar.updateFloatingRerollVisibility(this._activeModalCount);
   },
 
   syncQuickBar() {
-    const activePreset =
-      typeof AppState.getActiveEquipmentPreset === 'function'
-        ? AppState.getActiveEquipmentPreset()
-        : 'custom';
-
-    // Quick Bar Preset buttons
-    document.querySelectorAll('.quick-preset-btn').forEach((btn) => {
-      const isMatch = btn.dataset.preset === activePreset;
-      btn.className = `quick-preset-btn flex-1 sm:flex-initial px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-semibold transition whitespace-nowrap text-center ${
-        isMatch
-          ? 'bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950 shadow-sm'
-          : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
-      }`;
-    });
-
-    const customPresetBadge = document.getElementById('customPresetBadge');
-    if (customPresetBadge) {
-      customPresetBadge.classList.toggle('hidden', activePreset !== 'custom');
-    }
-
-    // Advanced Modal Preset buttons
-    document.querySelectorAll('.preset-btn').forEach((btn) => {
-      const isMatch = btn.dataset.preset === activePreset;
-      btn.className = `preset-btn text-[11px] font-semibold px-2.5 py-1 rounded-lg border transition ${
-        isMatch
-          ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-volt dark:text-zinc-950 dark:border-volt'
-          : 'bg-zinc-100 dark:bg-zinc-800/80 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700'
-      }`;
-    });
-
-    // Quick Bar Duration buttons
-    document.querySelectorAll('.quick-duration-btn').forEach((btn) => {
-      const isMatch = btn.dataset.duration === AppState.duration;
-      btn.className = `quick-duration-btn px-2 py-1 rounded-md text-[11px] font-mono font-semibold transition whitespace-nowrap ${
-        isMatch
-          ? 'bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950 shadow-sm'
-          : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
-      }`;
-    });
-
-    // Quick Bar Source Mode buttons (Mixed / Algorithmic / Classics)
-    document.querySelectorAll('.quick-mode-btn').forEach((btn) => {
-      const isMatch = btn.dataset.mode === AppState.mode;
-      btn.className = `quick-mode-btn flex-1 sm:flex-initial px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-semibold transition whitespace-nowrap text-center ${
-        isMatch
-          ? 'bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950 shadow-sm'
-          : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
-      }`;
-    });
-
-    // Quick Bar Skill Toggle
-    const skillBtn = document.getElementById('quickSkillToggleBtn');
-    const skillDot = document.getElementById('quickSkillDot');
-    const skillLabel = document.getElementById('quickSkillLabel');
-    if (skillBtn && skillDot && skillLabel) {
-      if (AppState.includeHardMovements) {
-        skillBtn.className =
-          'px-2 sm:px-2.5 py-1.5 rounded-lg border text-[11px] font-mono font-semibold transition whitespace-nowrap flex items-center gap-1.5 bg-zinc-950 text-white border-zinc-950 dark:bg-zinc-800 dark:text-volt dark:border-volt/50';
-        skillDot.className = 'w-1.5 h-1.5 rounded-full bg-volt';
-        skillLabel.textContent = 'Rx+';
-      } else {
-        skillBtn.className =
-          'px-2 sm:px-2.5 py-1.5 rounded-lg border text-[11px] font-mono font-semibold transition whitespace-nowrap flex items-center gap-1.5 bg-zinc-100 dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700';
-        skillDot.className = 'w-1.5 h-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500';
-        skillLabel.textContent = 'Standard';
-      }
-    }
-
-    // Tune Button Overrides Badge
-    const advBadge = document.getElementById('advancedActiveBadge');
-    if (advBadge && typeof AppState.getCustomOverridesCount === 'function') {
-      const overrides = AppState.getCustomOverridesCount();
-      if (overrides > 0) {
-        advBadge.textContent = String(overrides);
-        advBadge.classList.remove('hidden');
-      } else {
-        advBadge.classList.add('hidden');
-      }
-    }
-
+    quickBar.syncQuickBar(AppState);
     this.renderSelectionPoolSummary();
   },
 
@@ -763,446 +621,40 @@ const UI = {
     ) {
       return;
     }
-
-    const stats = WorkoutGenerator.getSelectionWorkoutStats();
-    const headlineEl = document.getElementById('selectionPoolHeadline');
-    const breakdownEl = document.getElementById('selectionPoolBreakdown');
-    const summaryEl = document.getElementById('selectionPoolSummary');
-    const modalBadgeEl = document.getElementById('modalSelectionPoolBadge');
-    const modalTextEl = document.getElementById('modalSelectionPoolText');
-
-    const formatLabels = {
-      AMRAP: 'AMRAP',
-      EMOM: 'EMOM',
-      FOR_TIME: 'For Time',
-      INTERVALS: 'Tabata'
-    };
-    const formatPrefix =
-      stats.format && stats.format !== 'ANY'
-        ? `${formatLabels[stats.format] || stats.format} · `
-        : '';
-    const plural = (count, singular, pluralWord = `${singular}s`) =>
-      count === 1 ? singular : pluralWord;
-    const numSpan = (val, extraClass = 'text-zinc-900 dark:text-zinc-100') =>
-      `<strong class="font-mono font-bold tabular-nums ${extraClass}">${val.toLocaleString()}</strong>`;
-
-    let headlineHtml = '';
-    let breakdownText = '';
-    let modalTextHtml = '';
-    let tooltipText = '';
-
-    const dotSep = '<span class="text-zinc-300 dark:text-zinc-700 mx-1">·</span>';
-
-    if (stats.activeMovementCount === 0) {
-      headlineHtml = `${numSpan(0, 'text-rose-600 dark:text-rose-400')} algorithmic${dotSep}${numSpan(0, 'text-rose-600 dark:text-rose-400')} classics`;
-      breakdownText = 'Enable at least 1 movement in Tune';
-      modalTextHtml = `${numSpan(0, 'text-rose-600 dark:text-rose-400')} algo${dotSep}${numSpan(0, 'text-rose-600 dark:text-rose-400')} classics`;
-      tooltipText =
-        'No movements are currently active. Enable at least 1 equipment type and movement to generate workouts.';
-    } else if (stats.mode === 'benchmark') {
-      if (stats.benchmarkCount > 0) {
-        headlineHtml = `${numSpan(stats.benchmarkCount)} classic ${plural(stats.benchmarkCount, 'benchmark')}`;
-        breakdownText = `${formatPrefix}${stats.activeMovementCount} ${plural(stats.activeMovementCount, 'movement')}`;
-        modalTextHtml = `${numSpan(stats.benchmarkCount)} ${plural(stats.benchmarkCount, 'classic')}`;
-        tooltipText = `${stats.benchmarkCount} classical benchmark ${plural(stats.benchmarkCount, 'workout')} match your current gear, format, and duration.`;
-      } else {
-        const fallbackScopeLabel =
-          stats.fallbackScope === 'broader' ? 'other durations' : 'all-gear classics';
-        headlineHtml = `${numSpan(0, 'text-amber-700 dark:text-amber-300')} matching classics`;
-        breakdownText = `${formatPrefix}Falls back to ${stats.fallbackBenchmarkCount} across ${fallbackScopeLabel}`;
-        modalTextHtml = `${numSpan(0, 'text-amber-700 dark:text-amber-300')} exact (${stats.fallbackBenchmarkCount} fallback)`;
-        tooltipText = `0 classical benchmarks match your exact gear, format, and duration; rolling will fall back to ${stats.fallbackBenchmarkCount} ${fallbackScopeLabel}.`;
-      }
-    } else if (stats.mode === 'algorithmic') {
-      headlineHtml = `${numSpan(stats.algoCount)} algorithmic ${plural(stats.algoCount, 'workout')}`;
-      breakdownText = `${formatPrefix}${stats.activeMovementCount} ${plural(stats.activeMovementCount, 'movement')}`;
-      modalTextHtml = `${numSpan(stats.algoCount)} algo`;
-      tooltipText = `${stats.algoCount.toLocaleString()} unique algorithmic ${plural(stats.algoCount, 'workout')} from ${stats.effectiveMovementCount} eligible movements (${stats.activeMovementCount} active).`;
-    } else {
-      headlineHtml = `${numSpan(stats.algoCount)} algorithmic${dotSep}${numSpan(stats.benchmarkCount)} ${plural(stats.benchmarkCount, 'classic')}`;
-      breakdownText = `${formatPrefix}${stats.activeMovementCount} ${plural(stats.activeMovementCount, 'movement')}`;
-      modalTextHtml = `${numSpan(stats.algoCount)} algo${dotSep}${numSpan(stats.benchmarkCount)} ${plural(stats.benchmarkCount, 'classic')}`;
-      tooltipText = `${stats.algoCount.toLocaleString()} algorithmic ${plural(stats.algoCount, 'workout')} (from ${stats.effectiveMovementCount} eligible movements) and ${stats.benchmarkCount} matching classical ${plural(stats.benchmarkCount, 'benchmark')} (from ${stats.activeMovementCount} active movements).`;
-    }
-
-    if (headlineEl) headlineEl.innerHTML = headlineHtml;
-    if (breakdownEl) breakdownEl.textContent = breakdownText;
-    if (summaryEl) summaryEl.title = tooltipText;
-    if (modalTextEl) modalTextEl.innerHTML = modalTextHtml;
-    if (modalBadgeEl) {
-      modalBadgeEl.title = tooltipText;
-      const isEmpty = stats.activeMovementCount === 0;
-      modalBadgeEl.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] ml-auto sm:ml-0 transition ${
-        isEmpty
-          ? 'bg-rose-50/80 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300'
-          : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300'
-      }`;
-    }
+    renderSelectionPoolSummary(WorkoutGenerator.getSelectionWorkoutStats());
   },
 
   // ===========================================================================
   // EQUIPMENT, MOVEMENT POOL & PARAMETER RENDERERS (Advanced Mode)
   // ===========================================================================
   renderEquipmentGrid() {
-    const container = document.getElementById('equipmentGrid');
-    if (container) {
-      container.innerHTML = EQUIPMENT_CATALOG.map((eq) => {
-        const state = AppState.equipmentStates[eq.id] || 'off';
-        let cardClass =
-          'bg-zinc-50 dark:bg-zinc-950/60 border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400';
-        let iconClass = 'text-zinc-400 dark:text-zinc-500';
-
-        if (state === 'available') {
-          cardClass =
-            'bg-white dark:bg-zinc-900 border-zinc-950 dark:border-volt/60 text-zinc-950 dark:text-white shadow-sm';
-          iconClass = 'text-zinc-950 dark:text-volt';
-        } else if (state === 'optional') {
-          cardClass =
-            'bg-amber-50/80 dark:bg-amber-500/10 border-amber-600/70 dark:border-amber-400/70 border-dashed text-amber-950 dark:text-amber-100';
-          iconClass = 'text-amber-700 dark:text-amber-300';
-        }
-
-        return `
-          <div class="rounded-xl border p-2.5 flex flex-col justify-between gap-2 transition ${cardClass}">
-            <div class="flex items-center gap-2 min-w-0">
-              <i data-lucide="${eq.icon}" class="w-4 h-4 shrink-0 ${iconClass}"></i>
-              <span class="text-xs font-bold truncate">${eq.name}</span>
-            </div>
-
-            <div class="grid grid-cols-3 gap-1 bg-zinc-100 dark:bg-zinc-950 p-1 rounded-lg border border-zinc-200/80 dark:border-zinc-800">
-              <button
-                data-eq-id="${eq.id}"
-                data-eq-state="available"
-                class="eq-state-btn py-1 rounded text-[10px] font-mono font-bold uppercase transition ${
-                  state === 'available'
-                    ? 'bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950 shadow-sm'
-                    : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-                }"
-              >HAVE</button>
-              <button
-                data-eq-id="${eq.id}"
-                data-eq-state="optional"
-                class="eq-state-btn py-1 rounded text-[10px] font-mono font-bold uppercase transition ${
-                  state === 'optional'
-                    ? 'bg-amber-600 text-white dark:bg-amber-400 dark:text-zinc-950 shadow-sm'
-                    : 'text-zinc-500 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300'
-                }"
-              >OPT</button>
-              <button
-                data-eq-id="${eq.id}"
-                data-eq-state="off"
-                class="eq-state-btn py-1 rounded text-[10px] font-mono font-bold uppercase transition ${
-                  state === 'off'
-                    ? 'bg-zinc-300 dark:bg-zinc-700 text-zinc-950 dark:text-white'
-                    : 'text-zinc-500 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300'
-                }"
-              >OFF</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
+    renderEquipmentGrid(AppState.equipmentStates);
     this.syncQuickBar();
     lucide.createIcons();
   },
 
   getMatrixSourceMovements() {
-    return this._matrixShowAllEquipment
-      ? MOVEMENTS_DB
-      : AppState.getAvailableMovementsByEquipment();
+    return movementMatrix.getMatrixSourceMovements(AppState);
   },
 
   _getDifficultyBadgeClass(difficulty) {
-    if (difficulty === 'easy')
-      return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
-    if (difficulty === 'hard')
-      return 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30';
-    return 'bg-volt-600/10 text-volt-700 dark:bg-volt/15 dark:text-volt border-volt-600/30 dark:border-volt/30';
+    return movementMatrix.getDifficultyBadgeClass(difficulty);
   },
 
   _getMovementBadgeMeta(mov) {
-    const isRegression = Boolean(
-      mov &&
-        ProgressionEngine &&
-        typeof ProgressionEngine.isRegressionMovement === 'function' &&
-        ProgressionEngine.isRegressionMovement(mov.id)
-    );
-    if (isRegression) {
-      return {
-        label: 'SCALE-DOWN',
-        cls: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30',
-        title:
-          'Scale-down movement — only generated when harder movements on its progression are unavailable'
-      };
-    }
-    const diff = (mov && mov.difficulty) || 'normal';
-    return {
-      label: diff.toUpperCase(),
-      cls: this._getDifficultyBadgeClass(diff),
-      title: ''
-    };
+    return movementMatrix.getMovementBadgeMeta(mov);
   },
 
   renderMovementMatrix() {
-    const availableByEq = AppState.getAvailableMovementsByEquipment();
-    const availableIdSet = new Set(availableByEq.map((m) => m.id));
-    const sourceMovements = this.getMatrixSourceMovements();
-    const activePool = AppState.getActiveMovementPool();
-
-    const activeSummaryEl = document.getElementById('activePoolSummary');
-    if (activeSummaryEl) {
-      activeSummaryEl.textContent = `${activePool.length}/${availableByEq.length}`;
-    }
-
-    const availableHard = availableByEq.filter((m) => m.difficulty === 'hard');
-    const activeHard = activePool.filter((m) => m.difficulty === 'hard');
-    const hardSwitch = document.getElementById('toggleHardSwitch');
-    const hardKnob = document.getElementById('toggleHardKnob');
-    const hardBadge = document.getElementById('hardCountBadge');
-
-    if (hardBadge) hardBadge.textContent = `${activeHard.length} / ${availableHard.length} Active`;
-    if (hardSwitch && hardKnob) {
-      const isOn = AppState.includeHardMovements && activeHard.length > 0;
-      hardSwitch.setAttribute('aria-checked', isOn ? 'true' : 'false');
-      if (isOn) {
-        hardSwitch.className =
-          'relative inline-flex h-7 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out bg-zinc-950 dark:bg-volt';
-        hardKnob.className =
-          'pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white dark:bg-zinc-950 shadow transition duration-200 ease-in-out translate-x-6';
-      } else {
-        hardSwitch.className =
-          'relative inline-flex h-7 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out bg-zinc-300 dark:bg-zinc-700';
-        hardKnob.className =
-          'pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 ease-in-out translate-x-0';
-      }
-    }
-
-    const allNormalActive = availableByEq
-      .filter((m) => m.difficulty === 'normal')
-      .every((m) => !AppState.excludedMovements.has(m.id));
-    const noHardActive = activeHard.length === 0;
-    const allHardActive = availableHard.length > 0 && activeHard.length === availableHard.length;
-
-    let activeSkillPreset = 'custom';
-    if (allNormalActive && noHardActive) activeSkillPreset = 'normal_only';
-    else if (allNormalActive && allHardActive) activeSkillPreset = 'all_enabled';
-
-    document.querySelectorAll('.skill-preset-btn').forEach((btn) => {
-      const isMatch = btn.dataset.skillpreset === activeSkillPreset;
-      btn.className = `skill-preset-btn py-1.5 px-2 rounded-lg text-[10px] font-mono font-bold border transition ${
-        isMatch
-          ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-volt/20 dark:border-volt dark:text-volt'
-          : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
-      }`;
+    movementMatrix.renderMovementMatrix(AppState, {
+      gridVisible: this._isAdvancedModalOpen && this._activeAdvTab === 'movements'
     });
-
-    const showAllMovBtn = document.getElementById('toggleShowAllMovementsBtn');
-    if (showAllMovBtn) {
-      showAllMovBtn.textContent = this._matrixShowAllEquipment
-        ? `Showing All (${MOVEMENTS_DB.length})`
-        : `Show All ${MOVEMENTS_DB.length} Movements`;
-      showAllMovBtn.className = `px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold border transition ${
-        this._matrixShowAllEquipment
-          ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-volt dark:text-zinc-950 dark:border-volt'
-          : 'bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 border-zinc-200 dark:border-zinc-700'
-      }`;
-    }
-
-    const tabsEl = document.getElementById('matrixCategoryTabs');
-    if (tabsEl) {
-      const categories = [
-        { id: 'ALL', label: `All (${sourceMovements.length})` },
-        ...Object.values(PATTERNS).map((pat) => {
-          const count = sourceMovements.filter((m) => m.pattern === pat.id).length;
-          return { id: pat.id, label: `${pat.label} (${count})` };
-        })
-      ];
-      tabsEl.innerHTML = categories
-        .map((cat) => {
-          const active = AppState.activeMatrixCategory === cat.id;
-          return `
-          <button
-            data-mcat="${cat.id}"
-            class="mcat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition whitespace-nowrap shrink-0 border ${
-              active
-                ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-volt dark:text-zinc-950 dark:border-volt'
-                : 'bg-zinc-100 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white border-zinc-200 dark:border-zinc-800'
-            }"
-          >${cat.label}</button>
-        `;
-        })
-        .join('');
-    }
-
-    document.querySelectorAll('.diff-filter-btn').forEach((btn) => {
-      const key = btn.dataset.difffilter;
-      const active = key === AppState.activeDiffFilter;
-      btn.className = `diff-filter-btn px-2 py-1 rounded-lg text-[10px] font-mono font-bold border transition ${
-        active
-          ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-volt dark:text-zinc-950 dark:border-volt'
-          : 'bg-zinc-100 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:text-zinc-950 dark:hover:text-white'
-      }`;
-    });
-
-    const gridEl = document.getElementById('movementAnimatedGrid');
-    if (gridEl) {
-      BiomechanicalStickAnimator.unregisterCanvasesIn(gridEl);
-      if (this._isAdvancedModalOpen && this._activeAdvTab === 'movements') {
-        const filteredMovements = sourceMovements.filter((m) => {
-          const catMatch =
-            AppState.activeMatrixCategory === 'ALL' || m.pattern === AppState.activeMatrixCategory;
-          const diffMatch =
-            AppState.activeDiffFilter === 'ALL' || m.difficulty === AppState.activeDiffFilter;
-          return catMatch && diffMatch;
-        });
-
-        if (filteredMovements.length === 0) {
-          gridEl.innerHTML = `
-            <div class="col-span-full text-center py-8 text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-950/60 rounded-xl border border-zinc-200 dark:border-zinc-800 p-6">
-              No movements match this filter${this._matrixShowAllEquipment ? '' : ' with your currently enabled equipment'}.
-            </div>
-          `;
-        } else {
-          gridEl.innerHTML =
-            filteredMovements
-              .map((mov) => {
-                const isIncluded = !AppState.excludedMovements.has(mov.id);
-                const isGearOff = AppState.equipmentStates[mov.equipment] === 'off';
-                const isAvailableInPool = availableIdSet.has(mov.id);
-                const patInfo = PATTERNS[mov.pattern];
-                const eqName =
-                  EQUIPMENT_CATALOG.find((e) => e.id === mov.equipment)?.name || 'Bodyweight';
-                const isOptionalEq = AppState.isEquipmentOptional(mov.equipment);
-
-                return `
-              <div
-                data-mov-card="${mov.id}"
-                class="relative group rounded-xl border p-2.5 flex flex-col justify-between gap-2 transition cursor-pointer select-none ${
-                  isIncluded && isAvailableInPool
-                    ? 'bg-white dark:bg-zinc-950/80 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-volt/60 shadow-sm'
-                    : 'bg-zinc-100/70 dark:bg-zinc-950/30 border-zinc-200/70 dark:border-zinc-800/60 opacity-60 hover:opacity-85 grayscale hover:grayscale-0'
-                }"
-              >
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded border ${this._getDifficultyBadgeClass(
-                    mov.difficulty
-                  )}">${mov.difficulty.toUpperCase()}</span>
-
-                  <div class="flex items-center gap-1">
-                    ${
-                      isGearOff
-                        ? `<span class="text-[8px] font-mono font-bold uppercase px-1 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-300 dark:border-zinc-700">Gear Off</span>`
-                        : isOptionalEq
-                          ? `<span class="text-[8px] font-mono font-bold uppercase px-1 rounded bg-amber-600/15 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-600/35 dark:border-amber-500/30">OPT</span>`
-                          : ''
-                    }
-                    <input
-                      type="checkbox"
-                      data-mov-toggle="${mov.id}"
-                      ${isIncluded ? 'checked' : ''}
-                      class="w-3.5 h-3.5 rounded accent-zinc-950 dark:accent-sky-400 cursor-pointer pointer-events-none"
-                    />
-                  </div>
-                </div>
-
-                <div class="w-full aspect-square rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 flex items-center justify-center overflow-hidden relative">
-                  <canvas
-                    data-matrix-pose="${mov.poseType}"
-                    width="220"
-                    height="220"
-                    class="w-full h-full block"
-                  ></canvas>
-                </div>
-
-                <div class="min-w-0 space-y-1">
-                  <div class="text-xs font-bold text-zinc-950 dark:text-white break-words leading-snug min-h-[2rem]" title="${mov.name}">
-                    ${mov.name}
-                  </div>
-                  <div class="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 break-words leading-tight">
-                    ${eqName}${mov.load ? ' · ' + mov.load : ''}
-                  </div>
-                  <div class="flex items-center justify-between gap-1 text-[10px]">
-                    <div class="flex items-center gap-1 min-w-0">
-                      <span class="text-[9px] font-mono px-1.5 py-0.5 rounded border whitespace-nowrap truncate ${patInfo.color}">
-                        ${patInfo.label}
-                      </span>
-                      ${mov.unilateral ? `<span class="text-[8px] font-mono font-bold uppercase px-1 py-0.5 rounded bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/30 whitespace-nowrap shrink-0" title="${mov.unilateral === 'split' ? 'Split evenly Left & Right' : 'Alternate Left & Right'}">${mov.unilateral === 'split' ? 'L/R Split' : 'Alt L/R'}</span>` : ''}
-                    </div>
-                    <button
-                      data-demo-mov="${mov.id}"
-                      class="text-[10px] font-mono font-semibold text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-volt flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 transition shrink-0"
-                      title="View form cues & scaling progression"
-                    >
-                      <span>Cues</span>
-                      <i data-lucide="chevron-right" class="w-3 h-3"></i>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            `;
-              })
-              .join('') +
-            (!this._matrixShowAllEquipment && availableByEq.length < MOVEMENTS_DB.length
-              ? `
-            <div class="col-span-full flex flex-wrap items-center justify-between gap-2 bg-zinc-50 dark:bg-zinc-950/60 border border-dashed border-zinc-300 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-zinc-600 dark:text-zinc-400">
-              <span>${MOVEMENTS_DB.length - availableByEq.length} movements with disabled equipment (e.g. Dumbbell / Barbell / Kettlebell) are hidden.</span>
-              <button type="button" data-show-all-matrix-btn
-                class="px-2.5 py-1 rounded-lg bg-zinc-950 dark:bg-volt text-white dark:text-zinc-950 font-mono font-bold text-[11px] hover:opacity-90 transition shrink-0">
-                Show All ${MOVEMENTS_DB.length} Movements
-              </button>
-            </div>
-          `
-              : '');
-
-          gridEl.querySelectorAll('canvas[data-matrix-pose]').forEach((canvas) => {
-            BiomechanicalStickAnimator.registerCanvas(canvas, canvas.dataset.matrixPose, {
-              mode: 'static'
-            });
-          });
-        }
-        this._movementGridDirty = false;
-      } else {
-        if (gridEl.innerHTML !== '') {
-          gridEl.innerHTML = '';
-        }
-        this._movementGridDirty = true;
-      }
-    }
-
     this.syncQuickBar();
     lucide.createIcons();
   },
 
   renderParameterControls() {
-    document.querySelectorAll('.mode-btn').forEach((btn) => {
-      const active = btn.dataset.mode === AppState.mode;
-      btn.className = `mode-btn py-2.5 px-2 rounded-xl border text-xs font-semibold transition flex flex-col items-center text-center gap-0.5 ${
-        active
-          ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-volt/15 dark:border-volt dark:text-volt shadow-sm'
-          : 'bg-zinc-50 dark:bg-zinc-950/60 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
-      }`;
-    });
-
-    document.querySelectorAll('.format-btn').forEach((btn) => {
-      const active = btn.dataset.format === AppState.format;
-      btn.className = `format-btn py-2 px-2 rounded-xl border text-xs font-mono font-semibold transition ${
-        btn.dataset.format === 'INTERVALS' ? 'col-span-2 sm:col-span-1 ' : ''
-      }${
-        active
-          ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-volt/15 dark:border-volt dark:text-volt shadow-sm'
-          : 'bg-zinc-50 dark:bg-zinc-950/60 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
-      }`;
-    });
-
-    document.querySelectorAll('.duration-btn').forEach((btn) => {
-      const active = btn.dataset.duration === AppState.duration;
-      btn.className = `duration-btn py-2.5 px-2.5 rounded-xl border text-xs font-semibold transition flex flex-col items-center ${
-        active
-          ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-volt/15 dark:border-volt dark:text-volt shadow-sm'
-          : 'bg-zinc-50 dark:bg-zinc-950/60 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
-      }`;
-    });
-
+    renderParameterControls(AppState);
     this.syncQuickBar();
   },
 
@@ -1311,7 +763,7 @@ const UI = {
     modalBase.closeModalEl(modal, card, onAfterClose);
   },
 
-  // The advanced modal's tab contents are drawn here (slice 12c moves them).
+  // The advanced modal's movements tab, drawn by settings/movement-matrix.js.
   _advancedModalContent() {
     return {
       renderMovementMatrix: () => this.renderMovementMatrix(),
@@ -1320,14 +772,7 @@ const UI = {
   },
 
   _clearMovementGrid() {
-    const gridEl = document.getElementById('movementAnimatedGrid');
-    if (gridEl) {
-      BiomechanicalStickAnimator.unregisterCanvasesIn(gridEl);
-      if (gridEl.innerHTML !== '') {
-        gridEl.innerHTML = '';
-      }
-    }
-    this._movementGridDirty = true;
+    movementMatrix.clearMovementGrid();
   },
 
   openAdvancedModal(initialTab = 'equipment') {
@@ -1523,244 +968,14 @@ const UI = {
       copyCfgModalBtn.addEventListener('click', () => this.shareConfig());
     }
 
-    // Simple Mode Quick Bar & Modal: Equipment Presets
-    const applyPreset = (preset) => {
-      if (AppState.getActiveEquipmentPreset() === preset) return;
-      AppState.applyEquipmentPreset(preset);
-      AppState.saveToStorage();
-      this.renderEquipmentGrid();
-      this.renderMovementMatrix();
-      this.markWodOutdated(true);
-    };
-
-    document.querySelectorAll('.quick-preset-btn').forEach((btn) => {
-      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
-    });
-
-    document.querySelectorAll('.preset-btn').forEach((btn) => {
-      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
-    });
-
-    const customPresetBadge = document.getElementById('customPresetBadge');
-    if (customPresetBadge) {
-      customPresetBadge.addEventListener('click', () => this.openAdvancedModal('equipment'));
-    }
-
-    // Simple Mode Quick Bar: Duration
-    document.querySelectorAll('.quick-duration-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (AppState.duration === btn.dataset.duration) return;
-        AppState.duration = btn.dataset.duration;
-        AppState.saveToStorage();
-        this.renderParameterControls();
-        this.markWodOutdated(true);
-      });
-    });
-
-    // Simple Mode Quick Bar: Workout Source Mode (Mixed / Algorithmic / Classics)
-    document.querySelectorAll('.quick-mode-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (AppState.mode === btn.dataset.mode) return;
-        AppState.mode = btn.dataset.mode;
-        AppState.saveToStorage();
-        this.renderParameterControls();
-        this.markWodOutdated(true);
-      });
-    });
-
-    // Simple Mode Quick Bar: Skill Tier Toggle
-    const quickSkillBtn = document.getElementById('quickSkillToggleBtn');
-    if (quickSkillBtn) {
-      quickSkillBtn.addEventListener('click', () => {
-        AppState.includeHardMovements = !AppState.includeHardMovements;
-        MOVEMENTS_DB.forEach((m) => {
-          if (m.difficulty === 'hard') {
-            if (AppState.includeHardMovements) AppState.excludedMovements.delete(m.id);
-            else AppState.excludedMovements.add(m.id);
-          }
-        });
-        AppState.saveToStorage();
-        this.renderMovementMatrix();
-        this.markWodOutdated(true);
-      });
-    }
-
+    // Settings panel: quick bar, equipment grid, movement matrix, parameters
+    const getState = () => AppState;
+    quickBar.bindQuickBar({ ui: this, getState });
     advancedModal.bindAdvancedModal({ ui: this });
 
-    // 3-State Equipment Segmented Buttons
-    document.getElementById('equipmentGrid').addEventListener('click', (e) => {
-      const btn = e.target.closest('.eq-state-btn');
-      if (!btn) return;
-      const eqId = btn.dataset.eqId;
-      const newState = btn.dataset.eqState;
-
-      AppState.equipmentStates[eqId] = newState;
-      const anyUsable = Object.values(AppState.equipmentStates).some(
-        (s) => s === 'available' || s === 'optional'
-      );
-      if (!anyUsable) {
-        AppState.equipmentStates.bodyweight = 'available';
-      }
-
-      AppState.saveToStorage();
-      this.renderEquipmentGrid();
-      this.renderMovementMatrix();
-      this.markWodOutdated(true);
-    });
-
-    // Global Hard Movements Switch inside Advanced Modal
-    document.getElementById('toggleHardSwitch').addEventListener('click', () => {
-      AppState.includeHardMovements = !AppState.includeHardMovements;
-      MOVEMENTS_DB.forEach((m) => {
-        if (m.difficulty === 'hard') {
-          if (AppState.includeHardMovements) AppState.excludedMovements.delete(m.id);
-          else AppState.excludedMovements.add(m.id);
-        }
-      });
-      AppState.saveToStorage();
-      this.renderMovementMatrix();
-      this.markWodOutdated(true);
-    });
-
-    // Quick Skill Filter Preset Buttons
-    document.querySelectorAll('.skill-preset-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const preset = btn.dataset.skillpreset;
-        if (preset === 'normal_only') {
-          AppState.includeHardMovements = false;
-          AppState.excludedMovements.clear();
-          MOVEMENTS_DB.forEach((m) => {
-            if (m.difficulty === 'hard') AppState.excludedMovements.add(m.id);
-          });
-        } else if (preset === 'all_enabled') {
-          AppState.includeHardMovements = true;
-          AppState.excludedMovements.clear();
-        } else if (preset === 'custom') {
-          this.switchAdvancedTab('movements');
-          return;
-        }
-        AppState.saveToStorage();
-        this.renderMovementMatrix();
-        this.markWodOutdated(true);
-      });
-    });
-
-    // Matrix Category & Difficulty Sub-Filter Tabs
-    document.getElementById('matrixCategoryTabs').addEventListener('click', (e) => {
-      const btn = e.target.closest('.mcat-btn');
-      if (!btn) return;
-      AppState.activeMatrixCategory = btn.dataset.mcat;
-      this.renderMovementMatrix();
-    });
-
-    document.querySelectorAll('.diff-filter-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        AppState.activeDiffFilter = btn.dataset.difffilter;
-        this.renderMovementMatrix();
-      });
-    });
-
-    // Movement Card Selection & Cues Modal inside Animated Grid
-    document.getElementById('movementAnimatedGrid').addEventListener('click', (e) => {
-      const showAllBannerBtn = e.target.closest('[data-show-all-matrix-btn]');
-      if (showAllBannerBtn) {
-        this._matrixShowAllEquipment = true;
-        this.renderMovementMatrix();
-        return;
-      }
-      const cuesBtn = e.target.closest('[data-demo-mov]');
-      if (cuesBtn) {
-        e.stopPropagation();
-        this.openMovementDemoModal(cuesBtn.dataset.demoMov);
-        return;
-      }
-      const card = e.target.closest('[data-mov-card]');
-      if (card) {
-        const movId = card.dataset.movCard;
-        if (AppState.excludedMovements.has(movId)) {
-          AppState.excludedMovements.delete(movId);
-          const mov = MOVEMENTS_DB.find((m) => m.id === movId);
-          if (mov && mov.difficulty === 'hard') AppState.includeHardMovements = true;
-        } else {
-          AppState.excludedMovements.add(movId);
-        }
-        AppState.saveToStorage();
-        this.renderMovementMatrix();
-        this.markWodOutdated(true);
-      }
-    });
-
-    // Toggle Showing All Movements vs Active-Gear Movements in Matrix
-    const showAllMovBtn = document.getElementById('toggleShowAllMovementsBtn');
-    if (showAllMovBtn) {
-      showAllMovBtn.addEventListener('click', () => {
-        this._matrixShowAllEquipment = !this._matrixShowAllEquipment;
-        this.renderMovementMatrix();
-      });
-    }
-
-    // Select Visible / Clear Visible
-    document.getElementById('enableAllMovementsBtn').addEventListener('click', () => {
-      const sourceMovements = this.getMatrixSourceMovements();
-      const filtered = sourceMovements.filter((m) => {
-        const catMatch =
-          AppState.activeMatrixCategory === 'ALL' || m.pattern === AppState.activeMatrixCategory;
-        const diffMatch =
-          AppState.activeDiffFilter === 'ALL' || m.difficulty === AppState.activeDiffFilter;
-        return catMatch && diffMatch;
-      });
-      filtered.forEach((m) => {
-        AppState.excludedMovements.delete(m.id);
-      });
-      AppState.saveToStorage();
-      this.renderMovementMatrix();
-      this.markWodOutdated(true);
-    });
-
-    document.getElementById('disableAllMovementsBtn').addEventListener('click', () => {
-      const sourceMovements = this.getMatrixSourceMovements();
-      const filtered = sourceMovements.filter((m) => {
-        const catMatch =
-          AppState.activeMatrixCategory === 'ALL' || m.pattern === AppState.activeMatrixCategory;
-        const diffMatch =
-          AppState.activeDiffFilter === 'ALL' || m.difficulty === AppState.activeDiffFilter;
-        return catMatch && diffMatch;
-      });
-      filtered.forEach((m) => {
-        AppState.excludedMovements.add(m.id);
-      });
-      AppState.saveToStorage();
-      this.renderMovementMatrix();
-      this.markWodOutdated(true);
-    });
-
-    // Generator Parameter Controls
-    document.getElementById('modeSelectorGrid').addEventListener('click', (e) => {
-      const btn = e.target.closest('.mode-btn');
-      if (!btn) return;
-      AppState.mode = btn.dataset.mode;
-      AppState.saveToStorage();
-      this.renderParameterControls();
-      this.markWodOutdated(true);
-    });
-
-    document.getElementById('formatSelectorGrid').addEventListener('click', (e) => {
-      const btn = e.target.closest('.format-btn');
-      if (!btn) return;
-      AppState.format = btn.dataset.format;
-      AppState.saveToStorage();
-      this.renderParameterControls();
-      this.markWodOutdated(true);
-    });
-
-    document.getElementById('durationSelectorGrid').addEventListener('click', (e) => {
-      const btn = e.target.closest('.duration-btn');
-      if (!btn) return;
-      AppState.duration = btn.dataset.duration;
-      AppState.saveToStorage();
-      this.renderParameterControls();
-      this.markWodOutdated(true);
-    });
+    bindEquipmentGrid({ ui: this, getState });
+    movementMatrix.bindMovementMatrix({ ui: this, getState });
+    bindParameterControls({ ui: this, getState });
 
     // Generate (from Advanced Modal) & Re-Roll WOD Buttons
     document.getElementById('generateWodBtn').addEventListener('click', () => {
@@ -1778,25 +993,7 @@ const UI = {
     }
 
     // Floating Re-Roll Button (visible when top #rerollWodBtn scrolls off screen)
-    const floatingRerollBtn = document.getElementById('floatingRerollBtn');
-    const topRerollBtn = document.getElementById('rerollWodBtn');
-    if (floatingRerollBtn && topRerollBtn) {
-      floatingRerollBtn.addEventListener('click', () => {
-        this.generateAndDisplayWod();
-        if (window.scrollY > 40) {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-      });
-
-      const syncFloating = () => this.updateFloatingRerollVisibility();
-      window.addEventListener('scroll', syncFloating, { passive: true });
-      window.addEventListener('resize', syncFloating, { passive: true });
-      if (typeof IntersectionObserver !== 'undefined') {
-        const observer = new IntersectionObserver(syncFloating, { threshold: [0, 1] });
-        observer.observe(topRerollBtn);
-      }
-      syncFloating();
-    }
+    quickBar.bindFloatingReroll({ ui: this });
 
     // Workout card: intensity switch, swaps, alternatives, movement demo
     bindWorkoutCard({ getWod: () => AppState.currentWod, ui: this });

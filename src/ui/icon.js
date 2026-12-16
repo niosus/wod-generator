@@ -1,13 +1,26 @@
 import { html } from 'lit-html';
 import { unsafeSVG } from 'lit-html/directives/unsafe-svg.js';
 import {
+  Activity,
   ArrowRight,
   ArrowUp,
+  Bike,
+  Box,
   ChevronRight,
+  CircleDot,
   Clock,
+  Dumbbell,
+  Flame,
+  Footprints,
   GitMerge,
+  GripHorizontal,
+  GripVertical,
   Repeat,
+  Target,
   TrendingDown,
+  UserCheck,
+  Waves,
+  Wind,
   X
 } from 'lucide';
 import { escapeHtml } from './html.js';
@@ -15,13 +28,26 @@ import { escapeHtml } from './html.js';
 // Icons that lit templates may use. Add an entry here (kebab-case name, as in
 // `data-lucide`) before using a new icon in a template.
 const ICON_NODES = {
+  activity: Activity,
   'arrow-right': ArrowRight,
   'arrow-up': ArrowUp,
+  bike: Bike,
+  box: Box,
   'chevron-right': ChevronRight,
+  'circle-dot': CircleDot,
   clock: Clock,
+  dumbbell: Dumbbell,
+  flame: Flame,
+  footprints: Footprints,
   'git-merge': GitMerge,
+  'grip-horizontal': GripHorizontal,
+  'grip-vertical': GripVertical,
   repeat: Repeat,
+  target: Target,
   'trending-down': TrendingDown,
+  'user-check': UserCheck,
+  waves: Waves,
+  wind: Wind,
   x: X
 };
 
