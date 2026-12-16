@@ -4,68 +4,11 @@
  */
 import { L_TORSO, L_THIGH, L_SHIN, L_UPPER_ARM, L_FOREARM, L_NECK } from './constants.js';
 import { KinematicMath } from './math.js';
+import { createPoseContext } from './poses/helpers.js';
 
 function _computePose(poseType, timestamp, options = null) {
-  const periodMs = 2400;
-  const normT = (((timestamp % periodMs) + periodMs) % periodMs) / periodMs;
-  const theta = normT * Math.PI * 2;
-  const p = 0.5 - 0.5 * Math.cos(theta); // 0 -> 1 -> 0 smooth cosine wave
-  const wantLeft = Boolean(options && options.side === 'left');
-
-  const frame = {
-    poseType,
-    view: 'side',
-    floorY: 170,
-    torso: null, // { hipX, hipY, shoulderX, shoulderY, headX, headY, facingDir }
-    frontTorso: null, // { leftShoulderX, rightShoulderX, shoulderY, leftHipX, rightHipX, hipY, headX, headY }
-    limbs: [], // { name, kind: 'leg'|'arm', x1, y1, jx, jy, x2, y2, color1, color2, width, endType, footDir, surfaceY }
-    props: [] // custom equipment / environment primitives to render
-  };
-
-  const addLimb = (
-    name,
-    kind,
-    x1,
-    y1,
-    jx,
-    jy,
-    x2,
-    y2,
-    color1,
-    color2,
-    width,
-    endType = 'hand',
-    footDir = 1,
-    surfaceY = null,
-    z1 = 0,
-    jz = 0,
-    z2 = 0,
-    zOrder = 0,
-    soleAngle = null
-  ) => {
-    const limb = {
-      name,
-      kind,
-      x1,
-      y1,
-      jx,
-      jy,
-      x2,
-      y2,
-      color1,
-      color2,
-      width,
-      endType,
-      footDir,
-      surfaceY: surfaceY ?? frame.floorY,
-      z1,
-      jz,
-      z2,
-      zOrder
-    };
-    if (soleAngle !== null) limb.soleAngle = soleAngle;
-    frame.limbs.push(limb);
-  };
+  const ctx = createPoseContext(poseType, timestamp, options);
+  const { periodMs, normT, theta, p, wantLeft, frame, addLimb } = ctx;
 
   // ===========================================================================
   // 1. BAR & RING PULLING / MUSCLE-UP EXERCISES
