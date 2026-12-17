@@ -38,6 +38,32 @@ A modal module keeps its own open state and exports `open*` / `close*` /
 (the advanced modal's equipment grid and movement matrix, the timer focus
 modal's timer display) is passed in as callbacks from the facade.
 
+## Settings panel
+
+`settings/` holds the quick bar and the advanced modal's tab contents:
+
+- `quick-bar.js`: preset, duration, mode and skill buttons, the Tune badge, the
+  outdated-workout state of the roll buttons and the floating re-roll bar.
+- `pool-summary.js`: the selection pool counts.
+- `equipment-grid.js`: the HAVE / OPT / OFF cards.
+- `movement-matrix.js`: the hard switch, skill presets, filters and movement
+  cards.
+- `parameter-controls.js`: the mode, format and duration pickers.
+
+Their `render*` functions take `AppState` (or the part they draw) as an
+argument, and their `bind*({ ui, getState })` functions call back through the
+`UI` facade. That way the timer-reset guard in `UI.markWodOutdated` still runs
+on every settings change. The facade also calls `syncQuickBar` and
+`lucide.createIcons()` after each render, as before.
+
+Containers that index.html fills with placeholder markup go through
+`renderOwned()` (`settings/render-owned.js`), which clears them before lit's
+first render. The movement grid is keyed on a render counter, so each render
+gets fresh canvases to register with the animator, like the old `innerHTML`
+did. An icon whose class changes with state is wrapped in `keyed(class, …)`.
+`createIcons()` swaps every `[data-lucide]` svg for a copy, so without the key
+lit would update a detached node.
+
 ## Icons: use `icon()`, never `<i data-lucide>` in lit templates
 
 `lucide.createIcons()` replaces every `<i data-lucide>` in the page with an
@@ -62,7 +88,8 @@ markup in `index.html`, because it finds no `<i data-lucide>` in lit subtrees.
 
 ## Tests
 
-`test/workout-card-dom.test.js` and `test/modals-dom.test.js` render templates into
+`test/workout-card-dom.test.js`, `test/modals-dom.test.js` and
+`test/settings-dom.test.js` render templates into
 [happy-dom](https://github.com/capricorn86/happy-dom) under `node:test`. Set
 `globalThis.document` before importing `lit-html`. Cover escaping of shared or
 user text, and re-render at least twice with `createIcons()` in between.
