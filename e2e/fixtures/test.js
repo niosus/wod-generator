@@ -6,16 +6,35 @@ import { test as base, expect } from '@playwright/test';
 
 export const DEFAULT_SEED = 20261216;
 
+// How many Math.random() calls libraries make while their modules load, before
+// any app code runs. lit-html makes one, for its template marker. These calls get
+// their own stream, so the app's rolls (and the screenshot baselines) don't shift
+// when a library is added. The "same seed" test pins the first workout and fails
+// if this count is wrong.
+const LIBRARY_LOAD_RANDOM_CALLS = 1;
+
 // Same algorithm as test/helpers/seeded-random.js (mulberry32), inlined because
 // init scripts run inside the page.
-function installSeededRandom(seed) {
-  let a = seed >>> 0;
+function installSeededRandom({ seed, libraryCalls }) {
+  const mulberry32 = (s) => {
+    let a = s >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+  const appRandom = mulberry32(seed);
+  const libraryRandom = mulberry32(seed ^ 0x5bd1e995);
+  let libraryCallsLeft = libraryCalls;
   Math.random = function random() {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    if (libraryCallsLeft > 0) {
+      libraryCallsLeft -= 1;
+      return libraryRandom();
+    }
+    return appRandom();
   };
 }
 
@@ -35,7 +54,10 @@ function instrumentPage(page, seed, errors) {
     errors.push(`console.error: ${text}${where ? ` (${where})` : ''}`);
   });
   page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
-  return page.addInitScript(installSeededRandom, seed);
+  return page.addInitScript(installSeededRandom, {
+    seed,
+    libraryCalls: LIBRARY_LOAD_RANDOM_CALLS
+  });
 }
 
 export const test = base.extend({
