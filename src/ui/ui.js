@@ -4,7 +4,6 @@ import {
   MOVEMENTS_DB,
   DEFAULT_EQUIPMENT_STATES,
   ProgressionEngine,
-  CLASSICAL_BENCHMARKS,
   BiomechanicalStickAnimator,
   AppState,
   STORAGE_KEY,
@@ -13,7 +12,6 @@ import {
   WorkoutTimer
 } from '../core/index.js';
 import { lucide } from './lucide-icons.js';
-import { graphViewInstance } from './progression-graph.js';
 import { escapeHtml } from './html.js';
 import {
   animateTextUpdate,
@@ -25,22 +23,21 @@ import {
   toggleWodAltBar,
   updateWodRow
 } from './workout-card.js';
+import * as modalBase from './modals/modal-base.js';
+import * as advancedModal from './modals/advanced-modal.js';
+import * as benchmarksModal from './modals/benchmarks-modal.js';
+import * as demoModal from './modals/movement-demo-modal.js';
+import * as scaleModal from './modals/scale-modal.js';
+import * as timerFocusModal from './modals/timer-focus-modal.js';
 
 const UI = {
   isOutdated: false,
-  _activeModalCount: 0,
-  _activeAdvTab: 'equipment',
-  _librarySearchQuery: '',
   _matrixShowAllEquipment: false,
-  _demoContext: null,
-  _returnToDemoState: null,
   _isTimerOpen: false,
-  _isTimerFocusOpen: false,
   _lastTimerActiveRow: null,
   _lastFocusKey: null,
   _initialPlaceholderState: 'visible',
   _initialRevealTimer: null,
-  _isAdvancedModalOpen: false,
   _movementGridDirty: true,
   _lastTimeCapKey: null,
   _lastTimerHighlightKey: null,
@@ -1295,613 +1292,153 @@ const UI = {
   },
 
   // ===========================================================================
-  // MODAL LIFECYCLE HELPERS
+  // MODALS (src/ui/modals/*): the facade keeps every method's name and signature.
   // ===========================================================================
   lockBodyScroll() {
-    this._activeModalCount++;
-    if (this._activeModalCount === 1) {
-      const scrollY = window.scrollY || window.pageYOffset || 0;
-      this._lockedScrollY = scrollY;
-      const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-      document.documentElement.style.overflow = 'hidden';
-      document.body.style.position = 'fixed';
-      document.body.style.top = `-${scrollY}px`;
-      document.body.style.left = '0';
-      document.body.style.right = '0';
-      document.body.style.width = '100%';
-      document.body.style.overflow = 'hidden';
-      if (scrollbarWidth > 0 && window.innerWidth === document.documentElement.clientWidth) {
-        document.body.style.paddingRight = `${scrollbarWidth}px`;
-      }
-    }
-    this.updateFloatingRerollVisibility();
+    modalBase.lockBodyScroll();
   },
 
   unlockBodyScroll() {
-    this._activeModalCount = Math.max(0, this._activeModalCount - 1);
-    if (this._activeModalCount === 0) {
-      const scrollY = this._lockedScrollY || 0;
-      document.documentElement.style.overflow = '';
-      document.body.style.position = '';
-      document.body.style.top = '';
-      document.body.style.left = '';
-      document.body.style.right = '';
-      document.body.style.width = '';
-      document.body.style.overflow = '';
-      document.body.style.paddingRight = '';
-      if (scrollY) {
-        window.scrollTo(0, scrollY);
-      }
-      this._lockedScrollY = 0;
-    }
-    this.updateFloatingRerollVisibility();
+    modalBase.unlockBodyScroll();
   },
 
+  // Used by the iOS wrapper (WodrollExtensions) for its own modals.
   _openModalEl(modal, card) {
-    if (!modal) return;
-    const wasHiddenOrClosing = modal.classList.contains('hidden') || modal._isClosing;
-    if (modal._closeTimer) {
-      clearTimeout(modal._closeTimer);
-      modal._closeTimer = null;
-    }
-    modal._isClosing = false;
-
-    modal.classList.remove('hidden', 'backdrop-fade-out');
-    modal.classList.add('flex', 'backdrop-fade-in');
-
-    if (card) {
-      card.classList.remove('modal-fade-out', 'modal-open-anim');
-      void card.offsetWidth;
-      card.classList.add('modal-open-anim');
-    }
-
-    if (
-      BiomechanicalStickAnimator &&
-      typeof BiomechanicalStickAnimator.pushActiveRoot === 'function'
-    ) {
-      BiomechanicalStickAnimator.pushActiveRoot(modal);
-    }
-
-    if (wasHiddenOrClosing) {
-      this.lockBodyScroll();
-    }
+    modalBase.openModalEl(modal, card);
   },
 
   _closeModalEl(modal, card, onAfterClose = null) {
-    if (!modal || modal.classList.contains('hidden') || modal._isClosing) return;
-    modal._isClosing = true;
-
-    modal.classList.remove('backdrop-fade-in');
-    modal.classList.add('backdrop-fade-out');
-
-    if (card) {
-      card.classList.remove('modal-open-anim');
-      void card.offsetWidth;
-      card.classList.add('modal-fade-out');
-    }
-
-    modal._closeTimer = setTimeout(() => {
-      modal.classList.add('hidden');
-      modal.classList.remove('flex', 'backdrop-fade-in', 'backdrop-fade-out');
-      if (card) {
-        card.classList.remove('modal-open-anim', 'modal-fade-out');
-      }
-      this.unlockBodyScroll();
-      modal._isClosing = false;
-      modal._closeTimer = null;
-      if (
-        BiomechanicalStickAnimator &&
-        typeof BiomechanicalStickAnimator.removeActiveRoot === 'function'
-      ) {
-        BiomechanicalStickAnimator.removeActiveRoot(modal);
-      }
-      if (onAfterClose) onAfterClose();
-    }, 240);
+    modalBase.closeModalEl(modal, card, onAfterClose);
   },
 
-  // ===========================================================================
-  // ADVANCED SETUP MODAL
-  // ===========================================================================
-  openAdvancedModal(initialTab = 'equipment') {
-    const modal = document.getElementById('advancedModal');
-    const card = document.getElementById('advancedModalCard');
-    if (!modal) return;
+  // The advanced modal's tab contents are drawn here (slice 12c moves them).
+  _advancedModalContent() {
+    return {
+      renderMovementMatrix: () => this.renderMovementMatrix(),
+      clearMovementGrid: () => this._clearMovementGrid()
+    };
+  },
 
-    this._isAdvancedModalOpen = true;
-    this._openModalEl(modal, card);
-    this.switchAdvancedTab(initialTab);
-    lucide.createIcons();
+  _clearMovementGrid() {
+    const gridEl = document.getElementById('movementAnimatedGrid');
+    if (gridEl) {
+      BiomechanicalStickAnimator.unregisterCanvasesIn(gridEl);
+      if (gridEl.innerHTML !== '') {
+        gridEl.innerHTML = '';
+      }
+    }
+    this._movementGridDirty = true;
+  },
+
+  openAdvancedModal(initialTab = 'equipment') {
+    if (advancedModal.openAdvancedModal(initialTab, this._advancedModalContent())) {
+      lucide.createIcons();
+    }
   },
 
   closeAdvancedModal() {
-    const modal = document.getElementById('advancedModal');
-    const card = document.getElementById('advancedModalCard');
-    this._isAdvancedModalOpen = false;
-    this._closeModalEl(modal, card, () => {
-      const gridEl = document.getElementById('movementAnimatedGrid');
-      if (gridEl) {
-        BiomechanicalStickAnimator.unregisterCanvasesIn(gridEl);
-        gridEl.innerHTML = '';
-      }
-      this._movementGridDirty = true;
-    });
+    advancedModal.closeAdvancedModal(this._advancedModalContent());
   },
 
   switchAdvancedTab(tabId) {
-    this._activeAdvTab = tabId;
-    document.querySelectorAll('.adv-tab-btn').forEach((btn) => {
-      const active = btn.dataset.advTab === tabId;
-      btn.className = `adv-tab-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 ${
-        active
-          ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white shadow-sm'
-          : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
-      }`;
-    });
-
-    const eqPanel = document.getElementById('advTabEquipment');
-    const rulesPanel = document.getElementById('advTabRules');
-    const movPanel = document.getElementById('advTabMovements');
-
-    if (eqPanel) eqPanel.classList.toggle('hidden', tabId !== 'equipment');
-    if (rulesPanel) rulesPanel.classList.toggle('hidden', tabId !== 'rules');
-    if (movPanel) movPanel.classList.toggle('hidden', tabId !== 'movements');
-
-    if (tabId === 'movements' && this._isAdvancedModalOpen) {
-      this.renderMovementMatrix();
-    } else {
-      const gridEl = document.getElementById('movementAnimatedGrid');
-      if (gridEl) {
-        BiomechanicalStickAnimator.unregisterCanvasesIn(gridEl);
-        if (gridEl.innerHTML !== '') {
-          gridEl.innerHTML = '';
-        }
-      }
-      this._movementGridDirty = true;
-    }
-
-    const body = document.getElementById('advancedModalBody');
-    if (body) body.scrollTop = 0;
+    advancedModal.switchAdvancedTab(tabId, this._advancedModalContent());
   },
 
-  // ===========================================================================
-  // MOVEMENT DEMO & PROGRESSION MODAL
-  // ===========================================================================
-  openMovementDemoModal(movementId, options = {}) {
-    const mov = MOVEMENTS_DB.find((m) => m.id === movementId);
-    if (!mov) return;
-
-    const { wodRowIndex = null, focusProgression = false } = options;
-    this._demoContext = {
-      movementId,
-      wodRowIndex: wodRowIndex !== null && wodRowIndex !== undefined ? Number(wodRowIndex) : null
+  _demoData() {
+    return {
+      currentWod: AppState.currentWod,
+      equipmentStates: AppState.equipmentStates,
+      getBadgeMeta: (mov) => this._getMovementBadgeMeta(mov)
     };
+  },
 
-    const pat = PATTERNS[mov.pattern];
-    const eq = EQUIPMENT_CATALOG.find((e) => e.id === mov.equipment);
-    const isHard = mov.difficulty === 'hard';
-
-    const patBadge = document.getElementById('demoModalPatternBadge');
-    patBadge.textContent = pat.label;
-    patBadge.className = `text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md border whitespace-nowrap shrink-0 ${pat.color}`;
-
-    const diffBadge = document.getElementById('demoModalDifficultyBadge');
-    diffBadge.textContent = isHard
-      ? 'RX+ / HARD'
-      : mov.difficulty === 'easy'
-        ? 'SCALED / EASY'
-        : 'STANDARD';
-    diffBadge.className = `text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md border ${
-      isHard
-        ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30'
-        : mov.difficulty === 'easy'
-          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-          : 'bg-volt-600/10 text-volt-700 dark:bg-volt/15 dark:text-volt border-volt-600/30 dark:border-volt/30'
-    }`;
-
-    document.getElementById('demoModalEquipBadge').textContent = eq ? eq.name : 'Bodyweight';
-    document.getElementById('demoModalTitle').textContent = mov.name;
-    document.getElementById('demoModalCues').textContent = mov.cues;
-    document.getElementById('demoModalScaling').textContent = mov.scaling;
-
-    const modalCanvas = document.getElementById('demoModalCanvas');
-    BiomechanicalStickAnimator.registerCanvas(modalCanvas, mov.poseType, { mode: 'continuous' });
-
-    this.renderMovementProgressionInDemo(mov, this._demoContext.wodRowIndex);
-
-    const modal = document.getElementById('movementDemoModal');
-    const card = document.getElementById('movementDemoCard');
-    this._openModalEl(modal, card);
-
-    if (card) {
-      if (focusProgression) {
-        requestAnimationFrame(() => {
-          const progSection = document.getElementById('demoModalProgressionSection');
-          if (progSection) {
-            progSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        });
-      } else {
-        card.scrollTop = 0;
-      }
+  openMovementDemoModal(movementId, options = {}) {
+    if (demoModal.openMovementDemoModal(movementId, options, this._demoData())) {
+      lucide.createIcons();
     }
-    lucide.createIcons();
   },
 
   renderMovementProgressionInDemo(mov, wodRowIndex) {
-    const titleEl = document.getElementById('demoModalProgressionTitle');
-    const subEl = document.getElementById('demoModalProgressionSubtitle');
-    const stepsContainer = document.getElementById('demoModalProgressionSteps');
-    const toAllBtn = document.getElementById('demoToAllProgressionsBtn');
-    if (!stepsContainer) return;
-
-    const ladders = ProgressionEngine ? ProgressionEngine.getLaddersForMovement(mov.id) : [];
-    const primaryLadder = ladders[0] || null;
-
-    if (toAllBtn) {
-      toAllBtn.dataset.targetPattern = mov.pattern;
-    }
-
-    const parents =
-      ProgressionEngine && typeof ProgressionEngine.getVerticalParents === 'function'
-        ? ProgressionEngine.getVerticalParents(mov.id)
-        : [];
-    const peers =
-      ProgressionEngine && typeof ProgressionEngine.getLateralPeers === 'function'
-        ? ProgressionEngine.getLateralPeers(mov.id)
-        : [];
-    const peerGroup =
-      ProgressionEngine && typeof ProgressionEngine.getPeerGroupForMovement === 'function'
-        ? ProgressionEngine.getPeerGroupForMovement(mov.id)
-        : null;
-    const scaleChain =
-      ProgressionEngine && typeof ProgressionEngine.getScaleDownChain === 'function'
-        ? ProgressionEngine.getScaleDownChain(mov.id)
-        : [];
-
-    if (titleEl) {
-      titleEl.textContent = primaryLadder
-        ? primaryLadder.name
-        : `${mov.name} · Movement Connections`;
-    }
-    if (subEl) {
-      const parts = [];
-      if (parents.length) parts.push(`${parents.length} harder`);
-      if (peers.length) parts.push(`${peers.length} gear ${peers.length === 1 ? 'swap' : 'swaps'}`);
-      if (scaleChain.length)
-        parts.push(`${scaleChain.length} scale-${scaleChain.length === 1 ? 'down' : 'downs'}`);
-      subEl.textContent =
-        parts.length > 0
-          ? parts.join(' · ')
-          : 'Standalone movement with no vertical scale-downs or lateral peer swaps.';
-    }
-
-    const canApplyToWorkout =
-      wodRowIndex !== null &&
-      wodRowIndex !== undefined &&
-      AppState.currentWod &&
-      Array.isArray(AppState.currentWod.items) &&
-      AppState.currentWod.items[wodRowIndex];
-
-    const renderRelRow = (targetId, relationBadge, relationCls) => {
-      const targetMov = MOVEMENTS_DB.find((m) => m.id === targetId);
-      if (!targetMov) return '';
-      const eqName =
-        EQUIPMENT_CATALOG.find((e) => e.id === targetMov.equipment)?.name || 'Bodyweight';
-      const eqState = AppState.equipmentStates[targetMov.equipment] || 'off';
-      const badge = this._getMovementBadgeMeta(targetMov);
-      const gearStatusHtml =
-        eqState === 'off'
-          ? `<span class="text-[9px] font-mono uppercase px-1 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">Off</span>`
-          : eqState === 'optional'
-            ? `<span class="text-[9px] font-mono uppercase px-1 rounded bg-amber-600/15 text-amber-800 dark:text-amber-300">Opt</span>`
-            : '';
-
-      return `
-        <div
-          data-preview-ladder-mov="${targetMov.id}"
-          class="cursor-pointer rounded-xl border p-2.5 flex items-center justify-between gap-2.5 transition bg-zinc-50 dark:bg-zinc-950/60 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-volt/60"
-        >
-          <div class="flex items-center gap-2.5 min-w-0 flex-1">
-            <div class="w-11 h-11 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center shrink-0 overflow-hidden">
-              <canvas data-demo-ladder-pose="${targetMov.poseType}" width="52" height="52" class="w-11 h-11 block"></canvas>
-            </div>
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-1 mb-0.5">
-                <span class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.2 rounded border ${relationCls}">${relationBadge}</span>
-                <span class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.2 rounded border ${badge.cls}">${badge.label}</span>
-                ${gearStatusHtml}
-              </div>
-              <div class="text-xs font-bold text-zinc-950 dark:text-white break-words leading-snug">${targetMov.name}</div>
-              <div class="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 break-words leading-tight">${eqName}</div>
-            </div>
-          </div>
-
-          <div class="shrink-0 flex items-center gap-1.5">
-            ${
-              canApplyToWorkout
-                ? `
-              <button
-                type="button"
-                data-apply-ladder-mov="${targetMov.id}"
-                class="px-2.5 py-1.5 rounded-lg bg-zinc-950 hover:bg-zinc-800 dark:bg-volt dark:hover:bg-volt-400 text-white dark:text-zinc-950 font-mono font-bold text-[10px] uppercase tracking-wider transition"
-              >
-                Use
-              </button>
-            `
-                : `
-              <span class="text-[11px] font-mono text-zinc-400 flex items-center gap-0.5">
-                Inspect <i data-lucide="chevron-right" class="w-3 h-3"></i>
-              </span>
-            `
-            }
-          </div>
-        </div>
-      `;
-    };
-
-    const sections = [];
-    if (parents.length > 0) {
-      sections.push(`
-        <div class="space-y-1.5">
-          <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
-            <i data-lucide="arrow-up" class="w-3 h-3"></i>
-            <span>Harder Progressions (Scale Up To)</span>
-          </div>
-          <div class="space-y-1.5">
-            ${parents.map((id) => renderRelRow(id, '↑ HARDER', 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/30')).join('')}
-          </div>
-        </div>
-      `);
-    }
-    if (peers.length > 0) {
-      sections.push(`
-        <div class="space-y-1.5">
-          <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
-            <i data-lucide="arrow-left-right" class="w-3 h-3"></i>
-            <span>Similar Complexity · Gear Swaps${peerGroup ? ` (${peerGroup.name})` : ''}</span>
-          </div>
-          <div class="space-y-1.5">
-            ${peers.map((id) => renderRelRow(id, '↔ PEER', 'bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border-zinc-300 dark:border-zinc-700')).join('')}
-          </div>
-        </div>
-      `);
-    }
-    if (scaleChain.length > 0) {
-      sections.push(`
-        <div class="space-y-1.5">
-          <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
-            <i data-lucide="arrow-down" class="w-3 h-3"></i>
-            <span>Scale-Down Chain</span>
-          </div>
-          <div class="space-y-1.5">
-            ${scaleChain.map((id, idx) => renderRelRow(id, idx === 0 ? '↓ SCALE 1' : `↓ SCALE ${idx + 1}`, 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30')).join('')}
-          </div>
-        </div>
-      `);
-    }
-
-    BiomechanicalStickAnimator.unregisterCanvasesIn(stepsContainer);
-    stepsContainer.innerHTML =
-      sections.length > 0
-        ? sections.join('')
-        : `
-        <div class="text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-3">
-          No direct vertical scale-downs or lateral peer swaps defined for this movement.
-        </div>
-      `;
-
-    stepsContainer.querySelectorAll('canvas[data-demo-ladder-pose]').forEach((canvas) => {
-      BiomechanicalStickAnimator.registerCanvas(canvas, canvas.dataset.demoLadderPose, {
-        mode: 'static'
-      });
-    });
+    demoModal.renderMovementProgressionInDemo(mov, wodRowIndex, this._demoData());
   },
 
   closeMovementDemoModal() {
-    const modal = document.getElementById('movementDemoModal');
-    const card = document.getElementById('movementDemoCard');
-    this._closeModalEl(modal, card, () => {
-      const modalCanvas = document.getElementById('demoModalCanvas');
-      if (modalCanvas) {
-        BiomechanicalStickAnimator.unregisterCanvas(modalCanvas);
-      }
-      const stepsContainer = document.getElementById('demoModalProgressionSteps');
-      if (stepsContainer) {
-        BiomechanicalStickAnimator.unregisterCanvasesIn(stepsContainer);
-        stepsContainer.innerHTML = '';
-      }
-    });
+    demoModal.closeMovementDemoModal();
   },
 
-  // ===========================================================================
-  // BENCHMARKS MODAL
-  // ===========================================================================
   openBenchmarksModal(filter = 'all') {
-    const modal = document.getElementById('benchmarksModal');
-    const card = document.getElementById('benchmarksModalCard');
-    if (!modal) return;
-
-    this._activeBFilter = filter;
-    const searchInput = document.getElementById('benchmarksSearchInput');
-    if (searchInput) searchInput.value = '';
-    this.updateBenchmarkFilterButtons(filter);
-    this.renderBenchmarksModal(filter);
-    this._openModalEl(modal, card);
+    benchmarksModal.openBenchmarksModal(filter, () => this.renderBenchmarksModal(filter));
   },
 
   updateBenchmarkFilterButtons(activeFilter) {
-    document.querySelectorAll('.bfilter-btn').forEach((b) => {
-      const isMatch = b.dataset.bfilter === activeFilter;
-      b.className = `bfilter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition border ${
-        isMatch
-          ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-volt dark:text-zinc-950 dark:border-volt'
-          : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:text-zinc-950 dark:hover:text-white'
-      }`;
-    });
+    benchmarksModal.updateBenchmarkFilterButtons(activeFilter);
   },
 
   closeBenchmarksModal() {
-    const modal = document.getElementById('benchmarksModal');
-    const card = document.getElementById('benchmarksModalCard');
-    this._closeModalEl(modal, card);
+    benchmarksModal.closeBenchmarksModal();
   },
 
   renderBenchmarksModal(filter = 'all', searchQuery = '') {
-    const container = document.getElementById('benchmarksListContainer');
-    const list = CLASSICAL_BENCHMARKS.filter((b) => {
-      let matchesFilter = true;
-      if (filter === 'eligible') matchesFilter = AppState.isBenchmarkEligible(b);
-      else if (filter === 'girls') matchesFilter = b.category.toLowerCase().includes('girl');
-      else if (filter === 'heroes') matchesFilter = b.category.toLowerCase().includes('hero');
-
-      if (!matchesFilter) return false;
-      if (!searchQuery) return true;
-      const q = searchQuery.toLowerCase();
-      return (
-        b.title.toLowerCase().includes(q) ||
-        b.items.some((it) => it.label.toLowerCase().includes(q)) ||
-        (b.stimulus && b.stimulus.toLowerCase().includes(q))
-      );
-    });
-
-    if (list.length === 0) {
-      container.innerHTML = `
-        <div class="col-span-2 text-center py-8 text-xs text-zinc-500 dark:text-zinc-400">
-          No classical benchmarks match your current filter.
-        </div>
-      `;
-      return;
-    }
-
-    container.innerHTML = list
-      .map((bm) => {
-        const eligible = AppState.isBenchmarkEligible(bm);
-        const isGirl = bm.category.toLowerCase().includes('girl');
-        const isHero = bm.category.toLowerCase().includes('hero');
-        const hasHard = bm.items.some((it) => {
-          const m = MOVEMENTS_DB.find((x) => x.id === it.movementId);
-          return m && m.difficulty === 'hard';
-        });
-
-        return `
-        <div
-          data-load-benchmark="${bm.id}"
-          class="cursor-pointer bg-zinc-50 dark:bg-zinc-950/60 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 border ${
-            eligible
-              ? 'border-zinc-950/30 dark:border-volt/40'
-              : 'border-zinc-200 dark:border-zinc-800'
-          } rounded-xl p-3.5 flex flex-col justify-between gap-2.5 transition"
-        >
-          <div>
-            <div class="flex items-start sm:items-center justify-between gap-2 mb-1.5">
-              <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                <span class="font-bold text-sm text-zinc-950 dark:text-white">${bm.title}</span>
-                <span class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300">
-                  ${isGirl ? 'GIRL' : isHero ? 'HERO' : 'SPECIAL'}
-                </span>
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                ${hasHard ? `<span class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/30">RX+</span>` : ''}
-                <span class="text-[10px] font-mono px-2 py-0.5 rounded border ${
-                  eligible
-                    ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-volt/15 dark:text-volt dark:border-volt/30'
-                    : 'bg-zinc-200/70 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border-zinc-300 dark:border-zinc-700'
-                }">
-                  ${eligible ? 'Ready' : 'Gear Needed'}
-                </span>
-              </div>
-            </div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <div class="text-[11px] font-mono text-zinc-600 dark:text-zinc-300">${WorkoutGenerator.formatBannerPrescriptionHeader(bm.prescriptionHeader, bm.format)}</div>
-              <span class="inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-zinc-600 dark:text-zinc-300 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 px-1.5 py-0.5 rounded whitespace-nowrap shrink-0">
-                <i data-lucide="clock" class="w-3 h-3 shrink-0"></i>
-                <span>${WorkoutGenerator.getClockBadgeLabel(bm)}</span>
-              </span>
-            </div>
-            <ul class="text-xs text-zinc-600 dark:text-zinc-300 space-y-0.5">
-              ${bm.items.map((it) => `<li>• ${it.label}</li>`).join('')}
-            </ul>
-          </div>
-          <div class="text-[11px] font-mono font-semibold text-zinc-950 dark:text-volt flex items-center justify-end gap-1 pt-2 border-t border-zinc-200/80 dark:border-zinc-800">
-            <span>Load Workout</span>
-            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-          </div>
-        </div>
-      `;
-      })
-      .join('');
+    benchmarksModal.renderBenchmarksModal(filter, searchQuery, (bm) =>
+      AppState.isBenchmarkEligible(bm)
+    );
     lucide.createIcons();
   },
 
-  // ===========================================================================
-  // PROGRESSIONS MODAL
-  // ===========================================================================
   openScaleModal(pattern = 'ALL', options = {}) {
-    const modal = document.getElementById('scaleModal');
-    const card = document.getElementById('scaleModalCard');
-    if (!modal) return;
-
-    const backBtn = document.getElementById('scaleModalBackBtn');
-    if (backBtn) {
-      const showBack = Boolean(options.showBackButton && this._returnToDemoState);
-      backBtn.classList.toggle('hidden', !showBack);
-      backBtn.classList.toggle('inline-flex', showBack);
-    }
-
-    if (options.resetSearch) {
-      this._librarySearchQuery = '';
-      const searchInput = document.getElementById('movementLibrarySearchInput');
-      if (searchInput) searchInput.value = '';
-    }
-
-    this.renderScaleModal(
-      pattern || 'ALL',
-      this._librarySearchQuery,
-      options.selectedMovementId || null
+    const opened = scaleModal.openScaleModal(options, () =>
+      this.renderScaleModal(
+        pattern || 'ALL',
+        scaleModal.getLibrarySearchQuery(),
+        options.selectedMovementId || null
+      )
     );
-    this._openModalEl(modal, card);
-    lucide.createIcons();
+    if (opened) lucide.createIcons();
   },
 
   closeScaleModal(preserveReturnState = false) {
-    const modal = document.getElementById('scaleModal');
-    const card = document.getElementById('scaleModalCard');
-    if (!preserveReturnState) {
-      this._returnToDemoState = null;
-    }
-    this._closeModalEl(modal, card, () => {
-      graphViewInstance.destroy();
-      const container = document.getElementById('scaleLaddersContainer');
-      if (container) {
-        BiomechanicalStickAnimator.unregisterCanvasesIn(container);
-        container.innerHTML = '';
-      }
-    });
+    scaleModal.closeScaleModal(preserveReturnState);
   },
 
   renderScaleModal(patternFilter = 'ALL', searchQuery = '', selectedMovementId = null) {
-    const container = document.getElementById('scaleLaddersContainer');
-    if (!container) return;
-
-    BiomechanicalStickAnimator.unregisterCanvasesIn(container);
-    container.className = 'flex-1 min-h-0 px-4 sm:px-6 py-3 flex flex-col';
-
-    if (graphViewInstance._viewportEl && container.querySelector('#graphViewport')) {
-      graphViewInstance.updateFilter({ patternFilter, searchQuery });
-      if (selectedMovementId) {
-        graphViewInstance.selectNode(selectedMovementId, false);
-      }
-      return;
-    }
-
-    graphViewInstance.mount(container, {
-      patternFilter,
-      searchQuery,
-      selectedId: selectedMovementId,
-      onInspectMovement: (movId) => {
-        this.openMovementDemoModal(movId);
-      }
+    scaleModal.renderScaleModal(patternFilter, searchQuery, selectedMovementId, (movId) => {
+      this.openMovementDemoModal(movId);
     });
+  },
+
+  // Open-modal state lives in the modal modules; these keep the old names working.
+  get _activeModalCount() {
+    return modalBase.getActiveModalCount();
+  },
+  get _isAdvancedModalOpen() {
+    return advancedModal.isAdvancedModalOpen();
+  },
+  get _activeAdvTab() {
+    return advancedModal.getActiveAdvTab();
+  },
+  get _demoContext() {
+    return demoModal.getDemoContext();
+  },
+  get _returnToDemoState() {
+    return scaleModal.getReturnToDemo();
+  },
+  set _returnToDemoState(state) {
+    scaleModal.setReturnToDemo(state);
+  },
+  get _librarySearchQuery() {
+    return scaleModal.getLibrarySearchQuery();
+  },
+  set _librarySearchQuery(query) {
+    scaleModal.setLibrarySearchQuery(query);
+  },
+  get _activeBFilter() {
+    return benchmarksModal.getBenchmarkFilter();
+  },
+  set _activeBFilter(filter) {
+    benchmarksModal.setBenchmarkFilter(filter);
+  },
+  get _isTimerFocusOpen() {
+    return timerFocusModal.isTimerFocusOpen();
   },
 
   // ===========================================================================
@@ -2048,24 +1585,7 @@ const UI = {
       });
     }
 
-    // Advanced Modal Open / Close / Tabs
-    const openAdvBtn = document.getElementById('openAdvancedModalBtn');
-    if (openAdvBtn) {
-      openAdvBtn.addEventListener('click', () => this.openAdvancedModal('equipment'));
-    }
-    const closeAdvBtn = document.getElementById('closeAdvancedModalBtn');
-    if (closeAdvBtn) {
-      closeAdvBtn.addEventListener('click', () => this.closeAdvancedModal());
-    }
-    const advModal = document.getElementById('advancedModal');
-    if (advModal) {
-      advModal.addEventListener('click', (e) => {
-        if (e.target.id === 'advancedModal') this.closeAdvancedModal();
-      });
-    }
-    document.querySelectorAll('.adv-tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => this.switchAdvancedTab(btn.dataset.advTab));
-    });
+    advancedModal.bindAdvancedModal({ ui: this });
 
     // 3-State Equipment Segmented Buttons
     document.getElementById('equipmentGrid').addEventListener('click', (e) => {
@@ -2359,92 +1879,10 @@ const UI = {
       }, 1800);
     });
 
-    // Movement Demo Modal Actions (Ladder Step Apply / Preview, Navigate to All Progressions, Close)
-    document
-      .getElementById('closeDemoModalBtn')
-      .addEventListener('click', () => this.closeMovementDemoModal());
-    document.getElementById('movementDemoModal').addEventListener('click', (e) => {
-      if (e.target.id === 'movementDemoModal') this.closeMovementDemoModal();
-    });
-
-    const demoStepsEl = document.getElementById('demoModalProgressionSteps');
-    if (demoStepsEl) {
-      demoStepsEl.addEventListener('click', (e) => {
-        const applyBtn = e.target.closest('[data-apply-ladder-mov]');
-        if (applyBtn) {
-          e.stopPropagation();
-          this.applyLadderMovementToWod(applyBtn.dataset.applyLadderMov);
-          return;
-        }
-        const stepRow = e.target.closest('[data-preview-ladder-mov]');
-        if (stepRow) {
-          const nextId = stepRow.dataset.previewLadderMov;
-          if (nextId !== this._demoContext?.movementId) {
-            this.openMovementDemoModal(nextId, {
-              wodRowIndex: this._demoContext?.wodRowIndex ?? null,
-              focusProgression: false
-            });
-          }
-        }
-      });
-    }
-
-    const demoToAllBtn = document.getElementById('demoToAllProgressionsBtn');
-    if (demoToAllBtn) {
-      demoToAllBtn.addEventListener('click', () => {
-        const scaleModal = document.getElementById('scaleModal');
-        const scaleAlreadyOpen =
-          scaleModal && !scaleModal.classList.contains('hidden') && !scaleModal._isClosing;
-        if (scaleAlreadyOpen) {
-          this.closeMovementDemoModal();
-          return;
-        }
-        this._returnToDemoState = this._demoContext ? { ...this._demoContext } : null;
-        this.closeMovementDemoModal();
-        this.openScaleModal('ALL', {
-          showBackButton: Boolean(this._returnToDemoState),
-          selectedMovementId: this._returnToDemoState?.movementId || null
-        });
-      });
-    }
-
-    // Classical Benchmarks Modal
-    this._activeBFilter = 'all';
-    document.getElementById('openBenchmarksModalBtn').addEventListener('click', () => {
-      this.openBenchmarksModal(this._activeBFilter || 'all');
-    });
-    document.getElementById('closeBenchmarksModalBtn').addEventListener('click', () => {
-      this.closeBenchmarksModal();
-    });
-    document.getElementById('benchmarksModal').addEventListener('click', (e) => {
-      if (e.target.id === 'benchmarksModal') this.closeBenchmarksModal();
-    });
-
-    document.querySelectorAll('.bfilter-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        this._activeBFilter = btn.dataset.bfilter;
-        this.updateBenchmarkFilterButtons(this._activeBFilter);
-        const searchInput = document.getElementById('benchmarksSearchInput');
-        this.renderBenchmarksModal(this._activeBFilter, searchInput ? searchInput.value : '');
-        const container = document.getElementById('benchmarksListContainer');
-        if (container) container.scrollTop = 0;
-      });
-    });
-
-    const benchSearch = document.getElementById('benchmarksSearchInput');
-    if (benchSearch) {
-      benchSearch.addEventListener('input', (e) => {
-        this.renderBenchmarksModal(this._activeBFilter || 'all', e.target.value);
-        const container = document.getElementById('benchmarksListContainer');
-        if (container) container.scrollTop = 0;
-      });
-    }
-
-    document.getElementById('benchmarksListContainer').addEventListener('click', (e) => {
-      const card = e.target.closest('[data-load-benchmark]');
-      if (!card) return;
-      const bm = CLASSICAL_BENCHMARKS.find((b) => b.id === card.dataset.loadBenchmark);
-      if (bm) {
+    demoModal.bindMovementDemoModal({ ui: this });
+    benchmarksModal.bindBenchmarksModal({
+      ui: this,
+      loadBenchmark: (bm, card) => {
         if (
           this._guardTimerFromWorkoutReplace(
             () => card.click(),
@@ -2457,90 +1895,9 @@ const UI = {
         this.closeBenchmarksModal();
       }
     });
-
-    // Progressions Graph Modal
-    const scaleBtn = document.getElementById('openScaleModalBtn');
-    if (scaleBtn) {
-      scaleBtn.addEventListener('click', () => {
-        this._returnToDemoState = null;
-        this.openScaleModal('ALL', { showBackButton: false, resetSearch: true });
-      });
-    }
-
-    const libSearchInput = document.getElementById('movementLibrarySearchInput');
-    if (libSearchInput) {
-      libSearchInput.addEventListener('input', (e) => {
-        this._librarySearchQuery = e.target.value;
-        this.renderScaleModal('ALL', this._librarySearchQuery);
-      });
-    }
-
-    const scaleBackBtn = document.getElementById('scaleModalBackBtn');
-    if (scaleBackBtn) {
-      scaleBackBtn.addEventListener('click', () => {
-        const ret = this._returnToDemoState;
-        this.closeScaleModal(true);
-        if (ret && ret.movementId) {
-          this._returnToDemoState = null;
-          this.openMovementDemoModal(ret.movementId, {
-            wodRowIndex: ret.wodRowIndex ?? null,
-            focusProgression: true
-          });
-        }
-      });
-    }
-
-    const closeScaleBtn = document.getElementById('closeScaleModalBtn');
-    if (closeScaleBtn) {
-      closeScaleBtn.addEventListener('click', () => this.closeScaleModal());
-    }
-    const scaleModalEl = document.getElementById('scaleModal');
-    if (scaleModalEl) {
-      scaleModalEl.addEventListener('click', (e) => {
-        if (e.target.id === 'scaleModal') this.closeScaleModal();
-      });
-    }
-
-    const scaleContainer = document.getElementById('scaleLaddersContainer');
-    if (scaleContainer) {
-      scaleContainer.addEventListener('click', (e) => {
-        const item = e.target.closest('[data-demo-mov]');
-        if (!item) return;
-        const movId = item.dataset.demoMov;
-        const mov = MOVEMENTS_DB.find((m) => m.id === movId);
-        if (mov) {
-          this.openMovementDemoModal(mov.id);
-        }
-      });
-    }
-
-    // Global Escape Key listener to gracefully close top-most modal
-    window.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape') return;
-      const focusModal = document.getElementById('timerFocusModal');
-      if (focusModal && !focusModal.classList.contains('hidden') && !focusModal._isClosing) {
-        this.closeTimerFocusModal();
-        return;
-      }
-      const demoModal = document.getElementById('movementDemoModal');
-      if (demoModal && !demoModal.classList.contains('hidden') && !demoModal._isClosing) {
-        this.closeMovementDemoModal();
-        return;
-      }
-      const scaleModal = document.getElementById('scaleModal');
-      if (scaleModal && !scaleModal.classList.contains('hidden') && !scaleModal._isClosing) {
-        this.closeScaleModal();
-        return;
-      }
-      const benchModal = document.getElementById('benchmarksModal');
-      if (benchModal && !benchModal.classList.contains('hidden') && !benchModal._isClosing) {
-        this.closeBenchmarksModal();
-        return;
-      }
-      const advModalEl = document.getElementById('advancedModal');
-      if (advModalEl && !advModalEl.classList.contains('hidden') && !advModalEl._isClosing) {
-        this.closeAdvancedModal();
-      }
+    scaleModal.bindScaleModal({
+      ui: this,
+      findMovement: (id) => MOVEMENTS_DB.find((m) => m.id === id)
     });
 
     // Workout Timer Entry & Delegated Controls
@@ -2572,16 +1929,7 @@ const UI = {
       timerSection.addEventListener('click', handleTimerContainerClick);
     }
 
-    const timerFocusModal = document.getElementById('timerFocusModal');
-    if (timerFocusModal) {
-      timerFocusModal.addEventListener('click', (e) => {
-        if (e.target.id === 'timerFocusModal' || e.target.closest('#closeTimerFocusBtn')) {
-          this.closeTimerFocusModal();
-          return;
-        }
-        handleTimerContainerClick(e);
-      });
-    }
+    timerFocusModal.bindTimerFocusModal({ ui: this, onTimerClick: handleTimerContainerClick });
 
     // Reset Preferences Button
     const resetPrefsBtn = document.getElementById('resetPrefsBtn');
@@ -2818,31 +2166,16 @@ const UI = {
 
   openTimerFocusModal() {
     if (!WorkoutTimer) return;
-    const modal = document.getElementById('timerFocusModal');
-    const card = document.getElementById('timerFocusCard');
-    const titleEl = document.getElementById('timerFocusWodTitle');
-    if (titleEl && AppState.currentWod) {
-      titleEl.textContent = AppState.currentWod.title || '';
-    }
-    this._isTimerFocusOpen = true;
     this._lastFocusKey = null;
-    if (modal) modal._lastSnapKey = null;
-    this._openModalEl(modal, card);
+    timerFocusModal.openTimerFocusModal(
+      AppState.currentWod ? AppState.currentWod.title || '' : null
+    );
     this.renderTimerSnapshot(WorkoutTimer.getSnapshot());
   },
 
   closeTimerFocusModal() {
-    const modal = document.getElementById('timerFocusModal');
-    const card = document.getElementById('timerFocusCard');
-    this._isTimerFocusOpen = false;
-    this._closeModalEl(modal, card, () => {
-      const area = document.getElementById('timerFocusMovementsArea');
-      if (area) {
-        BiomechanicalStickAnimator.unregisterCanvasesIn(area);
-        area.innerHTML = '';
-      }
+    timerFocusModal.closeTimerFocusModal(() => {
       this._lastFocusKey = null;
-      if (modal) modal._lastSnapKey = null;
     });
   },
 
@@ -3445,6 +2778,9 @@ const UI = {
     }
   }
 };
+
+// Re-check the floating re-roll button whenever a modal opens or closes.
+modalBase.onActiveModalCountChange(() => UI.updateFloatingRerollVisibility());
 
 const existingExt = globalThis.WodrollExtensions;
 const initialExtItems = existingExt && Array.isArray(existingExt._items) ? existingExt._items : [];
