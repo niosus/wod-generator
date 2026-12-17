@@ -3,14 +3,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 const { WorkoutSharing, WorkoutGenerator, MOVEMENTS_DB } = await import('../src/core/index.js');
-const { UI } = await import('../src/ui/ui.js');
 const { escapeHtml } = await import('../src/ui/html.js');
 
 const XSS = '<img src=x onerror=alert(1)>';
 const legacyLink = (data) =>
   'u.' + WorkoutSharing.toBase64Url(new TextEncoder().encode(JSON.stringify(data)));
 const knownId = MOVEMENTS_DB[3].id;
-const otherId = MOVEMENTS_DB[5].id;
 
 test('escapeHtml escapes markup and attribute quotes', () => {
   assert.equal(escapeHtml(XSS), '&lt;img src=x onerror=alert(1)&gt;');
@@ -20,38 +18,7 @@ test('escapeHtml escapes markup and attribute quotes', () => {
   assert.equal(escapeHtml(12), '12');
 });
 
-test('legacy u. link with HTML in pt/rd decodes, but rendered row has no <img', async () => {
-  const wod = await WorkoutSharing.decodeWod(
-    legacyLink({
-      v: 1,
-      t: XSS,
-      f: 'AMRAP',
-      m: 12,
-      it: [
-        {
-          id: knownId,
-          fk: 'AMRAP',
-          rd: XSS,
-          pt: XSS,
-          lb: XSS,
-          emb: XSS,
-          alt: { id: otherId, txt: `"><img src=x onerror=alert(2)>` },
-          sc: { id: otherId, txt: XSS, nt: XSS }
-        }
-      ]
-    })
-  );
-  assert.ok(wod, 'payload should decode');
-  assert.equal(wod.items[0].prescriptionText, XSS);
-  const item = { ...wod.items[0], isOptionalGear: true };
-  const html = UI.renderWodItemHtml(item, 0) + UI._renderWodAltChipsHtml(item, 0);
-  assert.ok(!html.includes('<img'), 'no raw <img> tag in rendered HTML');
-  assert.ok(html.includes('&lt;img src=x onerror=alert(1)&gt;'), 'text is shown escaped');
-  assert.ok(
-    html.includes('title="Swap to &quot;&gt;&lt;img src=x onerror=alert(2)&gt;"'),
-    'attribute value cannot be closed'
-  );
-});
+// Rendering a decoded link as plain text is covered in workout-card-dom.test.js.
 
 test('legacy link with an unknown main movement ID is rejected', async () => {
   const wod = await WorkoutSharing.decodeWod(

@@ -1,0 +1,52 @@
+# `src/ui`: how UI features are built
+
+`ui.js` is being split into one module per feature, rendered with
+[lit-html](https://lit.dev/docs/libraries/standalone-templates/) (the `lit-html`
+package only, not `lit`). `workout-card.js` is the first one and the model for
+the rest.
+
+## The rules
+
+1. **One module per feature.** It exports `render*` functions that draw the
+   feature and a `bind*` function that wires its events, plus any action the
+   rest of the app calls (`toggleWodAltBar`, `updateWodRow`, …).
+2. **State goes in explicitly.** Pass the data to render (`wod`, `item`, …) as
+   arguments. A module may keep private render state (such as which row is
+   animating), but it doesn't read `AppState`; `bind*` takes a getter instead.
+3. **No `innerHTML` with interpolated data.** Build markup with lit's `html`
+   templates and draw it with `render(template, container)`. lit escapes every
+   `${…}` in text and attribute values, so you don't call `escapeHtml` there.
+4. **`UI` stays the public facade.** Every `UI` method keeps its name and
+   signature and delegates to the module. The iOS wrapper
+   (`~/Code/wodroll-app`, `app-web/`) calls `UI.displayWod`, `UI.showToast`,
+   `UI._openModalEl` and `UI._closeModalEl` through `WodrollExtensions`.
+   Wiring that needs other features (timer, modals) stays in the facade.
+
+## Icons: use `icon()`, never `<i data-lucide>` in lit templates
+
+`lucide.createIcons()` replaces every `<i data-lucide>` in the page with an
+`<svg>`. If one sits inside lit-rendered DOM, lit's markers no longer match on
+the next render. Inside templates, write `${icon('repeat', 'w-3 h-3')}` from
+`icon.js`. It renders the same `<svg>` that `createIcons()` would. Add new
+icons to its `ICON_NODES` map. `createIcons()` can still run for the static
+markup in `index.html`, because it finds no `<i data-lucide>` in lit subtrees.
+
+## Living with code outside lit
+
+- Never set `textContent` or `innerHTML` on an element whose content lit
+  renders. That deletes lit's markers. To animate a change, re-render, then add
+  a class (see `applyWodIntensity`).
+- Adding classes, inline styles or extra child elements to lit-owned nodes is
+  fine (the timer's row highlights do this). For a `class` attribute that has a
+  binding, use `classMap` so lit leaves classes it didn't set alone.
+- One container is owned by one `render()` call. Don't mix `render()` and
+  `innerHTML` on the same container.
+- To rebuild a subtree from scratch (for example, to replay an entry
+  animation), wrap it in `keyed(key, …)` and change the key.
+
+## Tests
+
+`test/workout-card-dom.test.js` renders templates into
+[happy-dom](https://github.com/capricorn86/happy-dom) under `node:test`. Set
+`globalThis.document` before importing `lit-html`. Cover escaping of shared or
+user text, and re-render at least twice with `createIcons()` in between.

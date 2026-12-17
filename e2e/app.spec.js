@@ -18,6 +18,9 @@ test('page loads with no console errors', async ({ page }) => {
 test('the same seed always rolls the same first workout', async ({ page, freshPage }) => {
   await gotoApp(page);
   const first = await readWorkout(page);
+  // The workout in the screenshot baselines. If this changes, the seeded sequence
+  // shifted (see LIBRARY_LOAD_RANDOM_CALLS in fixtures/test.js).
+  expect(first.title).toBe('DEATH BY PULL-UPS');
   const second = await freshPage();
   await gotoApp(second);
   expect(await readWorkout(second)).toEqual(first);

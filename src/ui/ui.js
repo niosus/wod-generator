@@ -15,6 +15,16 @@ import {
 import { lucide } from './lucide-icons.js';
 import { graphViewInstance } from './progression-graph.js';
 import { escapeHtml } from './html.js';
+import {
+  animateTextUpdate,
+  applyLadderMovementToWod,
+  applyWodIntensity,
+  bindWorkoutCard,
+  renderWodIntensityControl,
+  renderWorkoutCard,
+  toggleWodAltBar,
+  updateWodRow
+} from './workout-card.js';
 
 const UI = {
   isOutdated: false,
@@ -1203,137 +1213,19 @@ const UI = {
   // WORKOUT DISPLAY & INLINE INTENSITY / ROW UPDATES
   // ===========================================================================
   animateTextUpdate(el, nextText, animClass = 'rep-pulse') {
-    if (!el || el.textContent === nextText) return;
-    el.textContent = nextText;
-    el.classList.remove('rep-pulse', 'text-pulse');
-    void el.offsetWidth;
-    el.classList.add(animClass);
-    el.addEventListener(
-      'animationend',
-      () => {
-        el.classList.remove(animClass);
-      },
-      { once: true }
-    );
+    animateTextUpdate(el, nextText, animClass);
   },
 
   renderWodIntensityControl(wod) {
-    const panel = document.getElementById('wodIntensityPanel');
-    const choiceBtns = document.querySelectorAll('.wod-intensity-choice-btn');
-    if (!panel) return;
-
-    const baseBtnClass =
-      'wod-intensity-choice-btn py-1 px-2 sm:px-2.5 rounded-md text-[11px] font-mono font-bold whitespace-nowrap transition duration-200';
-    const isEmpty = !wod || !Array.isArray(wod.items) || wod.items.length === 0;
-    const shouldHide = Boolean(!wod || wod.isBenchmark || isEmpty);
-
-    const applyVisibility = () => {
-      panel.classList.toggle('is-collapsed', shouldHide);
-      panel.setAttribute('aria-hidden', shouldHide ? 'true' : 'false');
-    };
-
-    if (!this._hasRenderedIntensityOnce) {
-      this._hasRenderedIntensityOnce = true;
-      panel.style.transition = 'none';
-      applyVisibility();
-      void panel.offsetHeight;
-      panel.style.transition = '';
-    } else {
-      applyVisibility();
-    }
-
-    if (shouldHide) {
-      choiceBtns.forEach((btn) => {
-        btn.disabled = true;
-        btn.tabIndex = -1;
-      });
-      return;
-    }
-
-    const activeTier = WorkoutGenerator.normalizeIntensity(wod.intensity);
-    const activeTierClasses = {
-      moderate: 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-zinc-950 shadow-sm',
-      standard: 'bg-volt-600 text-white dark:bg-volt dark:text-zinc-950 shadow-sm',
-      high: 'bg-rose-600 text-white dark:bg-rose-500 dark:text-white shadow-sm'
-    };
-    const inactiveClass =
-      'text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white';
-
-    choiceBtns.forEach((btn) => {
-      btn.disabled = false;
-      btn.tabIndex = 0;
-      const tier = btn.dataset.wodIntensity;
-      const isActive = tier === activeTier;
-      btn.setAttribute('aria-checked', isActive ? 'true' : 'false');
-      btn.className = `${baseBtnClass} cursor-pointer ${
-        isActive ? activeTierClasses[tier] || activeTierClasses.standard : inactiveClass
-      }`;
-    });
+    renderWodIntensityControl(wod);
   },
 
   applyWodIntensity(tier) {
     const wod = AppState.currentWod;
-    if (!wod || wod.isBenchmark || !Array.isArray(wod.items) || wod.items.length === 0) return;
-
-    const normalized = WorkoutGenerator.normalizeIntensity(tier);
-    if (wod.intensity === normalized) {
-      this.renderWodIntensityControl(wod);
-      return;
-    }
-
-    WorkoutGenerator.rescaleWodIntensity(wod, normalized);
-
-    this.animateTextUpdate(document.getElementById('wodBadgeFormat'), wod.badgeFormat, 'rep-pulse');
-    this.animateTextUpdate(
-      document.getElementById('wodPrescriptionHeader'),
-      wod.prescriptionHeader,
-      'text-pulse'
-    );
-
-    const listEl = document.getElementById('wodMovementsList');
-    if (listEl) {
-      wod.items.forEach((item, idx) => {
-        const rowEl = listEl.querySelector(`[data-wod-row-index="${idx}"]`);
-        if (!rowEl) return;
-        const emomBadgeEl = rowEl.querySelector('[data-wod-emom-badge]');
-        if (emomBadgeEl && item.emomMinuteBadge) {
-          this.animateTextUpdate(emomBadgeEl, item.emomMinuteBadge, 'rep-pulse');
-        }
-        this.animateTextUpdate(
-          rowEl.querySelector('[data-wod-reps-badge]'),
-          item.repsDisplay,
-          'rep-pulse'
-        );
-        const loadBadgeEl = rowEl.querySelector('[data-wod-load-badge]');
-        if (loadBadgeEl && item.loadBadge) {
-          this.animateTextUpdate(loadBadgeEl, item.loadBadge, 'rep-pulse');
-        }
-        this.animateTextUpdate(
-          rowEl.querySelector('[data-wod-prescription-text]'),
-          item.prescriptionText,
-          'text-pulse'
-        );
-        if (item.scaleDown) {
-          this.animateTextUpdate(
-            rowEl.querySelector('[data-wod-scale-text]'),
-            item.scaleDown.text,
-            'text-pulse'
-          );
-        }
-        const altOptsEl = rowEl.querySelector('[data-wod-alt-options]');
-        if (altOptsEl) {
-          altOptsEl.innerHTML = this._renderWodAltChipsHtml(item, idx);
-        }
-      });
-    }
-
-    this.renderWodIntensityControl(wod);
-
-    if (WorkoutTimer) {
-      WorkoutTimer.setWorkout(wod, { preserveIfSame: true });
-      if (this._isTimerOpen) {
-        this.animateTimerRefresh();
-      }
+    if (!applyWodIntensity(wod, tier)) return;
+    WorkoutTimer.setWorkout(wod, { preserveIfSame: true });
+    if (this._isTimerOpen) {
+      this.animateTimerRefresh();
     }
   },
 
@@ -1346,102 +1238,24 @@ const UI = {
 
   displayWod(wod, { animate = true, playPreview = true } = {}) {
     AppState.currentWod = wod;
-    if (wod && typeof WorkoutGenerator.getWodSignature === 'function') {
-      const sig = WorkoutGenerator.getWodSignature(wod);
-      // 'AMRAP:' is the empty "no movements enabled" placeholder, never recorded.
-      if (sig && sig !== 'AMRAP:') AppState.addRecentWorkout(sig);
-    }
+    const sig = wod ? WorkoutGenerator.getWodSignature(wod) : null;
+    // 'AMRAP:' is the empty "no movements enabled" placeholder, never recorded.
+    if (sig && sig !== 'AMRAP:') AppState.addRecentWorkout(sig);
     this.markWodOutdated(false);
 
-    const cardContainer = document.getElementById('wodCardContainer');
-    const accentBar = document.getElementById('wodAccentBar');
-    if (animate) {
-      if (cardContainer) {
-        cardContainer.classList.remove('wod-card-refresh');
-        void cardContainer.offsetWidth;
-        cardContainer.classList.add('wod-card-refresh');
-      }
-      if (accentBar) {
-        accentBar.classList.remove('accent-glow-sweep');
-        void accentBar.offsetWidth;
-        accentBar.classList.add('accent-glow-sweep');
-      }
-    }
-
-    document.getElementById('wodBadgeType').textContent = wod.badgeType;
-    document.getElementById('wodBadgeFormat').textContent = wod.badgeFormat;
-    document.getElementById('wodTitle').textContent = wod.title;
-    document.getElementById('wodPrescriptionHeader').textContent =
-      WorkoutGenerator.formatBannerPrescriptionHeader(wod.prescriptionHeader, wod.format);
-
-    const clockLabel = WorkoutGenerator.getClockBadgeLabel(wod);
-    const timeCapBadgeEl = document.getElementById('wodTimeCapBadge');
-    const timeCapTextEl = document.getElementById('wodTimeCapText');
-    if (timeCapTextEl) {
-      if (animate) {
-        this.animateTextUpdate(timeCapTextEl, clockLabel, 'rep-pulse');
-      } else {
-        timeCapTextEl.textContent = clockLabel;
-      }
-    }
-    if (timeCapBadgeEl) {
-      timeCapBadgeEl.classList.toggle('hidden', !clockLabel);
-    }
-
-    document.getElementById('wodStimulusText').textContent = wod.stimulus;
-    document.getElementById('wodLogicText').textContent = wod.logic;
-    const previewEl = document.getElementById('wodCoachPreviewText');
-    if (previewEl) {
-      previewEl.textContent = wod.stimulus ? `— ${wod.stimulus}` : '';
-    }
-
-    this.renderWodIntensityControl(wod);
-
-    const listEl = document.getElementById('wodMovementsList');
-    BiomechanicalStickAnimator.unregisterCanvasesIn(listEl);
-    if (wod.items.length === 0) {
-      listEl.innerHTML = `
-        <div class="p-6 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 text-center text-sm text-zinc-500 dark:text-zinc-400">
-          No active movements selected. Open <button type="button" data-open-adv-from-empty class="underline font-semibold text-zinc-950 dark:text-volt">Tune</button> to enable gear or movements.
-        </div>
-      `;
-    } else {
-      listEl.innerHTML = wod.items
-        .map((item, index) =>
-          animate
-            ? this.renderWodItemHtml(item, index, index * 90)
-            : this.renderWodItemHtml(item, index, null, true)
-        )
-        .join('');
-    }
-
-    listEl.querySelectorAll('canvas[data-ik-pose]').forEach((canvas) => {
-      BiomechanicalStickAnimator.registerCanvas(canvas, canvas.dataset.ikPose, {
-        mode: playPreview ? 'preview' : 'static'
-      });
-    });
-
-    const uniquePatterns = Array.from(new Set(wod.items.map((i) => i.movement.pattern)));
-    document.getElementById('wodPatternTags').innerHTML = uniquePatterns
-      .map((pid) => {
-        const pat = PATTERNS[pid];
-        return `<span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded border whitespace-nowrap shrink-0 ${pat.color}">${pat.label}</span>`;
-      })
-      .join('');
-
+    renderWorkoutCard(wod, { animate, playPreview });
+    // Static icons outside the card's lit-rendered parts; lit templates use icon().
     lucide.createIcons();
 
-    if (WorkoutTimer) {
-      this._lastTimerActiveRow = null;
-      this._lastFocusKey = null;
-      this._lastTimeCapKey = null;
-      this._lastTimerHighlightKey = null;
-      WorkoutTimer.setWorkout(wod);
-      if (!wod.items || wod.items.length === 0) {
-        this.closeWorkoutTimer();
-      } else if (this._isTimerOpen) {
-        this.animateTimerRefresh();
-      }
+    this._lastTimerActiveRow = null;
+    this._lastFocusKey = null;
+    this._lastTimeCapKey = null;
+    this._lastTimerHighlightKey = null;
+    WorkoutTimer.setWorkout(wod);
+    if (!wod.items || wod.items.length === 0) {
+      this.closeWorkoutTimer();
+    } else if (this._isTimerOpen) {
+      this.animateTimerRefresh();
     }
 
     if (this._extensionsInitialized) {
@@ -1449,481 +1263,19 @@ const UI = {
     }
   },
 
-  _renderWodAltChipsHtml(item, index) {
-    const opts =
-      item.alternativeOptions && item.alternativeOptions.length > 0
-        ? item.alternativeOptions
-        : item.alternative
-          ? [item.alternative]
-          : [];
-    return opts
-      .map((opt) => {
-        const optEq = EQUIPMENT_CATALOG.find((e) => e.id === opt.movement.equipment);
-        const isNoGear = opt.movement.equipment === 'bodyweight';
-        const tag = isNoGear ? 'No Gear' : optEq ? optEq.name : '';
-        const chipCls = isNoGear
-          ? 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-900 dark:text-emerald-200 border-emerald-600/35 dark:border-emerald-400/40'
-          : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-950 dark:text-amber-100 border-amber-600/35 dark:border-amber-400/40';
-        return `
-        <button
-          type="button"
-          data-swap-item-index="${index}"
-          data-swap-mov-id="${opt.movement.id}"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition text-left ${chipCls}"
-          title="Swap to ${escapeHtml(opt.text)}"
-        >
-          <span>${escapeHtml(opt.text)}</span>
-          ${tag ? `<span class="text-[9px] font-mono uppercase opacity-80 px-1 rounded bg-black/5 dark:bg-white/10 shrink-0">${tag}</span>` : ''}
-        </button>
-      `;
-      })
-      .join('');
-  },
-
-  _renderWodGearBadgeHtml(item, index) {
-    const mov = item.movement;
-    const eqInfo = EQUIPMENT_CATALOG.find((e) => e.id === mov.equipment);
-    if (item.isOptionalGear) {
-      if (item.altDismissed) {
-        return `
-          <button
-            type="button"
-            data-restore-alt-index="${index}"
-            class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-zinc-200/75 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-300/80 dark:border-zinc-700 hover:border-amber-500/60 hover:text-amber-800 dark:hover:text-amber-300 transition whitespace-nowrap inline-flex items-center gap-1"
-            title="Show swap options if you don't have ${eqInfo ? eqInfo.name : 'this gear'}"
-          >
-            <span>Opt: ${eqInfo ? eqInfo.name : ''}</span>
-            <i data-lucide="repeat" class="w-2.5 h-2.5"></i>
-          </button>
-        `;
-      }
-      return `
-        <span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-amber-600/15 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-600/35 dark:border-amber-500/30 whitespace-nowrap">
-          Opt: ${eqInfo ? eqInfo.name : ''}
-        </span>
-      `;
-    }
-    if (item.isMissingGear) {
-      if (item.altDismissed) {
-        return `
-          <button
-            type="button"
-            data-restore-alt-index="${index}"
-            class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-zinc-200/75 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-300/80 dark:border-zinc-700 hover:border-rose-500/60 transition whitespace-nowrap inline-flex items-center gap-1"
-            title="Show swap options"
-          >
-            <span>No ${eqInfo ? eqInfo.name : 'Gear'}</span>
-            <i data-lucide="repeat" class="w-2.5 h-2.5"></i>
-          </button>
-        `;
-      }
-      return `
-        <span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 whitespace-nowrap">
-          No ${eqInfo ? eqInfo.name : 'Gear'}
-        </span>
-      `;
-    }
-    return '';
-  },
-
-  _renderWodAltSectionHtml(item, index) {
-    if (!(item.isOptionalGear || item.isMissingGear) || item.altDismissed) return '';
-    if (!((item.alternativeOptions && item.alternativeOptions.length > 0) || item.alternative))
-      return '';
-    const eqInfo = EQUIPMENT_CATALOG.find((e) => e.id === item.movement.equipment);
-    return `
-      <div data-wod-alt-section class="pt-2 border-t border-amber-600/30 dark:border-amber-400/30 text-xs space-y-1.5">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 text-amber-900 dark:text-amber-200/90 font-semibold min-w-0">
-            <i data-lucide="repeat" class="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0"></i>
-            <span>No ${eqInfo ? eqInfo.name : 'Gear'}? Swap to:</span>
-          </div>
-          <button
-            type="button"
-            data-dismiss-alt-index="${index}"
-            class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-mono text-amber-800/80 dark:text-amber-300/80 hover:text-amber-950 dark:hover:text-white hover:bg-amber-500/15 transition shrink-0"
-            title="Hide swap options (I have this gear)"
-            aria-label="Hide swap options"
-          >
-            <span>Have gear</span>
-            <i data-lucide="x" class="w-3 h-3"></i>
-          </button>
-        </div>
-        <div class="flex flex-wrap gap-1.5" data-wod-alt-options>
-          ${this._renderWodAltChipsHtml(item, index)}
-        </div>
-      </div>
-    `;
-  },
-
-  renderWodItemHtml(item, index, animationDelay = null, isSingleRow = false) {
-    const mov = item.movement;
-    const pat = PATTERNS[mov.pattern];
-    const isHard = mov.difficulty === 'hard';
-    const eqInfo = EQUIPMENT_CATALOG.find((e) => e.id === mov.equipment);
-    const delay = animationDelay !== null ? animationDelay : index * 90;
-    const animClass = isSingleRow ? '' : 'wod-item-animated';
-    const styleAttr = isSingleRow ? '' : `style="animation-delay: ${delay}ms;"`;
-
-    const ladders = ProgressionEngine ? ProgressionEngine.getLaddersForMovement(mov.id) : [];
-    const primaryLadder = ladders[0] || null;
-    const tierNum =
-      primaryLadder && typeof ProgressionEngine.getMovementTierInCluster === 'function'
-        ? ProgressionEngine.getMovementTierInCluster(primaryLadder, mov.id)
-        : null;
-    const totalTiers =
-      primaryLadder && Array.isArray(primaryLadder.tiers) ? primaryLadder.tiers.length : 0;
-    const hasLadder = Boolean(primaryLadder && tierNum && totalTiers > 0);
-
-    const hasSubBorder = (item.isOptionalGear || item.isMissingGear) && !item.altDismissed;
-    const rowBorderClass = hasSubBorder
-      ? 'border-amber-600/65 dark:border-amber-500/50'
-      : 'border-zinc-200/90 dark:border-zinc-800/90';
-
-    return `
-      <div
-        data-wod-row-index="${index}"
-        class="${animClass} bg-zinc-50/75 dark:bg-zinc-950/60 border ${rowBorderClass} rounded-xl p-3 sm:p-3.5 transition-[opacity,border-color,background-color] space-y-2.5"
-        ${styleAttr}
-      >
-        <div class="flex items-center justify-between gap-3">
-          <div
-            data-demo-mov="${mov.id}"
-            data-wod-row="${index}"
-            class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer group"
-          >
-            <!-- Live 2D IK Canvas Mini Viewport -->
-            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center shrink-0 overflow-hidden">
-              <canvas
-                data-ik-pose="${mov.poseType}"
-                width="72"
-                height="72"
-                class="w-14 h-14 sm:w-16 sm:h-16 block"
-              ></canvas>
-            </div>
-
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                ${
-                  item.emomMinuteBadge
-                    ? `
-                  <span data-wod-emom-badge class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-800 dark:bg-sky-400/15 dark:text-sky-300 border border-sky-500/30 whitespace-nowrap">
-                    ${escapeHtml(item.emomMinuteBadge)}
-                  </span>
-                `
-                    : ''
-                }
-                <span data-wod-reps-badge class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950 whitespace-nowrap">
-                  ${escapeHtml(item.repsDisplay)}
-                </span>
-                ${
-                  item.loadBadge
-                    ? `
-                  <span data-wod-load-badge class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-zinc-200/85 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200 border border-zinc-300/80 dark:border-zinc-700 whitespace-nowrap">
-                    ${escapeHtml(item.loadBadge)}
-                  </span>
-                `
-                    : ''
-                }
-                ${
-                  hasLadder
-                    ? `
-                  <button
-                    type="button"
-                    data-open-progression-mov="${mov.id}"
-                    data-wod-row="${index}"
-                    class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-volt hover:text-zinc-950 dark:hover:text-volt transition whitespace-nowrap flex items-center gap-1"
-                    title="View connections &amp; scaling in ${primaryLadder.name}"
-                  >
-                    <i data-lucide="git-merge" class="w-2.5 h-2.5"></i>
-                    <span>Tier ${tierNum}/${totalTiers}</span>
-                  </button>
-                `
-                    : ''
-                }
-                <span data-wod-gear-badge class="contents">${this._renderWodGearBadgeHtml(item, index)}</span>
-              </div>
-
-              <div data-wod-prescription-text class="text-sm sm:text-base font-bold text-zinc-950 dark:text-white group-hover:text-volt-700 dark:group-hover:text-volt transition break-words leading-snug">
-                ${escapeHtml(item.prescriptionText)}
-              </div>
-
-              <div class="text-[11px] text-zinc-500 dark:text-zinc-400 break-words leading-snug mt-0.5">
-                ${pat.label} · ${eqInfo ? eqInfo.name : 'Bodyweight'}${isHard ? ' · Rx+' : ''}
-              </div>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            data-demo-mov="${mov.id}"
-            data-wod-row="${index}"
-            class="shrink-0 p-2 sm:px-2.5 sm:py-1.5 rounded-lg bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-600 dark:text-zinc-300 flex items-center gap-1 transition"
-            title="Inspect form cues & scaling progression"
-          >
-            <span class="hidden sm:inline">Details</span>
-            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-          </button>
-        </div>
-
-        <!-- Inline Scale-Down Bar -->
-        ${
-          item.scaleDown
-            ? `
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-200/80 dark:border-zinc-800/80 text-xs">
-            <div class="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-300 min-w-0">
-              <i data-lucide="trending-down" class="w-3.5 h-3.5 text-zinc-400 shrink-0"></i>
-              <span class="break-words leading-snug"><span class="font-medium text-zinc-500 dark:text-zinc-400">Scale:</span> <span data-wod-scale-text class="font-semibold text-zinc-800 dark:text-zinc-200">${escapeHtml(item.scaleDown.text)}</span></span>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              ${
-                hasLadder
-                  ? `
-                <button
-                  type="button"
-                  data-open-progression-mov="${mov.id}"
-                  data-wod-row="${index}"
-                  class="px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 font-mono font-semibold text-[10px] uppercase tracking-wider transition"
-                >
-                  Progression
-                </button>
-              `
-                  : ''
-              }
-              <button
-                type="button"
-                data-scale-item-index="${index}"
-                class="px-2.5 py-1 rounded-lg bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 dark:hover:bg-volt dark:hover:text-zinc-950 text-white dark:text-zinc-100 border border-zinc-900 dark:border-zinc-700 font-mono font-bold text-[10px] uppercase tracking-wider transition"
-              >
-                Scale
-              </button>
-            </div>
-          </div>
-        `
-            : ''
-        }
-
-        <!-- Inline Alternative Options for Optional / Missing Gear -->
-        ${this._renderWodAltSectionHtml(item, index)}
-      </div>
-    `;
-  },
-
   toggleWodAltBar(idx, dismissed) {
-    const wod = AppState.currentWod;
-    const item = wod?.items?.[idx];
-    const listEl = document.getElementById('wodMovementsList');
-    const rowEl =
-      listEl && (listEl.querySelector(`[data-wod-row-index="${idx}"]`) || listEl.children[idx]);
-    if (!item || !rowEl) return;
-
-    item.altDismissed = dismissed;
-
-    // Update row border & gear badge in-place without touching the rest of the card
-    rowEl.classList.toggle('border-amber-600/65', !dismissed);
-    rowEl.classList.toggle('dark:border-amber-500/50', !dismissed);
-    rowEl.classList.toggle('border-zinc-200/90', dismissed);
-    rowEl.classList.toggle('dark:border-zinc-800/90', dismissed);
-
-    const badgeWrap = rowEl.querySelector('[data-wod-gear-badge]');
-    if (badgeWrap) {
-      badgeWrap.innerHTML = this._renderWodGearBadgeHtml(item, idx);
-      lucide.createIcons();
-    }
-
-    const existingSection = rowEl.querySelector('[data-wod-alt-section]');
-
-    if (dismissed) {
-      if (!existingSection) return;
-      const startHeight = existingSection.getBoundingClientRect().height;
-      existingSection.style.height = `${startHeight}px`;
-      existingSection.style.overflow = 'hidden';
-      existingSection.style.pointerEvents = 'none';
-      void existingSection.offsetHeight;
-
-      existingSection.style.transition =
-        'height 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease-out, margin-top 220ms cubic-bezier(0.22, 1, 0.36, 1), padding-top 220ms cubic-bezier(0.22, 1, 0.36, 1), border-top-width 220ms ease-out';
-      requestAnimationFrame(() => {
-        existingSection.style.height = '0px';
-        existingSection.style.opacity = '0';
-        existingSection.style.marginTop = '0px';
-        existingSection.style.paddingTop = '0px';
-        existingSection.style.borderTopWidth = '0px';
-      });
-
-      setTimeout(() => {
-        if (item.altDismissed && existingSection.parentNode) {
-          existingSection.remove();
-        }
-      }, 240);
-      return;
-    }
-
-    if (existingSection) return;
-    const html = this._renderWodAltSectionHtml(item, idx);
-    if (!html) return;
-    const temp = document.createElement('div');
-    temp.innerHTML = html;
-    const newSection = temp.firstElementChild;
-    if (!newSection) return;
-
-    newSection.style.opacity = '0';
-    rowEl.appendChild(newSection);
-    lucide.createIcons();
-
-    const targetHeight = newSection.getBoundingClientRect().height;
-    newSection.style.overflow = 'hidden';
-    newSection.style.height = '0px';
-    newSection.style.marginTop = '0px';
-    newSection.style.paddingTop = '0px';
-    newSection.style.borderTopWidth = '0px';
-    void newSection.offsetHeight;
-
-    newSection.style.transition =
-      'height 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out 40ms, margin-top 220ms cubic-bezier(0.22, 1, 0.36, 1), padding-top 220ms cubic-bezier(0.22, 1, 0.36, 1), border-top-width 220ms ease-out';
-    requestAnimationFrame(() => {
-      newSection.style.height = `${targetHeight}px`;
-      newSection.style.opacity = '1';
-      newSection.style.marginTop = '';
-      newSection.style.paddingTop = '';
-      newSection.style.borderTopWidth = '';
-    });
-
-    setTimeout(() => {
-      if (!item.altDismissed && newSection.parentNode) {
-        newSection.style.transition = '';
-        newSection.style.overflow = '';
-        newSection.style.height = '';
-        newSection.style.opacity = '';
-      }
-    }, 240);
+    toggleWodAltBar(AppState.currentWod, idx, dismissed);
   },
 
   updateWodRow(idx) {
     const wod = AppState.currentWod;
     if (!wod || !wod.items || !wod.items[idx]) return;
 
-    if (typeof WorkoutGenerator.getWodSignature === 'function') {
-      const sig = WorkoutGenerator.getWodSignature(wod);
-      if (sig) AppState.addRecentWorkout(sig);
-    }
+    const sig = WorkoutGenerator.getWodSignature(wod);
+    if (sig) AppState.addRecentWorkout(sig);
 
-    const listEl = document.getElementById('wodMovementsList');
-    if (!listEl) return;
-
-    const rowEl = listEl.querySelector(`[data-wod-row-index="${idx}"]`) || listEl.children[idx];
-    if (!rowEl) return;
-
-    if (rowEl._isRowTransitioning) return;
-    rowEl._isRowTransitioning = true;
-    rowEl.style.pointerEvents = 'none';
-
-    rowEl.classList.remove('wod-item-animated');
-    rowEl.style.animation = 'none';
-    void rowEl.offsetHeight;
-
-    rowEl.style.transition = 'opacity 0.16s ease-out, transform 0.16s ease-out';
-    rowEl.style.opacity = '0';
-    rowEl.style.transform = 'scale(0.97)';
-
-    setTimeout(() => {
-      if (!rowEl.parentNode || !document.body.contains(rowEl)) return;
-
-      const item = wod.items[idx];
-      const temp = document.createElement('div');
-      temp.innerHTML = this.renderWodItemHtml(item, idx, 0, true);
-      const newRowEl = temp.firstElementChild;
-      if (!newRowEl) return;
-
-      const affectedElements = [
-        ...Array.from(listEl.children).slice(idx + 1),
-        ...(listEl.nextElementSibling ? [listEl.nextElementSibling] : [])
-      ];
-
-      const firstTops = new Map();
-      affectedElements.forEach((el) => {
-        el.classList.remove('wod-item-animated');
-        el.style.animation = 'none';
-        const top =
-          typeof el.getBoundingClientRect === 'function'
-            ? el.getBoundingClientRect().top + window.scrollY
-            : el.offsetTop;
-        firstTops.set(el, top);
-      });
-
-      BiomechanicalStickAnimator.unregisterCanvasesIn(rowEl);
-      rowEl.innerHTML = newRowEl.innerHTML;
-      rowEl.className = newRowEl.className;
-      rowEl.classList.remove('wod-item-animated');
-      rowEl.style.animation = 'none';
-
-      const animatingElements = [];
-      affectedElements.forEach((el) => {
-        const firstTop = firstTops.get(el);
-        const lastTop =
-          typeof el.getBoundingClientRect === 'function'
-            ? el.getBoundingClientRect().top + window.scrollY
-            : el.offsetTop;
-        const deltaY = firstTop - lastTop;
-        if (Math.abs(deltaY) > 0.5) {
-          el.classList.remove('wod-item-animated');
-          el.style.animation = 'none';
-          el.style.transition = 'none';
-          el.style.transform = `translateY(${deltaY}px)`;
-          animatingElements.push(el);
-        }
-      });
-
-      void listEl.offsetHeight;
-
-      requestAnimationFrame(() => {
-        rowEl.style.transition =
-          'opacity 0.26s ease-out, transform 0.26s cubic-bezier(0.16, 1, 0.3, 1)';
-        rowEl.style.opacity = '1';
-        rowEl.style.transform = 'scale(1)';
-        rowEl.style.pointerEvents = '';
-
-        animatingElements.forEach((el) => {
-          el.style.transition = 'transform 0.38s cubic-bezier(0.16, 1, 0.3, 1)';
-          el.style.transform = 'translateY(0)';
-        });
-      });
-
-      setTimeout(() => {
-        animatingElements.forEach((el) => {
-          el.style.transition = '';
-          el.style.transform = '';
-        });
-        rowEl.style.transition = '';
-        rowEl.style.opacity = '';
-        rowEl.style.transform = '';
-        rowEl.style.pointerEvents = '';
-        rowEl._isRowTransitioning = false;
-      }, 420);
-
-      const canvas = rowEl.querySelector('canvas[data-ik-pose]');
-      if (canvas) {
-        BiomechanicalStickAnimator.registerCanvas(canvas, canvas.dataset.ikPose, {
-          mode: 'preview'
-        });
-      }
-
-      const uniquePatterns = Array.from(new Set(wod.items.map((i) => i.movement.pattern)));
-      const patternTagsEl = document.getElementById('wodPatternTags');
-      if (patternTagsEl) {
-        patternTagsEl.innerHTML = uniquePatterns
-          .map((pid) => {
-            const pat = PATTERNS[pid];
-            return `<span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded border ${pat.color}">${pat.label}</span>`;
-          })
-          .join('');
-      }
-
-      if (typeof lucide !== 'undefined' && lucide.createIcons) {
-        lucide.createIcons();
-      }
-
-      if (WorkoutTimer) {
+    updateWodRow(wod, idx, {
+      onUpdated: () => {
         this._lastFocusKey = null;
         this._lastTimeCapKey = null;
         this._lastTimerHighlightKey = null;
@@ -1932,35 +1284,12 @@ const UI = {
           this.animateTimerRefresh();
         }
       }
-    }, 140);
+    });
   },
 
   applyLadderMovementToWod(targetMovId) {
     const idx = this._demoContext?.wodRowIndex;
-    const wod = AppState.currentWod;
-    if (idx === null || idx === undefined || !wod || !wod.items || !wod.items[idx]) return;
-
-    const targetMov = MOVEMENTS_DB.find((m) => m.id === targetMovId);
-    if (!targetMov) return;
-
-    const currentItem = wod.items[idx];
-    let nextCustomScheme = null;
-    if (currentItem.customScheme !== null && currentItem.customScheme !== undefined) {
-      const context = WorkoutGenerator.buildWodContext(wod);
-      nextCustomScheme = WorkoutGenerator.convertCustomScheme(
-        currentItem.movement,
-        targetMov,
-        currentItem.formatKey || wod.format,
-        currentItem.customScheme,
-        context
-      );
-    }
-
-    wod.items[idx].movement = targetMov;
-    wod.items[idx].customScheme = nextCustomScheme;
-    delete wod.items[idx].benchmarkCustomLabel;
-
-    WorkoutGenerator.refreshWodCollisionFreeMetadata(wod);
+    if (!applyLadderMovementToWod(AppState.currentWod, idx, targetMovId)) return;
     this.closeMovementDemoModal();
     this.updateWodRow(idx);
   },
@@ -2913,16 +2242,6 @@ const UI = {
       this.markWodOutdated(true);
     });
 
-    // Post-Generation Intensity Selector
-    const wodIntensityChoiceGrid = document.getElementById('wodIntensityChoiceGrid');
-    if (wodIntensityChoiceGrid) {
-      wodIntensityChoiceGrid.addEventListener('click', (e) => {
-        const choiceBtn = e.target.closest('.wod-intensity-choice-btn');
-        if (!choiceBtn || choiceBtn.disabled) return;
-        this.applyWodIntensity(choiceBtn.dataset.wodIntensity);
-      });
-    }
-
     // Generate (from Advanced Modal) & Re-Roll WOD Buttons
     document.getElementById('generateWodBtn').addEventListener('click', () => {
       this.closeAdvancedModal();
@@ -2959,84 +2278,8 @@ const UI = {
       syncFloating();
     }
 
-    // WOD Movements List: Swap, Scale Down, Open Progression, OR Open Movement Detail
-    document.getElementById('wodMovementsList').addEventListener('click', (e) => {
-      const emptyTuneBtn = e.target.closest('[data-open-adv-from-empty]');
-      if (emptyTuneBtn) {
-        this.openAdvancedModal('equipment');
-        return;
-      }
-
-      const dismissAltBtn = e.target.closest('[data-dismiss-alt-index]');
-      if (dismissAltBtn && AppState.currentWod) {
-        const idx = parseInt(dismissAltBtn.dataset.dismissAltIndex, 10);
-        this.toggleWodAltBar(idx, true);
-        return;
-      }
-
-      const restoreAltBtn = e.target.closest('[data-restore-alt-index]');
-      if (restoreAltBtn && AppState.currentWod) {
-        e.stopPropagation();
-        const idx = parseInt(restoreAltBtn.dataset.restoreAltIndex, 10);
-        this.toggleWodAltBar(idx, false);
-        return;
-      }
-
-      const swapBtn = e.target.closest('[data-swap-item-index]');
-      if (swapBtn && AppState.currentWod) {
-        const idx = parseInt(swapBtn.dataset.swapItemIndex, 10);
-        const targetMovId = swapBtn.dataset.swapMovId;
-        const currentItem = AppState.currentWod.items[idx];
-        const chosenAlt = currentItem
-          ? (currentItem.alternativeOptions || []).find((o) => o.movement.id === targetMovId) ||
-            currentItem.alternative
-          : null;
-        if (currentItem && chosenAlt) {
-          AppState.currentWod.items[idx].movement = chosenAlt.movement;
-          if (chosenAlt.repVal !== undefined) {
-            AppState.currentWod.items[idx].customScheme = chosenAlt.repVal;
-          }
-          delete AppState.currentWod.items[idx].benchmarkCustomLabel;
-          WorkoutGenerator.refreshWodCollisionFreeMetadata(AppState.currentWod);
-          this.updateWodRow(idx);
-        }
-        return;
-      }
-
-      const scaleBtn = e.target.closest('[data-scale-item-index]');
-      if (scaleBtn && AppState.currentWod) {
-        const idx = parseInt(scaleBtn.dataset.scaleItemIndex, 10);
-        const currentItem = AppState.currentWod.items[idx];
-        if (currentItem && currentItem.scaleDown) {
-          AppState.currentWod.items[idx].movement = currentItem.scaleDown.movement;
-          if (currentItem.scaleDown.repVal !== undefined) {
-            AppState.currentWod.items[idx].customScheme = currentItem.scaleDown.repVal;
-          }
-          delete AppState.currentWod.items[idx].benchmarkCustomLabel;
-          WorkoutGenerator.refreshWodCollisionFreeMetadata(AppState.currentWod);
-          this.updateWodRow(idx);
-        }
-        return;
-      }
-
-      const progBtn = e.target.closest('[data-open-progression-mov]');
-      if (progBtn) {
-        e.stopPropagation();
-        const rowIdx =
-          progBtn.dataset.wodRow !== undefined ? parseInt(progBtn.dataset.wodRow, 10) : null;
-        this.openMovementDemoModal(progBtn.dataset.openProgressionMov, {
-          wodRowIndex: rowIdx,
-          focusProgression: true
-        });
-        return;
-      }
-
-      const card = e.target.closest('[data-demo-mov]');
-      if (card) {
-        const rowIdx = card.dataset.wodRow !== undefined ? parseInt(card.dataset.wodRow, 10) : null;
-        this.openMovementDemoModal(card.dataset.demoMov, { wodRowIndex: rowIdx });
-      }
-    });
+    // Workout card: intensity switch, swaps, alternatives, movement demo
+    bindWorkoutCard({ getWod: () => AppState.currentWod, ui: this });
 
     // Share WOD Link
     const shareBtn = document.getElementById('shareWodBtn');
