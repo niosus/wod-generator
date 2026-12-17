@@ -2,6 +2,13 @@
 // open-modal counter, and one Escape listener that closes the top-most modal.
 // The iOS wrapper reaches openModalEl/closeModalEl through UI._openModalEl and
 // UI._closeModalEl, so their behavior must stay as is.
+//
+// The app's modals are native <dialog>s opened with showModal(): top layer,
+// inert page, role and name for assistive tech, and focus returns to the
+// opener on close(). The open/close animation still runs on the same classes;
+// close() is called only after the fade-out. Elements that are not dialogs
+// (the iOS wrapper's own modals) keep working as before, and are hoisted into
+// the top-most open dialog while one is open, so they stay on top and usable.
 import { BiomechanicalStickAnimator } from '../../core/index.js';
 
 let activeModalCount = 0;
@@ -63,6 +70,82 @@ export function unlockBodyScroll() {
   if (onCountChange) onCountChange();
 }
 
+const isDialog = (el) =>
+  typeof HTMLDialogElement !== 'undefined' &&
+  el instanceof HTMLDialogElement &&
+  typeof el.showModal === 'function';
+
+/** Open <dialog>s, in showModal() order (the last one is on top). */
+const dialogStack = [];
+/** Hoisted element -> where it came from. */
+const hoisted = new Map();
+
+/**
+ * While an app <dialog> is open, everything outside it is inert and painted
+ * below it. Move `el` (a toast, an iOS-wrapper modal) into the top-most open
+ * dialog so it stays visible and usable; it goes back when that dialog closes.
+ */
+export function hoistAboveModals(el) {
+  const host = dialogStack[dialogStack.length - 1];
+  if (!el || !host || el.parentNode === host || el.contains(host)) return;
+  if (!hoisted.has(el)) hoisted.set(el, { parent: el.parentNode, next: el.nextSibling });
+  host.appendChild(el);
+}
+
+function restoreHoisted(el) {
+  const origin = hoisted.get(el);
+  if (!origin) return;
+  hoisted.delete(el);
+  if (!origin.parent?.isConnected) return;
+  const next = origin.next && origin.next.parentNode === origin.parent ? origin.next : null;
+  origin.parent.insertBefore(el, next);
+}
+
+/** Before `dialog` closes: hand its hoisted elements to the dialog below, or put them back. */
+function releaseHoisted(dialog) {
+  for (const el of [...hoisted.keys()]) {
+    if (el.parentNode !== dialog) continue;
+    const below = dialogStack.filter((d) => d !== dialog).pop();
+    if (below) below.appendChild(el);
+    else restoreHoisted(el);
+  }
+}
+
+function showDialog(modal) {
+  if (!modal.open) {
+    try {
+      modal.showModal();
+    } catch {
+      return; // not connected or open non-modally: leave it as a plain overlay
+    }
+  }
+  if (!dialogStack.includes(modal)) dialogStack.push(modal);
+  // Focus the dialog itself (it carries autofocus and tabindex=-1), not its
+  // first control, so a search field doesn't pop the on-screen keyboard.
+  if (document.activeElement !== modal) modal.focus({ preventScroll: true });
+  if (!modal._dialogEventsBound) {
+    modal._dialogEventsBound = true;
+    // Escape is handled by the keydown listener below (which cancels the
+    // native close request). Any other close request (e.g. Android back) is
+    // routed through the same per-modal close so the animation still runs.
+    modal.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      closeRegistered(modal.id);
+    });
+    // If the browser closed it anyway, finish our close so state stays right.
+    modal.addEventListener('close', () => {
+      if (!modal._isClosing && !modal.classList.contains('hidden')) closeRegistered(modal.id);
+    });
+  }
+}
+
+function hideDialog(modal) {
+  releaseHoisted(modal);
+  const i = dialogStack.indexOf(modal);
+  if (i !== -1) dialogStack.splice(i, 1);
+  if (modal.open) modal.close(); // returns focus to the element that opened it
+}
+
 export function openModalEl(modal, card) {
   if (!modal) return;
   const wasHiddenOrClosing = modal.classList.contains('hidden') || modal._isClosing;
@@ -80,6 +163,9 @@ export function openModalEl(modal, card) {
     void card.offsetWidth;
     card.classList.add('modal-open-anim');
   }
+
+  if (isDialog(modal)) showDialog(modal);
+  else hoistAboveModals(modal);
 
   BiomechanicalStickAnimator.pushActiveRoot(modal);
 
@@ -107,6 +193,8 @@ export function closeModalEl(modal, card, onAfterClose = null) {
     if (card) {
       card.classList.remove('modal-open-anim', 'modal-fade-out');
     }
+    if (isDialog(modal)) hideDialog(modal);
+    else restoreHoisted(modal);
     unlockBodyScroll();
     modal._isClosing = false;
     modal._closeTimer = null;
@@ -132,6 +220,11 @@ export const ESCAPE_PRIORITY = {
 const escapeEntries = [];
 let escapeListenerBound = false;
 
+function closeRegistered(modalId) {
+  const entry = escapeEntries.find((e) => e.modalId === modalId);
+  if (entry) entry.close();
+}
+
 /**
  * Close `close()` on Escape while the modal with id `modalId` is shown and no
  * modal with a lower `priority` is.
@@ -145,6 +238,8 @@ export function registerEscapeClose(modalId, priority, close) {
     if (e.key !== 'Escape') return;
     for (const entry of escapeEntries) {
       if (isModalShown(document.getElementById(entry.modalId))) {
+        // Cancel the native close request, so the <dialog> closes animated.
+        e.preventDefault();
         entry.close();
         return;
       }
