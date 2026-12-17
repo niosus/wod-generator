@@ -33,6 +33,7 @@ import { bindCanvasHoverDelegation } from './canvas-hover.js';
 import * as extensions from './extensions.js';
 import * as timerDock from './timer/timer-dock.js';
 import * as timerRestore from './timer/timer-restore.js';
+import { bindFooterAbout } from './shell/footer-about.js';
 import * as header from './shell/header.js';
 import * as loadingPlaceholder from './shell/loading-placeholder.js';
 import * as timerGuard from './shell/timer-reset-guard.js';
@@ -597,6 +598,7 @@ const UI = {
   bindEvents() {
     this._bindCanvasHoverDelegation();
     header.bindHeader({ ui: this });
+    bindFooterAbout();
 
     // Settings panel: quick bar, equipment grid, movement matrix, parameters
     const getState = () => AppState;

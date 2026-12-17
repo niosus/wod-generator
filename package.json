@@ -1,6 +1,6 @@
 {
   "name": "wodroll",
-  "version": "4.0.19",
+  "version": "4.0.21",
   "description": "Biomechanical HIIT & Functional Fitness WOD Generator",
   "type": "module",
   "scripts": {
@@ -30,6 +30,7 @@
   "author": "Igor Bogoslavskyi",
   "license": "MIT",
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.11",
     "@playwright/test": "1.66.0",
     "autoprefixer": "^10.6.2",

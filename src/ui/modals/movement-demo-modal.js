@@ -72,8 +72,8 @@ function relationRowTemplate(targetId, relationBadge, relationCls, canApply, dat
         </div>
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-center gap-1 mb-0.5">
-            <span class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.2 rounded border ${relationCls}">${relationBadge}</span>
-            <span class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.2 rounded border ${badge.cls}">${badge.label}</span>
+            <span class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded border ${relationCls}">${relationBadge}</span>
+            <span class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded border ${badge.cls}">${badge.label}</span>
             ${gearStatusTemplate(eqState)}
           </div>
           <div class="text-xs font-bold text-zinc-950 dark:text-white break-words leading-snug">${targetMov.name}</div>
@@ -103,12 +103,6 @@ function relationRowTemplate(targetId, relationBadge, relationCls, canApply, dat
     </div>
   `;
 }
-
-// `arrow-left-right` and `arrow-down` were never registered with lucide, so
-// their `<i data-lucide>` stayed empty 12px boxes. Keep that blank box here so
-// the screenshot baselines stay the same; showing the icons is a visual change
-// for a later PR.
-const blankIconBox = html`<i class="w-3 h-3"></i>`;
 
 function relationSectionTemplate(sectionIcon, title, rows) {
   return html`
@@ -202,7 +196,7 @@ export function renderMovementProgressionInDemo(mov, wodRowIndex, data) {
   if (peers.length > 0) {
     sections.push(
       relationSectionTemplate(
-        blankIconBox,
+        icon('arrow-left-right', 'w-3 h-3'),
         `Similar Complexity · Gear Swaps${peerGroup ? ` (${peerGroup.name})` : ''}`,
         peers.map((id) =>
           row(
@@ -217,7 +211,7 @@ export function renderMovementProgressionInDemo(mov, wodRowIndex, data) {
   if (scaleChain.length > 0) {
     sections.push(
       relationSectionTemplate(
-        blankIconBox,
+        icon('arrow-down', 'w-3 h-3'),
         'Scale-Down Chain',
         scaleChain.map((id, idx) =>
           row(
