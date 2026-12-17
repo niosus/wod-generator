@@ -57,6 +57,9 @@ export function benchmarkCardTemplate(bm, eligible) {
   return html`
     <div
       data-load-benchmark=${bm.id}
+      role="button"
+      tabindex="0"
+      aria-label=${`Load ${bm.title}`}
       class="cursor-pointer bg-zinc-50 dark:bg-zinc-950/60 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 border ${
         eligible ? 'border-zinc-950/30 dark:border-volt/40' : 'border-zinc-200 dark:border-zinc-800'
       } rounded-xl p-3.5 flex flex-col justify-between gap-2.5 transition"
@@ -204,6 +207,15 @@ export function bindBenchmarksModal({ ui, loadBenchmark }) {
     if (!card) return;
     const bm = CLASSICAL_BENCHMARKS.find((b) => b.id === card.dataset.loadBenchmark);
     if (bm) loadBenchmark(bm, card);
+  });
+
+  // The cards are role="button": Enter and Space load them, like a click.
+  getListEl().addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const card = e.target.closest('[data-load-benchmark]');
+    if (!card || card !== e.target) return;
+    e.preventDefault();
+    card.click();
   });
 
   registerEscapeClose('benchmarksModal', ESCAPE_PRIORITY.benchmarks, () =>
