@@ -11,7 +11,7 @@ import {
   ProgressionEngine
 } from '../../core/index.js';
 import { icon } from '../icon.js';
-import { renderOwned } from './render-owned.js';
+import { renderOwned } from '../render-owned.js';
 import { toggleHardMovements } from './quick-bar.js';
 
 let showAllEquipment = false;
