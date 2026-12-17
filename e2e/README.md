@@ -31,6 +31,11 @@ A refactor that should change nothing must pass **without** updating snapshots.
 - `e2e/app.spec.js` – page load without console errors, rolling, every modal
   (button and Escape), share round trip, saved share links, timer
   start/pause/resume, theme persistence, demo canvas drawing.
+- `e2e/a11y.spec.js` – axe-core (`@axe-core/playwright`) on the page and every
+  open modal, light and dark, failing on serious and critical violations
+  (`color-contrast` is reported only, until the visual pass fixes it), plus the
+  `<dialog>` behaviour: names, focus in and back, Escape order, toasts and
+  non-dialog overlays above an open dialog, the footer About control.
 - `e2e/screenshots.spec.js` – workout card and each modal, light and dark,
   390×844 and 1280×800.
 - `e2e/fixtures/share-links.json` – share links in every historic format
