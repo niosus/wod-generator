@@ -81,12 +81,7 @@ export function openModalEl(modal, card) {
     card.classList.add('modal-open-anim');
   }
 
-  if (
-    BiomechanicalStickAnimator &&
-    typeof BiomechanicalStickAnimator.pushActiveRoot === 'function'
-  ) {
-    BiomechanicalStickAnimator.pushActiveRoot(modal);
-  }
+  BiomechanicalStickAnimator.pushActiveRoot(modal);
 
   if (wasHiddenOrClosing) {
     lockBodyScroll();
@@ -115,12 +110,7 @@ export function closeModalEl(modal, card, onAfterClose = null) {
     unlockBodyScroll();
     modal._isClosing = false;
     modal._closeTimer = null;
-    if (
-      BiomechanicalStickAnimator &&
-      typeof BiomechanicalStickAnimator.removeActiveRoot === 'function'
-    ) {
-      BiomechanicalStickAnimator.removeActiveRoot(modal);
-    }
+    BiomechanicalStickAnimator.removeActiveRoot(modal);
     if (onAfterClose) onAfterClose();
   }, 240);
 }
