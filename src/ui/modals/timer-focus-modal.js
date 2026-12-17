@@ -1,6 +1,8 @@
 // Timer focus modal: open/close and its click/Escape wiring. Its timer display
-// and movement cards are drawn by the timer code in ui.js.
+// and movement cards are drawn by timer/timer-dock.js.
+import { nothing } from 'lit-html';
 import { BiomechanicalStickAnimator } from '../../core/index.js';
+import { renderOwned } from '../render-owned.js';
 import { ESCAPE_PRIORITY, closeModalEl, openModalEl, registerEscapeClose } from './modal-base.js';
 
 let isOpen = false;
@@ -31,8 +33,8 @@ export function closeTimerFocusModal(onAfterClose) {
     const area = document.getElementById('timerFocusMovementsArea');
     if (area) {
       BiomechanicalStickAnimator.unregisterCanvasesIn(area);
-      // The timer code draws this area with innerHTML (not lit).
-      area.innerHTML = '';
+      // timer-dock.js draws this area with lit, so clear it through lit too.
+      renderOwned(nothing, area);
     }
     if (onAfterClose) onAfterClose();
     if (modal) modal._lastSnapKey = null;

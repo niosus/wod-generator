@@ -3,6 +3,9 @@
 // the theme before first paint; this module keeps it in sync afterwards.
 import { lucide } from '../lucide-icons.js';
 
+let headerResizeObserver = null;
+let headerResizeBound = false;
+
 /** Show `v<version>` in #appVersionBadge when the build injected a version. */
 export function renderAppVersion() {
   if (typeof document === 'undefined') return;
@@ -120,5 +123,26 @@ export function bindHeader({ ui }) {
   const themeAutoBtn = document.getElementById('themeAutoResetBtn');
   if (themeAutoBtn) {
     themeAutoBtn.addEventListener('click', () => ui.resetThemeToAuto());
+  }
+}
+
+/** Keep the --header-height CSS variable equal to #appHeader's height. */
+export function syncHeaderHeightVar() {
+  const header = document.getElementById('appHeader');
+  if (!header || typeof document === 'undefined') return;
+  const applyHeight = () => {
+    const h = Math.round(header.getBoundingClientRect().height);
+    if (h > 0) {
+      document.documentElement.style.setProperty('--header-height', `${h}px`);
+    }
+  };
+  applyHeight();
+  if (typeof ResizeObserver !== 'undefined' && !headerResizeObserver) {
+    headerResizeObserver = new ResizeObserver(applyHeight);
+    headerResizeObserver.observe(header);
+  }
+  if (!headerResizeBound) {
+    headerResizeBound = true;
+    window.addEventListener('resize', applyHeight, { passive: true });
   }
 }

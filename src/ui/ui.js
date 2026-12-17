@@ -1,16 +1,12 @@
 import {
   MOVEMENTS_DB,
-  DEFAULT_EQUIPMENT_STATES,
-  ProgressionEngine,
   BiomechanicalStickAnimator,
   AppState,
-  STORAGE_KEY,
   WorkoutGenerator,
   WorkoutSharing,
   WorkoutTimer
 } from '../core/index.js';
 import { lucide } from './lucide-icons.js';
-import { escapeHtml } from './html.js';
 import {
   animateTextUpdate,
   applyLadderMovementToWod,
@@ -32,6 +28,10 @@ import * as movementMatrix from './settings/movement-matrix.js';
 import { bindParameterControls, renderParameterControls } from './settings/parameter-controls.js';
 import { renderSelectionPoolSummary } from './settings/pool-summary.js';
 import * as quickBar from './settings/quick-bar.js';
+import * as workoutActions from './actions/workout-actions.js';
+import { bindCanvasHoverDelegation } from './canvas-hover.js';
+import * as extensions from './extensions.js';
+import * as timerDock from './timer/timer-dock.js';
 import * as header from './shell/header.js';
 import * as loadingPlaceholder from './shell/loading-placeholder.js';
 import * as timerGuard from './shell/timer-reset-guard.js';
@@ -81,12 +81,10 @@ const UI = {
   async init() {
     AppState.loadFromStorage();
 
-    if (WorkoutTimer) {
-      WorkoutTimer.init({
-        onTick: (snap) => this.renderTimerSnapshot(snap),
-        onCue: (cue, snap) => this.handleTimerCue(cue, snap)
-      });
-    }
+    WorkoutTimer.init({
+      onTick: (snap) => this.renderTimerSnapshot(snap),
+      onCue: (cue, snap) => this.handleTimerCue(cue, snap)
+    });
     this.syncHeaderHeightVar();
 
     const sharedCfg = WorkoutSharing.loadConfigFromUrl();
@@ -168,12 +166,7 @@ const UI = {
   applyTheme() {
     const isDark = header.renderTheme(AppState.theme);
     this.syncNativeStatusBar(isDark);
-    if (
-      BiomechanicalStickAnimator &&
-      typeof BiomechanicalStickAnimator.notifyStateChange === 'function'
-    ) {
-      BiomechanicalStickAnimator.notifyStateChange({ redraw: true });
-    }
+    BiomechanicalStickAnimator.notifyStateChange({ redraw: true });
   },
 
   // The iOS app's status bar; see shell/header.js for the native contract.
@@ -215,82 +208,11 @@ const UI = {
   },
 
   async shareConfig() {
-    try {
-      const shareUrl = WorkoutSharing.createConfigShareUrl(AppState);
-      if (window.history && window.history.replaceState) {
-        try {
-          if (new URL(shareUrl).origin === window.location.origin) {
-            window.history.replaceState(null, '', shareUrl);
-          }
-        } catch {}
-      }
-      await WorkoutSharing.copyToClipboard(shareUrl);
-
-      const headerLabel = document.getElementById('shareConfigLabel');
-      if (headerLabel) {
-        headerLabel.textContent = 'Copied!';
-        setTimeout(() => {
-          headerLabel.textContent = 'Share Setup';
-        }, 2000);
-      }
-      this.showToast('Short setup link copied! Anyone opening it gets your exact gear & settings.');
-    } catch (err) {
-      console.error('Share config error:', err);
-      this.showToast('Could not copy setup link to clipboard.', 'error');
-    }
+    return workoutActions.shareConfig(this);
   },
 
   async shareWod(wod) {
-    if (!wod) return;
-    const shareBtn = document.getElementById('shareWodBtn');
-    const shareLabel = document.getElementById('shareWodLabel');
-    try {
-      const shareUrl = await WorkoutSharing.createShareUrl(wod);
-
-      if (window.history && window.history.replaceState) {
-        try {
-          if (new URL(shareUrl).origin === window.location.origin) {
-            window.history.replaceState(null, '', shareUrl);
-          }
-        } catch {}
-      }
-
-      const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-        navigator.userAgent
-      );
-      if (navigator.share && isMobile) {
-        try {
-          const clockLabel = WorkoutGenerator.getClockBadgeLabel(wod);
-          await navigator.share({
-            title: `WODROLL: ${wod.title}`,
-            text: `${wod.title} (${wod.badgeFormat}${clockLabel ? ' • ' + clockLabel : ''}) - ${wod.prescriptionHeader}`,
-            url: shareUrl
-          });
-          this.showToast('Workout shared!');
-          return;
-        } catch (err) {
-          if (err.name === 'AbortError') return;
-        }
-      }
-
-      await WorkoutSharing.copyToClipboard(shareUrl);
-
-      if (shareLabel) shareLabel.textContent = 'Copied!';
-      const icon = shareBtn ? shareBtn.querySelector('i') : null;
-      if (icon) icon.setAttribute('data-lucide', 'check');
-      lucide.createIcons();
-
-      this.showToast('Workout link copied to clipboard!');
-
-      setTimeout(() => {
-        if (shareLabel) shareLabel.textContent = 'Share';
-        if (icon) icon.setAttribute('data-lucide', 'share-2');
-        lucide.createIcons();
-      }, 2200);
-    } catch (err) {
-      console.error('Share workout error:', err);
-      this.showToast('Could not copy link to clipboard.', 'error');
-    }
+    return workoutActions.shareWod(this, wod);
   },
 
   // ===========================================================================
@@ -368,12 +290,6 @@ const UI = {
   },
 
   renderSelectionPoolSummary() {
-    if (
-      typeof WorkoutGenerator === 'undefined' ||
-      typeof WorkoutGenerator.getSelectionWorkoutStats !== 'function'
-    ) {
-      return;
-    }
     renderSelectionPoolSummary(WorkoutGenerator.getSelectionWorkoutStats());
   },
 
@@ -643,75 +559,12 @@ const UI = {
   // EVENT BINDINGS
   // ===========================================================================
   _bindCanvasHoverDelegation() {
-    if (typeof document === 'undefined' || this._hoverDelegationBound) return;
-    this._hoverDelegationBound = true;
-
-    let activeCard = null;
-    const clearActiveHover = () => {
-      if (!activeCard) return;
-      activeCard = null;
-      BiomechanicalStickAnimator.setHoveredCanvas(null);
-    };
-
-    const findHoverCard = (el) => {
-      if (!el || typeof el.closest !== 'function') return null;
-      const card =
-        el.closest(
-          '[data-wod-row-index], [data-mov-card], [data-preview-ladder-mov], #timerFocusMovementsArea'
-        ) || el.closest('[data-demo-mov]');
-      if (!card) return null;
-      const canvas = card.querySelector('canvas');
-      if (!canvas || canvas.id === 'demoModalCanvas') return null;
-      return { card, canvas };
-    };
-
-    const onOver = (e) => {
-      if (e.pointerType === 'touch') return;
-      if (activeCard && activeCard.contains(e.target)) return;
-      const hit = findHoverCard(e.target);
-      if (hit) {
-        activeCard = hit.card;
-        BiomechanicalStickAnimator.setHoveredCanvas(hit.canvas);
-      } else {
-        clearActiveHover();
-      }
-    };
-
-    const onOut = (e) => {
-      if (e.pointerType === 'touch' || !activeCard) return;
-      if (e.relatedTarget && activeCard.contains(e.relatedTarget)) return;
-      clearActiveHover();
-    };
-
-    const containerIds = [
-      'wodMovementsList',
-      'movementAnimatedGrid',
-      'demoModalProgressionSteps',
-      'scaleLaddersContainer',
-      'timerFocusMovementsArea'
-    ];
-    for (const id of containerIds) {
-      const el = document.getElementById(id);
-      if (!el) continue;
-      el.addEventListener('pointerover', onOver, { passive: true });
-      el.addEventListener('pointerout', onOut, { passive: true });
-      el.addEventListener('pointerleave', clearActiveHover, { passive: true });
-    }
+    bindCanvasHoverDelegation();
   },
 
   bindEvents() {
     this._bindCanvasHoverDelegation();
     header.bindHeader({ ui: this });
-
-    // Share Config (Header + Advanced Modal Footer)
-    const shareCfgBtn = document.getElementById('shareConfigBtn');
-    if (shareCfgBtn) {
-      shareCfgBtn.addEventListener('click', () => this.shareConfig());
-    }
-    const copyCfgModalBtn = document.getElementById('copyConfigModalBtn');
-    if (copyCfgModalBtn) {
-      copyCfgModalBtn.addEventListener('click', () => this.shareConfig());
-    }
 
     // Settings panel: quick bar, equipment grid, movement matrix, parameters
     const getState = () => AppState;
@@ -722,97 +575,14 @@ const UI = {
     movementMatrix.bindMovementMatrix({ ui: this, getState });
     bindParameterControls({ ui: this, getState });
 
-    // Generate (from Advanced Modal) & Re-Roll WOD Buttons
-    document.getElementById('generateWodBtn').addEventListener('click', () => {
-      this.closeAdvancedModal();
-      this.generateAndDisplayWod();
-    });
-    document.getElementById('rerollWodBtn').addEventListener('click', () => {
-      this.generateAndDisplayWod();
-    });
-    const outdatedRollBtn = document.getElementById('outdatedOverlayRollBtn');
-    if (outdatedRollBtn) {
-      outdatedRollBtn.addEventListener('click', () => {
-        this.generateAndDisplayWod();
-      });
-    }
-
     // Floating Re-Roll Button (visible when top #rerollWodBtn scrolls off screen)
     quickBar.bindFloatingReroll({ ui: this });
 
     // Workout card: intensity switch, swaps, alternatives, movement demo
     bindWorkoutCard({ getWod: () => AppState.currentWod, ui: this });
 
-    // Share WOD Link
-    const shareBtn = document.getElementById('shareWodBtn');
-    if (shareBtn) {
-      shareBtn.addEventListener('click', async () => {
-        const wod = AppState.currentWod;
-        if (!wod) return;
-        await this.shareWod(wod);
-      });
-    }
-
+    workoutActions.bindWorkoutActions({ ui: this });
     urlNotices.bindSharedNotice();
-
-    // Copy WOD Card Image (with plain-text fallback)
-    const copyWodBtn = document.getElementById('copyWodBtn');
-    copyWodBtn.addEventListener('click', async () => {
-      const wod = AppState.currentWod;
-      if (!wod) return;
-
-      const buildFallbackText = async () => {
-        let shareUrl = '';
-        try {
-          shareUrl = await WorkoutSharing.createShareUrl(wod);
-        } catch {}
-        const clockLabel = WorkoutGenerator.getClockBadgeLabel(wod);
-        const textParts = [
-          `${wod.title} (${wod.badgeFormat}${clockLabel ? ' • ' + clockLabel : ''})`,
-          WorkoutGenerator.formatBannerPrescriptionHeader(wod.prescriptionHeader, wod.format),
-          ...wod.items.map((i) => {
-            const subSuffix =
-              (i.isOptionalGear || i.isMissingGear) && i.alternative
-                ? ` [Or Sub: ${i.alternative.text}]`
-                : '';
-            return `- ${i.copyText || i.prescriptionText}${subSuffix}`;
-          }),
-          `\nStimulus: ${wod.stimulus}`
-        ];
-        if (shareUrl) {
-          textParts.push(`\nWorkout Link: ${shareUrl}`);
-        }
-        return textParts.join('\n');
-      };
-
-      let result = { mode: 'text' };
-      try {
-        result = await WorkoutSharing.copyWodImageToClipboard(wod, buildFallbackText);
-      } catch {
-        this.showToast('Could not copy workout to clipboard.', 'error');
-        return;
-      }
-
-      const label = document.getElementById('copyWodLabel');
-      const iconEl = copyWodBtn.querySelector('svg, i');
-      if (label) label.textContent = 'Copied!';
-      if (iconEl) iconEl.setAttribute('data-lucide', 'check');
-      if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
-
-      this.showToast(
-        result.mode === 'image'
-          ? 'Workout card image copied to clipboard!'
-          : 'Workout text copied to clipboard!'
-      );
-
-      clearTimeout(this._copyWodTimeout);
-      this._copyWodTimeout = setTimeout(() => {
-        if (label) label.textContent = 'Copy';
-        const currentIcon = copyWodBtn.querySelector('svg, i');
-        if (currentIcon) currentIcon.setAttribute('data-lucide', 'copy');
-        if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
-      }, 1800);
-    });
 
     demoModal.bindMovementDemoModal({ ui: this });
     benchmarksModal.bindBenchmarksModal({
@@ -830,69 +600,10 @@ const UI = {
         this.closeBenchmarksModal();
       }
     });
+    timerDock.bindTimerDock({ ui: this });
     scaleModal.bindScaleModal({
       ui: this,
       findMovement: (id) => MOVEMENTS_DB.find((m) => m.id === id)
-    });
-
-    // Workout Timer Entry & Delegated Controls
-    const timeCapBadge = document.getElementById('wodTimeCapBadge');
-    if (timeCapBadge) {
-      timeCapBadge.addEventListener('click', () => this.toggleWorkoutTimer());
-    }
-
-    const handleTimerContainerClick = (e) => {
-      const actionBtn = e.target.closest('[data-timer-action]');
-      if (actionBtn) {
-        this.handleTimerAction(actionBtn.dataset.timerAction);
-        return;
-      }
-      const ctxBtn = e.target.closest('[data-timer-context-btn]');
-      if (ctxBtn && WorkoutTimer) {
-        const snap = WorkoutTimer.getSnapshot();
-        if (!snap) return;
-        if (snap.format === 'AMRAP') {
-          WorkoutTimer.adjustRounds(1);
-        } else if (snap.format === 'FOR_TIME') {
-          WorkoutTimer.finishNow();
-        }
-      }
-    };
-
-    const timerSection = document.getElementById('wodTimerSection');
-    if (timerSection) {
-      timerSection.addEventListener('click', handleTimerContainerClick);
-    }
-
-    timerFocusModal.bindTimerFocusModal({ ui: this, onTimerClick: handleTimerContainerClick });
-
-    // Reset Preferences Button
-    const resetPrefsBtn = document.getElementById('resetPrefsBtn');
-    resetPrefsBtn.addEventListener('click', () => {
-      if (
-        this._guardTimerFromWorkoutReplace(
-          () => resetPrefsBtn.click(),
-          'Resetting preferences will reset your running timer.'
-        )
-      )
-        return;
-      localStorage.removeItem(STORAGE_KEY);
-      this.clearConfigUrl();
-      AppState.theme = 'system';
-      AppState.equipmentStates = { ...DEFAULT_EQUIPMENT_STATES };
-      AppState.includeHardMovements = false;
-      AppState.initDefaultExclusions();
-      AppState.mode = 'smart';
-      AppState.format = 'ANY';
-      AppState.duration = 'medium';
-      AppState.saveToStorage();
-      this.applyTheme();
-      this.renderEquipmentGrid();
-      this.renderMovementMatrix();
-      this.renderParameterControls();
-      this.closeAdvancedModal();
-      this.generateAndDisplayWod();
-      this.showToast('Preferences reset to defaults.');
     });
   },
 
@@ -900,843 +611,95 @@ const UI = {
   // WORKOUT TIMER DOCK & VISUAL/AUDIO CUES
   // ===========================================================================
   toggleWorkoutTimer() {
-    if (this._isTimerOpen) {
-      this.closeWorkoutTimer();
-    } else {
-      this.openWorkoutTimer();
-    }
+    return timerDock.toggleWorkoutTimer(this);
   },
 
   _animateWorkspaceFlip(applyLayoutFn) {
-    const col = document.getElementById('wodPrimaryColumn');
-    const firstRect = col ? col.getBoundingClientRect() : null;
-
-    if (col && col._flipTimer) {
-      clearTimeout(col._flipTimer);
-      col._flipTimer = null;
-    }
-
-    applyLayoutFn();
-
-    if (!col || !firstRect) return;
-    const lastRect = col.getBoundingClientRect();
-    const dx = firstRect.left - lastRect.left;
-    const dy = firstRect.top - lastRect.top;
-
-    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
-
-    col.style.transition = 'none';
-    col.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
-    col.style.willChange = 'transform';
-    void col.offsetWidth;
-
-    requestAnimationFrame(() => {
-      col.style.transition = 'transform 0.34s cubic-bezier(0.16, 1, 0.3, 1)';
-      col.style.transform = 'translate3d(0, 0, 0)';
-    });
-
-    const cleanup = () => {
-      col.style.transition = '';
-      col.style.transform = '';
-      col.style.willChange = '';
-      if (col._flipTimer) {
-        clearTimeout(col._flipTimer);
-        col._flipTimer = null;
-      }
-    };
-    col.addEventListener('transitionend', cleanup, { once: true });
-    col._flipTimer = setTimeout(cleanup, 380);
+    return timerDock.animateWorkspaceFlip(applyLayoutFn);
   },
 
   _clearTimerExitStyles(timerSection) {
-    if (!timerSection) return;
-    if (timerSection._closeTimeout) {
-      clearTimeout(timerSection._closeTimeout);
-      timerSection._closeTimeout = null;
-    }
-    timerSection.classList.remove('timer-dock-exit');
-    timerSection.style.position = '';
-    timerSection.style.top = '';
-    timerSection.style.left = '';
-    timerSection.style.width = '';
-    timerSection.style.zIndex = '';
-    timerSection.style.pointerEvents = '';
+    return timerDock.clearTimerExitStyles(timerSection);
   },
 
   openWorkoutTimer() {
-    const wod = AppState.currentWod;
-    if (this.isOutdated || !wod || !wod.items || wod.items.length === 0 || !WorkoutTimer) return;
-    if (this._isTimerOpen) return;
-    if (!WorkoutTimer.getPlan() || WorkoutTimer.getPlan().wod !== wod) {
-      WorkoutTimer.setWorkout(wod, { preserveIfSame: true });
-    }
-
-    this._isTimerOpen = true;
-    const timerSection = document.getElementById('wodTimerSection');
-    const grid = document.getElementById('wodWorkspaceGrid');
-    const main = document.getElementById('appMain');
-    const headerInner = document.getElementById('headerInner');
-    const footer = document.getElementById('appFooter');
-    const badge = document.getElementById('wodTimeCapBadge');
-
-    this._clearTimerExitStyles(timerSection);
-
-    this._animateWorkspaceFlip(() => {
-      [main, headerInner, footer].forEach((el) => {
-        if (!el) return;
-        el.classList.remove('max-w-3xl');
-        el.classList.add('max-w-3xl', 'lg:max-w-6xl', 'xl:max-w-[1164px]');
-      });
-
-      if (grid) {
-        grid.classList.add(
-          'lg:grid-cols-[minmax(0,1fr)_340px]',
-          'xl:grid-cols-[minmax(0,1fr)_376px]',
-          'lg:gap-5',
-          'lg:items-start'
-        );
-      }
-
-      if (timerSection) {
-        timerSection.classList.remove('hidden', 'timer-dock-enter');
-        void timerSection.offsetWidth;
-        timerSection.classList.add('timer-dock-enter');
-      }
-    });
-
-    if (badge) {
-      badge.setAttribute('aria-expanded', 'true');
-    }
-
-    if (timerSection) timerSection._lastSnapKey = null;
-    this._lastTimeCapKey = null;
-    this._lastTimerHighlightKey = null;
-    this.renderTimerSnapshot(WorkoutTimer.getSnapshot());
+    return timerDock.openWorkoutTimer(this);
   },
 
   closeWorkoutTimer() {
-    if (!this._isTimerOpen) return;
-    this._isTimerOpen = false;
-    this.closeTimerFocusModal();
-
-    if (WorkoutTimer && WorkoutTimer.isActive()) {
-      WorkoutTimer.startOrPause();
-    }
-    if (WorkoutTimer && typeof WorkoutTimer.suspendAudio === 'function') {
-      WorkoutTimer.suspendAudio(0);
-    }
-
-    const timerSection = document.getElementById('wodTimerSection');
-    if (timerSection) timerSection._lastSnapKey = null;
-    this._lastTimeCapKey = null;
-    this._lastTimerHighlightKey = null;
-    const grid = document.getElementById('wodWorkspaceGrid');
-    const main = document.getElementById('appMain');
-    const headerInner = document.getElementById('headerInner');
-    const footer = document.getElementById('appFooter');
-    const badge = document.getElementById('wodTimeCapBadge');
-
-    const timerRect =
-      timerSection && !timerSection.classList.contains('hidden')
-        ? timerSection.getBoundingClientRect()
-        : null;
-
-    this._clearTimerExitStyles(timerSection);
-
-    if (timerSection && timerRect && timerRect.width > 0) {
-      timerSection.classList.remove('timer-dock-enter');
-      timerSection.style.position = 'fixed';
-      timerSection.style.top = `${timerRect.top}px`;
-      timerSection.style.left = `${timerRect.left}px`;
-      timerSection.style.width = `${timerRect.width}px`;
-      timerSection.style.zIndex = '15';
-      timerSection.style.pointerEvents = 'none';
-    }
-
-    this._animateWorkspaceFlip(() => {
-      if (grid) {
-        grid.classList.remove(
-          'lg:grid-cols-[minmax(0,1fr)_340px]',
-          'xl:grid-cols-[minmax(0,1fr)_376px]',
-          'lg:gap-5',
-          'lg:items-start'
-        );
-      }
-      [main, headerInner, footer].forEach((el) => {
-        if (!el) return;
-        el.classList.remove('lg:max-w-6xl', 'xl:max-w-[1164px]');
-        el.classList.add('max-w-3xl');
-      });
-    });
-
-    if (timerSection) {
-      if (timerRect && timerRect.width > 0) {
-        void timerSection.offsetWidth;
-        timerSection.classList.add('timer-dock-exit');
-        const finalizeClose = () => {
-          if (this._isTimerOpen) return;
-          timerSection.classList.add('hidden');
-          this._clearTimerExitStyles(timerSection);
-        };
-        timerSection.addEventListener('animationend', finalizeClose, { once: true });
-        timerSection._closeTimeout = setTimeout(finalizeClose, 280);
-      } else {
-        timerSection.classList.add('hidden');
-      }
-    }
-
-    if (badge) {
-      badge.setAttribute('aria-expanded', 'false');
-    }
-
-    this.syncTimerRowHighlights(null);
-    if (AppState.currentWod) {
-      const timeCapTextEl = document.getElementById('wodTimeCapText');
-      if (timeCapTextEl) {
-        timeCapTextEl.textContent = WorkoutGenerator.getClockBadgeLabel(AppState.currentWod);
-      }
-    }
-    this._updateTimeCapBadgeState(false, 'idle');
+    return timerDock.closeWorkoutTimer(this);
   },
 
   openTimerFocusModal() {
-    if (!WorkoutTimer) return;
-    this._lastFocusKey = null;
-    timerFocusModal.openTimerFocusModal(
-      AppState.currentWod ? AppState.currentWod.title || '' : null
-    );
-    this.renderTimerSnapshot(WorkoutTimer.getSnapshot());
+    return timerDock.openTimerFocusModal(this);
   },
 
   closeTimerFocusModal() {
-    timerFocusModal.closeTimerFocusModal(() => {
-      this._lastFocusKey = null;
-    });
+    return timerDock.closeTimerFocusModal(this);
   },
 
   handleTimerAction(action) {
-    if (!WorkoutTimer) return;
-    switch (action) {
-      case 'toggle':
-        WorkoutTimer.startOrPause();
-        break;
-      case 'reset':
-        WorkoutTimer.reset();
-        break;
-      case 'mute':
-        WorkoutTimer.toggleMute();
-        break;
-      case 'focus':
-        this.openTimerFocusModal();
-        break;
-      case 'close':
-        this.closeWorkoutTimer();
-        break;
-      case 'finish':
-        WorkoutTimer.finishNow();
-        break;
-      case 'round-plus':
-        WorkoutTimer.adjustRounds(1);
-        break;
-      case 'round-minus':
-        WorkoutTimer.adjustRounds(-1);
-        break;
-    }
+    return timerDock.handleTimerAction(this, action);
   },
 
   syncHeaderHeightVar() {
-    const header = document.getElementById('appHeader');
-    if (!header || typeof document === 'undefined') return;
-    const applyHeight = () => {
-      const h = Math.round(header.getBoundingClientRect().height);
-      if (h > 0) {
-        document.documentElement.style.setProperty('--header-height', `${h}px`);
-      }
-    };
-    applyHeight();
-    if (typeof ResizeObserver !== 'undefined' && !this._headerResizeObserver) {
-      this._headerResizeObserver = new ResizeObserver(applyHeight);
-      this._headerResizeObserver.observe(header);
-    }
-    if (!this._headerResizeBound) {
-      this._headerResizeBound = true;
-      window.addEventListener('resize', applyHeight, { passive: true });
-    }
+    header.syncHeaderHeightVar();
   },
 
   _setText(el, val) {
-    const str = val == null ? '' : String(val);
-    if (el && el.textContent !== str) {
-      el.textContent = str;
-    }
+    return timerDock.setText(el, val);
   },
 
   _setClass(el, cls) {
-    if (el && el.className !== cls) {
-      el.className = cls;
-    }
+    return timerDock.setClass(el, cls);
   },
 
   _setIconState(root, selector, activeKey) {
-    if (!root) return;
-    root.querySelectorAll(selector).forEach((el) => {
-      const key = el.getAttribute(selector.slice(1, -1));
-      const isMatch = key === activeKey;
-      if (el.classList.contains('hidden') === isMatch) {
-        el.classList.toggle('hidden', !isMatch);
-      }
-      if (el.classList.contains('inline-flex') !== isMatch) {
-        el.classList.toggle('inline-flex', isMatch);
-      }
-    });
+    return timerDock.setIconState(root, selector, activeKey);
   },
 
   _updateTimeCapBadgeState(isOpen, status, liveClockText = null) {
-    const badge = document.getElementById('wodTimeCapBadge');
-    const textEl = document.getElementById('wodTimeCapText');
-    if (!badge) return;
-
-    const nextText =
-      isOpen && status !== 'idle' && liveClockText
-        ? liveClockText
-        : AppState.currentWod
-          ? WorkoutGenerator.getClockBadgeLabel(AppState.currentWod)
-          : '';
-    const stateKey = `${isOpen}:${status}:${nextText}`;
-    if (this._lastTimeCapKey === stateKey) return;
-    this._lastTimeCapKey = stateKey;
-
-    const isRunning = status === 'running' || status === 'countdown';
-    if (isOpen) {
-      this._setClass(
-        badge,
-        'inline-flex items-center gap-1.5 text-xs sm:text-sm font-mono font-bold tabular-nums text-zinc-950 dark:text-volt bg-sky-50 dark:bg-volt/15 border border-volt-600/50 dark:border-volt/60 px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0 transition cursor-pointer'
-      );
-      this._setIconState(badge, '[data-cap-icon]', isRunning ? 'pause' : 'timer');
-    } else {
-      this._setClass(
-        badge,
-        'inline-flex items-center gap-1.5 text-xs sm:text-sm font-mono font-bold tabular-nums text-zinc-800 dark:text-zinc-200 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-volt px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0 transition cursor-pointer'
-      );
-      this._setIconState(badge, '[data-cap-icon]', 'play');
-    }
-
-    if (textEl && AppState.currentWod) {
-      this._setText(textEl, nextText);
-    }
+    return timerDock.updateTimeCapBadgeState(this, isOpen, status, liveClockText);
   },
 
   renderTimerSnapshot(snap) {
-    if (!snap) return;
-
-    this._updateTimeCapBadgeState(this._isTimerOpen, snap.status, snap.primaryDisplay);
-    if (!this._isTimerOpen && !this._isTimerFocusOpen) return;
-
-    const roots = [
-      this._isTimerOpen ? document.getElementById('wodTimerSection') : null,
-      this._isTimerFocusOpen ? document.getElementById('timerFocusModal') : null
-    ].filter(Boolean);
-
-    const toneDotClasses = {
-      idle: 'bg-zinc-400 dark:bg-zinc-500',
-      countdown: 'bg-amber-500',
-      work: 'bg-volt-600 dark:bg-volt',
-      rest: 'bg-amber-500 dark:bg-amber-400',
-      warning: 'bg-rose-500',
-      done: 'bg-emerald-500'
-    };
-
-    const tonePhaseClasses = {
-      idle: 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200',
-      countdown: 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30',
-      work: 'bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950',
-      rest: 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30',
-      warning: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/35',
-      done: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
-    };
-
-    const toneProgressClasses = {
-      idle: 'bg-zinc-400 dark:bg-zinc-600',
-      countdown: 'bg-amber-500',
-      work: 'bg-zinc-950 dark:bg-volt',
-      rest: 'bg-amber-500 dark:bg-amber-400',
-      warning: 'bg-rose-500',
-      done: 'bg-emerald-500'
-    };
-
-    const isRunning = snap.status === 'running' || snap.status === 'countdown';
-    const toggleIconKey = isRunning ? 'pause' : snap.status === 'finished' ? 'restart' : 'play';
-    const toggleLabelText = isRunning
-      ? 'Pause'
-      : snap.status === 'paused'
-        ? 'Resume'
-        : snap.status === 'finished'
-          ? 'Restart'
-          : 'Start';
-    const muteIconKey = snap.isMuted ? 'off' : 'on';
-    const ratio = Math.round(Math.max(0, Math.min(1, (snap.progressPct || 0) / 100)) * 1000) / 1000;
-    const nextTransform = `scaleX(${ratio})`;
-    const progressClass = `h-full w-full origin-left transition-transform duration-150 ${toneProgressClasses[snap.phaseTone] || toneProgressClasses.work}`;
-    const snapKey = [
-      snap.status,
-      snap.format,
-      snap.primaryDisplay,
-      snap.secondaryDisplay || '',
-      snap.phaseLabel,
-      snap.phaseTone,
-      snap.subPhaseLabel || '',
-      ratio,
-      snap.liveTargetText || '',
-      snap.nextTargetText || '',
-      snap.rounds || 0,
-      snap.isMuted ? 1 : 0
-    ].join('|');
-
-    roots.forEach((root) => {
-      if (root._lastSnapKey === snapKey) return;
-      root._lastSnapKey = snapKey;
-
-      root.querySelectorAll('[data-timer-clock]').forEach((el) => {
-        this._setText(el, snap.primaryDisplay);
-      });
-      root.querySelectorAll('[data-timer-secondary]').forEach((el) => {
-        this._setText(el, snap.secondaryDisplay || '');
-      });
-      root.querySelectorAll('[data-timer-phase]').forEach((el) => {
-        this._setText(el, snap.phaseLabel);
-        let base =
-          'px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider whitespace-nowrap';
-        if (el.hasAttribute('data-timer-phase-row1')) {
-          base =
-            'hidden min-[360px]:inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider whitespace-nowrap shrink-0';
-        } else if (el.hasAttribute('data-timer-phase-xs')) {
-          base =
-            'inline-block min-[360px]:hidden px-1.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider whitespace-nowrap shrink-0';
-        }
-        this._setClass(el, `${base} ${tonePhaseClasses[snap.phaseTone] || tonePhaseClasses.idle}`);
-      });
-      root.querySelectorAll('[data-timer-subphase]').forEach((el) => {
-        this._setText(el, snap.subPhaseLabel || '');
-      });
-      root.querySelectorAll('[data-timer-status-dot]').forEach((el) => {
-        const sizeCls = el.closest('#timerFocusCard') ? 'w-2.5 h-2.5' : 'w-2 h-2';
-        this._setClass(
-          el,
-          `${sizeCls} rounded-full shrink-0 ${toneDotClasses[snap.phaseTone] || toneDotClasses.idle}`
-        );
-      });
-      root.querySelectorAll('[data-timer-progress]').forEach((el) => {
-        if (el.style.transform !== nextTransform) {
-          el.style.transform = nextTransform;
-        }
-        this._setClass(el, progressClass);
-      });
-      root.querySelectorAll('[data-timer-toggle-label]').forEach((el) => {
-        this._setText(el, toggleLabelText);
-      });
-      this._setIconState(root, '[data-timer-toggle-icon]', toggleIconKey);
-      this._setIconState(root, '[data-timer-mute-icon]', muteIconKey);
-
-      // Active / next movement lines
-      root.querySelectorAll('[data-timer-active-line]').forEach((el) => {
-        if (snap.liveTargetText) {
-          this._setText(el, snap.liveTargetText);
-        } else if (snap.format === 'AMRAP') {
-          this._setText(el, `Rounds: ${snap.rounds}`);
-        } else if (snap.format === 'FOR_TIME') {
-          this._setText(el, snap.subPhaseLabel || '');
-        } else {
-          this._setText(el, '');
-        }
-      });
-
-      root.querySelectorAll('[data-timer-next-line]').forEach((el) => {
-        this._setText(el, snap.nextTargetText ? `Next: ${snap.nextTargetText}` : '');
-      });
-
-      root.querySelectorAll('[data-timer-compact-right]').forEach((el) => {
-        const showForTimeFinish =
-          snap.format === 'FOR_TIME' && (snap.status === 'running' || snap.status === 'paused');
-        if (snap.format === 'AMRAP' || showForTimeFinish) {
-          this._setText(el, '');
-          el.classList.add('hidden');
-        } else {
-          el.classList.remove('hidden');
-          this._setText(
-            el,
-            snap.nextTargetText ? `Next: ${snap.nextTargetText}` : snap.secondaryDisplay || ''
-          );
-        }
-      });
-
-      root.querySelectorAll('[data-timer-compact-minus]').forEach((btn) => {
-        const show = snap.format === 'AMRAP';
-        btn.classList.toggle('hidden', !show);
-        btn.classList.toggle('inline-flex', show);
-      });
-
-      const compactCard = root.querySelector('#wodTimerCompactCard');
-      if (compactCard) {
-        const compactReset = compactCard.querySelector('[data-timer-action="reset"]');
-        if (compactReset) {
-          const hideReset = snap.status === 'idle';
-          compactReset.classList.toggle('hidden', hideReset);
-          compactReset.classList.toggle('flex', !hideReset);
-        }
-      }
-
-      root.querySelectorAll('[data-timer-rounds-count]').forEach((el) => {
-        this._setText(el, String(snap.rounds || 0));
-      });
-
-      // Contextual mobile / focus button (+1 Rnd for AMRAP, Finish for For Time)
-      root.querySelectorAll('[data-timer-context-btn]').forEach((btn) => {
-        if (snap.format === 'AMRAP') {
-          btn.classList.remove('hidden');
-          this._setText(
-            btn,
-            btn.closest('#wodTimerCompactCard') ? '+1 Rnd' : `+1 Rnd (${snap.rounds})`
-          );
-        } else if (
-          snap.format === 'FOR_TIME' &&
-          (snap.status === 'running' || snap.status === 'paused')
-        ) {
-          btn.classList.remove('hidden');
-          this._setText(btn, 'Finish');
-        } else {
-          btn.classList.add('hidden');
-        }
-      });
-    });
-
-    if (this._extensionsInitialized) {
-      this._notifyExtensions('onTimerSnapshot', snap);
-    }
-
-    // Desktop side card contextual panels
-    const desktopCard = document.getElementById('wodTimerDesktopCard');
-    if (desktopCard) {
-      const desktopKey = `${snap.format}|${snap.status}|${snap.nextTargetText || ''}|${snap.ascendingTarget || ''}`;
-      if (desktopCard._lastDesktopKey !== desktopKey) {
-        desktopCard._lastDesktopKey = desktopKey;
-        const stationBox = desktopCard.querySelector('[data-timer-station-box]');
-        const nextWrap = desktopCard.querySelector('[data-timer-next-wrap]');
-        const ascPill = desktopCard.querySelector('[data-timer-ascending-pill]');
-        const amrapBox = desktopCard.querySelector('[data-timer-amrap-box]');
-        const forTimeBox = desktopCard.querySelector('[data-timer-fortime-box]');
-
-        const isStationFormat = snap.format === 'EMOM' || snap.format === 'INTERVALS';
-        if (stationBox) stationBox.classList.toggle('hidden', !isStationFormat);
-        if (nextWrap) nextWrap.classList.toggle('hidden', !snap.nextTargetText);
-        if (ascPill) {
-          ascPill.classList.toggle('hidden', !snap.ascendingTarget);
-          if (snap.ascendingTarget) this._setText(ascPill, snap.ascendingTarget);
-        }
-        if (amrapBox) amrapBox.classList.toggle('hidden', snap.format !== 'AMRAP');
-        if (forTimeBox) {
-          const showFinish =
-            snap.format === 'FOR_TIME' && (snap.status === 'running' || snap.status === 'paused');
-          forTimeBox.classList.toggle('hidden', !showFinish);
-        }
-      }
-    }
-
-    this.syncTimerRowHighlights(snap);
-    if (this._isTimerFocusOpen) {
-      this.renderTimerFocusMovements(snap);
-    }
+    return timerDock.renderTimerSnapshot(this, snap);
   },
 
   syncTimerRowHighlights(snap) {
-    const listEl = document.getElementById('wodMovementsList');
-    if (!listEl) return;
-
-    const hasStationHighlight = Boolean(
-      snap &&
-        this._isTimerOpen &&
-        (snap.format === 'EMOM' || snap.format === 'INTERVALS') &&
-        snap.status !== 'idle' &&
-        snap.status !== 'finished' &&
-        snap.activeItemIndex !== null &&
-        snap.activeItemIndex !== undefined
-    );
-
-    const highlightKey = hasStationHighlight
-      ? `${snap.activeItemIndex}:${snap.nextItemIndex ?? ''}:${snap.ascendingTarget || ''}`
-      : 'none';
-
-    if (this._lastTimerHighlightKey === highlightKey) {
-      return;
-    }
-    this._lastTimerHighlightKey = highlightKey;
-
-    const rows = Array.from(listEl.querySelectorAll('[data-wod-row-index]'));
-    rows.forEach((row, idx) => {
-      row.classList.remove('wod-row-active', 'wod-row-dimmed');
-      const existingTag = row.querySelector('[data-timer-row-tag]');
-      if (existingTag) existingTag.remove();
-
-      if (!hasStationHighlight) return;
-
-      const isAll = snap.activeItemIndex === 'all';
-      const isActive = isAll || snap.activeItemIndex === idx;
-      const isNext = !isAll && snap.nextItemIndex === idx;
-
-      if (isActive) {
-        row.classList.add('wod-row-active');
-        const badgeRow = row.querySelector('.flex.flex-wrap.items-center.gap-1\\.5.mb-1');
-        if (badgeRow) {
-          const tag = document.createElement('span');
-          tag.dataset.timerRowTag = 'now';
-          tag.className =
-            'font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-volt-600 text-white dark:bg-volt dark:text-zinc-950 whitespace-nowrap';
-          tag.textContent = snap.ascendingTarget ? `NOW • ${snap.ascendingTarget}` : 'NOW';
-          badgeRow.prepend(tag);
-        }
-      } else {
-        row.classList.add('wod-row-dimmed');
-        if (isNext) {
-          const badgeRow = row.querySelector('.flex.flex-wrap.items-center.gap-1\\.5.mb-1');
-          if (badgeRow) {
-            const tag = document.createElement('span');
-            tag.dataset.timerRowTag = 'next';
-            tag.className =
-              'font-mono text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 whitespace-nowrap';
-            tag.textContent = 'NEXT';
-            badgeRow.prepend(tag);
-          }
-        }
-      }
-    });
-
-    if (
-      BiomechanicalStickAnimator &&
-      typeof BiomechanicalStickAnimator.notifyStateChange === 'function'
-    ) {
-      BiomechanicalStickAnimator.notifyStateChange();
-    }
-
-    // On narrow screens, gently keep the active station in view when it switches
-    if (
-      hasStationHighlight &&
-      typeof snap.activeItemIndex === 'number' &&
-      snap.activeItemIndex !== this._lastTimerActiveRow
-    ) {
-      this._lastTimerActiveRow = snap.activeItemIndex;
-      if (
-        !this._isTimerFocusOpen &&
-        rows[snap.activeItemIndex] &&
-        BiomechanicalStickAnimator &&
-        typeof BiomechanicalStickAnimator.playPreview === 'function'
-      ) {
-        BiomechanicalStickAnimator.playPreview(rows[snap.activeItemIndex]);
-      }
-      if (window.innerWidth < 1024 && (snap.status === 'running' || snap.status === 'countdown')) {
-        const activeRow = rows[snap.activeItemIndex];
-        if (activeRow && typeof activeRow.scrollIntoView === 'function') {
-          activeRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-      }
-    } else if (!hasStationHighlight) {
-      this._lastTimerActiveRow = null;
-    }
+    return timerDock.syncTimerRowHighlights(this, snap);
   },
 
   renderTimerFocusMovements(snap) {
-    const area = document.getElementById('timerFocusMovementsArea');
-    const wod = AppState.currentWod;
-    if (!area || !wod || !Array.isArray(wod.items)) return;
-
-    const focusKey = `${wod.title}:${snap.format}:${snap.activeItemIndex}:${snap.ascendingTarget || ''}:${snap.nextTargetText || ''}`;
-    if (this._lastFocusKey === focusKey) return;
-    this._lastFocusKey = focusKey;
-
-    BiomechanicalStickAnimator.unregisterCanvasesIn(area);
-    if (
-      (snap.format === 'EMOM' || snap.format === 'INTERVALS') &&
-      typeof snap.activeItemIndex === 'number'
-    ) {
-      const item = wod.items[snap.activeItemIndex];
-      const mov = item?.movement;
-      if (!mov) return;
-      const targetText = snap.liveTargetText || `${item.repsDisplay} ${mov.name}`;
-
-      area.innerHTML = `
-        <div class="rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-volt-600/50 dark:border-volt/50 p-3 flex items-center gap-3">
-          <div class="w-14 h-14 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center shrink-0 overflow-hidden">
-            <canvas id="timerFocusCanvas" width="72" height="72" class="w-14 h-14 block"></canvas>
-          </div>
-          <div class="min-w-0 flex-1">
-            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-volt-600 dark:text-volt">Active Movement</span>
-            <p class="text-base font-extrabold text-zinc-950 dark:text-white leading-snug break-words">${escapeHtml(targetText)}</p>
-            ${snap.nextTargetText ? `<p class="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">Next: ${escapeHtml(snap.nextTargetText)}</p>` : ''}
-          </div>
-        </div>
-      `;
-      const canvas = document.getElementById('timerFocusCanvas');
-      if (canvas && BiomechanicalStickAnimator) {
-        BiomechanicalStickAnimator.registerCanvas(canvas, mov.poseType, { mode: 'preview' });
-      }
-      return;
-    }
-
-    // AMRAP / FOR_TIME / EVERY_MIN: compact checklist of all movements so you always see the WOD
-    area.innerHTML = `
-      <div class="rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800/80 divide-y divide-zinc-200/70 dark:divide-zinc-800/70">
-        ${wod.items
-          .map(
-            (it) => `
-          <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs">
-            <span class="font-bold text-zinc-900 dark:text-zinc-100 truncate">${escapeHtml(it.prescriptionText || it.movement?.name || '')}</span>
-            <span class="font-mono font-bold px-2 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 whitespace-nowrap shrink-0">${escapeHtml(it.repsDisplay)}</span>
-          </div>
-        `
-          )
-          .join('')}
-      </div>
-    `;
+    return timerDock.renderTimerFocusMovements(this, snap);
   },
 
   _pulseOnce(el, animClass) {
-    if (!el) return;
-    el.classList.remove(animClass);
-    void el.offsetWidth;
-    el.classList.add(animClass);
-    el.addEventListener(
-      'animationend',
-      () => {
-        el.classList.remove(animClass);
-      },
-      { once: true }
-    );
+    return timerDock.pulseOnce(el, animClass);
   },
 
   animateTimerRefresh() {
-    if (!this._isTimerOpen) return;
-    const timerSection = document.getElementById('wodTimerSection');
-    if (!timerSection) return;
-
-    [
-      document.getElementById('wodTimerCompactCard'),
-      document.getElementById('wodTimerDesktopCard')
-    ].forEach((card) => {
-      this._pulseOnce(card, 'wod-card-refresh');
-    });
-
-    timerSection.querySelectorAll('[data-timer-accent]').forEach((bar) => {
-      this._pulseOnce(bar, 'accent-glow-sweep');
-    });
-    timerSection.querySelectorAll('[data-timer-clock], [data-timer-phase]').forEach((el) => {
-      this._pulseOnce(el, 'rep-pulse');
-    });
-    timerSection
-      .querySelectorAll('[data-timer-active-line], [data-timer-secondary]')
-      .forEach((el) => {
-        this._pulseOnce(el, 'text-pulse');
-      });
+    return timerDock.animateTimerRefresh(this);
   },
 
   _extensionsInitialized: false,
 
   _getExtensionContext() {
-    return {
-      UI: this,
-      AppState,
-      WorkoutTimer,
-      WorkoutGenerator,
-      WorkoutSharing,
-      ProgressionEngine,
-      BiomechanicalStickAnimator
-    };
+    return extensions.getExtensionContext(this);
   },
 
   async _notifyExtensions(hookName, payload) {
-    const registry = globalThis.WodrollExtensions;
-    if (!registry || !Array.isArray(registry._items)) return;
-    if (hookName === 'onInit') {
-      this._extensionsInitialized = true;
-    }
-    for (const ext of registry._items) {
-      if (ext && typeof ext[hookName] === 'function') {
-        try {
-          await ext[hookName](payload);
-        } catch (err) {
-          console.warn(`[WODROLL] Extension hook '${hookName}' failed:`, err);
-        }
-      }
-    }
+    return extensions.notifyExtensions(this, hookName, payload);
   },
 
   handleTimerCue(cue, snap) {
-    if (!cue) return;
-    if (cue.type === 'countdown_pip') {
-      document
-        .querySelectorAll(
-          '#wodTimerSection [data-timer-clock], #timerFocusModal [data-timer-clock]'
-        )
-        .forEach((el) => {
-          el.classList.remove('timer-warning-tick');
-          void el.offsetWidth;
-          el.classList.add('timer-warning-tick');
-        });
-      return;
-    }
-
-    const pulseTargets = [
-      document.getElementById('wodTimerCompactCard'),
-      document.getElementById('wodTimerDesktopCard'),
-      document.getElementById('timerFocusCard')
-    ].filter(Boolean);
-
-    pulseTargets.forEach((el) => {
-      el.classList.remove('timer-cue-pulse');
-      void el.offsetWidth;
-      el.classList.add('timer-cue-pulse');
-    });
-
-    const accentBar = document.getElementById('wodAccentBar');
-    if (
-      accentBar &&
-      (cue.type === 'minute_change' || cue.type === 'complete' || cue.type === 'time_cap')
-    ) {
-      accentBar.classList.remove('accent-glow-sweep');
-      void accentBar.offsetWidth;
-      accentBar.classList.add('accent-glow-sweep');
-    }
-
-    if (cue.type === 'complete' || cue.type === 'time_cap') {
-      this._notifyExtensions('onWorkoutFinished', {
-        wod: AppState.currentWod,
-        timerSnapshot: snap || (WorkoutTimer ? WorkoutTimer.getSnapshot() : null),
-        cue
-      });
-    }
+    return timerDock.handleTimerCue(this, cue, snap);
   }
 };
 
 // Re-check the floating re-roll button whenever a modal opens or closes.
 modalBase.onActiveModalCountChange(() => UI.updateFloatingRerollVisibility());
 
-const existingExt = globalThis.WodrollExtensions;
-const initialExtItems = existingExt && Array.isArray(existingExt._items) ? existingExt._items : [];
-globalThis.WodrollExtensions = {
-  _items: initialExtItems,
-  register(ext) {
-    if (!ext || typeof ext !== 'object') return;
-    this._items.push(ext);
-    if (UI._extensionsInitialized) {
-      if (typeof ext.onInit === 'function') {
-        Promise.resolve(ext.onInit(UI._getExtensionContext())).catch((err) => {
-          console.warn("[WODROLL] Late extension 'onInit' failed:", err);
-        });
-      }
-      if (AppState.currentWod && typeof ext.onWodDisplayed === 'function') {
-        Promise.resolve(ext.onWodDisplayed(AppState.currentWod)).catch((err) => {
-          console.warn("[WODROLL] Late extension 'onWodDisplayed' failed:", err);
-        });
-      }
-    }
-  }
-};
+extensions.installExtensionRegistry(UI);
 
 export { UI };
