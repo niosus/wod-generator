@@ -275,6 +275,9 @@ function groupRowTemplate(mov, ctx) {
         `;
 }
 
+// Text that mixes a fixed glyph with data is bound as one string: a lit marker
+// between "↔ " and the label splits the text node, which changes how Chrome
+// shapes the arrow and shifts a few pixels in the screenshots.
 function groupBlockTemplate(b, opacityCls, hasSearchHit, isSelectedBlock, ctx) {
   const groupBorder = isSelectedBlock
     ? 'border-blue-600 dark:border-volt ring-2 ring-blue-500/25 dark:ring-volt/25 shadow-md'
@@ -292,7 +295,7 @@ function groupBlockTemplate(b, opacityCls, hasSearchHit, isSelectedBlock, ctx) {
         >
           <div class="flex items-center justify-between gap-1 px-0.5 pb-1 border-b border-zinc-100 dark:border-zinc-800 shrink-0">
             <span class="text-[9px] font-mono font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400 truncate">
-              ↔ ${b.label}
+              ${`↔ ${b.label}`}
             </span>
             <span class="text-[8px] font-mono text-zinc-400 shrink-0">${b.movements.length}</span>
           </div>
