@@ -32,6 +32,11 @@ import * as movementMatrix from './settings/movement-matrix.js';
 import { bindParameterControls, renderParameterControls } from './settings/parameter-controls.js';
 import { renderSelectionPoolSummary } from './settings/pool-summary.js';
 import * as quickBar from './settings/quick-bar.js';
+import * as header from './shell/header.js';
+import * as loadingPlaceholder from './shell/loading-placeholder.js';
+import * as timerGuard from './shell/timer-reset-guard.js';
+import { showToast } from './shell/toast.js';
+import * as urlNotices from './shell/url-notices.js';
 
 const UI = {
   get isOutdated() {
@@ -52,8 +57,24 @@ const UI = {
   _isTimerOpen: false,
   _lastTimerActiveRow: null,
   _lastFocusKey: null,
-  _initialPlaceholderState: 'visible',
-  _initialRevealTimer: null,
+  get _initialPlaceholderState() {
+    return loadingPlaceholder.getPlaceholderState();
+  },
+  get _initialRevealTimer() {
+    return loadingPlaceholder.getRevealTimer();
+  },
+  get _acceptedSettings() {
+    return timerGuard.getAcceptedSettings();
+  },
+  set _acceptedSettings(settings) {
+    timerGuard.setAcceptedSettings(settings);
+  },
+  get _timerResetAllowed() {
+    return timerGuard.isTimerResetAllowed();
+  },
+  get _timerResetPrompt() {
+    return timerGuard.getPendingPrompt();
+  },
   _lastTimeCapKey: null,
   _lastTimerHighlightKey: null,
 
@@ -121,156 +142,31 @@ const UI = {
   },
 
   waitForInitialPlaceholder(minVisibleMs = 550) {
-    if (typeof window === 'undefined' || typeof performance === 'undefined') {
-      return Promise.resolve();
-    }
-    if (typeof document !== 'undefined' && document.hidden) {
-      return Promise.resolve();
-    }
-
-    const waitNextFrame = () =>
-      typeof requestAnimationFrame === 'function'
-        ? new Promise((resolve) => requestAnimationFrame(() => resolve()))
-        : Promise.resolve();
-
-    return waitNextFrame().then(() => {
-      let visibleSince = performance.now();
-      if (typeof performance.getEntriesByType === 'function') {
-        const paintEntries = performance.getEntriesByType('paint');
-        const fcp =
-          paintEntries &&
-          (paintEntries.find((e) => e.name === 'first-contentful-paint') || paintEntries[0]);
-        if (fcp && typeof fcp.startTime === 'number') {
-          visibleSince = fcp.startTime;
-        }
-      }
-      const visibleElapsed = Math.max(0, performance.now() - visibleSince);
-      const remaining = Math.max(0, minVisibleMs - visibleElapsed);
-      if (remaining < 16) return waitNextFrame();
-      return new Promise((resolve) => setTimeout(resolve, remaining)).then(waitNextFrame);
-    });
+    return loadingPlaceholder.waitForInitialPlaceholder(minVisibleMs);
   },
 
   hideLoadingPlaceholder({ immediate = false } = {}) {
-    const placeholder = document.getElementById('appLoadingPlaceholder');
-    if (!placeholder) {
-      this._initialPlaceholderState = 'hidden';
-      return;
-    }
-    if (this._initialPlaceholderState === 'hidden') return;
-
-    const finishHide = () => {
-      if (this._initialRevealTimer) {
-        clearTimeout(this._initialRevealTimer);
-        this._initialRevealTimer = null;
-      }
-      this._initialPlaceholderState = 'hidden';
-      placeholder.remove();
-    };
-
-    const startInitialPreview = () => {
-      const listEl = document.getElementById('wodMovementsList');
-      if (
-        listEl &&
-        BiomechanicalStickAnimator &&
-        typeof BiomechanicalStickAnimator.playPreview === 'function'
-      ) {
-        BiomechanicalStickAnimator.playPreview(listEl);
-      }
-    };
-
-    const reducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (immediate || reducedMotion) {
-      finishHide();
-      startInitialPreview();
-      return;
-    }
-
-    if (this._initialPlaceholderState === 'hiding') return;
-    this._initialPlaceholderState = 'hiding';
-    placeholder.classList.add('app-placeholder-fade-out');
-    startInitialPreview();
-    this._initialRevealTimer = setTimeout(finishHide, 290);
+    loadingPlaceholder.hideLoadingPlaceholder({ immediate });
   },
 
   renderAppVersion() {
-    if (typeof document === 'undefined') return;
-    const badge = document.getElementById('appVersionBadge');
-    if (!badge) return;
-    const version = typeof __APP_VERSION__ !== 'undefined' ? String(__APP_VERSION__).trim() : '';
-    if (!version) return;
-    badge.textContent = `v${version}`;
-    badge.classList.remove('hidden');
+    header.renderAppVersion();
   },
 
   // ===========================================================================
   // THEME MANAGEMENT (System default + User override)
   // ===========================================================================
   initTheme() {
-    if (typeof window !== 'undefined' && window.matchMedia) {
-      const mq = window.matchMedia('(prefers-color-scheme: dark)');
-      const onChange = () => {
-        if (AppState.theme === 'system') {
-          this.applyTheme();
-        }
-      };
-      if (typeof mq.addEventListener === 'function') {
-        mq.addEventListener('change', onChange);
-      } else if (typeof mq.addListener === 'function') {
-        mq.addListener(onChange);
+    header.watchSystemTheme(() => {
+      if (AppState.theme === 'system') {
+        this.applyTheme();
       }
-    }
+    });
     this.applyTheme();
   },
 
   applyTheme() {
-    const prefersDark =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const isDark = AppState.theme === 'dark' || (AppState.theme === 'system' && prefersDark);
-
-    if (typeof document !== 'undefined' && document.documentElement) {
-      document.documentElement.classList.toggle('dark', isDark);
-    }
-
-    const btn = document.getElementById('themeToggleBtn');
-    const iconEl = document.getElementById('themeToggleIcon');
-    const labelEl = document.getElementById('themeToggleLabel');
-    const autoBtn = document.getElementById('themeAutoResetBtn');
-
-    if (iconEl) iconEl.setAttribute('data-lucide', isDark ? 'moon' : 'sun');
-
-    if (AppState.theme === 'system') {
-      if (labelEl) labelEl.textContent = 'Auto';
-      if (btn)
-        btn.title = isDark
-          ? 'Theme: Auto (Dark) — Click to switch to Light'
-          : 'Theme: Auto (Light) — Click to switch to Dark';
-      if (autoBtn) {
-        autoBtn.classList.add('hidden');
-        autoBtn.classList.remove('inline-flex');
-      }
-    } else {
-      if (labelEl) labelEl.textContent = isDark ? 'Dark' : 'Light';
-      if (btn)
-        btn.title = isDark
-          ? 'Theme: Dark — Click to switch to Light'
-          : 'Theme: Light — Click to switch to Dark';
-      if (autoBtn) {
-        autoBtn.classList.remove('hidden');
-        autoBtn.classList.add('inline-flex');
-      }
-    }
-
-    if (typeof lucide !== 'undefined' && lucide.createIcons) {
-      lucide.createIcons();
-    }
-
+    const isDark = header.renderTheme(AppState.theme);
     this.syncNativeStatusBar(isDark);
     if (
       BiomechanicalStickAnimator &&
@@ -280,23 +176,13 @@ const UI = {
     }
   },
 
+  // The iOS app's status bar; see shell/header.js for the native contract.
   syncNativeStatusBar(isDark) {
-    if (typeof window === 'undefined') return;
-    const cap = window.Capacitor;
-    if (!cap || typeof cap.isNativePlatform !== 'function' || !cap.isNativePlatform()) return;
-    const systemBars = cap.Plugins && cap.Plugins.SystemBars;
-    if (!systemBars || typeof systemBars.setStyle !== 'function') return;
-    const style = isDark ? 'DARK' : 'LIGHT';
-    Promise.resolve(systemBars.setStyle({ style })).catch(() => {});
+    header.syncNativeStatusBar(isDark);
   },
 
   cycleTheme() {
-    const prefersDark =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const isDark = AppState.theme === 'dark' || (AppState.theme === 'system' && prefersDark);
-    AppState.theme = isDark ? 'light' : 'dark';
+    AppState.theme = header.nextTheme(AppState.theme);
     AppState.saveToStorage();
     this.clearConfigUrl();
     this.applyTheme();
@@ -310,81 +196,22 @@ const UI = {
   },
 
   clearConfigUrl() {
-    if (typeof window !== 'undefined' && window.history && window.history.replaceState) {
-      try {
-        const url = new URL(window.location.href);
-        let changed = false;
-        if (url.searchParams.has('cfg')) {
-          url.searchParams.delete('cfg');
-          changed = true;
-        }
-        if (url.hash && url.hash.includes('cfg=')) {
-          url.hash = '';
-          changed = true;
-        }
-        if (changed) {
-          window.history.replaceState(null, '', url.toString());
-        }
-      } catch {}
-    }
+    urlNotices.clearConfigUrl();
   },
 
   // ===========================================================================
   // SHARING & TOAST FEEDBACK
   // ===========================================================================
   showSharedNotice(wod) {
-    const notice = document.getElementById('sharedWodNotice');
-    const noticeTitle = document.getElementById('sharedWodTitleNotice');
-    if (notice && noticeTitle) {
-      noticeTitle.textContent = wod.title;
-      notice.classList.remove('hidden');
-    }
+    urlNotices.showSharedNotice(wod);
   },
 
   clearSharedUrl() {
-    const notice = document.getElementById('sharedWodNotice');
-    if (notice) notice.classList.add('hidden');
-    if (window.history && window.history.replaceState) {
-      try {
-        const url = new URL(window.location.href);
-        url.searchParams.delete('wod');
-        url.searchParams.delete('share');
-        if (
-          url.hash.startsWith('#wod=') ||
-          url.hash.startsWith('#share=') ||
-          url.hash.startsWith('#z.') ||
-          url.hash.startsWith('#u.') ||
-          url.hash.startsWith('#w.')
-        ) {
-          url.hash = '';
-        }
-        window.history.replaceState(null, '', url.toString());
-      } catch {}
-    }
+    urlNotices.clearSharedUrl();
   },
 
   showToast(message, type = 'success') {
-    let toastEl = document.getElementById('wodRollToast');
-    if (!toastEl) {
-      toastEl = document.createElement('div');
-      toastEl.id = 'wodRollToast';
-      toastEl.className =
-        'fixed bottom-5 right-5 z-[70] transition-all duration-300 opacity-0 translate-y-3 pointer-events-none max-w-sm';
-      document.body.appendChild(toastEl);
-    }
-    const isOk = type === 'success';
-    toastEl.innerHTML = `
-      <div class="px-4 py-2.5 rounded-xl bg-zinc-950 dark:bg-zinc-900 border ${isOk ? 'border-zinc-800 dark:border-volt/40 text-white' : 'border-rose-500/40 text-rose-200'} shadow-xl flex items-center gap-2.5">
-        <div class="w-2 h-2 rounded-full ${isOk ? 'bg-volt' : 'bg-rose-500'} shrink-0"></div>
-        <p class="text-xs font-medium leading-relaxed"></p>
-      </div>
-    `;
-    toastEl.querySelector('p').textContent = message;
-    toastEl.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
-    clearTimeout(this._toastTimeout);
-    this._toastTimeout = setTimeout(() => {
-      toastEl.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
-    }, 3200);
+    showToast(message, type);
   },
 
   async shareConfig() {
@@ -467,126 +294,52 @@ const UI = {
   },
 
   // ===========================================================================
-  // RUNNING-TIMER GUARD
+  // RUNNING-TIMER GUARD (shell/timer-reset-guard.js)
   // ===========================================================================
-  // A started timer (counting down, running or paused) is not thrown away by a
-  // settings change or a new roll without asking first.
   _hasTimerInProgress() {
-    if (!this._isTimerOpen || !WorkoutTimer) return false;
-    const status = WorkoutTimer.getStatus();
-    return status === 'countdown' || status === 'running' || status === 'paused';
+    return timerGuard.hasTimerInProgress(this._isTimerOpen, WorkoutTimer);
   },
 
   _captureGeneratorSettings() {
-    return {
-      equipmentStates: { ...AppState.equipmentStates },
-      includeHardMovements: AppState.includeHardMovements,
-      excludedMovements: new Set(AppState.excludedMovements),
-      mode: AppState.mode,
-      format: AppState.format,
-      duration: AppState.duration
-    };
+    return timerGuard.captureGeneratorSettings(AppState);
   },
 
   _restoreGeneratorSettings(settings) {
-    AppState.equipmentStates = { ...settings.equipmentStates };
-    AppState.includeHardMovements = settings.includeHardMovements;
-    AppState.excludedMovements = new Set(settings.excludedMovements);
-    AppState.mode = settings.mode;
-    AppState.format = settings.format;
-    AppState.duration = settings.duration;
-    AppState.saveToStorage();
+    timerGuard.restoreGeneratorSettings(AppState, settings);
     this.renderEquipmentGrid();
     this.renderMovementMatrix();
     this.renderParameterControls();
   },
 
   _runWithTimerResetAllowed(fn) {
-    this._timerResetAllowed = true;
-    try {
-      fn();
-    } finally {
-      this._timerResetAllowed = false;
-    }
+    timerGuard.runWithTimerResetAllowed(fn);
   },
 
   // Called by markWodOutdated(true) after a setting has already changed.
-  // Returns true when the change is held while the user decides: "Reset timer"
-  // applies it as before, "Keep timer" reverts every change made since the
-  // workout was last up to date. One prompt covers a burst of changes.
+  // Returns true when the change is held while the user decides.
   _guardTimerFromSettingsChange() {
-    if (this._timerResetAllowed || !this._acceptedSettings || !this._hasTimerInProgress())
-      return false;
-    if (this._timerResetPrompt) return true;
-    const accepted = this._acceptedSettings;
-    this._confirmTimerReset('Changing this will reset your running timer.').then((reset) => {
-      if (reset) this._runWithTimerResetAllowed(() => this.markWodOutdated(true));
-      else this._restoreGeneratorSettings(accepted);
+    return timerGuard.guardSettingsChange({
+      timerInProgress: () => this._hasTimerInProgress(),
+      onReset: () => this.markWodOutdated(true),
+      onKeep: (accepted) => this._restoreGeneratorSettings(accepted)
     });
-    return true;
   },
 
-  // For actions that replace the workout on purpose (roll, benchmark, reset
-  // preferences). Call before the action changes anything. Returns true when
-  // the action must stop; "Reset timer" re-runs it with the guard lifted.
+  // For actions that replace the workout on purpose. Returns true when the
+  // action must stop; "Reset timer" re-runs it with the guard lifted.
   _guardTimerFromWorkoutReplace(
     rerun,
     message = 'Rolling a new workout will reset your running timer.'
   ) {
-    if (this._timerResetAllowed || !this._hasTimerInProgress()) return false;
-    if (!this._timerResetPrompt) {
-      this._confirmTimerReset(message).then((reset) => {
-        if (reset) this._runWithTimerResetAllowed(rerun);
-      });
-    }
-    return true;
+    return timerGuard.guardWorkoutReplace({
+      timerInProgress: () => this._hasTimerInProgress(),
+      rerun,
+      message
+    });
   },
 
-  // Shows the native <dialog>. Resolves true for "Reset timer", false for
-  // "Keep timer" (Escape and other close requests count as Keep).
   _confirmTimerReset(message) {
-    if (this._timerResetPrompt) return this._timerResetPrompt;
-    const dialog = document.getElementById('timerResetDialog');
-    const keepBtn = document.getElementById('timerResetKeepBtn');
-    const resetBtn = document.getElementById('timerResetConfirmBtn');
-    if (!dialog || !keepBtn || !resetBtn || typeof dialog.showModal !== 'function') {
-      return Promise.resolve(true); // no dialog support: behave as before
-    }
-    const desc = document.getElementById('timerResetDialogDesc');
-    if (desc) desc.textContent = message;
-
-    this._timerResetPrompt = new Promise((resolve) => {
-      const onKeep = () => finish(false);
-      const onReset = () => finish(true);
-      const onCancel = (e) => {
-        e.preventDefault();
-        finish(false);
-      };
-      // Capture on window so the app's global Escape handler (which closes
-      // the modal underneath) never sees this key press.
-      const onKey = (e) => {
-        if (e.key !== 'Escape') return;
-        e.preventDefault();
-        e.stopPropagation();
-        finish(false);
-      };
-      const finish = (reset) => {
-        keepBtn.removeEventListener('click', onKeep);
-        resetBtn.removeEventListener('click', onReset);
-        dialog.removeEventListener('cancel', onCancel);
-        window.removeEventListener('keydown', onKey, true);
-        if (dialog.open) dialog.close();
-        this._timerResetPrompt = null;
-        resolve(reset);
-      };
-      keepBtn.addEventListener('click', onKeep);
-      resetBtn.addEventListener('click', onReset);
-      dialog.addEventListener('cancel', onCancel);
-      window.addEventListener('keydown', onKey, true);
-      dialog.showModal();
-      keepBtn.focus();
-    });
-    return this._timerResetPrompt;
+    return timerGuard.confirmTimerReset(message);
   },
 
   // ===========================================================================
@@ -948,15 +701,7 @@ const UI = {
 
   bindEvents() {
     this._bindCanvasHoverDelegation();
-    // Theme Toggle & Auto Reset
-    const themeBtn = document.getElementById('themeToggleBtn');
-    if (themeBtn) {
-      themeBtn.addEventListener('click', () => this.cycleTheme());
-    }
-    const themeAutoBtn = document.getElementById('themeAutoResetBtn');
-    if (themeAutoBtn) {
-      themeAutoBtn.addEventListener('click', () => this.resetThemeToAuto());
-    }
+    header.bindHeader({ ui: this });
 
     // Share Config (Header + Advanced Modal Footer)
     const shareCfgBtn = document.getElementById('shareConfigBtn');
@@ -1008,14 +753,7 @@ const UI = {
       });
     }
 
-    // Dismiss Shared Workout Notice Banner
-    const dismissNoticeBtn = document.getElementById('dismissSharedNoticeBtn');
-    if (dismissNoticeBtn) {
-      dismissNoticeBtn.addEventListener('click', () => {
-        const notice = document.getElementById('sharedWodNotice');
-        if (notice) notice.classList.add('hidden');
-      });
-    }
+    urlNotices.bindSharedNotice();
 
     // Copy WOD Card Image (with plain-text fallback)
     const copyWodBtn = document.getElementById('copyWodBtn');
