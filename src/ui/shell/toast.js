@@ -1,6 +1,7 @@
 // The bottom-right toast (#wodRollToast). Created on first use; the message is
 // always rendered as text.
 import { html } from 'lit-html';
+import { hoistAboveModals } from '../modals/modal-base.js';
 import { renderOwned } from '../render-owned.js';
 
 let hideTimeout = null;
@@ -26,6 +27,8 @@ export function showToast(message, type = 'success') {
       'fixed bottom-5 right-5 z-[70] transition-all duration-300 opacity-0 translate-y-3 pointer-events-none max-w-sm';
     document.body.appendChild(toastEl);
   }
+  // Above any open <dialog> (top layer), or it would be painted underneath.
+  hoistAboveModals(toastEl);
   renderOwned(toastTemplate(String(message), type === 'success'), toastEl);
   toastEl.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
   clearTimeout(hideTimeout);

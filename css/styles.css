@@ -224,6 +224,22 @@ html.dark .wod-skeleton-bar {
   transition: opacity 0.28s ease-out;
 }
 
+/* Pinch zoom is allowed (web), but a double tap on a control must not zoom
+   the page: controls handle taps only. */
+a,
+button,
+input,
+select,
+textarea,
+label,
+summary,
+[role="button"],
+[role="switch"],
+[role="radio"],
+[role="tab"] {
+  touch-action: manipulation;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .wod-skeleton-bar {
     animation: none;

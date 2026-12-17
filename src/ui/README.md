@@ -34,6 +34,18 @@ ESCAPE_PRIORITY.x, close)`; Escape closes the shown modal with the lowest
 priority number. To add a modal, give it a slot in `ESCAPE_PRIORITY`. The
 timer-reset `<dialog>` catches Escape before all of them, in the capture phase.
 
+The five app modals are native `<dialog class="app-modal">`s opened with
+`showModal()`, each with `aria-labelledby` on its title, `tabindex="-1"` and
+`autofocus`. Opening focuses the dialog itself (not a search field), and
+`close()` runs after the fade-out, so focus returns to the opener. The
+`app-modal` CSS in `index.html` undoes the UA dialog box and `::backdrop`, so
+the dialog paints exactly like the old full-screen div. The Escape listener
+cancels the native close request, and a `cancel` or `close` from the browser
+goes through the same per-modal close. `openModalEl` still takes plain divs
+(the iOS wrapper's modals): while a dialog is open, `hoistAboveModals()` moves
+such a div, and the toast, into the top-most dialog, because the rest of the
+page is inert and painted below it. They go back when that dialog closes.
+
 A modal module keeps its own open state and exports `open*` / `close*` /
 `render*` plus a `bind*({ ui, … })`. Content that belongs to another feature
 (the advanced modal's equipment grid and movement matrix, the timer focus
