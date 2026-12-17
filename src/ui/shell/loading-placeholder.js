@@ -69,7 +69,7 @@ export function hideLoadingPlaceholder({ immediate = false } = {}) {
 
   const startInitialPreview = () => {
     const listEl = document.getElementById('wodMovementsList');
-    if (listEl && typeof BiomechanicalStickAnimator.playPreview === 'function') {
+    if (listEl) {
       BiomechanicalStickAnimator.playPreview(listEl);
     }
   };

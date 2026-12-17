@@ -16,7 +16,7 @@ const SRC = fileURLToPath(new URL('../src/', import.meta.url));
 // Globals that something outside the ES module graph really needs.
 // Key: `<file relative to src/>:<global name>`. Value: why it must stay.
 const ALLOWLIST = {
-  'ui/ui.js:WodrollExtensions':
+  'ui/extensions.js:WodrollExtensions':
     'Public extension API. Scripts outside the module graph (the iOS app shell ' +
     'overlay bundle, wodroll-native.js) register through globalThis.WodrollExtensions, ' +
     'and may run before or after this module.'

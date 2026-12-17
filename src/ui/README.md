@@ -1,6 +1,7 @@
 # `src/ui`: how UI features are built
 
-`ui.js` is being split into one module per feature, rendered with
+`ui.js` is the `UI` facade: init, event wiring and methods that delegate to
+one module per feature. Features are rendered with
 [lit-html](https://lit.dev/docs/libraries/standalone-templates/) (the `lit-html`
 package only, not `lit`). `workout-card.js` is the first one and the model for
 the rest.
@@ -80,6 +81,22 @@ lit would update a detached node.
 
 `UI` keeps the private names (`_guardTimerFromSettingsChange`,
 `_acceptedSettings`, …) as delegating methods and accessors.
+
+## Timer, actions and extensions
+
+- `timer/timer-dock.js`: the timer dock, its focus-modal content and its cue
+  effects, plus `bindTimerDock`. The functions were moved from `ui.js` as they
+  were. Those that need the facade take `ui` first and call back through it,
+  and the timer's render keys (`_lastFocusKey`, …) stay on `UI`.
+- `actions/workout-actions.js`: share setup, share and copy workout, generate
+  and re-roll, and reset preferences (`bindWorkoutActions`).
+- `extensions.js`: the extension context and hook calls, and the
+  `globalThis.WodrollExtensions` registry, which is the iOS wrapper's entry
+  point.
+- `canvas-hover.js`: hover on any movement card animates its stick figure.
+
+These moved modules still read `AppState` directly, as `ui.js` did. The
+render-state rule above applies to new code.
 
 ## Icons: use `icon()`, never `<i data-lucide>` in lit templates
 

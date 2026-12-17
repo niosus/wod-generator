@@ -82,12 +82,7 @@ export function markWodOutdated(isOutdated, { onOutdated } = {}) {
     });
   }
   lucide.createIcons();
-  if (
-    BiomechanicalStickAnimator &&
-    typeof BiomechanicalStickAnimator.notifyStateChange === 'function'
-  ) {
-    BiomechanicalStickAnimator.notifyStateChange();
-  }
+  BiomechanicalStickAnimator.notifyStateChange();
 }
 
 /**
