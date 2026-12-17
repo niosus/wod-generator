@@ -240,13 +240,39 @@ summary,
   touch-action: manipulation;
 }
 
+/* Keyboard focus: one visible ring on every control. :focus-visible only
+   matches keyboard (and text-field) focus, so mouse clicks and the screenshots
+   are unaffected. `focus:outline-none` on the hard switch and the inputs used
+   to hide keyboard focus completely; the second rule wins over it. */
+:focus-visible,
+.focus\:outline-none:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.dark :focus-visible,
+.dark .focus\:outline-none:focus-visible {
+  outline-color: #38bdf8;
+}
+
+/* Reduced motion: no movement anywhere. Animations and transitions end at
+   once in their final state: rep and text pulses, modal open/close, the
+   alternatives bar, the timer dock and cues, the reveal and skeleton. The
+   stick-figure canvases draw a still frame (animator.js). */
 @media (prefers-reduced-motion: reduce) {
   .wod-skeleton-bar {
     animation: none;
   }
 
-  .app-placeholder-fade-out {
-    transition-duration: 0.01ms;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

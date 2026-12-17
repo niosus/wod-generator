@@ -126,6 +126,11 @@ render is keyed too. That way `_updateHighlightStates()` can toggle classes and
 scale modal clears the container with `renderOwned(nothing, …)`, never
 `innerHTML`.
 
+A single block's jump button (`data-portal-target`) is not inside its node:
+the node keeps an invisible spacer of the same size, and the button is drawn
+over it from a sibling overlay (also `data-graph-block`, so it dims with the
+block). Graph text is at least 11px.
+
 Movement nodes are `role="button"`, `tabindex="0"`, with an `aria-label`
 (name, gear, relation). Enter or Space does what a tap does. Keyboard focus pans
 the camera to an off-screen node, and the arrow keys keep focus on the newly
