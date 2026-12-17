@@ -202,3 +202,29 @@ test('benchmark cards load with the keyboard', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page.locator('#benchmarksModal')).toBeHidden();
 });
+
+// --- Zoom: allowed on the web, off in the native (Capacitor) app ---
+
+test('the web viewport allows pinch zoom; controls opt out of double-tap zoom', async ({
+  page
+}) => {
+  await gotoApp(page);
+  const content = await page.locator('meta[name="viewport"]').getAttribute('content');
+  expect(content).not.toMatch(/user-scalable\s*=\s*no/);
+  expect(content).not.toMatch(/maximum-scale/);
+  expect(
+    await page.locator('#openAdvancedModalBtn').evaluate((el) => getComputedStyle(el).touchAction)
+  ).toBe('manipulation');
+});
+
+test('inside the native app (Capacitor) the head script turns zoom off', async ({ page }) => {
+  // Capacitor's iOS bridge defines window.Capacitor before any page script runs.
+  await page.addInitScript(() => {
+    window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: {} };
+  });
+  await gotoApp(page);
+  const content = await page.locator('meta[name="viewport"]').getAttribute('content');
+  expect(content).toContain('user-scalable=no');
+  expect(content).toContain('maximum-scale=1.0');
+  expect(content).toContain('viewport-fit=cover');
+});
