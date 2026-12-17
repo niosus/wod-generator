@@ -249,6 +249,59 @@ const WorkoutTimer = {
     this._emitTick();
   },
 
+  /**
+   * The timer's position for persisting (see timer-persistence.js), without
+   * stepping the clock or emitting anything. Null unless started and unfinished.
+   * @param {number} [now] performance.now()
+   */
+  captureState(now = performance.now()) {
+    const plan = this._plan;
+    if (!plan || !['countdown', 'running', 'paused'].includes(this._status)) return null;
+    let countdownMs = this._countdownMs;
+    let elapsedMs = this._elapsedMs;
+    if (this.isActive()) {
+      let dt = Math.max(0, now - this._lastTickTs);
+      if (this._status === 'countdown') {
+        const used = Math.min(Math.max(0, countdownMs), dt);
+        countdownMs -= used;
+        dt -= used;
+      }
+      elapsedMs += dt;
+    }
+    countdownMs = Math.max(0, countdownMs);
+    return {
+      status: this._status === 'countdown' && countdownMs === 0 ? 'running' : this._status,
+      format: plan.format,
+      totalSec: plan.totalSeconds,
+      elapsedMs: Math.min(elapsedMs, plan.totalSeconds * 1000),
+      countdownMs,
+      rounds: this._rounds
+    };
+  },
+
+  /**
+   * Put a restored position back, always paused: a restored timer never
+   * counts on by itself, and no cue or sound plays.
+   * @returns {boolean} false when there is no plan or the values don't fit it
+   */
+  restoreState({ elapsedMs, countdownMs, rounds }) {
+    const plan = this._plan;
+    if (!plan) return false;
+    const totalMs = plan.totalSeconds * 1000;
+    if (!(elapsedMs >= 0 && elapsedMs < totalMs)) return false;
+    if (!(countdownMs >= 0 && countdownMs <= this.COUNTDOWN_SECONDS * 1000)) return false;
+    this.stopLoop();
+    this._releaseWakeLock();
+    this._status = 'paused';
+    this._finishReason = null;
+    this._countdownMs = countdownMs;
+    this._elapsedMs = countdownMs > 0 ? 0 : elapsedMs;
+    this._rounds = Math.max(0, Math.floor(rounds) || 0);
+    this._lastCueKey = null;
+    this._emitTick();
+    return true;
+  },
+
   finishNow() {
     if (!this._plan || (this._status !== 'running' && this._status !== 'paused')) return;
     if (this._status === 'running') {

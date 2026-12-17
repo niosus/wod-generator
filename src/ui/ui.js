@@ -32,6 +32,7 @@ import * as workoutActions from './actions/workout-actions.js';
 import { bindCanvasHoverDelegation } from './canvas-hover.js';
 import * as extensions from './extensions.js';
 import * as timerDock from './timer/timer-dock.js';
+import * as timerRestore from './timer/timer-restore.js';
 import * as header from './shell/header.js';
 import * as loadingPlaceholder from './shell/loading-placeholder.js';
 import * as timerGuard from './shell/timer-reset-guard.js';
@@ -82,7 +83,10 @@ const UI = {
     AppState.loadFromStorage();
 
     WorkoutTimer.init({
-      onTick: (snap) => this.renderTimerSnapshot(snap),
+      onTick: (snap) => {
+        this.renderTimerSnapshot(snap);
+        timerRestore.onTimerTick(snap);
+      },
       onCue: (cue, snap) => this.handleTimerCue(cue, snap)
     });
     this.syncHeaderHeightVar();
@@ -101,11 +105,15 @@ const UI = {
     this.bindEvents();
 
     try {
+      // A timer saved before a reload or the app being killed (timer/timer-restore.js).
+      const storedTimer = timerRestore.takeStoredTimer();
+      let timerToRestore = null;
       const rawWodPayload = WorkoutSharing.getPayloadFromUrl();
       const sharedWod = await WorkoutSharing.loadWodFromUrl();
       if (sharedWod) {
         this.displayWod(sharedWod, { animate: false, playPreview: false });
         this.showSharedNotice(sharedWod);
+        if (timerRestore.matchesWorkout(storedTimer, sharedWod)) timerToRestore = storedTimer;
         if (
           rawWodPayload &&
           WorkoutSharing.isLegacyWodPayload(rawWodPayload) &&
@@ -119,12 +127,16 @@ const UI = {
         }
       } else {
         this.clearSharedUrl();
-        const initialWod = WorkoutGenerator.generate();
+        const storedWod = await timerRestore.decodeStoredWorkout(storedTimer);
+        if (storedWod) timerToRestore = storedTimer;
+        const initialWod = storedWod || WorkoutGenerator.generate();
         this.displayWod(initialWod, { animate: false, playPreview: false });
       }
 
       await this.waitForInitialPlaceholder();
       this.hideLoadingPlaceholder();
+      this._restoreStoredTimer(timerToRestore);
+      timerRestore.enableTimerPersistence();
       await this._notifyExtensions('onInit', this._getExtensionContext());
       if (AppState.currentWod) {
         await this._notifyExtensions('onWodDisplayed', AppState.currentWod);
@@ -137,6 +149,20 @@ const UI = {
       this.hideLoadingPlaceholder({ immediate: true });
       throw err;
     }
+  },
+
+  // Reopen the dock on a timer saved before a reload, paused. Not restoring
+  // leaves the timer idle; enableTimerPersistence() then drops the snapshot.
+  _restoreStoredTimer(stored) {
+    if (!stored || !timerRestore.applyStoredTimer(stored)) return;
+    this.openWorkoutTimer();
+    if (!this._isTimerOpen) {
+      WorkoutTimer.reset();
+      return;
+    }
+    const snap = WorkoutTimer.getSnapshot();
+    const at = snap ? WorkoutTimer.formatClock(snap.elapsedSec) : '';
+    this.showToast(at ? `Timer restored, paused at ${at}.` : 'Timer restored, paused.');
   },
 
   waitForInitialPlaceholder(minVisibleMs = 550) {
