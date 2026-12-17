@@ -174,6 +174,13 @@ export function openModalEl(modal, card) {
   }
 }
 
+// With reduced motion the fade-out is instant (css/styles.css), so don't keep a
+// closed-looking dialog (and the inert page under it) around for 240 ms.
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 export function closeModalEl(modal, card, onAfterClose = null) {
   if (!modal || modal.classList.contains('hidden') || modal._isClosing) return;
   modal._isClosing = true;
@@ -187,20 +194,23 @@ export function closeModalEl(modal, card, onAfterClose = null) {
     card.classList.add('modal-fade-out');
   }
 
-  modal._closeTimer = setTimeout(() => {
-    modal.classList.add('hidden');
-    modal.classList.remove('flex', 'backdrop-fade-in', 'backdrop-fade-out');
-    if (card) {
-      card.classList.remove('modal-open-anim', 'modal-fade-out');
-    }
-    if (isDialog(modal)) hideDialog(modal);
-    else restoreHoisted(modal);
-    unlockBodyScroll();
-    modal._isClosing = false;
-    modal._closeTimer = null;
-    BiomechanicalStickAnimator.removeActiveRoot(modal);
-    if (onAfterClose) onAfterClose();
-  }, 240);
+  modal._closeTimer = setTimeout(
+    () => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex', 'backdrop-fade-in', 'backdrop-fade-out');
+      if (card) {
+        card.classList.remove('modal-open-anim', 'modal-fade-out');
+      }
+      if (isDialog(modal)) hideDialog(modal);
+      else restoreHoisted(modal);
+      unlockBodyScroll();
+      modal._isClosing = false;
+      modal._closeTimer = null;
+      BiomechanicalStickAnimator.removeActiveRoot(modal);
+      if (onAfterClose) onAfterClose();
+    },
+    prefersReducedMotion() ? 0 : 240
+  );
 }
 
 // ---------------------------------------------------------------------------

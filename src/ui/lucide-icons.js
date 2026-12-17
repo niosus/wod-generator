@@ -1,6 +1,8 @@
 import {
   Activity,
+  ArrowDown,
   ArrowLeft,
+  ArrowLeftRight,
   ArrowRight,
   ArrowUp,
   Bike,
@@ -52,7 +54,9 @@ import {
 
 const WODROLL_ICONS = {
   Activity,
+  ArrowDown,
   ArrowLeft,
+  ArrowLeftRight,
   ArrowRight,
   ArrowUp,
   Bike,

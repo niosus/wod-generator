@@ -40,7 +40,7 @@ export function shellTemplate() {
         </div>
 
         <!-- Legend & Interaction Hint -->
-        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-[10px] font-mono shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-[11px] font-mono shrink-0">
           <div class="flex flex-wrap items-center gap-2">
             <span class="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 font-bold">
               <span>↓</span><span>Scale-Down</span>
@@ -72,7 +72,7 @@ export function shellTemplate() {
             <button type="button" data-graph-action="zoom-out" title="Zoom Out"
               class="${ZOOM_BTN_CLASS} text-sm">−</button>
             <button type="button" data-graph-action="fit" title="Fit Tree"
-              class="${ZOOM_BTN_CLASS} text-[9px]">FIT</button>
+              class="${ZOOM_BTN_CLASS} text-[11px]">FIT</button>
           </div>
         </div>
       </div>
@@ -86,7 +86,7 @@ export function stackPillsTemplate(pills) {
   return pills.map(
     ({ tree, isActive, matchCount }) => html`
         <button type="button" data-stack-jump=${tree.id}
-          class="stack-pill-btn px-2.5 py-1 rounded-lg text-[10px] font-mono font-semibold border transition whitespace-nowrap shrink-0 ${
+          class="stack-pill-btn px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold border transition whitespace-nowrap shrink-0 ${
             isActive
               ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-volt dark:text-zinc-950 dark:border-volt'
               : matchCount > 0
@@ -136,7 +136,7 @@ function treeHeaderTemplate(tree) {
       <div style="left:${WORLD_PAD_X}px; top:16px; width:${tree.width - WORLD_PAD_X * 2}px;"
         class="absolute flex items-center gap-2 pointer-events-none">
         <span class="text-xs font-black uppercase tracking-wider text-zinc-800 dark:text-zinc-100 whitespace-nowrap">${tree.label}</span>
-        <span class="text-[9px] font-mono px-1.5 py-0.2 rounded border whitespace-nowrap ${patInfo.color}">${patInfo.label}</span>
+        <span class="text-[11px] font-mono px-1.5 py-0.5 rounded border whitespace-nowrap ${patInfo.color}">${patInfo.label}</span>
         <div class="h-px flex-1 bg-zinc-200 dark:bg-zinc-800"></div>
       </div>
     `;
@@ -161,7 +161,7 @@ function portalFooterTemplate(block, ctx) {
                 : `Jump to ${p.targetName} in ${targetLabel || ''}`;
               return html`
                 <button type="button" data-portal-target=${p.targetId}
-                  class="w-full px-1.5 py-0.5 rounded border text-[8px] font-mono font-semibold truncate text-center transition ${cls}"
+                  class="pointer-events-auto w-full px-1.5 py-0.5 rounded border text-[11px] font-mono font-semibold truncate text-center transition ${cls}"
                   title=${title}>
                   ${label}
                 </button>
@@ -173,20 +173,20 @@ function portalFooterTemplate(block, ctx) {
 
 function statusPillTemplate(eqState) {
   if (eqState === 'off') {
-    return html`<span class="text-[8px] font-mono uppercase px-1 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">Off</span>`;
+    return html`<span class="text-[11px] font-mono uppercase px-1 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">Off</span>`;
   }
   if (eqState === 'optional') {
-    return html`<span class="text-[8px] font-mono uppercase px-1 rounded bg-amber-600/15 text-amber-800 dark:text-amber-300">Opt</span>`;
+    return html`<span class="text-[11px] font-mono uppercase px-1 rounded bg-amber-600/15 text-amber-800 dark:text-amber-300">Opt</span>`;
   }
   return '';
 }
 
 function statusDotTemplate(eqState) {
   if (eqState === 'off') {
-    return html`<span class="text-[7px] font-mono uppercase px-1 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-500">Off</span>`;
+    return html`<span class="text-[11px] font-mono uppercase px-1 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-500">Off</span>`;
   }
   if (eqState === 'optional') {
-    return html`<span class="text-[7px] font-mono uppercase px-1 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300">Opt</span>`;
+    return html`<span class="text-[11px] font-mono uppercase px-1 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300">Opt</span>`;
   }
   return '';
 }
@@ -215,7 +215,7 @@ function singleBlockTemplate(b, opacityCls, hasSearchHit, ctx) {
             class="absolute rounded-xl p-2 bg-white dark:bg-zinc-900 border ${ringCls} ${opacityCls} cursor-pointer transition-opacity flex flex-col justify-between shadow-sm select-none ${FOCUS_RING}"
           >
             <div class="flex items-center justify-between gap-1 shrink-0">
-              <span class="text-[8px] font-mono font-bold uppercase px-1.5 py-0.2 rounded border ${badge.cls}">
+              <span class="text-[11px] font-mono font-bold uppercase px-1.5 py-0.5 rounded border ${badge.cls}">
                 ${badge.label}
               </span>
               ${statusPillTemplate(eqState)}
@@ -232,9 +232,32 @@ function singleBlockTemplate(b, opacityCls, hasSearchHit, ctx) {
               </div>
             </div>
 
-            <div class="text-[9px] font-mono text-zinc-500 dark:text-zinc-400 truncate border-t border-zinc-100 dark:border-zinc-800/80 pt-0.5">
+            <div class="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 truncate border-t border-zinc-100 dark:border-zinc-800/80 pt-0.5">
               ${eqName}
             </div>
+            ${b.portals.length > 0 ? portalSpacerTemplate : ''}
+          </div>
+          ${singlePortalOverlayTemplate(b, opacityCls, ctx)}
+        `;
+}
+
+// The jump button used to sit inside the node (a button in a role=button).
+// The node keeps a spacer of the same size, and the button is drawn over it
+// from a sibling layer, so it looks the same but is no longer nested.
+const portalSpacerTemplate = html`
+  <div class="pt-1 shrink-0 invisible" aria-hidden="true">
+    <span class="block px-1.5 py-0.5 border text-[11px] font-mono">&nbsp;</span>
+  </div>
+`;
+
+function singlePortalOverlayTemplate(b, opacityCls, ctx) {
+  if (b.portals.length === 0) return '';
+  return html`
+          <div
+            data-graph-block=${b.id}
+            style="left:${b.x}px; top:${b.y}px; width:${b.w}px; height:${b.h}px;"
+            class="absolute p-2 flex flex-col justify-end pointer-events-none ${opacityCls} transition-opacity"
+          >
             ${portalFooterTemplate(b, ctx)}
           </div>
         `;
@@ -264,12 +287,12 @@ function groupRowTemplate(mov, ctx) {
           >
             <canvas data-graph-pose=${mov.poseType} width="26" height="26" class="w-6 h-6 rounded bg-white dark:bg-zinc-900 shrink-0 block"></canvas>
             <div class="min-w-0 flex-1 leading-none">
-              <div class="text-[10px] font-bold text-zinc-950 dark:text-white truncate">${mov.name}</div>
-              <div class="text-[8px] font-mono text-zinc-500 dark:text-zinc-400 truncate mt-0.5">${eqName}</div>
+              <div class="text-[11px] font-bold text-zinc-950 dark:text-white truncate">${mov.name}</div>
+              <div class="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 truncate mt-0.5">${eqName}</div>
             </div>
             <div class="flex items-center gap-0.5 shrink-0">
               ${statusDotTemplate(eqState)}
-              <span class="text-[7px] font-mono font-bold uppercase px-1 py-0.2 rounded border ${badge.cls}">${badge.label === 'SCALE-DOWN' ? 'SCALE' : badge.label[0]}</span>
+              <span class="text-[11px] font-mono font-bold uppercase px-1 py-0.5 rounded border ${badge.cls}">${badge.label === 'SCALE-DOWN' ? 'SCALE' : badge.label[0]}</span>
             </div>
           </div>
         `;
@@ -294,10 +317,10 @@ function groupBlockTemplate(b, opacityCls, hasSearchHit, isSelectedBlock, ctx) {
           class="absolute rounded-xl p-1.5 bg-white/95 dark:bg-zinc-900/95 border ${groupBorder} ${opacityCls} transition-opacity flex flex-col justify-between shadow-sm select-none"
         >
           <div class="flex items-center justify-between gap-1 px-0.5 pb-1 border-b border-zinc-100 dark:border-zinc-800 shrink-0">
-            <span class="text-[9px] font-mono font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400 truncate">
+            <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400 truncate">
               ${`↔ ${b.label}`}
             </span>
-            <span class="text-[8px] font-mono text-zinc-400 shrink-0">${b.movements.length}</span>
+            <span class="text-[11px] font-mono text-zinc-400 shrink-0">${b.movements.length}</span>
           </div>
           <div class="flex flex-col gap-1 pt-1">
             ${b.movements.map((mov) => groupRowTemplate(mov, ctx))}
