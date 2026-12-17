@@ -515,9 +515,15 @@ const UI = {
   },
 
   renderScaleModal(patternFilter = 'ALL', searchQuery = '', selectedMovementId = null) {
-    scaleModal.renderScaleModal(patternFilter, searchQuery, selectedMovementId, (movId) => {
-      this.openMovementDemoModal(movId);
-    });
+    scaleModal.renderScaleModal(
+      patternFilter,
+      searchQuery,
+      selectedMovementId,
+      (movId) => {
+        this.openMovementDemoModal(movId);
+      },
+      () => AppState.equipmentStates
+    );
   },
 
   // Open-modal state lives in the modal modules; these keep the old names working.

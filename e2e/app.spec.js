@@ -207,3 +207,36 @@ test('movement demo canvas draws a figure', async ({ page }) => {
     )
     .toBeGreaterThan(200);
 });
+
+test('progression graph: Tab reaches a movement node and Enter opens its demo', async ({
+  page
+}) => {
+  await gotoApp(page);
+  await MODALS.scale.open(page);
+  await expect(page.locator('#graphViewport')).toHaveAttribute('aria-label', /progression graph/i);
+
+  // The node after the last stack pill in tab order is the tree's first movement.
+  await page.locator('[data-stack-jump]').last().focus();
+  await page.keyboard.press('Tab');
+  const node = page.locator('[data-graph-node]:focus');
+  await expect(node).toHaveCount(1);
+  await expect(node).toHaveAttribute('role', 'button');
+  const label = await node.getAttribute('aria-label');
+
+  // The focus ring shows for keyboard focus only.
+  expect(await node.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid');
+
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#movementDemoModal')).toBeVisible();
+  const title = await page.locator('#demoModalTitle').textContent();
+  expect(label.startsWith(`${title} (`)).toBe(true);
+});
+
+test('progression graph: clicking a node shows no focus ring', async ({ page }) => {
+  await gotoApp(page);
+  await MODALS.scale.open(page);
+  const node = page.locator('[data-graph-node]').first();
+  await node.click();
+  await expect(page.locator('#movementDemoModal')).toBeVisible();
+  expect(await node.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
+});
