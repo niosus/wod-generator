@@ -264,6 +264,8 @@ const BiomechanicalStickAnimator = {
     this._ensureLifecycleListeners();
     let mode = options && options.mode ? options.mode : 'preview';
     if (this.ANIMATE_ALWAYS && !this._prefersReducedMotion()) mode = 'continuous';
+    // Reduced motion: no looping canvas (the demo modal asks for one); draw a still frame.
+    if (mode === 'continuous' && this._prefersReducedMotion()) mode = 'preview';
     const previewMs = options && options.previewMs != null ? options.previewMs : null;
     const effectivePreviewMs =
       mode === 'preview'
@@ -340,7 +342,9 @@ const BiomechanicalStickAnimator = {
   },
 
   setHoveredCanvas(canvas) {
-    const next = canvas && this.activeCanvases.has(canvas) ? canvas : null;
+    // Reduced motion: hovering a card doesn't start its stick figure moving.
+    const next =
+      canvas && this.activeCanvases.has(canvas) && !this._prefersReducedMotion() ? canvas : null;
     if (this._hoveredCanvas === next) return;
     if (this._hoveredCanvas) {
       const prevMeta = this.activeCanvases.get(this._hoveredCanvas);

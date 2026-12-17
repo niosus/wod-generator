@@ -1,26 +1,14 @@
 // Accessibility checks with axe-core: the main page and every modal, open.
-// Fails on serious and critical violations. Rules listed in KNOWN_VISUAL can
-// only be fixed with a visual change; they are tracked for the follow-up PR
-// and reported here without failing.
+// Fails on serious and critical violations, color-contrast included.
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, gotoApp, MODALS } from './fixtures/test.js';
-
-const KNOWN_VISUAL = new Set(['color-contrast']);
 
 async function seriousViolations(page, include) {
   let builder = new AxeBuilder({ page });
   if (include) builder = builder.include(include);
   const { violations } = await builder.analyze();
-  const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
-  const known = serious.filter((v) => KNOWN_VISUAL.has(v.id));
-  if (known.length) {
-    test.info().annotations.push({
-      type: 'known visual a11y issue',
-      description: known.map((v) => `${v.id} (${v.nodes.length})`).join(', ')
-    });
-  }
-  return serious
-    .filter((v) => !KNOWN_VISUAL.has(v.id))
+  return violations
+    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
     .map((v) => ({
       id: v.id,
       impact: v.impact,
@@ -227,4 +215,66 @@ test('inside the native app (Capacitor) the head script turns zoom off', async (
   expect(content).toContain('user-scalable=no');
   expect(content).toContain('maximum-scale=1.0');
   expect(content).toContain('viewport-fit=cover');
+});
+
+// --- Visible fixes (focus ring, reduced motion, graph) ---
+
+test('keyboard focus shows a ring, including on the hard-skill switch', async ({ page }) => {
+  await gotoApp(page);
+  await expect(page.locator('#wodCardContainer')).toBeVisible();
+  await page.locator('#openAdvancedModalBtn').click();
+  await expect(page.locator('#advancedModal')).toBeVisible();
+  await page.locator('[data-adv-tab="rules"]').click();
+  const sw = page.locator('#toggleHardSwitch');
+  await expect(sw).toBeVisible();
+  // A key press first, so the browser treats the next focus as keyboard focus.
+  await page.keyboard.press('Shift');
+  await sw.evaluate((el) => el.focus());
+  await expect(sw).toBeFocused();
+  expect(await sw.evaluate((el) => el.matches(':focus-visible'))).toBe(true);
+  const outline = await sw.evaluate((el) => getComputedStyle(el).outlineStyle);
+  expect(outline).toBe('solid');
+});
+
+test('a mouse click shows no focus ring', async ({ page }) => {
+  await gotoApp(page);
+  await expect(page.locator('#wodCardContainer')).toBeVisible();
+  await page.locator('#appFooterAboutBtn').click();
+  expect(
+    await page.locator('#appFooterAboutBtn').evaluate((el) => getComputedStyle(el).outlineStyle)
+  ).toBe('none');
+});
+
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('modals open and close without animation and the demo figure stands still', async ({
+    page
+  }) => {
+    await gotoApp(page);
+    await expect(page.locator('#wodCardContainer')).toBeVisible();
+    await page.locator('#openAdvancedModalBtn').click();
+    const card = page.locator('#advancedModalCard');
+    expect(
+      await card.evaluate((el) => parseFloat(getComputedStyle(el).animationDuration))
+    ).toBeLessThan(0.001);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#advancedModal')).toBeHidden({ timeout: 150 });
+
+    await page.locator('#wodCardBody button[data-demo-mov][data-wod-row]').first().click();
+    await expect(page.locator('#movementDemoModal')).toBeVisible();
+    await page.waitForTimeout(300);
+    const frame = () => page.locator('#demoModalCanvas').evaluate((c) => c.toDataURL());
+    const a = await frame();
+    await page.waitForTimeout(500);
+    expect(await frame()).toBe(a);
+  });
+});
+
+test('graph jump buttons are not nested in the node buttons', async ({ page }) => {
+  await gotoApp(page);
+  await expect(page.locator('#wodCardContainer')).toBeVisible();
+  await page.locator('#openScaleModalBtn').click();
+  await expect(page.locator('#scaleModal')).toBeVisible();
+  expect(await page.locator('[data-graph-node] [data-portal-target]').count()).toBe(0);
 });

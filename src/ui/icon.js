@@ -2,6 +2,8 @@ import { html } from 'lit-html';
 import { unsafeSVG } from 'lit-html/directives/unsafe-svg.js';
 import {
   Activity,
+  ArrowDown,
+  ArrowLeftRight,
   ArrowRight,
   ArrowUp,
   Bike,
@@ -29,6 +31,8 @@ import { escapeHtml } from './html.js';
 // `data-lucide`) before using a new icon in a template.
 const ICON_NODES = {
   activity: Activity,
+  'arrow-down': ArrowDown,
+  'arrow-left-right': ArrowLeftRight,
   'arrow-right': ArrowRight,
   'arrow-up': ArrowUp,
   bike: Bike,
