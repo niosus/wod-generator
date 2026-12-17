@@ -120,6 +120,12 @@ render-state rule above applies to new code.
 - `graph-view.js`: `ProgressionGraphView` (layout, pan, zoom, selection) and
   its shared instance `graphViewInstance`.
 
+The graph is its own build chunk: `modals/scale-modal.js` loads it with a
+dynamic `import()`, prefetches it when the page is idle, and `UI.openScaleModal`
+waits for it if the modal is opened before it has loaded. Don't import
+`progression-graph/` statically from the startup code, or it goes back into
+the main bundle.
+
 Each mount renders a fresh shell (`keyed` on a mount counter), and each tree
 render is keyed too. That way `_updateHighlightStates()` can toggle classes and
 `aria-current` on the current nodes without lit later skipping a write. The

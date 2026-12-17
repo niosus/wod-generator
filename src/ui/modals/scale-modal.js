@@ -2,7 +2,6 @@
 // graph view, plus the back button that returns to the movement demo.
 import { nothing } from 'lit-html';
 import { BiomechanicalStickAnimator } from '../../core/index.js';
-import { graphViewInstance } from '../progression-graph/graph-view.js';
 import { renderOwned } from '../render-owned.js';
 import {
   ESCAPE_PRIORITY,
@@ -11,6 +10,65 @@ import {
   openModalEl,
   registerEscapeClose
 } from './modal-base.js';
+
+// The graph view is loaded on demand: it is only used by this modal, so it
+// lives in its own chunk instead of the startup bundle. It is prefetched once
+// the page is idle, so by the time someone opens the modal it is usually ready.
+let graphView = null;
+let graphViewPromise = null;
+let pendingOpen = null;
+
+/** Load the progression graph chunk (once). @returns {Promise<object>} */
+export function loadGraphView() {
+  graphViewPromise ??= import('../progression-graph/graph-view.js').then(
+    (mod) => {
+      graphView = mod.graphViewInstance;
+      return graphView;
+    },
+    (err) => {
+      graphViewPromise = null;
+      throw err;
+    }
+  );
+  return graphViewPromise;
+}
+
+/**
+ * Run `open` now if the graph is loaded, otherwise once it has loaded. Calls
+ * made while it is still loading collapse into one (the latest wins).
+ * @param {() => void} open
+ */
+export function whenGraphViewReady(open) {
+  if (graphView) {
+    open();
+    return;
+  }
+  const alreadyWaiting = pendingOpen !== null;
+  pendingOpen = open;
+  if (alreadyWaiting) return;
+  loadGraphView().then(
+    () => {
+      const run = pendingOpen;
+      pendingOpen = null;
+      run?.();
+    },
+    (err) => {
+      pendingOpen = null;
+      console.error('[WODROLL] Could not load the progressions graph:', err);
+    }
+  );
+}
+
+/** Start loading the graph in the background once the page is idle. */
+export function prefetchGraphView() {
+  if (typeof window === 'undefined') return;
+  const load = () => loadGraphView().catch(() => {});
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(load, { timeout: 5000 });
+  } else {
+    setTimeout(load, 2000);
+  }
+}
 
 // The demo the back button returns to ({movementId, wodRowIndex}), or null.
 let returnToDemo = null;
@@ -41,20 +99,21 @@ export function renderScaleModal(
   getEquipmentStates
 ) {
   const container = document.getElementById('scaleLaddersContainer');
-  if (!container) return;
+  // Not loaded yet: openScaleModal waits for it, so this is only a stray search.
+  if (!container || !graphView) return;
 
   BiomechanicalStickAnimator.unregisterCanvasesIn(container);
   container.className = 'flex-1 min-h-0 px-4 sm:px-6 py-3 flex flex-col';
 
-  if (graphViewInstance._viewportEl && container.querySelector('#graphViewport')) {
-    graphViewInstance.updateFilter({ patternFilter, searchQuery: query });
+  if (graphView._viewportEl && container.querySelector('#graphViewport')) {
+    graphView.updateFilter({ patternFilter, searchQuery: query });
     if (selectedMovementId) {
-      graphViewInstance.selectNode(selectedMovementId, false);
+      graphView.selectNode(selectedMovementId, false);
     }
     return;
   }
 
-  graphViewInstance.mount(container, {
+  graphView.mount(container, {
     patternFilter,
     searchQuery: query,
     selectedId: selectedMovementId,
@@ -100,7 +159,7 @@ export function closeScaleModal(preserveReturnState = false) {
     returnToDemo = null;
   }
   closeModalEl(modal, card, () => {
-    graphViewInstance.destroy();
+    graphView?.destroy();
     const container = document.getElementById('scaleLaddersContainer');
     if (container) {
       BiomechanicalStickAnimator.unregisterCanvasesIn(container);
