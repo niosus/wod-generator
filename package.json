@@ -1,6 +1,6 @@
 {
   "name": "wodroll",
-  "version": "4.0.21",
+  "version": "4.0.22",
   "description": "Biomechanical HIIT & Functional Fitness WOD Generator",
   "type": "module",
   "scripts": {
@@ -33,15 +33,15 @@
     "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.11",
     "@playwright/test": "1.66.0",
-    "autoprefixer": "^10.6.2",
+    "autoprefixer": "^10.7.1",
     "happy-dom": "21.0.4",
-    "postcss": "^8.5.33",
+    "postcss": "^8.5.35",
     "tailwindcss": "^3.4.19",
-    "vite": "^8.3.8"
+    "vite": "^8.4.4"
   },
   "dependencies": {
-    "@fontsource/fira-code": "^5.3.0",
-    "@fontsource/inter": "^5.3.0",
+    "@fontsource/fira-code": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
     "lit-html": "3.3.3",
     "lucide": "^1.74.0"
   }
