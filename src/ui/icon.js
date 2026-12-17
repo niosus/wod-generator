@@ -1,12 +1,24 @@
 import { html } from 'lit-html';
 import { unsafeSVG } from 'lit-html/directives/unsafe-svg.js';
-import { ChevronRight, GitMerge, Repeat, TrendingDown, X } from 'lucide';
+import {
+  ArrowRight,
+  ArrowUp,
+  ChevronRight,
+  Clock,
+  GitMerge,
+  Repeat,
+  TrendingDown,
+  X
+} from 'lucide';
 import { escapeHtml } from './html.js';
 
 // Icons that lit templates may use. Add an entry here (kebab-case name, as in
 // `data-lucide`) before using a new icon in a template.
 const ICON_NODES = {
+  'arrow-right': ArrowRight,
+  'arrow-up': ArrowUp,
   'chevron-right': ChevronRight,
+  clock: Clock,
   'git-merge': GitMerge,
   repeat: Repeat,
   'trending-down': TrendingDown,
