@@ -57,12 +57,29 @@ on every settings change. The facade also calls `syncQuickBar` and
 `lucide.createIcons()` after each render, as before.
 
 Containers that index.html fills with placeholder markup go through
-`renderOwned()` (`settings/render-owned.js`), which clears them before lit's
+`renderOwned()` (`render-owned.js`), which clears them before lit's
 first render. The movement grid is keyed on a render counter, so each render
 gets fresh canvases to register with the animator, like the old `innerHTML`
 did. An icon whose class changes with state is wrapped in `keyed(class, …)`.
 `createIcons()` swaps every `[data-lucide]` svg for a copy, so without the key
 lit would update a detached node.
+
+## App shell
+
+`shell/` holds the page-level pieces:
+
+- `loading-placeholder.js`: the initial placeholder's minimum time and fade.
+- `header.js`: the version badge, the theme toggle and `syncNativeStatusBar`.
+  In the iOS app, `syncNativeStatusBar` calls
+  `Capacitor.Plugins.SystemBars.setStyle({ style: 'DARK' | 'LIGHT' })`.
+- `url-notices.js`: clearing `cfg` and shared-workout parts from the URL, and
+  the shared-workout banner.
+- `toast.js`: the toast. Its message is always text.
+- `timer-reset-guard.js`: the running-timer guard and its `<dialog>`. Escape
+  is caught first, in the capture phase, and Keep is the default.
+
+`UI` keeps the private names (`_guardTimerFromSettingsChange`,
+`_acceptedSettings`, …) as delegating methods and accessors.
 
 ## Icons: use `icon()`, never `<i data-lucide>` in lit templates
 
@@ -88,8 +105,8 @@ markup in `index.html`, because it finds no `<i data-lucide>` in lit subtrees.
 
 ## Tests
 
-`test/workout-card-dom.test.js`, `test/modals-dom.test.js` and
-`test/settings-dom.test.js` render templates into
+`test/workout-card-dom.test.js`, `test/modals-dom.test.js`,
+`test/settings-dom.test.js` and `test/shell-dom.test.js` render templates into
 [happy-dom](https://github.com/capricorn86/happy-dom) under `node:test`. Set
 `globalThis.document` before importing `lit-html`. Cover escaping of shared or
 user text, and re-render at least twice with `createIcons()` in between.

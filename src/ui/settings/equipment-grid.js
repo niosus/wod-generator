@@ -4,7 +4,7 @@ import { html } from 'lit-html';
 import { keyed } from 'lit-html/directives/keyed.js';
 import { EQUIPMENT_CATALOG } from '../../core/index.js';
 import { icon } from '../icon.js';
-import { renderOwned } from './render-owned.js';
+import { renderOwned } from '../render-owned.js';
 
 const CARD_CLASS = {
   off: 'bg-zinc-50 dark:bg-zinc-950/60 border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400',

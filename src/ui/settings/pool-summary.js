@@ -1,7 +1,7 @@
 // Selection pool summary: how many workouts the current settings can roll, in
 // the quick bar (#selectionPoolSummary) and the advanced modal's badge.
 import { html } from 'lit-html';
-import { renderOwned } from './render-owned.js';
+import { renderOwned } from '../render-owned.js';
 
 const FORMAT_LABELS = {
   AMRAP: 'AMRAP',
