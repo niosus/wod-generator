@@ -1,7 +1,9 @@
 // Progressions graph modal ("scale" modal): a shell around the progression
 // graph view, plus the back button that returns to the movement demo.
+import { nothing } from 'lit-html';
 import { BiomechanicalStickAnimator } from '../../core/index.js';
-import { graphViewInstance } from '../progression-graph.js';
+import { graphViewInstance } from '../progression-graph/graph-view.js';
+import { renderOwned } from '../render-owned.js';
 import {
   ESCAPE_PRIORITY,
   bindBackdropClose,
@@ -29,8 +31,15 @@ export const setLibrarySearchQuery = (query) => {
  * @param {string} query
  * @param {string|null} selectedMovementId
  * @param {(movId: string) => void} onInspectMovement
+ * @param {() => Record<string, string>} getEquipmentStates equipment id → off/optional/available
  */
-export function renderScaleModal(patternFilter, query, selectedMovementId, onInspectMovement) {
+export function renderScaleModal(
+  patternFilter,
+  query,
+  selectedMovementId,
+  onInspectMovement,
+  getEquipmentStates
+) {
   const container = document.getElementById('scaleLaddersContainer');
   if (!container) return;
 
@@ -49,7 +58,8 @@ export function renderScaleModal(patternFilter, query, selectedMovementId, onIns
     patternFilter,
     searchQuery: query,
     selectedId: selectedMovementId,
-    onInspectMovement
+    onInspectMovement,
+    getEquipmentStates
   });
 }
 
@@ -94,8 +104,8 @@ export function closeScaleModal(preserveReturnState = false) {
     const container = document.getElementById('scaleLaddersContainer');
     if (container) {
       BiomechanicalStickAnimator.unregisterCanvasesIn(container);
-      // The graph view draws this container itself (not with lit).
-      container.innerHTML = '';
+      // The graph renders this container with lit, so clear it through lit too.
+      renderOwned(nothing, container);
     }
   });
 }

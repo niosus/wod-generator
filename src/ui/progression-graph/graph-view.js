@@ -1,256 +1,33 @@
-import { MOVEMENTS_DB, EQUIPMENT_CATALOG, PATTERNS, ProgressionEngine } from '../data/index.js';
-import { AppState } from '../state/app-state.js';
-import { BiomechanicalStickAnimator } from '../animator/index.js';
-import { lucide } from './lucide-icons.js';
+// The progression graph view: one stack tree at a time, pan and zoom, portals
+// to other trees. Rendered with lit-html (templates.js); see ../README.md.
+import { keyed } from 'lit-html/directives/keyed.js';
+import { render } from 'lit-html';
+import { MOVEMENTS_DB, EQUIPMENT_CATALOG, PATTERNS, ProgressionEngine } from '../../data/index.js';
+import { BiomechanicalStickAnimator } from '../../animator/index.js';
+import { renderOwned } from '../render-owned.js';
+import {
+  BLOCK_W,
+  COL_GAP,
+  GROUP_BLOCKS,
+  GROUP_HEADER_H,
+  GROUP_ITEM_H,
+  GROUP_PAD_BOTTOM,
+  PORTAL_H,
+  ROW_GAP,
+  SINGLE_H,
+  STACK_TREES,
+  WORLD_PAD_X,
+  WORLD_PAD_Y
+} from './trees.js';
+import { cardsTemplate, edgesTemplate, shellTemplate, stackPillsTemplate } from './templates.js';
 
-/**
- * Single-Stack Progression Tree View + Cross-Stack Portals
- *
- * - Displays ONE focused stack tree at a time (6–13 blocks), fitted cleanly to the viewport.
- * - Equipment-equivalent movements are grouped into dashed Peer Blocks (`↔`).
- * - Blue directed SVG arrows only connect blocks within the active tree (zero cross-map wires).
- * - Cross-stack scale-downs render as clickable Portal Pills (`↓ Target ↗`) that jump to the target tree.
- */
-
-const BLOCK_W = 192;
-const SINGLE_H = 102;
-const GROUP_HEADER_H = 26;
-const GROUP_ITEM_H = 34;
-const GROUP_PAD_BOTTOM = 8;
-const PORTAL_H = 24;
-const COL_GAP = 42;
-const ROW_GAP = 54;
-const WORLD_PAD_X = 48;
-const WORLD_PAD_Y = 54;
-
-const GROUP_BLOCKS = {
-  // Push
-  dips: { label: 'Supported Dips', movementIds: ['ring_dips', 'parallel_bar_dips'] },
-  bench_dips: { label: 'Box / Couch Dips', movementIds: ['box_dips', 'couch_dips'] },
-  elevated_pike_pushup: {
-    label: 'Elevated Pike Push-Ups',
-    movementIds: ['box_pike_pushups', 'couch_pike_pushups']
-  },
-  elevated_pushup: {
-    label: 'Elevated Push-Ups',
-    movementIds: ['ring_pushups', 'pbar_pushups', 'box_decline_pushups']
-  },
-  pushup_var: {
-    label: 'Push-Up Variations',
-    movementIds: ['diamond_pushups', 'hand_release_pushups', 'pushups']
-  },
-  push_jerk: { label: 'Push Jerk', movementIds: ['bb_push_jerk', 'db_push_jerk', 'kb_push_jerk'] },
-  strict_press: {
-    label: 'Strict Press',
-    movementIds: ['bb_strict_press', 'db_strict_press', 'kb_strict_press']
-  },
-  push_press: {
-    label: 'Push Press',
-    movementIds: ['bb_push_press', 'db_push_press', 'kb_push_press']
-  },
-  // Pull
-  muscle_up: { label: 'Muscle-Up', movementIds: ['ring_muscle_up', 'bar_muscle_up'] },
-  vertical_pull: {
-    label: 'Pull-Ups & Chin-Ups',
-    movementIds: ['ring_pullups', 'pullups', 'chin_ups']
-  },
-  bar_hang: { label: 'Bar Hangs', movementIds: ['active_bar_hang', 'bar_hang'] },
-  inverted_row: {
-    label: 'Inverted Rows',
-    movementIds: ['ring_rows', 'bar_inverted_rows', 'table_rows']
-  },
-  bent_row: {
-    label: 'Bent-Over Rows',
-    movementIds: ['bb_bent_row', 'db_renegade_row', 'kb_bent_row']
-  },
-  // Squat
-  overhead_squat: {
-    label: 'Overhead Squat',
-    movementIds: ['bb_overhead_squat', 'db_overhead_squat', 'kb_overhead_squat']
-  },
-  loaded_squat: {
-    label: 'Loaded Squat',
-    movementIds: ['bb_front_squats', 'bb_back_squat', 'db_front_squats', 'goblet_squats']
-  },
-  loaded_lunge: {
-    label: 'Loaded Lunge',
-    movementIds: ['bb_front_rack_lunges', 'kb_rack_lunges', 'db_walking_lunges']
-  },
-  loaded_split_squat: {
-    label: 'Loaded Split Squat',
-    movementIds: [
-      'bb_bulgarian_split_squats',
-      'db_bulgarian_split_squats',
-      'kb_bulgarian_split_squats'
-    ]
-  },
-  // Hinge & Olympic
-  clean_and_jerk: {
-    label: 'Clean & Jerk',
-    movementIds: ['bb_clean_and_jerk', 'db_clean_and_jerk', 'kb_clean_and_jerk']
-  },
-  power_clean: {
-    label: 'Power Clean',
-    movementIds: ['bb_power_clean', 'db_power_clean', 'kb_clean']
-  },
-  hang_power_clean: {
-    label: 'Hang Power Clean',
-    movementIds: ['bb_hang_power_clean', 'db_hang_power_clean', 'kb_hang_power_clean']
-  },
-  deadlift: { label: 'Deadlift', movementIds: ['bb_deadlifts', 'db_deadlifts', 'kb_deadlifts'] },
-  rdl: { label: 'Romanian Deadlift', movementIds: ['bb_rdl', 'db_rdl', 'kb_rdl'] },
-  rfe_rdl: { label: 'RFE Single-Leg RDL', movementIds: ['bb_rfe_rdl', 'db_rfe_rdl', 'kb_rfe_rdl'] },
-  turkish_getup: { label: 'Turkish Get-Up', movementIds: ['kb_turkish_getup', 'db_turkish_getup'] },
-  snatch: { label: 'Snatch', movementIds: ['bb_power_snatch', 'db_snatch', 'kb_snatch'] },
-  thruster: { label: 'Thruster', movementIds: ['bb_thrusters', 'db_thrusters', 'kb_thrusters'] },
-  sdhp: { label: 'Sumo Deadlift High Pull', movementIds: ['bb_sdhp', 'kb_sdhp'] },
-  // Core & Plank
-  l_sit: { label: 'L-Sit Hold', movementIds: ['pbar_l_sit', 'l_sit'] },
-  leg_raise: {
-    label: 'Suspended Leg Raises',
-    movementIds: ['ring_leg_raises', 'hanging_leg_raises', 'pbar_leg_raises']
-  },
-  knee_raise: {
-    label: 'Suspended Knee Raises',
-    movementIds: ['ring_knee_raises', 'pbar_knee_raises', 'hanging_knee_raises']
-  },
-  twists: { label: 'Twists', movementIds: ['kb_twists', 'db_twists', 'med_ball_twists', 'twists'] },
-  situp: { label: 'Sit-Ups', movementIds: ['med_ball_situps', 'situps'] },
-  plank_var: {
-    label: 'Plank Variations',
-    movementIds: ['plank_up_downs', 'plank_shoulder_taps', 'straight_arm_plank', 'side_plank']
-  },
-  support_hold: { label: 'Support Hold', movementIds: ['ring_support_hold', 'pbar_support_hold'] },
-  overhead_carry: {
-    label: 'Overhead Carry / March',
-    movementIds: ['kb_overhead_carry', 'db_overhead_carry']
-  },
-  farmers_carry: {
-    label: "Farmer's Carry / March",
-    movementIds: ['db_farmers_carry', 'kb_farmers_carry']
-  },
-  suitcase_carry: {
-    label: 'Suitcase Carry / March',
-    movementIds: ['kb_suitcase_carry', 'db_suitcase_carry']
-  },
-  // Cardio
-  erg_cal: { label: 'Erg Calories', movementIds: ['bike_erg_cal', 'row_erg_cal', 'ski_erg_cal'] },
-  erg_meters: {
-    label: 'Run & Erg Distance',
-    movementIds: ['row_erg_meters', 'ski_erg_meters', 'run', 'bike_erg_meters']
+const isFocusVisible = (el) => {
+  try {
+    return el.matches(':focus-visible');
+  } catch {
+    return false;
   }
 };
-
-const STACK_TREES = [
-  {
-    id: 'push',
-    label: 'Push & OH Press',
-    pattern: 'PUSH',
-    columns: [
-      { 0: 'hspu', 1: 'group:elevated_pike_pushup', 2: 'group:elevated_pushup' },
-      { 2: 'pike_pushups', 3: 'group:pushup_var', 4: 'knee_pushups' },
-      { 1: 'group:push_jerk', 2: 'group:dips', 3: 'group:bench_dips' },
-      { 1: 'group:strict_press' },
-      { 1: 'group:push_press' }
-    ]
-  },
-  {
-    id: 'pull',
-    label: 'Pull-Ups & Rows',
-    pattern: 'PULL',
-    columns: [
-      {
-        0: 'group:muscle_up',
-        1: 'chest_to_bar',
-        2: 'group:vertical_pull',
-        3: 'group:inverted_row',
-        4: 'doorway_towel_rows',
-        5: 'superman_pulls'
-      },
-      { 2: 'db_plank_renegade_row', 3: 'group:bent_row' },
-      { 2: 'group:bar_hang' }
-    ]
-  },
-  {
-    id: 'squat',
-    label: 'Squats & Lunges',
-    pattern: 'SQUAT',
-    columns: [
-      { 2: 'broad_jumps', 3: 'jump_squats' },
-      {
-        0: 'pistol_squats',
-        1: 'jumping_lunges',
-        2: 'walking_lunges',
-        3: 'step_back_lunges',
-        4: 'air_squats'
-      },
-      { 2: 'bulgarian_split_squats', 3: 'cossack_squats', 4: 'wall_sit' },
-      { 0: 'group:thruster', 1: 'group:overhead_squat', 2: 'group:loaded_squat' },
-      { 1: 'group:loaded_lunge', 2: 'group:loaded_split_squat' }
-    ]
-  },
-  {
-    id: 'olympic',
-    label: 'Olympic & Explosive',
-    pattern: 'FULL_BODY',
-    columns: [
-      { 0: 'bb_squat_snatch', 1: 'group:snatch', 2: 'group:sdhp' },
-      { 0: 'bb_squat_clean', 1: 'group:power_clean', 2: 'group:hang_power_clean' },
-      { 1: 'group:clean_and_jerk', 2: 'kb_swings' }
-    ]
-  },
-  {
-    id: 'hinge',
-    label: 'Deadlift & Hinge',
-    pattern: 'HINGE_CORE',
-    columns: [
-      { 0: 'bb_hip_thrust', 1: 'rfe_rdl', 2: 'glute_bridges' },
-      { 0: 'group:rfe_rdl', 1: 'back_extensions' },
-      { 0: 'bb_good_morning', 1: 'group:rdl', 2: 'group:deadlift' }
-    ]
-  },
-  {
-    id: 'core',
-    label: 'Core & Planks',
-    pattern: 'HINGE_CORE',
-    columns: [
-      {
-        0: 'toes_to_bar',
-        1: 'knees_to_elbows',
-        2: 'group:knee_raise',
-        3: 'v_ups',
-        4: 'tuck_ups',
-        5: 'group:situp'
-      },
-      { 0: 'group:l_sit', 1: 'group:leg_raise', 3: 'hollow_rocks', 4: 'hollow_hold' },
-      { 0: 'ring_fallouts', 3: 'plank', 4: 'knee_plank', 5: 'group:twists' },
-      { 1: 'group:support_hold', 2: 'group:plank_var', 3: 'bear_crawls' },
-      { 0: 'group:overhead_carry', 1: 'group:farmers_carry', 2: 'group:suitcase_carry' }
-    ]
-  },
-  {
-    id: 'full_body',
-    label: 'Full-Body Conditioning',
-    pattern: 'FULL_BODY',
-    columns: [
-      { 0: 'wall_walks', 1: 'box_jump_overs', 2: 'box_jumps', 3: 'box_step_ups' },
-      { 0: 'bar_facing_burpees', 1: 'burpees', 2: 'athletic_up_downs' },
-      { 1: 'med_ball_slams', 2: 'wall_balls' },
-      { 0: 'man_makers', 2: 'med_ball_cleans' },
-      { 0: 'devil_press', 1: 'group:turkish_getup' }
-    ]
-  },
-  {
-    id: 'cardio',
-    label: 'Cardio & Jump Rope',
-    pattern: 'CARDIO',
-    columns: [
-      { 0: 'double_unders', 1: 'single_unders', 2: 'jumping_jacks' },
-      { 0: 'mountain_climbers', 1: 'high_knees' },
-      { 0: 'group:erg_cal', 1: 'group:erg_meters' }
-    ]
-  }
-];
 
 class ProgressionGraphView {
   constructor() {
@@ -291,6 +68,9 @@ class ProgressionGraphView {
     this._keyHandler = null;
     this._resizeObserver = null;
     this._lastViewportSize = { w: 0, h: 0 };
+    this._getEquipmentStates = () => ({});
+    this._mountGeneration = 0;
+    this._renderGeneration = 0;
   }
 
   mount(container, options = {}) {
@@ -302,6 +82,7 @@ class ProgressionGraphView {
     this._searchQuery = options.searchQuery || '';
     this._onInspectMovement = options.onInspectMovement || null;
     this._selectedId = options.selectedId || null;
+    if (options.getEquipmentStates) this._getEquipmentStates = options.getEquipmentStates;
 
     this._buildTreesAndGraph();
 
@@ -312,50 +93,9 @@ class ProgressionGraphView {
       this._activeTreeId = this._pickBestTreeForFilter();
     }
 
-    container.innerHTML = `
-      <div class="flex flex-col gap-2 flex-1 min-h-0 h-full">
-        <!-- Stack Tree Selector Pills -->
-        <div id="graphStackBar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 shrink-0">
-        </div>
-
-        <!-- Legend & Interaction Hint -->
-        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-[10px] font-mono shrink-0">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 font-bold">
-              <span>↓</span><span>Scale-Down</span>
-            </span>
-            <span class="text-zinc-300 dark:text-zinc-700">·</span>
-            <span class="inline-flex items-center gap-1 text-orange-600 dark:text-orange-400 font-bold">
-              <span class="w-2.5 h-2.5 rounded-sm border border-dashed border-orange-500 inline-block"></span>
-              <span>Gear Swap</span>
-            </span>
-            <span class="text-zinc-300 dark:text-zinc-700">·</span>
-            <span class="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-bold">
-              <span>⇄</span><span>No-Gear Alt</span>
-            </span>
-          </div>
-          <span id="graphInteractionHint" class="text-zinc-400 dark:text-zinc-500 hidden sm:inline">Tap movement for form &amp; cues · Drag to pan · Scroll to zoom</span>
-        </div>
-
-        <!-- Pan & Zoom Tree Viewport -->
-        <div id="graphViewport" class="relative flex-1 min-h-[200px] rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 overflow-hidden select-none touch-none cursor-grab active:cursor-grabbing">
-          <div id="graphWorld" class="absolute top-0 left-0 origin-top-left will-change-transform">
-            <svg id="graphEdgesSvg" class="absolute top-0 left-0 pointer-events-none overflow-visible"></svg>
-            <div id="graphCardsLayer" class="relative"></div>
-          </div>
-
-          <!-- Zoom Controls -->
-          <div class="absolute top-2.5 right-2.5 flex flex-col gap-1 z-10">
-            <button type="button" data-graph-action="zoom-in" title="Zoom In"
-              class="w-7 h-7 rounded-lg bg-white/95 dark:bg-zinc-900/95 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-volt text-zinc-700 dark:text-zinc-200 font-mono text-sm font-bold flex items-center justify-center shadow-sm transition">+</button>
-            <button type="button" data-graph-action="zoom-out" title="Zoom Out"
-              class="w-7 h-7 rounded-lg bg-white/95 dark:bg-zinc-900/95 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-volt text-zinc-700 dark:text-zinc-200 font-mono text-sm font-bold flex items-center justify-center shadow-sm transition">−</button>
-            <button type="button" data-graph-action="fit" title="Fit Tree"
-              class="w-7 h-7 rounded-lg bg-white/95 dark:bg-zinc-900/95 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-volt text-zinc-700 dark:text-zinc-200 font-mono text-[9px] font-bold flex items-center justify-center shadow-sm transition">FIT</button>
-          </div>
-        </div>
-      </div>
-    `;
+    // A fresh shell per mount: the old listeners go with the old nodes.
+    this._mountGeneration += 1;
+    renderOwned(keyed(this._mountGeneration, shellTemplate()), container);
 
     this._viewportEl = container.querySelector('#graphViewport');
     this._worldEl = container.querySelector('#graphWorld');
@@ -373,8 +113,6 @@ class ProgressionGraphView {
       if (!this._viewportEl) return;
       this._fitActiveTree(false);
     });
-
-    if (lucide) lucide.createIcons();
   }
 
   updateFilter({ patternFilter, searchQuery }) {
@@ -1019,34 +757,22 @@ class ProgressionGraphView {
     const eligible = this._getEligibleTrees();
     const hasSearch = this._searchMatchMovIds.size > 0;
 
-    this._stackBarEl.innerHTML = eligible
-      .map((tree) => {
-        const isActive = tree.id === this._activeTreeId;
-        const matchCount = hasSearch
-          ? tree.blocks.reduce(
-              (sum, b) => sum + b.movements.filter((m) => this._searchMatchMovIds.has(m.id)).length,
-              0
-            )
-          : 0;
-        const countTag =
-          matchCount > 0
-            ? ` <span class="ml-1 px-1 rounded bg-volt/25 text-volt-800 dark:text-volt">${matchCount}</span>`
-            : '';
-
-        return `
-        <button type="button" data-stack-jump="${tree.id}"
-          class="stack-pill-btn px-2.5 py-1 rounded-lg text-[10px] font-mono font-semibold border transition whitespace-nowrap shrink-0 ${
-            isActive
-              ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-volt dark:text-zinc-950 dark:border-volt'
-              : matchCount > 0
-                ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white border-volt-600/60 dark:border-volt/60'
-                : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600'
-          }">
-          ${tree.label}${countTag}
-        </button>
-      `;
-      })
-      .join('');
+    render(
+      stackPillsTemplate(
+        eligible.map((tree) => ({
+          tree,
+          isActive: tree.id === this._activeTreeId,
+          matchCount: hasSearch
+            ? tree.blocks.reduce(
+                (sum, b) =>
+                  sum + b.movements.filter((m) => this._searchMatchMovIds.has(m.id)).length,
+                0
+              )
+            : 0
+        }))
+      ),
+      this._stackBarEl
+    );
   }
 
   _renderActiveTree() {
@@ -1066,7 +792,7 @@ class ProgressionGraphView {
     const hasSearch = this._searchMatchMovIds.size > 0;
     const builtEdges = this._buildTreeEdgePaths(tree);
 
-    const scalePaths = builtEdges.map(({ edge: e, d }) => {
+    const edges = builtEdges.map(({ edge: e, d }) => {
       const isFocusedEdge = focus
         ? e.source === focus.focusBlockId || e.target === focus.focusBlockId
         : false;
@@ -1081,194 +807,28 @@ class ProgressionGraphView {
       if (focus) opacity = isFocusedEdge ? 1 : 0.25;
       else if (hasSearch) opacity = isSearchEdge ? 0.95 : 0.25;
 
-      const marker = isFocusedEdge ? 'url(#blueArrowActive)' : 'url(#blueArrow)';
-      return `<path data-edge-src="${e.source}" data-edge-tgt="${e.target}" d="${d}" fill="none" stroke="currentColor" class="text-blue-600 dark:text-blue-400 transition-opacity" stroke-width="${isFocusedEdge ? 2.6 : 2}" opacity="${opacity}" style="opacity: ${opacity}" marker-end="${marker}" />`;
+      return { source: e.source, target: e.target, d, opacity, focused: isFocusedEdge };
     });
 
-    this._svgEl.innerHTML = `
-      <defs>
-        <marker id="blueArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
-          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" class="fill-blue-600 dark:fill-blue-400" />
-        </marker>
-        <marker id="blueArrowActive" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" class="fill-blue-600 dark:fill-blue-400" />
-        </marker>
-      </defs>
-      ${scalePaths.join('')}
-    `;
-
-    const patInfo = PATTERNS[tree.pattern] || { label: tree.pattern, color: '' };
-    const headerHtml = `
-      <div style="left:${WORLD_PAD_X}px; top:16px; width:${tree.width - WORLD_PAD_X * 2}px;"
-        class="absolute flex items-center gap-2 pointer-events-none">
-        <span class="text-xs font-black uppercase tracking-wider text-zinc-800 dark:text-zinc-100 whitespace-nowrap">${tree.label}</span>
-        <span class="text-[9px] font-mono px-1.5 py-0.2 rounded border whitespace-nowrap ${patInfo.color}">${patInfo.label}</span>
-        <div class="h-px flex-1 bg-zinc-200 dark:bg-zinc-800"></div>
-      </div>
-    `;
-
-    const blocksHtml = tree.blocks
-      .map((b) => {
-        const isBlockFocused = focus ? focus.neighborBlockIds.has(b.id) : false;
-        const isSelectedBlock = focus ? focus.focusBlockId === b.id : false;
-        const hasSearchHit =
-          hasSearch && b.movements.some((m) => this._searchMatchMovIds.has(m.id));
-
-        let opacityCls = 'opacity-100';
-        if (focus) opacityCls = isBlockFocused ? 'opacity-100' : 'opacity-30';
-        else if (hasSearch) opacityCls = hasSearchHit ? 'opacity-100' : 'opacity-30';
-
-        const portalFooterHtml =
-          b.portals.length > 0
-            ? `
-          <div class="pt-1 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center gap-1 overflow-hidden shrink-0">
-            ${b.portals
-              .slice(0, 1)
-              .map((p) => {
-                const isAlt = p.kind === 'alt';
-                const crossMark = p.targetTreeId !== this._activeTreeId ? ' ↗' : '';
-                const cls = isAlt
-                  ? 'bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/30 text-amber-700 dark:text-amber-300'
-                  : 'bg-blue-500/10 hover:bg-blue-500/20 border-blue-500/25 text-blue-700 dark:text-blue-300';
-                const label = isAlt
-                  ? `⇄ No gear: ${p.targetName}${crossMark}`
-                  : `↓ ${p.targetName} ↗`;
-                const title = isAlt
-                  ? `No-gear alternative: ${p.targetName}${this._treeById.get(p.targetTreeId)?.label ? ` (${this._treeById.get(p.targetTreeId).label})` : ''}`
-                  : `Jump to ${p.targetName} in ${this._treeById.get(p.targetTreeId)?.label || ''}`;
-                return `
-                <button type="button" data-portal-target="${p.targetId}"
-                  class="w-full px-1.5 py-0.5 rounded border text-[8px] font-mono font-semibold truncate text-center transition ${cls}"
-                  title="${title}">
-                  ${label}
-                </button>
-              `;
-              })
-              .join('')}
-          </div>
-        `
-            : '';
-
-        if (b.type === 'single') {
-          const mov = b.movements[0];
-          const eqName =
-            EQUIPMENT_CATALOG.find((e) => e.id === mov.equipment)?.name || 'Bodyweight';
-          const eqState = AppState.equipmentStates[mov.equipment] || 'off';
-          const badge = this._getBadgeMeta(mov);
-          const isSelected = mov.id === this._selectedId;
-          const ringCls = isSelected
-            ? 'border-blue-600 dark:border-volt ring-2 ring-blue-500/30 dark:ring-volt/30 shadow-md'
-            : hasSearchHit
-              ? 'border-volt-600 dark:border-volt ring-1 ring-volt/40'
-              : 'border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600';
-          const statusPill =
-            eqState === 'off'
-              ? `<span class="text-[8px] font-mono uppercase px-1 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">Off</span>`
-              : eqState === 'optional'
-                ? `<span class="text-[8px] font-mono uppercase px-1 rounded bg-amber-600/15 text-amber-800 dark:text-amber-300">Opt</span>`
-                : '';
-
-          return `
-          <div
-            data-graph-block="${b.id}"
-            data-graph-node="${mov.id}"
-            style="left:${b.x}px; top:${b.y}px; width:${b.w}px; height:${b.h}px;"
-            class="absolute rounded-xl p-2 bg-white dark:bg-zinc-900 border ${ringCls} ${opacityCls} cursor-pointer transition-opacity flex flex-col justify-between shadow-sm select-none"
-          >
-            <div class="flex items-center justify-between gap-1 shrink-0">
-              <span class="text-[8px] font-mono font-bold uppercase px-1.5 py-0.2 rounded border ${badge.cls}">
-                ${badge.label}
-              </span>
-              ${statusPill}
-            </div>
-
-            <div class="flex items-center gap-2 min-w-0 my-auto">
-              <div class="w-10 h-10 rounded-lg bg-zinc-100 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800 flex items-center justify-center shrink-0 overflow-hidden">
-                <canvas data-graph-pose="${mov.poseType}" width="44" height="44" class="w-10 h-10 block"></canvas>
-              </div>
-              <div class="min-w-0 flex-1">
-                <div class="text-[11px] font-bold text-zinc-950 dark:text-white leading-tight line-clamp-2 break-words">
-                  ${mov.name}
-                </div>
-              </div>
-            </div>
-
-            <div class="text-[9px] font-mono text-zinc-500 dark:text-zinc-400 truncate border-t border-zinc-100 dark:border-zinc-800/80 pt-0.5">
-              ${eqName}
-            </div>
-            ${portalFooterHtml}
-          </div>
-        `;
-        }
-
-        const groupBorder = isSelectedBlock
-          ? 'border-blue-600 dark:border-volt ring-2 ring-blue-500/25 dark:ring-volt/25 shadow-md'
-          : hasSearchHit
-            ? 'border-volt-600 dark:border-volt ring-1 ring-volt/40'
-            : 'border-dashed border-orange-400/70 dark:border-orange-500/45';
-
-        const rowsHtml = b.movements
-          .map((mov) => {
-            const eqName =
-              EQUIPMENT_CATALOG.find((e) => e.id === mov.equipment)?.name || 'Bodyweight';
-            const eqState = AppState.equipmentStates[mov.equipment] || 'off';
-            const isMovSel = mov.id === this._selectedId;
-            const isMovHit = hasSearch && this._searchMatchMovIds.has(mov.id);
-            const badge = this._getBadgeMeta(mov);
-            const rowCls = isMovSel
-              ? 'bg-blue-50 dark:bg-volt/15 border-blue-500 dark:border-volt'
-              : isMovHit
-                ? 'bg-volt/10 border-volt-600 dark:border-volt'
-                : 'bg-zinc-50 dark:bg-zinc-950/70 border-zinc-200/80 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600';
-            const statusDot =
-              eqState === 'off'
-                ? `<span class="text-[7px] font-mono uppercase px-1 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-500">Off</span>`
-                : eqState === 'optional'
-                  ? `<span class="text-[7px] font-mono uppercase px-1 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300">Opt</span>`
-                  : '';
-
-            return `
-          <div
-            data-graph-node="${mov.id}"
-            class="h-[30px] px-1.5 rounded-lg border ${rowCls} cursor-pointer flex items-center gap-1.5 min-w-0 transition-colors"
-            title="${mov.name} (${eqName})"
-          >
-            <canvas data-graph-pose="${mov.poseType}" width="26" height="26" class="w-6 h-6 rounded bg-white dark:bg-zinc-900 shrink-0 block"></canvas>
-            <div class="min-w-0 flex-1 leading-none">
-              <div class="text-[10px] font-bold text-zinc-950 dark:text-white truncate">${mov.name}</div>
-              <div class="text-[8px] font-mono text-zinc-500 dark:text-zinc-400 truncate mt-0.5">${eqName}</div>
-            </div>
-            <div class="flex items-center gap-0.5 shrink-0">
-              ${statusDot}
-              <span class="text-[7px] font-mono font-bold uppercase px-1 py-0.2 rounded border ${badge.cls}">${badge.label === 'SCALE-DOWN' ? 'SCALE' : badge.label[0]}</span>
-            </div>
-          </div>
-        `;
-          })
-          .join('');
-
-        return `
-        <div
-          data-graph-block="${b.id}"
-          style="left:${b.x}px; top:${b.y}px; width:${b.w}px; height:${b.h}px;"
-          class="absolute rounded-xl p-1.5 bg-white/95 dark:bg-zinc-900/95 border ${groupBorder} ${opacityCls} transition-opacity flex flex-col justify-between shadow-sm select-none"
-        >
-          <div class="flex items-center justify-between gap-1 px-0.5 pb-1 border-b border-zinc-100 dark:border-zinc-800 shrink-0">
-            <span class="text-[9px] font-mono font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400 truncate">
-              ↔ ${b.label}
-            </span>
-            <span class="text-[8px] font-mono text-zinc-400 shrink-0">${b.movements.length}</span>
-          </div>
-          <div class="flex flex-col gap-1 pt-1">
-            ${rowsHtml}
-          </div>
-          ${portalFooterHtml}
-        </div>
-      `;
-      })
-      .join('');
-
-    this._cardsLayerEl.innerHTML = headerHtml + blocksHtml;
+    // Keyed per render: every render gets fresh nodes, as innerHTML did, so the
+    // classes and attributes _updateHighlightStates() sets never go stale.
+    this._renderGeneration += 1;
+    render(keyed(this._renderGeneration, edgesTemplate(edges)), this._svgEl);
+    render(
+      keyed(
+        this._renderGeneration,
+        cardsTemplate(tree, {
+          activeTreeId: this._activeTreeId,
+          selectedId: this._selectedId,
+          focus,
+          searchMatchMovIds: this._searchMatchMovIds,
+          equipmentStates: this._getEquipmentStates(),
+          badgeMeta: (mov) => this._getBadgeMeta(mov),
+          treeLabel: (treeId) => this._treeById.get(treeId)?.label
+        })
+      ),
+      this._cardsLayerEl
+    );
     this._cardsLayerEl.querySelectorAll('canvas[data-graph-pose]').forEach((canvas) => {
       BiomechanicalStickAnimator.registerCanvas(canvas, canvas.dataset.graphPose, {
         mode: 'static'
@@ -1323,6 +883,8 @@ class ProgressionGraphView {
         this._blockByTreeAndMov.get(`${this._activeTreeId}:${movId}`) ||
         this._blockByMovId.get(movId);
       const isSel = movId === this._selectedId;
+      if (isSel) el.setAttribute('aria-current', 'true');
+      else el.removeAttribute('aria-current');
       if (block?.type === 'single') {
         el.classList.toggle('border-blue-600', isSel);
         el.classList.toggle('dark:border-volt', isSel);
@@ -1359,6 +921,35 @@ class ProgressionGraphView {
   }
 
   _renderInspector() {}
+
+  /** Select a movement and open its demo: what a tap, Enter or Space does. */
+  _activateNode(movId) {
+    this._selectedId = movId;
+    this._updateHighlightStates();
+    if (typeof this._onInspectMovement === 'function') {
+      this._onInspectMovement(movId);
+    }
+  }
+
+  /** Move keyboard focus to a movement's node, if it is drawn. */
+  _focusNodeEl(movId) {
+    const el = this._cardsLayerEl?.querySelector(`[data-graph-node="${movId}"]`);
+    if (el) el.focus({ preventScroll: true });
+  }
+
+  /** Pan to a node that is outside the viewport. */
+  _panToNodeIfHidden(movId) {
+    const el = this._cardsLayerEl?.querySelector(`[data-graph-node="${movId}"]`);
+    if (!el || !this._viewportEl) return;
+    const vpRect = this._viewportEl.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const inside =
+      r.left >= vpRect.left &&
+      r.right <= vpRect.right &&
+      r.top >= vpRect.top &&
+      r.bottom <= vpRect.bottom;
+    if (!inside) this.focusNode(movId, 240);
+  }
 
   _bindEvents() {
     const vp = this._viewportEl;
@@ -1472,11 +1063,7 @@ class ProgressionGraphView {
           return;
         const movId = e.target.closest('[data-graph-node]')?.dataset.graphNode || downNodeId;
         if (movId) {
-          this._selectedId = movId;
-          this._updateHighlightStates();
-          if (typeof this._onInspectMovement === 'function') {
-            this._onInspectMovement(movId);
-          }
+          this._activateNode(movId);
         } else {
           this._selectedId = null;
           this._updateHighlightStates();
@@ -1521,6 +1108,25 @@ class ProgressionGraphView {
       },
       { passive: false }
     );
+
+    // Keyboard: Enter or Space on a focused movement does what a tap does.
+    this._cardsLayerEl.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const node = e.target.closest('[data-graph-node]');
+      if (!node || e.target !== node) return;
+      e.preventDefault();
+      this._activateNode(node.dataset.graphNode);
+    });
+
+    // Focus can scroll the overflow-hidden viewport (the camera is a transform,
+    // not a scroll), so undo that, and pan the camera to a node focused from the
+    // keyboard so it is on screen.
+    this._cardsLayerEl.addEventListener('focusin', (e) => {
+      vp.scrollTop = 0;
+      vp.scrollLeft = 0;
+      const node = e.target.closest('[data-graph-node]');
+      if (node && isFocusVisible(node)) this._panToNodeIfHidden(node.dataset.graphNode);
+    });
 
     rootEl.addEventListener('click', (e) => {
       const actionBtn = e.target.closest('[data-graph-action]');
@@ -1575,6 +1181,7 @@ class ProgressionGraphView {
 
     this._keyHandler = (e) => {
       if (!this._selectedId || !this._viewportEl || this._viewportEl.offsetParent === null) return;
+      const nodeHadFocus = Boolean(this._cardsLayerEl?.contains(document.activeElement));
       if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName))
         return;
 
@@ -1603,6 +1210,7 @@ class ProgressionGraphView {
           }
         }
       }
+      if (nodeHadFocus && e.defaultPrevented) this._focusNodeEl(this._selectedId);
     };
     window.addEventListener('keydown', this._keyHandler);
   }

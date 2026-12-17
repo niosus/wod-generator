@@ -98,6 +98,28 @@ lit would update a detached node.
 These moved modules still read `AppState` directly, as `ui.js` did. The
 render-state rule above applies to new code.
 
+## Progression graph
+
+`progression-graph/` draws the progressions modal's graph:
+
+- `trees.js`: layout constants and the stack trees.
+- `templates.js`: lit templates for the shell, stack pills, edge arrows and
+  movement cards.
+- `graph-view.js`: `ProgressionGraphView` (layout, pan, zoom, selection) and
+  its shared instance `graphViewInstance`.
+
+Each mount renders a fresh shell (`keyed` on a mount counter), and each tree
+render is keyed too. That way `_updateHighlightStates()` can toggle classes and
+`aria-current` on the current nodes without lit later skipping a write. The
+scale modal clears the container with `renderOwned(nothing, …)`, never
+`innerHTML`.
+
+Movement nodes are `role="button"`, `tabindex="0"`, with an `aria-label`
+(name, gear, relation). Enter or Space does what a tap does. Keyboard focus pans
+the camera to an off-screen node, and the arrow keys keep focus on the newly
+selected node. The focus ring uses `focus-visible:` classes, so mouse use and
+the screenshots look the same.
+
 ## Icons: use `icon()`, never `<i data-lucide>` in lit templates
 
 `lucide.createIcons()` replaces every `<i data-lucide>` in the page with an
@@ -123,7 +145,8 @@ markup in `index.html`, because it finds no `<i data-lucide>` in lit subtrees.
 ## Tests
 
 `test/workout-card-dom.test.js`, `test/modals-dom.test.js`,
-`test/settings-dom.test.js` and `test/shell-dom.test.js` render templates into
+`test/settings-dom.test.js`, `test/shell-dom.test.js` and
+`test/progression-graph-dom.test.js` render templates into
 [happy-dom](https://github.com/capricorn86/happy-dom) under `node:test`. Set
 `globalThis.document` before importing `lit-html`. Cover escaping of shared or
 user text, and re-render at least twice with `createIcons()` in between.
