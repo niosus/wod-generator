@@ -527,14 +527,17 @@ const UI = {
   },
 
   openScaleModal(pattern = 'ALL', options = {}) {
-    const opened = scaleModal.openScaleModal(options, () =>
-      this.renderScaleModal(
-        pattern || 'ALL',
-        scaleModal.getLibrarySearchQuery(),
-        options.selectedMovementId || null
-      )
-    );
-    if (opened) lucide.createIcons();
+    // The graph is lazy-loaded; this runs at once when it is already in.
+    scaleModal.whenGraphViewReady(() => {
+      const opened = scaleModal.openScaleModal(options, () =>
+        this.renderScaleModal(
+          pattern || 'ALL',
+          scaleModal.getLibrarySearchQuery(),
+          options.selectedMovementId || null
+        )
+      );
+      if (opened) lucide.createIcons();
+    });
   },
 
   closeScaleModal(preserveReturnState = false) {
@@ -639,6 +642,7 @@ const UI = {
       ui: this,
       findMovement: (id) => MOVEMENTS_DB.find((m) => m.id === id)
     });
+    scaleModal.prefetchGraphView();
   },
 
   // ===========================================================================
