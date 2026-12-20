@@ -1,24 +1,9 @@
-/**
- * Share actions registry.
- *
- * Single source of truth for every way a workout can leave the app. The Share
- * sheet in the UI is rendered entirely from `SHARE_ACTIONS`, so adding or
- * removing a way to share is one entry here and nothing else.
- *
- * Rules that keep this safe to extend:
- *  - An action is only shown when its `requires` capability is present
- *    (`getShareCapabilities`). There is no silent fallback to a different
- *    format: what the label says is what the user gets.
- *  - `run(ctx, env)` is called synchronously from a click handler. It must call
- *    any user-gesture-gated browser API (clipboard.write, navigator.share)
- *    BEFORE its first `await` of something not already resolved — Safari
- *    revokes the gesture otherwise. `ctx` pre-computes the slow inputs
- *    (URL, PNG, text) when the sheet opens so those awaits are already settled.
- *  - `run` resolves to `{ message, close? }` on success, `{ cancelled: true }`
- *    if the user dismissed a native sheet, and throws on real failure.
- *  - All browser globals come in through `env` (defaults to `globalThis`) so
- *    the whole module is unit-testable in Node.
- */
+// Registry of every way a workout can be shared; the Share sheet is drawn from it.
+// An action shows only when its `requires` capability is present (no silent
+// fallback to another format). `run(ctx, env)` runs inside the click, so it must
+// start clipboard / native-share calls before its first unsettled `await`
+// (Safari drops the gesture otherwise). It resolves to `{ message, close? }` or
+// `{ cancelled: true }`, and throws on failure. Browser globals come in via `env`.
 import { WorkoutSharing } from './workout-sharing.js';
 
 export const SHARE_GROUPS = Object.freeze([
@@ -73,11 +58,8 @@ export function buildImageFilename(title) {
 }
 
 /**
- * Per-open snapshot of everything the actions need. Captures `wod` once so a
- * re-roll or state change can never make an action share a different workout
- * than the one the sheet was opened for. Each slow input is computed at most
- * once and memoised (including failures, so a broken encode is not retried
- * on every tap).
+ * Per-open snapshot of what the actions need. Slow inputs (link, PNG, text) are
+ * computed at most once, failures included, and `prepare()` starts them early.
  */
 export function createShareContext(wod, sharing = WorkoutSharing) {
   if (!wod) throw new Error('createShareContext requires a workout');

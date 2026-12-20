@@ -1,7 +1,5 @@
-// Share sheet: one place to send the current workout as a link, an image card
-// or text. The rows come from src/sharing/share-actions.js (the registry decides
-// what exists and what this browser supports); this module only draws them,
-// runs the tapped one and reports the outcome. Rendered with lit-html; see ../README.md.
+// Share sheet: draws the rows of src/sharing/share-actions.js and runs the tapped one.
+// lit-html; see ../README.md.
 import { html } from 'lit-html';
 import {
   createShareContext,
@@ -24,19 +22,14 @@ import {
 const DONE_RESET_MS = 1800;
 
 /**
- * State of the open sheet. `null` when closed. Every async step compares its
- * own `ctx` with `session.ctx`, so a result that arrives after the sheet was
- * closed (or reopened for another workout) can never touch the new one.
+ * The open sheet, or null. Async steps compare their `ctx` with `session.ctx`, so a
+ * late result can never touch a newer sheet.
  * @type {null | { ctx: object, groups: object[], rows: Map<string, 'busy' | 'done'>, timers: Map<string, number> }}
  */
 let session = null;
 
 const getModal = () => document.getElementById('shareModal');
 const getBody = () => document.getElementById('shareModalBody');
-
-// ---------------------------------------------------------------------------
-// Templates
-// ---------------------------------------------------------------------------
 
 const rowTemplate = (action, state) => html`
   <button
@@ -75,10 +68,6 @@ function draw() {
   if (session) renderOwned(shareSheetTemplate(session.groups, session.rows), getBody());
 }
 
-// ---------------------------------------------------------------------------
-// Running an action
-// ---------------------------------------------------------------------------
-
 function setRow(ctx, id, state) {
   if (!session || session.ctx !== ctx) return;
   clearTimeout(session.timers.get(id));
@@ -88,10 +77,7 @@ function setRow(ctx, id, state) {
   draw();
 }
 
-/**
- * Called synchronously from the click handler: `action.run` starts before any
- * `await`, so gesture-gated APIs (clipboard, native share) still see the tap.
- */
+// Call synchronously from the click: `action.run` must start before any `await`.
 export async function runShareAction(action, ctx) {
   if (!session || session.ctx !== ctx || session.rows.get(action.id) === 'busy') return;
   setRow(ctx, action.id, 'busy');
@@ -125,15 +111,7 @@ export async function runShareAction(action, ctx) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Lifecycle
-// ---------------------------------------------------------------------------
-
-/**
- * Open the sheet for `wod`. The workout is captured here, so a re-roll or any
- * other state change can't make an action share a different one.
- * @returns {boolean} false when there is nothing to share or the sheet is already open
- */
+/** Open the sheet for `wod` (captured here). False if there is nothing to share or it is open. */
 export function openShareModal(wod) {
   const modal = getModal();
   const body = getBody();
@@ -169,10 +147,6 @@ export function closeShareModal(ctx = null) {
   closeModalEl(getModal(), document.getElementById('shareModalCard'));
 }
 
-/**
- * @param {object} deps
- * @param {object} deps.ui the UI facade
- */
 export function bindShareModal({ ui }) {
   document.getElementById('shareWodBtn').addEventListener('click', () => ui.openShareModal());
   document

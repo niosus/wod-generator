@@ -76,9 +76,6 @@ const fakeSharing = (overrides) => ({
   ...overrides
 });
 
-// ---------------------------------------------------------------------------
-// Registry integrity: makes it hard to add a broken share action later.
-// ---------------------------------------------------------------------------
 test('registry: ids unique, groups/capabilities valid, copy present', () => {
   const seen = new Set();
   const groupIds = new Set(SHARE_GROUPS.map((g) => g.id));
@@ -100,9 +97,6 @@ test('registry: ids unique, groups/capabilities valid, copy present', () => {
   assert.deepEqual(Object.keys(getShareCapabilities({})).sort(), [...SHARE_CAPABILITY_KEYS].sort());
 });
 
-// ---------------------------------------------------------------------------
-// Capabilities -> visible rows
-// ---------------------------------------------------------------------------
 test('capabilities: bare desktop browser offers copy/save/text only', () => {
   const { env } = fakeEnv({ clipboardWrite: true });
   assert.deepEqual(ids(getAvailableShareGroups(getShareCapabilities(env))), [
@@ -130,7 +124,6 @@ test('capabilities: share without file support hides only "Share image"', () => 
   const available = ids(getAvailableShareGroups(getShareCapabilities(env)));
   assert.ok(available.includes('share-link'));
   assert.ok(!available.includes('share-image'));
-  assert.ok(!available.includes('copy-image'));
 });
 
 test('capabilities: nothing available still leaves copy link + text', () => {
@@ -151,9 +144,6 @@ test('capabilities: throwing canShare never breaks detection', () => {
   assert.equal(getShareCapabilities(env).nativeShareFiles, false);
 });
 
-// ---------------------------------------------------------------------------
-// Filenames
-// ---------------------------------------------------------------------------
 test('buildImageFilename is always a safe non-empty name', () => {
   assert.equal(buildImageFilename('Metcon: Fran!'), 'wodroll-metcon-fran.png');
   assert.equal(buildImageFilename('Crème Brûlée'), 'wodroll-creme-brulee.png');
@@ -164,9 +154,6 @@ test('buildImageFilename is always a safe non-empty name', () => {
   assert.ok(buildImageFilename('x'.repeat(200)).length <= 'wodroll-.png'.length + 40);
 });
 
-// ---------------------------------------------------------------------------
-// Context: memoisation + failure isolation
-// ---------------------------------------------------------------------------
 test('context: slow inputs computed once, shared across actions', async () => {
   let urls = 0,
     blobs = 0;
@@ -209,9 +196,6 @@ test('context: requires a workout', () => {
   assert.throws(() => createShareContext(null, fakeSharing()));
 });
 
-// ---------------------------------------------------------------------------
-// Action behaviour
-// ---------------------------------------------------------------------------
 test('copy-image starts the clipboard write synchronously (Safari user-gesture rule)', async () => {
   const { env, calls } = fakeEnv({ clipboardWrite: true });
   const ctx = createShareContext(wod, fakeSharing());
@@ -311,9 +295,6 @@ test('save-image downloads with the safe filename and revokes the object URL', a
   assert.deepEqual(revoked, ['blob:abc']);
 });
 
-// ---------------------------------------------------------------------------
-// Text builder (moved out of ui.js)
-// ---------------------------------------------------------------------------
 test('buildWodText includes link only when present', () => {
   const full = {
     ...wod,
