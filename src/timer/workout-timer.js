@@ -319,7 +319,15 @@ const WorkoutTimer = {
 
   adjustRounds(delta) {
     if (!this._plan || this._plan.format !== 'AMRAP') return;
-    this._rounds = Math.max(0, this._rounds + delta);
+    // Rounds can only be counted once the clock has started.
+    if (this._status === 'idle' || this._status === 'countdown') return;
+    const next = Math.max(0, this._rounds + delta);
+    if (next === this._rounds) return; // e.g. "-1" at zero: nothing changed
+    const applied = next - this._rounds;
+    this._rounds = next;
+    // Cue first: listeners animate to `rounds`, then the tick re-renders with
+    // the same value (a no-op for the counter).
+    this._emitCue({ type: 'round', delta: applied, rounds: next });
     this._emitTick();
   },
 
@@ -790,7 +798,7 @@ const WorkoutTimer = {
           : this._status === 'idle'
             ? 'idle'
             : 'work',
-      subPhaseLabel: `Rounds completed: ${this._rounds}`,
+      subPhaseLabel: 'Max rounds',
       progressPct: overallProgressPct,
       activeItemIndex: null,
       nextItemIndex: null,
