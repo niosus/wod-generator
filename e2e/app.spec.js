@@ -91,9 +91,14 @@ test('share round trip opens the same workout in a new page', async ({ page, con
   const original = await readWorkout(page);
 
   await page.locator('#shareWodBtn').click();
-  await expect(page).toHaveURL(/[?&]wod=/);
-  const shareUrl = page.url();
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(shareUrl);
+  await expect(page.locator('#shareModal')).toBeVisible();
+  await page.locator('[data-share-action="copy-link"]').click();
+  await expect(page.locator('[data-share-action="copy-link"]')).toHaveAttribute(
+    'data-state',
+    'done'
+  );
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/[?&]wod=/);
+  const shareUrl = await page.evaluate(() => navigator.clipboard.readText());
 
   const other = await context.newPage();
   await gotoApp(other, shareUrl);
@@ -239,4 +244,28 @@ test('progression graph: clicking a node shows no focus ring', async ({ page }) 
   await node.click();
   await expect(page.locator('#movementDemoModal')).toBeVisible();
   expect(await node.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
+});
+
+test('share sheet offers link, image and text; Escape closes it and focus returns', async ({
+  page,
+  context
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await gotoApp(page);
+  await page.locator('#shareWodBtn').focus();
+  await page.locator('#shareWodBtn').click();
+  const modal = page.locator('#shareModal');
+  await expect(modal).toBeVisible();
+  for (const id of ['copy-link', 'copy-image', 'save-image', 'copy-text']) {
+    await expect(modal.locator(`[data-share-action="${id}"]`)).toBeVisible();
+  }
+
+  await modal.locator('[data-share-action="copy-text"]').click();
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toMatch(/Workout Link: .*[?&]wod=/);
+
+  await page.keyboard.press('Escape');
+  await expect(modal).toBeHidden();
+  await expect(page.locator('#shareWodBtn')).toBeFocused();
 });

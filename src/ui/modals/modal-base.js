@@ -224,6 +224,7 @@ export const ESCAPE_PRIORITY = {
   movementDemo: 20,
   scale: 30,
   benchmarks: 40,
+  share: 45,
   advanced: 50
 };
 

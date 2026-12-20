@@ -100,8 +100,9 @@ lit would update a detached node.
   effects, plus `bindTimerDock`. The functions were moved from `ui.js` as they
   were. Those that need the facade take `ui` first and call back through it,
   and the timer's render keys (`_lastFocusKey`, …) stay on `UI`.
-- `actions/workout-actions.js`: share setup, share and copy workout, generate
-  and re-roll, and reset preferences (`bindWorkoutActions`).
+- `actions/workout-actions.js`: share setup, generate and re-roll, and reset
+  preferences (`bindWorkoutActions`). Sharing a workout is `modals/share-modal.js`,
+  a sheet drawn from the registry in `src/sharing/share-actions.js`.
 - `extensions.js`: the extension context and hook calls, and the
   `globalThis.WodrollExtensions` registry, which is the iOS wrapper's entry
   point.

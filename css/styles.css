@@ -37,6 +37,7 @@ html.dark {
 #scaleModalCard,
 #scaleLaddersContainer,
 #benchmarksListContainer,
+#shareModalBody,
 #advancedModalBody,
 #movementDemoCard,
 #timerFocusCard {
@@ -47,6 +48,7 @@ html.dark {
 
 #scaleModal,
 #benchmarksModal,
+#shareModal,
 #advancedModal,
 #timerFocusModal {
   overscroll-behavior: contain;
@@ -365,7 +367,6 @@ summary,
 
 .wod-outdated #wodTitleSection,
 .wod-outdated #shareWodBtn,
-.wod-outdated #copyWodBtn,
 .wod-outdated #wodCardBody {
   opacity: 0.28;
   filter: grayscale(100%) contrast(80%);
@@ -658,6 +659,7 @@ canvas[data-demo-ladder-pose],
   #advancedModal,
   #movementDemoModal,
   #benchmarksModal,
+  #shareModal,
   #scaleModal {
     padding: calc(0.5rem + env(safe-area-inset-top, 0px))
       calc(0.5rem + env(safe-area-inset-right, 0px)) calc(0.5rem + env(safe-area-inset-bottom, 0px))
@@ -675,6 +677,7 @@ canvas[data-demo-ladder-pose],
     #advancedModal,
     #movementDemoModal,
     #benchmarksModal,
+    #shareModal,
     #scaleModal {
       padding: calc(1rem + env(safe-area-inset-top, 0px))
         calc(1rem + env(safe-area-inset-right, 0px)) calc(1rem + env(safe-area-inset-bottom, 0px))
@@ -693,6 +696,7 @@ canvas[data-demo-ladder-pose],
     #advancedModal,
     #movementDemoModal,
     #benchmarksModal,
+    #shareModal,
     #scaleModal,
     #timerFocusModal {
       padding: calc(0.375rem + env(safe-area-inset-top, 0px))
