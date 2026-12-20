@@ -1,8 +1,8 @@
 <!doctype html>
 <!--
-  README banner (public/og-image.png), 1200x630. Rendered by scripts/og-image/generate.mjs.
-  The figure is the real animator: one movement drawn as a motion trail (ghosted earlier frames, solid last frame),
-  auto-fitted so nothing is cropped.
+  README banner animation (docs/banner.gif), 1200x630. Frames are rendered by scripts/og-image/generate.mjs,
+  which calls window.__renderAt(movementIndex, ms) for every frame.
+  The figure is the real animator, auto-fitted per movement so nothing is cropped.
 -->
 <html lang="en">
 <head>
@@ -16,7 +16,7 @@
   body {
     position: relative; font-family: "Inter", system-ui, sans-serif; color: #fff;
     background:
-      radial-gradient(ellipse 520px 460px at 78% 52%, rgba(56,189,248,.16), transparent 70%),
+      radial-gradient(ellipse 520px 460px at 78% 48%, rgba(56,189,248,.16), transparent 70%),
       var(--bg);
   }
   .brand { position: absolute; left: 84px; top: 196px; display: flex; align-items: center; gap: 24px; }
@@ -25,51 +25,89 @@
   h1 span { color: var(--volt); }
   p { position: absolute; left: 84px; top: 330px; width: 540px; font-size: 28px; line-height: 1.4; color: #9a9aa5; letter-spacing: -.01em; }
   p b { color: #e4e4e7; font-weight: 500; }
-  canvas { position: absolute; left: 600px; top: 70px; width: 520px; height: 490px; }
+  canvas { position: absolute; left: 640px; top: 56px; width: 480px; height: 440px; }
+  .label { position: absolute; left: 640px; width: 480px; top: 536px; text-align: center; font: 600 15px "Fira Code", monospace; letter-spacing: .14em; text-transform: uppercase; color: #9a9aa5; }
+  .dots { position: absolute; left: 640px; width: 480px; top: 570px; display: flex; justify-content: center; gap: 10px; }
+  .dots i { width: 8px; height: 8px; border-radius: 50%; background: #2a2a31; }
+  .dots i.on { background: var(--volt); }
 </style>
 </head>
 <body>
-  <div class="brand"><div class="logo"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="#09090b" stroke="#09090b" stroke-width="2" stroke-linecap="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></div>
-  <h1>WOD<span>ROLL</span></h1></div>
+  <div class="brand">
+    <div class="logo"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="#09090b" stroke="#09090b" stroke-width="2" stroke-linecap="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></div>
+    <h1>WOD<span>ROLL</span></h1>
+  </div>
   <p><b>HIIT &amp; functional fitness</b> workouts built around your gear, level and time.</p>
-  <canvas id="fig" width="1040" height="980"></canvas>
+  <canvas id="fig" width="960" height="880"></canvas>
+  <div class="label" id="label"></div>
+  <div class="dots" id="dots"></div>
 
 <script type="module">
 import { computePose, renderFrame } from '/src/animator/index.js';
 
-const POSE = 'kb_swing';
-// Phases of the movement, oldest first; the last one is drawn solid.
-const PHASES = [0, 300, 600, 800, 1000];
-const SRC = 3;       // offscreen supersampling
-const ORIGIN = 150;  // offset so poses leaving the 200-unit box are not clipped
-const PAD = 40;      // px kept free around the figure in the final canvas
+// The canonical movements the banner cycles through.
+const MOVEMENTS = [
+  { pose: 'kb_swing', name: 'Kettlebell swing' },
+  { pose: 'pullup_front', name: 'Pull-up' },
+  { pose: 'squat', name: 'Squat' }
+];
+const PERIOD_MS = 2400; // one rep of every pose
+const SRC = 2;          // offscreen supersampling
+const ORIGIN = 150;     // offset so poses leaving the 200-unit box are not clipped
+const PAD = 30;         // px kept free around the figure in the final canvas
 
 const canvas = document.getElementById('fig');
+const ctx = canvas.getContext('2d');
+ctx.imageSmoothingQuality = 'high';
 const off = document.createElement('canvas');
 off.width = off.height = (200 + 2 * ORIGIN) * SRC;
 const octx = off.getContext('2d');
-octx.scale(SRC, SRC);
-octx.translate(ORIGIN, ORIGIN);
 
-PHASES.forEach((t, i) => {
-  const last = i === PHASES.length - 1;
-  const frame = computePose(POSE, t, null);
-  frame.alpha = last ? 1 : 0.1 + 0.16 * i;
-  renderFrame(octx, frame, false);
+function drawPose(pose, ms) {
+  octx.setTransform(1, 0, 0, 1, 0, 0);
+  octx.clearRect(0, 0, off.width, off.height);
+  octx.scale(SRC, SRC);
+  octx.translate(ORIGIN, ORIGIN);
+  renderFrame(octx, computePose(pose, ms, null), false);
+}
+
+function alphaBox() {
+  const { data, width, height } = octx.getImageData(0, 0, off.width, off.height);
+  let x0 = width, y0 = height, x1 = -1, y1 = -1;
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    if (data[(y * width + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  return [x0, y0, x1, y1];
+}
+
+// One fixed crop per movement: the union of the figure over its whole rep, so the scale never jumps.
+const crops = MOVEMENTS.map(({ pose }) => {
+  const u = [Infinity, Infinity, -1, -1];
+  for (let ms = 0; ms < PERIOD_MS; ms += 80) {
+    drawPose(pose, ms);
+    const b = alphaBox();
+    u[0] = Math.min(u[0], b[0]); u[1] = Math.min(u[1], b[1]); u[2] = Math.max(u[2], b[2]); u[3] = Math.max(u[3], b[3]);
+  }
+  return u;
 });
 
-// alpha bounding box of everything drawn
-const { data, width, height } = octx.getImageData(0, 0, off.width, off.height);
-let x0 = width, y0 = height, x1 = -1, y1 = -1;
-for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-  if (data[(y * width + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-}
-const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
-const k = Math.min((canvas.width - 2 * PAD) / bw, (canvas.height - 2 * PAD) / bh);
-const dw = bw * k, dh = bh * k;
-const ctx = canvas.getContext('2d');
-ctx.imageSmoothingQuality = 'high';
-ctx.drawImage(off, x0, y0, bw, bh, (canvas.width - dw) / 2, (canvas.height - dh) / 2, dw, dh);
+const dots = document.getElementById('dots');
+for (let i = 0; i < MOVEMENTS.length; i++) dots.append(document.createElement('i'));
+
+window.__movements = MOVEMENTS.length;
+window.__periodMs = PERIOD_MS;
+window.__renderAt = (index, ms) => {
+  const [x0, y0, x1, y1] = crops[index];
+  const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+  const k = Math.min((canvas.width - 2 * PAD) / bw, (canvas.height - 2 * PAD) / bh);
+  const dw = bw * k, dh = bh * k;
+  drawPose(MOVEMENTS[index].pose, ms);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  // anchor to the bottom so the ground line stays at the same height for every movement
+  ctx.drawImage(off, x0, y0, bw, bh, (canvas.width - dw) / 2, canvas.height - PAD - dh, dw, dh);
+  document.getElementById('label').textContent = MOVEMENTS[index].name;
+  for (const [i, d] of [...dots.children].entries()) d.classList.toggle('on', i === index);
+};
 window.__ready = true;
 </script>
 </body>
