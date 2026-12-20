@@ -27,9 +27,8 @@
   p b { color: #e4e4e7; font-weight: 500; }
   canvas { position: absolute; left: 640px; top: 56px; width: 480px; height: 440px; }
   .label { position: absolute; left: 640px; width: 480px; top: 536px; text-align: center; font: 600 15px "Fira Code", monospace; letter-spacing: .14em; text-transform: uppercase; color: #9a9aa5; }
-  .dots { position: absolute; left: 640px; width: 480px; top: 570px; display: flex; justify-content: center; gap: 10px; }
-  .dots i { width: 8px; height: 8px; border-radius: 50%; background: #2a2a31; }
-  .dots i.on { background: var(--volt); }
+  .more { position: absolute; left: 640px; width: 480px; top: 566px; text-align: center; font-size: 15px; color: #5b5b66; letter-spacing: -.005em; }
+  .formats { position: absolute; left: 84px; top: 432px; font: 500 14px "Fira Code", monospace; letter-spacing: .14em; color: #5b5b66; }
 </style>
 </head>
 <body>
@@ -40,7 +39,8 @@
   <p><b>HIIT &amp; functional fitness</b> workouts built around your gear, level and time.</p>
   <canvas id="fig" width="960" height="880"></canvas>
   <div class="label" id="label"></div>
-  <div class="dots" id="dots"></div>
+  <div class="more">+ many more movements</div>
+  <div class="formats">AMRAP · EMOM · FOR TIME · TABATA · BENCHMARKS</div>
 
 <script type="module">
 import { computePose, renderFrame } from '/src/animator/index.js';
@@ -90,9 +90,7 @@ const crops = MOVEMENTS.map(({ pose, periodMs }) => {
   return u;
 });
 
-const dots = document.getElementById('dots');
 const label = document.getElementById('label');
-for (let i = 0; i < MOVEMENTS.length; i++) dots.append(document.createElement('i'));
 
 window.__movements = MOVEMENTS.length;
 window.__periods = MOVEMENTS.map((m) => m.periodMs);
@@ -117,7 +115,6 @@ window.__renderAt = (from, fromMs, to = from, toMs = fromMs, mix = 0) => {
   const shown = mix < 0.5 ? from : to;
   label.textContent = MOVEMENTS[shown].name;
   label.style.opacity = Math.abs(1 - 2 * mix);
-  for (const [i, d] of [...dots.children].entries()) d.classList.toggle('on', i === shown);
 };
 window.__ready = true;
 </script>
