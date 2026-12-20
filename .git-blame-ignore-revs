@@ -1,4 +1,4 @@
 # Commits that only reformat code (biome formatter), ignored by `git blame`.
 # Enable locally with: git config blame.ignoreRevsFile .git-blame-ignore-revs
 # style: apply biome formatting
-1fa1bd0722ad620cff0634b55e23833cd726c000
+42b04943e94de60be5d3eef5ccc5fad6db2ebe3d
