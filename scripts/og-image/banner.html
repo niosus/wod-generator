@@ -49,7 +49,7 @@ import { computePose, renderFrame } from '/src/animator/index.js';
 const MOVEMENTS = [
   { pose: 'kb_swing', name: 'Kettlebell swing' },
   { pose: 'pullup_front', name: 'Pull-up' },
-  { pose: 'squat', name: 'Squat' }
+  { pose: 'burpee_6stage', name: 'Burpee' }
 ];
 const PERIOD_MS = 2400; // one rep of every pose
 const SRC = 2;          // offscreen supersampling
@@ -92,21 +92,33 @@ const crops = MOVEMENTS.map(({ pose }) => {
 });
 
 const dots = document.getElementById('dots');
+const label = document.getElementById('label');
 for (let i = 0; i < MOVEMENTS.length; i++) dots.append(document.createElement('i'));
 
 window.__movements = MOVEMENTS.length;
 window.__periodMs = PERIOD_MS;
-window.__renderAt = (index, ms) => {
+
+function drawFigure(index, ms, alpha) {
   const [x0, y0, x1, y1] = crops[index];
   const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
   const k = Math.min((canvas.width - 2 * PAD) / bw, (canvas.height - 2 * PAD) / bh);
   const dw = bw * k, dh = bh * k;
   drawPose(MOVEMENTS[index].pose, ms);
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.globalAlpha = alpha;
   // anchor to the bottom so the ground line stays at the same height for every movement
   ctx.drawImage(off, x0, y0, bw, bh, (canvas.width - dw) / 2, canvas.height - PAD - dh, dw, dh);
-  document.getElementById('label').textContent = MOVEMENTS[index].name;
-  for (const [i, d] of [...dots.children].entries()) d.classList.toggle('on', i === index);
+  ctx.globalAlpha = 1;
+}
+
+// Draws movement `from` at `fromMs` dissolving into movement `to` at `toMs`; mix 0 = only `from`, 1 = only `to`.
+window.__renderAt = (from, fromMs, to = from, toMs = fromMs, mix = 0) => {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (mix < 1) drawFigure(from, fromMs, 1 - mix);
+  if (mix > 0) drawFigure(to, toMs, mix);
+  const shown = mix < 0.5 ? from : to;
+  label.textContent = MOVEMENTS[shown].name;
+  label.style.opacity = Math.abs(1 - 2 * mix);
+  for (const [i, d] of [...dots.children].entries()) d.classList.toggle('on', i === shown);
 };
 window.__ready = true;
 </script>

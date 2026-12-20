@@ -10,9 +10,12 @@ import { createServer } from 'vite';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const out = path.join(root, 'docs', 'banner.gif');
-const FPS = 15;
+const FPS = 25; // 25 fps = exact 4-centisecond GIF frame delay
 const REPS = 2; // reps shown per movement
-const WIDTH = 960; // gif width in px
+const WIDTH = 880; // gif width in px
+const REST_BEFORE = 0.5; // seconds at the starting pose before each set
+const REST_AFTER = 0.4; // seconds at the starting pose after each set
+const FADE = 0.6; // seconds of cross-dissolve into the next movement
 
 const frames = fs.mkdtempSync(path.join(os.tmpdir(), 'wodroll-banner-'));
 const server = await createServer({
@@ -32,16 +35,24 @@ try {
     count: window.__movements,
     period: window.__periodMs
   }));
-  const perMovement = Math.round(((period * REPS) / 1000) * FPS);
-  let n = 0;
+  // Timeline of [from, fromMs, to, toMs, mix] for every frame; it loops back to the first movement.
+  const sec = (x) => Math.round(x * FPS);
+  const timeline = [];
   for (let m = 0; m < count; m++) {
-    for (let f = 0; f < perMovement; f++) {
-      await page.evaluate(([i, ms]) => window.__renderAt(i, ms), [m, (f / FPS) * 1000]);
-      await page.screenshot({ path: path.join(frames, `f${String(n++).padStart(4, '0')}.png`) });
-    }
+    const next = (m + 1) % count;
+    for (let f = 0; f < sec(REST_BEFORE); f++) timeline.push([m, 0]);
+    for (let f = 0; f < sec((period * REPS) / 1000); f++) timeline.push([m, (f / FPS) * 1000]);
+    for (let f = 0; f < sec(REST_AFTER); f++) timeline.push([m, 0]);
+    // both figures are at rest while they dissolve into each other
+    for (let f = 1; f <= sec(FADE); f++) timeline.push([m, 0, next, 0, f / sec(FADE)]);
+  }
+  let n = 0;
+  for (const args of timeline) {
+    await page.evaluate((a) => window.__renderAt(...a), args);
+    await page.screenshot({ path: path.join(frames, `f${String(n++).padStart(4, '0')}.png`) });
   }
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  const filter = `scale=${WIDTH}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=full[p];[b][p]paletteuse=dither=bayer:bayer_scale=5`;
+  const filter = `scale=${WIDTH}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64:stats_mode=full[p];[b][p]paletteuse=dither=bayer:bayer_scale=5`;
   execFileSync('ffmpeg', [
     '-y',
     '-loglevel',
