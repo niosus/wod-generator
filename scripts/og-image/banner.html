@@ -47,11 +47,10 @@ import { computePose, renderFrame } from '/src/animator/index.js';
 
 // The canonical movements the banner cycles through.
 const MOVEMENTS = [
-  { pose: 'bike_erg', name: 'Bike erg' },
-  { pose: 'pullup_front', name: 'Pull-up' },
-  { pose: 'burpee_6stage', name: 'Burpee' }
+  { pose: 'bike_erg', name: 'Bike erg', periodMs: 2400 },
+  { pose: 'pullup_front', name: 'Pull-up', periodMs: 2400 },
+  { pose: 'burpee_6stage', name: 'Burpee', periodMs: 3200 }
 ];
-const PERIOD_MS = 2400; // one rep of every pose
 const SRC = 2;          // offscreen supersampling
 const ORIGIN = 150;     // offset so poses leaving the 200-unit box are not clipped
 const PAD = 30;         // px kept free around the figure in the final canvas
@@ -81,9 +80,9 @@ function alphaBox() {
 }
 
 // One fixed crop per movement: the union of the figure over its whole rep, so the scale never jumps.
-const crops = MOVEMENTS.map(({ pose }) => {
+const crops = MOVEMENTS.map(({ pose, periodMs }) => {
   const u = [Infinity, Infinity, -1, -1];
-  for (let ms = 0; ms < PERIOD_MS; ms += 80) {
+  for (let ms = 0; ms < periodMs; ms += 80) {
     drawPose(pose, ms);
     const b = alphaBox();
     u[0] = Math.min(u[0], b[0]); u[1] = Math.min(u[1], b[1]); u[2] = Math.max(u[2], b[2]); u[3] = Math.max(u[3], b[3]);
@@ -96,7 +95,7 @@ const label = document.getElementById('label');
 for (let i = 0; i < MOVEMENTS.length; i++) dots.append(document.createElement('i'));
 
 window.__movements = MOVEMENTS.length;
-window.__periodMs = PERIOD_MS;
+window.__periods = MOVEMENTS.map((m) => m.periodMs);
 
 function drawFigure(index, ms, alpha) {
   const [x0, y0, x1, y1] = crops[index];

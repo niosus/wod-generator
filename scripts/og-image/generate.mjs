@@ -13,9 +13,7 @@ const out = path.join(root, 'docs', 'banner.gif');
 const FPS = 25; // 25 fps = exact 4-centisecond GIF frame delay
 const REPS = 1; // reps shown per movement
 const WIDTH = 880; // gif width in px
-const REST_BEFORE = 0.5; // seconds at the starting pose before each set
-const REST_AFTER = 0.4; // seconds at the starting pose after each set
-const FADE = 0.6; // seconds of cross-dissolve into the next movement
+const FADE = 0.6; // seconds of cross-dissolve; both figures keep moving during it
 
 const frames = fs.mkdtempSync(path.join(os.tmpdir(), 'wodroll-banner-'));
 const server = await createServer({
@@ -31,20 +29,22 @@ try {
   await page.goto(`http://localhost:${port}/scripts/og-image/banner.html`);
   await page.waitForFunction(() => window.__ready);
   await page.evaluate(() => document.fonts.ready);
-  const { count, period } = await page.evaluate(() => ({
+  const { count, periods } = await page.evaluate(() => ({
     count: window.__movements,
-    period: window.__periodMs
+    periods: window.__periods
   }));
-  // Timeline of [from, fromMs, to, toMs, mix] for every frame; it loops back to the first movement.
+  // Timeline of [from, fromMs, to, toMs, mix] for every frame. Each movement runs its own clock
+  // (one rep = its own period). The next movement starts while the current one is still moving,
+  // so the dissolve never freezes either figure. It loops back to the first movement.
   const sec = (x) => Math.round(x * FPS);
+  const ms = (frame) => (frame / FPS) * 1000;
+  const fade = sec(FADE);
   const timeline = [];
   for (let m = 0; m < count; m++) {
     const next = (m + 1) % count;
-    for (let f = 0; f < sec(REST_BEFORE); f++) timeline.push([m, 0]);
-    for (let f = 0; f < sec((period * REPS) / 1000); f++) timeline.push([m, (f / FPS) * 1000]);
-    for (let f = 0; f < sec(REST_AFTER); f++) timeline.push([m, 0]);
-    // both figures are at rest while they dissolve into each other
-    for (let f = 1; f <= sec(FADE); f++) timeline.push([m, 0, next, 0, f / sec(FADE)]);
+    const end = sec((periods[m] * REPS) / 1000);
+    for (let f = fade + 1; f <= end; f++) timeline.push([m, ms(f)]); // solo (the first `fade` frames were the dissolve in)
+    for (let f = 1; f <= fade; f++) timeline.push([m, ms(end + f), next, ms(f), f / fade]);
   }
   let n = 0;
   for (const args of timeline) {
