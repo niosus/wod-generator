@@ -11,7 +11,7 @@ import { createServer } from 'vite';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const out = path.join(root, 'docs', 'banner.gif');
 const FPS = 25; // 25 fps = exact 4-centisecond GIF frame delay
-const REPS = 2; // reps shown per movement
+const REPS = 1; // reps shown per movement
 const WIDTH = 880; // gif width in px
 const REST_BEFORE = 0.5; // seconds at the starting pose before each set
 const REST_AFTER = 0.4; // seconds at the starting pose after each set
