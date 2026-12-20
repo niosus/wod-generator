@@ -441,19 +441,13 @@
             </h1>
           </div>
 
-          <!-- Action Buttons: Share, Copy & Re-Roll -->
+          <!-- Action Buttons: Share (opens the share sheet) & Re-Roll -->
           <div class="flex items-center gap-1.5 w-full sm:w-auto sm:shrink-0 pt-0.5">
-            <button id="shareWodBtn"
+            <button id="shareWodBtn" type="button"
               class="flex-1 sm:flex-none justify-center px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800/80 hover:bg-zinc-200/80 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-700/80 text-xs font-semibold text-zinc-700 dark:text-zinc-200 flex items-center gap-1.5 transition whitespace-nowrap"
-              title="Share Workout Link">
+              title="Share this workout" aria-haspopup="dialog" aria-controls="shareModal">
               <i data-lucide="share-2" class="w-3.5 h-3.5 shrink-0"></i>
-              <span id="shareWodLabel">Share</span>
-            </button>
-            <button id="copyWodBtn"
-              class="flex-1 sm:flex-none justify-center px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800/80 hover:bg-zinc-200/80 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-700/80 text-xs font-semibold text-zinc-700 dark:text-zinc-200 flex items-center gap-1.5 transition whitespace-nowrap"
-              title="Copy Workout Card Image">
-              <i data-lucide="copy" class="w-3.5 h-3.5 shrink-0"></i>
-              <span id="copyWodLabel">Copy</span>
+              <span>Share</span>
             </button>
             <span id="rerollSideDot" class="hidden w-2.5 h-2.5 rounded-full bg-volt-600 dark:bg-volt shrink-0"
               title="Settings changed"></span>
@@ -1336,6 +1330,30 @@
       <!-- Benchmarks List -->
       <div id="benchmarksListContainer"
         class="flex-1 overflow-y-auto px-4 sm:px-6 pb-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </dialog>
+
+  <!-- SHARE SHEET (rows are rendered by src/ui/modals/share-modal.js from src/sharing/share-actions.js) -->
+  <dialog id="shareModal" aria-labelledby="shareModalTitle" tabindex="-1" autofocus
+    class="app-modal fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-2 sm:p-4 bg-zinc-950/60 dark:bg-zinc-950/85">
+    <div id="shareModalCard"
+      class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-sm w-full max-h-full flex flex-col shadow-2xl relative overflow-hidden">
+      <div class="flex items-start justify-between gap-2 px-4 pt-4 pb-3 border-b border-zinc-200 dark:border-zinc-800 shrink-0">
+        <div class="min-w-0">
+          <h3 id="shareModalTitle" class="text-base font-black text-zinc-950 dark:text-white flex items-center gap-2">
+            <i data-lucide="share-2" class="w-4 h-4 text-volt-600 dark:text-volt"></i>
+            <span>Share workout</span>
+          </h3>
+          <p id="shareModalSubtitle" class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 truncate"></p>
+        </div>
+        <button id="closeShareModalBtn" type="button" aria-label="Close share sheet"
+          class="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 flex items-center justify-center transition shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="shareModalBody" class="flex-1 overflow-y-auto px-2 py-2">
         <!-- Populated by JS -->
       </div>
     </div>

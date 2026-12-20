@@ -22,6 +22,7 @@ import * as advancedModal from './modals/advanced-modal.js';
 import * as benchmarksModal from './modals/benchmarks-modal.js';
 import * as demoModal from './modals/movement-demo-modal.js';
 import * as scaleModal from './modals/scale-modal.js';
+import * as shareModal from './modals/share-modal.js';
 import * as timerFocusModal from './modals/timer-focus-modal.js';
 import { bindEquipmentGrid, renderEquipmentGrid } from './settings/equipment-grid.js';
 import * as movementMatrix from './settings/movement-matrix.js';
@@ -238,8 +239,12 @@ const UI = {
     return workoutActions.shareConfig(this);
   },
 
-  async shareWod(wod) {
-    return workoutActions.shareWod(this, wod);
+  openShareModal() {
+    shareModal.openShareModal(AppState.currentWod);
+  },
+
+  closeShareModal() {
+    shareModal.closeShareModal();
   },
 
   // ===========================================================================
@@ -622,6 +627,7 @@ const UI = {
     urlNotices.bindSharedNotice();
 
     demoModal.bindMovementDemoModal({ ui: this });
+    shareModal.bindShareModal({ ui: this });
     benchmarksModal.bindBenchmarksModal({
       ui: this,
       loadBenchmark: (bm, card) => {

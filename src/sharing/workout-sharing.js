@@ -1995,11 +1995,7 @@ const WorkoutSharing = {
     return canvas;
   },
 
-  async renderWodCardBlob(wod) {
-    let shareUrl = '';
-    try {
-      shareUrl = await this.createShareUrl(wod);
-    } catch {}
+  async renderWodCardBlob(wod, shareUrl = '') {
     const canvas = this.renderWodCardCanvas(wod, shareUrl);
     if (!canvas || typeof canvas.toBlob !== 'function') {
       throw new Error('Canvas toBlob unavailable');
@@ -2012,28 +2008,69 @@ const WorkoutSharing = {
     });
   },
 
-  async copyWodImageToClipboard(wod, fallbackTextOrBuilder = '') {
-    if (
-      typeof ClipboardItem !== 'undefined' &&
-      typeof navigator !== 'undefined' &&
-      navigator.clipboard &&
-      typeof navigator.clipboard.write === 'function'
-    ) {
-      try {
-        const blobPromise = this.renderWodCardBlob(wod);
-        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]);
-        return { mode: 'image' };
-      } catch (err) {
-        console.warn('Image clipboard failed, falling back to text:', err);
-      }
-    }
+  /** One-line description used as the `text` of native share sheets. */
+  buildWodSummary(wod) {
+    const clockLabel = WorkoutGenerator.getClockBadgeLabel(wod);
+    return `${wod.title} (${wod.badgeFormat}${clockLabel ? ' • ' + clockLabel : ''}) - ${wod.prescriptionHeader}`;
+  },
 
-    const fallbackText =
-      typeof fallbackTextOrBuilder === 'function'
-        ? await fallbackTextOrBuilder()
-        : fallbackTextOrBuilder;
-    await this.copyToClipboard(fallbackText);
-    return { mode: 'text' };
+  /** Full plain-text workout. `shareUrl` is optional; omitted when empty. */
+  buildWodText(wod, shareUrl = '') {
+    const clockLabel = WorkoutGenerator.getClockBadgeLabel(wod);
+    const parts = [
+      `${wod.title} (${wod.badgeFormat}${clockLabel ? ' • ' + clockLabel : ''})`,
+      WorkoutGenerator.formatBannerPrescriptionHeader(wod.prescriptionHeader, wod.format),
+      ...wod.items.map((i) => {
+        const subSuffix =
+          (i.isOptionalGear || i.isMissingGear) && i.alternative
+            ? ` [Or Sub: ${i.alternative.text}]`
+            : '';
+        return `- ${i.copyText || i.prescriptionText}${subSuffix}`;
+      }),
+      `\nStimulus: ${wod.stimulus}`
+    ];
+    if (shareUrl) parts.push(`\nWorkout Link: ${shareUrl}`);
+    return parts.join('\n');
+  },
+
+  /**
+   * Starts the clipboard write synchronously (required inside a user gesture on
+   * Safari) with a PNG blob or a promise of one. Not `async` on purpose.
+   */
+  copyBlobToClipboard(blobOrPromise, env = globalThis) {
+    const nav = env.navigator;
+    if (
+      typeof env.ClipboardItem !== 'function' ||
+      !nav ||
+      !nav.clipboard ||
+      typeof nav.clipboard.write !== 'function'
+    ) {
+      return Promise.reject(new Error('Image clipboard unavailable'));
+    }
+    try {
+      return Promise.resolve(
+        nav.clipboard.write([new env.ClipboardItem({ 'image/png': blobOrPromise })])
+      );
+    } catch (err) {
+      return Promise.reject(err);
+    }
+  },
+
+  downloadBlob(blob, filename, env = globalThis) {
+    const objectUrl = env.URL.createObjectURL(blob);
+    try {
+      const a = env.document.createElement('a');
+      a.href = objectUrl;
+      a.download = filename;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      env.document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } finally {
+      // Revoke later: some browsers start the download asynchronously.
+      setTimeout(() => env.URL.revokeObjectURL(objectUrl), 10000);
+    }
   },
 
   async copyToClipboard(text) {
