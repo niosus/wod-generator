@@ -768,3 +768,150 @@ canvas[data-demo-ladder-pose],
     margin-left: 0;
   }
 }
+
+/* =========================================================================
+   AMRAP round-count feedback (driven by src/ui/round-feedback.js)
+   ========================================================================= */
+
+/* Rolling counter: old and new digits are stacked in one grid cell, so the
+   box always sizes itself to the widest number (no fixed widths, no measuring). */
+.round-counter {
+  display: inline-grid;
+  overflow: hidden;
+  justify-items: center;
+  vertical-align: bottom;
+}
+
+.round-counter > span {
+  grid-area: 1 / 1;
+}
+
+/* Rapid tapping must never trigger double-tap zoom or the tap highlight. */
+.round-tap {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Edge glow: a static inset shadow on its own layer. Only its opacity is
+   animated, so no repaint happens per frame. */
+.round-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 5;
+}
+
+.round-glow[data-dir="up"] {
+  box-shadow:
+    inset 0 0 0 2px rgba(2, 132, 199, 0.9),
+    inset 0 0 28px rgba(2, 132, 199, 0.25);
+}
+
+.round-glow[data-dir="down"] {
+  box-shadow:
+    inset 0 0 0 2px rgba(217, 119, 6, 0.9),
+    inset 0 0 28px rgba(217, 119, 6, 0.25);
+}
+
+html.dark .round-glow[data-dir="up"] {
+  box-shadow:
+    inset 0 0 0 2px rgba(56, 189, 248, 0.9),
+    inset 0 0 28px rgba(56, 189, 248, 0.25);
+}
+
+html.dark .round-glow[data-dir="down"] {
+  box-shadow:
+    inset 0 0 0 2px rgba(251, 191, 36, 0.9),
+    inset 0 0 28px rgba(251, 191, 36, 0.25);
+}
+
+/* Focus view, AMRAP while the clock is live: "+1 Round" becomes the primary
+   action and Pause/Resume shrinks to an icon button. */
+#timerFocusCard [data-timer-controls][data-round-mode="live"] [data-timer-context-btn] {
+  flex: 1 1 0%;
+  font-size: 0.875rem;
+  background-color: #09090b;
+  border-color: #09090b;
+  color: #fff;
+}
+
+#timerFocusCard [data-timer-controls][data-round-mode="live"] [data-timer-context-btn]:hover {
+  background-color: #27272a;
+}
+
+html.dark #timerFocusCard [data-timer-controls][data-round-mode="live"] [data-timer-context-btn] {
+  background-color: #38bdf8;
+  border-color: #38bdf8;
+  color: #09090b;
+}
+
+html.dark
+  #timerFocusCard
+  [data-timer-controls][data-round-mode="live"]
+  [data-timer-context-btn]:hover {
+  background-color: #7dd3fc;
+}
+
+#timerFocusCard [data-timer-controls][data-round-mode="live"] [data-timer-action="toggle"] {
+  flex: 0 0 auto;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  background-color: #f4f4f5;
+  color: #3f3f46;
+  box-shadow: none;
+}
+
+#timerFocusCard [data-timer-controls][data-round-mode="live"] [data-timer-action="toggle"]:hover {
+  background-color: #e4e4e7;
+}
+
+html.dark
+  #timerFocusCard
+  [data-timer-controls][data-round-mode="live"]
+  [data-timer-action="toggle"] {
+  background-color: #27272a;
+  color: #e4e4e7;
+}
+
+html.dark
+  #timerFocusCard
+  [data-timer-controls][data-round-mode="live"]
+  [data-timer-action="toggle"]:hover {
+  background-color: #3f3f46;
+}
+
+/* Visually hidden but still the button's accessible name. */
+#timerFocusCard [data-timer-controls][data-round-mode="live"] [data-timer-toggle-label] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Inline timer cards while the full-screen timer is open: keep the card's
+   size but show a blank placeholder instead of live (and animating) data. */
+.timer-card-covered > * {
+  visibility: hidden;
+}
+
+.timer-card-covered::after {
+  content: "Full-screen timer open";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Fira Code", monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: #a1a1aa;
+  pointer-events: none;
+}
+
+html.dark .timer-card-covered::after {
+  color: #52525b;
+}

@@ -690,6 +690,7 @@
           <div data-timer-accent
             class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-zinc-900 via-volt-600 to-zinc-900 dark:from-volt dark:via-zinc-200 dark:to-volt transition-colors">
           </div>
+          <div data-round-glow class="round-glow" aria-hidden="true"></div>
 
           <!-- Row 1: Clock + Phase + Controls -->
           <div class="px-3 pt-2.5 pb-1.5 flex items-center justify-between gap-2">
@@ -745,16 +746,22 @@
                 READY
               </span>
               <span data-timer-active-line class="font-semibold text-zinc-800 dark:text-zinc-100 truncate min-w-0"></span>
+              <!-- AMRAP round readout (animated by src/ui/round-feedback.js) -->
+              <span data-timer-compact-rounds class="hidden min-w-0 shrink-0">
+                <span data-round-pop class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md font-semibold text-zinc-800 dark:text-zinc-100">
+                  Rounds: <span data-round-counter class="round-counter leading-tight tabular-nums">0</span>
+                </span>
+              </span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0 max-w-[55%]">
               <span data-timer-compact-right class="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 truncate"></span>
-              <button type="button" data-timer-action="round-minus" data-timer-compact-minus
-                class="hidden w-6 h-6 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-200 items-center justify-center transition shrink-0"
-                title="Subtract Round">
+              <button type="button" data-timer-action="round-minus" data-timer-round-minus
+                class="round-tap hidden w-6 h-6 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-200 items-center justify-center transition shrink-0"
+                title="Subtract Round" aria-label="Subtract round">
                 −
               </button>
               <button type="button" data-timer-context-btn
-                class="hidden px-2.5 py-1 rounded-md bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 dark:hover:bg-volt dark:hover:text-zinc-950 text-white dark:text-zinc-100 border border-zinc-900 dark:border-zinc-700 text-[11px] font-mono font-bold transition whitespace-nowrap shrink-0">
+                class="round-tap hidden px-2.5 py-1 rounded-md bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 dark:hover:bg-volt dark:hover:text-zinc-950 text-white dark:text-zinc-100 border border-zinc-900 dark:border-zinc-700 text-[11px] font-mono font-bold transition whitespace-nowrap shrink-0">
                 +1 Rnd
               </button>
             </div>
@@ -771,6 +778,7 @@
           <div data-timer-accent
             class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-zinc-900 via-volt-600 to-zinc-900 dark:from-volt dark:via-zinc-200 dark:to-volt transition-colors">
           </div>
+          <div data-round-glow class="round-glow" aria-hidden="true"></div>
 
           <!-- Header Row -->
           <div class="flex items-center justify-between gap-2 pb-3 border-b border-zinc-200/80 dark:border-zinc-800/80">
@@ -840,15 +848,15 @@
             class="hidden mb-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800/80 px-3 py-2 flex items-center justify-between gap-2">
             <div>
               <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">Rounds</span>
-              <span data-timer-rounds-count class="font-mono text-lg font-extrabold tabular-nums text-zinc-950 dark:text-white">0</span>
+              <span data-round-counter class="round-counter font-mono text-lg font-extrabold tabular-nums text-zinc-950 dark:text-white leading-tight">0</span>
             </div>
             <div class="flex items-center gap-1.5">
-              <button type="button" data-timer-action="round-minus"
-                class="w-8 h-8 rounded-lg bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-200 transition">
+              <button type="button" data-timer-action="round-minus" aria-label="Subtract round"
+                class="round-tap w-8 h-8 rounded-lg bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-200 transition">
                 −
               </button>
               <button type="button" data-timer-action="round-plus"
-                class="px-3 h-8 rounded-lg bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 dark:hover:bg-volt dark:hover:text-zinc-950 text-white dark:text-zinc-100 border border-zinc-900 dark:border-zinc-700 text-xs font-mono font-bold transition">
+                class="round-tap px-3 h-8 rounded-lg bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 dark:hover:bg-volt dark:hover:text-zinc-950 text-white dark:text-zinc-100 border border-zinc-900 dark:border-zinc-700 text-xs font-mono font-bold transition">
                 +1 Round
               </button>
             </div>
@@ -1414,6 +1422,7 @@
       <div data-timer-accent
         class="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-zinc-900 via-volt-600 to-zinc-900 dark:from-volt dark:via-zinc-200 dark:to-volt transition-colors">
       </div>
+      <div data-round-glow class="round-glow" aria-hidden="true"></div>
 
       <!-- Focus Header -->
       <div class="flex items-center justify-between gap-2 pb-3 border-b border-zinc-200/80 dark:border-zinc-800/80">
@@ -1459,19 +1468,31 @@
         </div>
       </div>
 
+      <!-- AMRAP round counter (AMRAP only, revealed once the clock runs; animated by src/ui/round-feedback.js) -->
+      <div data-timer-round-strip class="hidden flex-col items-center -mt-3 mb-4">
+        <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Rounds</span>
+        <span data-round-counter
+          class="round-counter font-mono text-5xl font-extrabold tabular-nums text-zinc-950 dark:text-white leading-tight">0</span>
+      </div>
+
       <!-- Active / Workout Movements Context -->
       <div id="timerFocusMovementsArea" class="mb-5 space-y-2 overflow-y-auto max-h-44">
         <!-- Populated dynamically for EMOM/Tabata active movement + canvas, or AMRAP/ForTime list -->
       </div>
 
       <!-- Focus Controls -->
-      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-200/80 dark:border-zinc-800/80">
+      <div data-timer-controls class="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-200/80 dark:border-zinc-800/80">
+        <button type="button" data-timer-action="round-minus" data-timer-round-minus
+          class="round-tap hidden w-10 h-11 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 text-lg font-mono font-bold text-zinc-700 dark:text-zinc-200 items-center justify-center transition shrink-0"
+          title="Subtract Round" aria-label="Subtract round">
+          −
+        </button>
         <button type="button" data-timer-context-btn
-          class="hidden px-4 py-3 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 text-xs font-mono font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100 transition whitespace-nowrap">
+          class="round-tap hidden px-3 sm:px-4 py-3 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 text-xs font-mono font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100 transition whitespace-nowrap">
           +1 Round
         </button>
         <button type="button" data-timer-action="toggle"
-          class="flex-1 py-3 px-5 rounded-xl bg-zinc-950 hover:bg-zinc-800 dark:bg-volt dark:hover:bg-volt-400 active:scale-[0.98] text-white dark:text-zinc-950 font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition">
+          class="flex-1 py-3 px-3 sm:px-5 rounded-xl bg-zinc-950 hover:bg-zinc-800 dark:bg-volt dark:hover:bg-volt-400 active:scale-[0.98] text-white dark:text-zinc-950 font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition">
           <span data-timer-toggle-icon="play" class="inline-flex items-center"><i data-lucide="play" class="w-4 h-4 fill-current"></i></span>
           <span data-timer-toggle-icon="pause" class="hidden items-center"><i data-lucide="pause" class="w-4 h-4"></i></span>
           <span data-timer-toggle-icon="restart" class="hidden items-center"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></span>

@@ -319,7 +319,16 @@ const WorkoutTimer = {
 
   adjustRounds(delta) {
     if (!this._plan || this._plan.format !== 'AMRAP') return;
-    this._rounds = Math.max(0, this._rounds + delta);
+    // Rounds can only be counted once the clock has started.
+    if (this._status === 'idle' || this._status === 'countdown') return;
+    const next = Math.max(0, this._rounds + delta);
+    if (next === this._rounds) return; // e.g. "-1" at zero: nothing changed
+    const applied = next - this._rounds;
+    this._rounds = next;
+    // Cue first: listeners animate to `rounds`, then the tick re-renders with
+    // the same value (a no-op for the counter).
+    this._emitCue({ type: 'round', delta: applied, rounds: next });
+    this._playRound(applied);
     this._emitTick();
   },
 
@@ -790,7 +799,7 @@ const WorkoutTimer = {
           : this._status === 'idle'
             ? 'idle'
             : 'work',
-      subPhaseLabel: `Rounds completed: ${this._rounds}`,
+      subPhaseLabel: 'Max rounds',
       progressPct: overallProgressPct,
       activeItemIndex: null,
       nextItemIndex: null,
@@ -1003,6 +1012,21 @@ const WorkoutTimer = {
       this._playTone(740, 0.09, 0.14, 'sine', 0);
       this._playTone(740, 0.11, 0.14, 'sine', 0.13);
     });
+  },
+
+  /** Short blip for a counted round: rising for +1, softer and falling for -1. */
+  _playRound(delta) {
+    const up = delta > 0;
+    this._playCueWithFallback(up ? 'round_up' : 'round_down', () => {
+      if (up) {
+        this._playTone(660, 0.07, 0.16, 'sine', 0);
+        this._playTone(990, 0.1, 0.16, 'sine', 0.06);
+      } else {
+        this._playTone(520, 0.07, 0.12, 'sine', 0);
+        this._playTone(390, 0.1, 0.12, 'sine', 0.06);
+      }
+    });
+    this.suspendAudio(1400);
   },
 
   _playComplete() {

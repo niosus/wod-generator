@@ -12,6 +12,7 @@ import {
 } from '../../core/index.js';
 import * as timerFocusModal from '../modals/timer-focus-modal.js';
 import { renderOwned } from '../render-owned.js';
+import { RoundFeedback } from '../round-feedback.js';
 
 export function toggleWorkoutTimer(ui) {
   if (ui._isTimerOpen) {
@@ -211,13 +212,24 @@ export function closeWorkoutTimer(ui) {
   ui._updateTimeCapBadgeState(false, 'idle');
 }
 
+// The focus view duplicates the inline timer cards. While it is open they show
+// a blank placeholder instead of live data (their size is kept, so the page
+// does not jump). See .timer-card-covered in styles.css.
+function setTimerCardsCovered(covered) {
+  ['wodTimerCompactCard', 'wodTimerDesktopCard'].forEach((id) => {
+    document.getElementById(id)?.classList.toggle('timer-card-covered', covered);
+  });
+}
+
 export function openTimerFocusModal(ui) {
   ui._lastFocusKey = null;
+  setTimerCardsCovered(true);
   timerFocusModal.openTimerFocusModal(AppState.currentWod ? AppState.currentWod.title || '' : null);
   ui.renderTimerSnapshot(WorkoutTimer.getSnapshot());
 }
 
 export function closeTimerFocusModal(ui) {
+  setTimerCardsCovered(false);
   timerFocusModal.closeTimerFocusModal(() => {
     ui._lastFocusKey = null;
   });
@@ -325,6 +337,10 @@ export function renderTimerSnapshot(ui, snap) {
     ui._isTimerFocusOpen ? document.getElementById('timerFocusModal') : null
   ].filter(Boolean);
 
+  // Authoritative round count for every counter (no-op when already showing it;
+  // animated changes arrive earlier through the `round` cue).
+  RoundFeedback.sync(snap.rounds || 0);
+
   const toneDotClasses = {
     idle: 'bg-zinc-400 dark:bg-zinc-500',
     countdown: 'bg-amber-500',
@@ -430,7 +446,8 @@ export function renderTimerSnapshot(ui, snap) {
       if (snap.liveTargetText) {
         ui._setText(el, snap.liveTargetText);
       } else if (snap.format === 'AMRAP') {
-        ui._setText(el, `Rounds: ${snap.rounds}`);
+        // The AMRAP round readout lives in its own animated element.
+        ui._setText(el, '');
       } else if (snap.format === 'FOR_TIME') {
         ui._setText(el, snap.subPhaseLabel || '');
       } else {
@@ -457,10 +474,32 @@ export function renderTimerSnapshot(ui, snap) {
       }
     });
 
-    root.querySelectorAll('[data-timer-compact-minus]').forEach((btn) => {
-      const show = snap.format === 'AMRAP';
-      btn.classList.toggle('hidden', !show);
-      btn.classList.toggle('inline-flex', show);
+    // Round counting only exists once the AMRAP clock has actually started
+    // (not while idle or during the get-ready countdown).
+    const isAmrap = snap.format === 'AMRAP';
+    const roundsActive =
+      isAmrap &&
+      (snap.status === 'running' || snap.status === 'paused' || snap.status === 'finished');
+    root.querySelectorAll('[data-timer-round-minus]').forEach((btn) => {
+      btn.classList.toggle('hidden', !roundsActive);
+      btn.classList.toggle('inline-flex', roundsActive);
+    });
+    // Compact card round readout.
+    root.querySelectorAll('[data-timer-compact-rounds]').forEach((el) => {
+      el.classList.toggle('hidden', !roundsActive);
+    });
+    // Focus view round counter strip. For AMRAP its space is reserved before
+    // the start (invisible) so the card does not jump when the clock starts.
+    root.querySelectorAll('[data-timer-round-strip]').forEach((el) => {
+      el.classList.toggle('hidden', !isAmrap);
+      el.classList.toggle('flex', isAmrap);
+      el.classList.toggle('invisible', isAmrap && !roundsActive);
+    });
+    // Focus view: while an AMRAP clock is live, "+1 Round" is the primary action.
+    const roundModeLive = isAmrap && (snap.status === 'running' || snap.status === 'paused');
+    root.querySelectorAll('[data-timer-controls]').forEach((el) => {
+      const mode = roundModeLive ? 'live' : '';
+      if ((el.dataset.roundMode || '') !== mode) el.dataset.roundMode = mode;
     });
 
     const compactCard = root.querySelector('#wodTimerCompactCard');
@@ -473,18 +512,11 @@ export function renderTimerSnapshot(ui, snap) {
       }
     }
 
-    root.querySelectorAll('[data-timer-rounds-count]').forEach((el) => {
-      ui._setText(el, String(snap.rounds || 0));
-    });
-
     // Contextual mobile / focus button (+1 Rnd for AMRAP, Finish for For Time)
     root.querySelectorAll('[data-timer-context-btn]').forEach((btn) => {
       if (snap.format === 'AMRAP') {
-        btn.classList.remove('hidden');
-        ui._setText(
-          btn,
-          btn.closest('#wodTimerCompactCard') ? '+1 Rnd' : `+1 Rnd (${snap.rounds})`
-        );
+        btn.classList.toggle('hidden', !roundsActive);
+        ui._setText(btn, btn.closest('#wodTimerCompactCard') ? '+1 Rnd' : '+1 Round');
       } else if (
         snap.format === 'FOR_TIME' &&
         (snap.status === 'running' || snap.status === 'paused')
@@ -520,7 +552,11 @@ export function renderTimerSnapshot(ui, snap) {
         ascPill.classList.toggle('hidden', !snap.ascendingTarget);
         if (snap.ascendingTarget) ui._setText(ascPill, snap.ascendingTarget);
       }
-      if (amrapBox) amrapBox.classList.toggle('hidden', snap.format !== 'AMRAP');
+      if (amrapBox) {
+        const started =
+          snap.status === 'running' || snap.status === 'paused' || snap.status === 'finished';
+        amrapBox.classList.toggle('hidden', snap.format !== 'AMRAP' || !started);
+      }
       if (forTimeBox) {
         const showFinish =
           snap.format === 'FOR_TIME' && (snap.status === 'running' || snap.status === 'paused');
@@ -724,6 +760,11 @@ export function animateTimerRefresh(ui) {
 
 export function handleTimerCue(ui, cue, snap) {
   if (!cue) return;
+  if (cue.type === 'round') {
+    // Round feedback has its own visuals; skip the generic card pulse below.
+    RoundFeedback.bump(cue.delta, cue.rounds);
+    return;
+  }
   if (cue.type === 'countdown_pip') {
     document
       .querySelectorAll('#wodTimerSection [data-timer-clock], #timerFocusModal [data-timer-clock]')
