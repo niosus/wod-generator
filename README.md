@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://niosus.github.io/wod-generator/">
-    <img src="./public/og-image.png" alt="WODROLL — HIIT & Functional Fitness WOD Generator" width="100%" />
+    <img src="./docs/banner.gif" alt="WODROLL — HIIT & Functional Fitness WOD Generator: animated stick figures doing a kettlebell swing, pull-up and squat" width="100%" />
   </a>
 </p>
 
@@ -85,7 +85,8 @@ WODROLL is a static, client-only app: **Vite + Tailwind CSS**, vanilla ES module
 wod-generator/
 ├── index.html                # Single-page UI shell, Quick Setup bar and modals
 ├── css/styles.css            # Tailwind layers, light/dark theme variables, animations
-├── public/                   # Static assets: favicon, manifest, icons, og-image, robots/sitemap
+├── public/                   # Static assets: favicon, manifest, icons, robots/sitemap
+├── docs/                     # README banner (banner.gif, built by scripts/og-image/)
 ├── validate_kinematics.js    # Kinematics audit (run by `npm test`)
 ├── test/                     # node:test unit + snapshot tests (test/__snapshots__/)
 ├── e2e/                      # Playwright browser + screenshot tests (see e2e/README.md)
