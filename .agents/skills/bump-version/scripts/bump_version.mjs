@@ -30,7 +30,11 @@ const command = positional[0] || 'suggest';
 const dryRun = flag('--dry-run');
 
 const git = (...a) =>
-  execFileSync('git', a, { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  execFileSync('git', a, {
+    cwd: repoRoot,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe']
+  }).trim();
 const tryGit = (...a) => {
   try {
     return git(...a);
@@ -61,7 +65,9 @@ const bump = (v, level) => {
 
 // ---- base resolution -------------------------------------------------------
 if (!flag('--no-fetch')) tryGit('fetch', '--quiet', 'origin', 'main');
-const baseRef = [baseArg, 'origin/main', 'main'].filter(Boolean).find((r) => tryGit('rev-parse', '--verify', '--quiet', r));
+const baseRef = [baseArg, 'origin/main', 'main']
+  .filter(Boolean)
+  .find((r) => tryGit('rev-parse', '--verify', '--quiet', r));
 if (!baseRef) throw new Error('No base ref found (tried origin/main and main). Pass --base <ref>.');
 const baseVersion = JSON.parse(git('show', `${baseRef}:package.json`)).version;
 const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
@@ -73,7 +79,7 @@ function analyse() {
   const files = new Set();
   for (const out of [
     tryGit('diff', '--name-only', mergeBase), // committed + uncommitted tracked changes
-    tryGit('ls-files', '--others', '--exclude-standard'), // new untracked files
+    tryGit('ls-files', '--others', '--exclude-standard') // new untracked files
   ]) {
     for (const f of (out || '').split('\n')) if (f) files.add(f);
   }
@@ -86,20 +92,33 @@ function analyse() {
 function suggest({ files, subjects }) {
   const reasons = [];
   const text = subjects.join('\n');
-  const runtime = files.filter((f) => /^(src|css|index\.html|public)\//.test(f) || f === 'index.html');
-  const added = (tryGit('diff', '--name-status', tryGit('merge-base', baseRef, 'HEAD') || baseRef) || '')
+  const runtime = files.filter(
+    (f) => /^(src|css|index\.html|public)\//.test(f) || f === 'index.html'
+  );
+  const added = (
+    tryGit('diff', '--name-status', tryGit('merge-base', baseRef, 'HEAD') || baseRef) || ''
+  )
     .split('\n')
     .filter((l) => l.startsWith('A\t'))
     .map((l) => l.slice(2));
 
-  if (/BREAKING CHANGE|^\w+(\([^)]*\))?!:/m.test(text)) reasons.push(['major', 'commit message declares a breaking change']);
-  const risky = files.filter((f) => /(share|storage|persist|migrat)/i.test(f) && f.startsWith('src/'));
-  if (risky.length) reasons.push(['review', `touches share-URL / persistence code (${risky.join(', ')}): if old links or saved data stop working, this is MAJOR`]);
+  if (/BREAKING CHANGE|^\w+(\([^)]*\))?!:/m.test(text))
+    reasons.push(['major', 'commit message declares a breaking change']);
+  const risky = files.filter(
+    (f) => /(share|storage|persist|migrat)/i.test(f) && f.startsWith('src/')
+  );
+  if (risky.length)
+    reasons.push([
+      'review',
+      `touches share-URL / persistence code (${risky.join(', ')}): if old links or saved data stop working, this is MAJOR`
+    ]);
   if (/^feat(\([^)]*\))?:/m.test(text)) reasons.push(['minor', 'commit message uses feat:']);
   const newUi = added.filter((f) => /^src\/(ui|components|features)\//.test(f));
   if (newUi.length) reasons.push(['minor', `new UI modules: ${newUi.join(', ')}`]);
-  if (!runtime.length) reasons.push(['patch', 'no runtime files changed (tooling, tests, docs, deps)']);
-  if (!reasons.some(([l]) => l === 'major' || l === 'minor')) reasons.push(['patch', 'fixes / refactors / content / perf / deps']);
+  if (!runtime.length)
+    reasons.push(['patch', 'no runtime files changed (tooling, tests, docs, deps)']);
+  if (!reasons.some(([l]) => l === 'major' || l === 'minor'))
+    reasons.push(['patch', 'fixes / refactors / content / perf / deps']);
 
   const rank = { patch: 0, minor: 1, major: 2 };
   const level = reasons.filter(([l]) => l in rank).sort((a, b) => rank[b[0]] - rank[a[0]])[0][0];
@@ -117,18 +136,25 @@ if (command === 'suggest') {
   const info = analyse();
   const { level, reasons } = suggest(info);
   console.log(`base ${baseRef}: ${baseVersion} | working copy: ${currentVersion}`);
-  console.log(`changed files (${info.files.length}):\n${info.files.map((f) => `  ${f}`).join('\n') || '  (none)'}`);
+  console.log(
+    `changed files (${info.files.length}):\n${info.files.map((f) => `  ${f}`).join('\n') || '  (none)'}`
+  );
   console.log('signals:');
   for (const [l, why] of reasons) console.log(`  [${l}] ${why}`);
-  console.log(`suggested level: ${level}  ->  ${bump(baseVersion, level)}   (heuristic; apply judgment)`);
+  console.log(
+    `suggested level: ${level}  ->  ${bump(baseVersion, level)}   (heuristic; apply judgment)`
+  );
   process.exit(0);
 }
 
 const target = bump(baseVersion, command);
-if (cmp(target, baseVersion) <= 0) throw new Error(`Explicit version ${target} must be greater than base ${baseVersion}.`);
+if (cmp(target, baseVersion) <= 0)
+  throw new Error(`Explicit version ${target} must be greater than base ${baseVersion}.`);
 
 if (cmp(currentVersion, target) >= 0) {
-  console.log(`Already bumped: working copy ${currentVersion} >= ${target} (base ${baseVersion}). Nothing to do.`);
+  console.log(
+    `Already bumped: working copy ${currentVersion} >= ${target} (base ${baseVersion}). Nothing to do.`
+  );
   process.exit(0);
 }
 
@@ -142,4 +168,6 @@ if (!dryRun) {
     fs.writeFileSync(lockPath, `${JSON.stringify(lock, null, 2)}\n`);
   }
 }
-console.log(`${dryRun ? '[dry-run] ' : ''}Version: ${currentVersion} -> ${target} (base ${baseRef} ${baseVersion}, level ${command})`);
+console.log(
+  `${dryRun ? '[dry-run] ' : ''}Version: ${currentVersion} -> ${target} (base ${baseRef} ${baseVersion}, level ${command})`
+);

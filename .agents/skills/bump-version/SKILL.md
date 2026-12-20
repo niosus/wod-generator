@@ -1,10 +1,11 @@
 ---
+
 name: bump-version
 description: >-
-  Bump the WODROLL app version in package.json using SemVer reasoning. Use
-  before finishing, committing or opening a PR for any change to code, data,
-  styles, assets, tests, tooling or config in this repo. Skip only for
-  read-only Q&A. Idempotent: safe to run again after more edits.
+Bump the WODROLL app version in package.json using SemVer reasoning. Use
+before finishing, committing or opening a PR for any change to code, data,
+styles, assets, tests, tooling or config in this repo. Skip only for
+read-only Q&A. Idempotent: safe to run again after more edits.
 ---
 
 # Bump WODROLL version
@@ -14,6 +15,7 @@ description: >-
 ## How it works
 
 The helper computes the target from the version on **origin/main**, not from the working copy. So:
+
 - re-running never double-bumps (it reports "Already bumped");
 - if scope grows (patch -> minor), re-run with the higher level and it upgrades the bump;
 - when another PR merged first, the base moves and the next run picks the next number (rebase first).
