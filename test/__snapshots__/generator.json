@@ -4,6 +4,7 @@
       "isBenchmark": false,
       "title": "COMMANDO PACE",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "INTERVALS",
       "minutes": 12,
       "durationCategory": "short",
@@ -169,14 +170,15 @@
       "isBenchmark": false,
       "title": "HANGING CORE GRIND",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "FOR_TIME",
       "minutes": 28,
       "durationCategory": "long",
       "intensity": "standard",
-      "rounds": 5,
-      "badgeFormat": "5 ROUNDS FOR TIME",
+      "rounds": 8,
+      "badgeFormat": "8 ROUNDS FOR TIME",
       "difficultyLabel": "Balanced 4-Movement Metcon",
-      "prescriptionHeader": "5 Rounds For Time:",
+      "prescriptionHeader": "8 Rounds For Time:",
       "items": [
         {
           "movement": "movement:ring_leg_raises",
@@ -184,39 +186,39 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "8 reps",
+          "repsDisplay": "9 reps",
           "loadBadge": null,
           "prescriptionText": "Ring Hanging Leg Raises",
-          "copyText": "8 Ring Hanging Leg Raises",
+          "copyText": "9 Ring Hanging Leg Raises",
           "isOptionalGear": true,
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:hanging_leg_raises",
-            "repVal": 7,
-            "text": "7 Hanging Leg Raises"
+            "repVal": 8,
+            "text": "8 Hanging Leg Raises"
           },
           "alternativeOptions": [
             {
               "movement": "movement:hanging_leg_raises",
-              "repVal": 7,
-              "text": "7 Hanging Leg Raises"
+              "repVal": 8,
+              "text": "8 Hanging Leg Raises"
             },
             {
               "movement": "movement:pbar_leg_raises",
-              "repVal": 8,
-              "text": "8 Parallel Bar Leg Raises"
+              "repVal": 9,
+              "text": "9 Parallel Bar Leg Raises"
             },
             {
               "movement": "movement:v_ups",
-              "repVal": 8,
-              "text": "8 V-Ups"
+              "repVal": 9,
+              "text": "9 V-Ups"
             }
           ],
           "scaleDown": {
             "movement": "movement:ring_knee_raises",
-            "repVal": 8,
+            "repVal": 9,
             "note": "Ring Hanging Knee Raises",
-            "text": "8 Ring Hanging Knee Raises"
+            "text": "9 Ring Hanging Knee Raises"
           }
         },
         {
@@ -225,19 +227,19 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "14 reps",
+          "repsDisplay": "15 reps",
           "loadBadge": null,
           "prescriptionText": "Hand-Release Push-Ups",
-          "copyText": "14 Hand-Release Push-Ups",
+          "copyText": "15 Hand-Release Push-Ups",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:knee_pushups",
-            "repVal": 12,
+            "repVal": 13,
             "note": "Knee Push-Ups",
-            "text": "12 Knee Push-Ups"
+            "text": "13 Knee Push-Ups"
           }
         },
         {
@@ -246,22 +248,22 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "12 reps",
+          "repsDisplay": "13 reps",
           "loadBadge": "24/16 kg",
           "prescriptionText": "Kettlebell Sumo Deadlift High Pull",
-          "copyText": "12 Kettlebell Sumo Deadlift High Pull (24/16 kg)",
+          "copyText": "13 Kettlebell Sumo Deadlift High Pull (24/16 kg)",
           "isOptionalGear": true,
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:table_rows",
-            "repVal": 8,
-            "text": "8 Table Inverted Rows"
+            "repVal": 9,
+            "text": "9 Table Inverted Rows"
           },
           "alternativeOptions": [
             {
               "movement": "movement:table_rows",
-              "repVal": 8,
-              "text": "8 Table Inverted Rows"
+              "repVal": 9,
+              "text": "9 Table Inverted Rows"
             }
           ],
           "scaleDown": null
@@ -282,9 +284,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:high_knees",
-            "repVal": 36,
+            "repVal": 40,
             "note": "High Knees",
-            "text": "36 High Knees (18 L / 18 R)"
+            "text": "40 High Knees (20 L / 20 R)"
           }
         }
       ],
@@ -297,6 +299,7 @@
       "isBenchmark": false,
       "title": "INVERTED HIGH CADENCE",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "AMRAP",
       "minutes": 10,
       "durationCategory": "short",
@@ -446,6 +449,7 @@
       "isBenchmark": false,
       "title": "HOOK & BELL",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "AMRAP",
       "minutes": 25,
       "durationCategory": "long",
@@ -568,6 +572,7 @@
       "isBenchmark": false,
       "title": "NO IRON NEEDED",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "EMOM",
       "minutes": 10,
       "durationCategory": "short",
@@ -614,10 +619,10 @@
           "stationIndex": 1,
           "customScheme": null,
           "emomMinuteBadge": "MIN 2",
-          "repsDisplay": "20 reps",
+          "repsDisplay": "25 reps",
           "loadBadge": null,
           "prescriptionText": "Air Squats",
-          "copyText": "Minute 2: 20 Air Squats",
+          "copyText": "Minute 2: 25 Air Squats",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
@@ -625,7 +630,7 @@
           "scaleDown": null
         }
       ],
-      "stimulus": "Target ~40–50 seconds of consistent work each minute, leaving 10–20 seconds to breathe and transition to the next station.",
+      "stimulus": "Light moves take 30-40 seconds. Hard ones finish sooner, so use the rest of the minute to breathe.",
       "logic": "Alternates Pull → Squat / Lunge across alternating minutes so local muscle groups recover while systemic heart rate stays high."
     }
   ],
@@ -634,6 +639,7 @@
       "isBenchmark": false,
       "title": "FLOOR DROP TAX",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "EMOM",
       "minutes": 20,
       "durationCategory": "medium",
@@ -670,23 +676,23 @@
           "stationIndex": 1,
           "customScheme": null,
           "emomMinuteBadge": "MIN 2",
-          "repsDisplay": "16 reps (8 L/R)",
+          "repsDisplay": "20 reps (10 L/R)",
           "loadBadge": null,
           "prescriptionText": "Alternating Step-Back Lunges",
-          "copyText": "Minute 2: 16 Alternating Step-Back Lunges (8 L / 8 R)",
+          "copyText": "Minute 2: 20 Alternating Step-Back Lunges (10 L / 10 R)",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:air_squats",
-            "repVal": 15,
+            "repVal": 25,
             "note": "Air Squats",
-            "text": "15 Air Squats"
+            "text": "25 Air Squats"
           }
         }
       ],
-      "stimulus": "Target ~40–50 seconds of consistent work each minute, leaving 10–20 seconds to breathe and transition to the next station.",
+      "stimulus": "Light moves take 30-40 seconds. Hard ones finish sooner, so use the rest of the minute to breathe.",
       "logic": "Alternates Full Body / Plyo → Squat / Lunge across alternating minutes so local muscle groups recover while systemic heart rate stays high."
     }
   ],
@@ -695,6 +701,7 @@
       "isBenchmark": false,
       "title": "SINGLE LEG & STATIC CORE",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "EMOM",
       "minutes": 24,
       "durationCategory": "long",
@@ -757,23 +764,23 @@
           "stationIndex": 2,
           "customScheme": null,
           "emomMinuteBadge": "MIN 3",
-          "repsDisplay": "16 reps (8 L/R)",
+          "repsDisplay": "20 reps (10 L/R)",
           "loadBadge": null,
           "prescriptionText": "Alternating Step-Back Lunges",
-          "copyText": "Minute 3: 16 Alternating Step-Back Lunges (8 L / 8 R)",
+          "copyText": "Minute 3: 20 Alternating Step-Back Lunges (10 L / 10 R)",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:air_squats",
-            "repVal": 15,
+            "repVal": 25,
             "note": "Air Squats",
-            "text": "15 Air Squats"
+            "text": "25 Air Squats"
           }
         }
       ],
-      "stimulus": "Target ~40–50 seconds of consistent work each minute, leaving 10–20 seconds to breathe and transition to the next station.",
+      "stimulus": "Light moves take 30-40 seconds. Hard ones finish sooner, so use the rest of the minute to breathe.",
       "logic": "Alternates Hinge / Core → Pull → Squat / Lunge across alternating minutes so local muscle groups recover while systemic heart rate stays high."
     }
   ],
@@ -782,14 +789,15 @@
       "isBenchmark": false,
       "title": "CLOSE GRIP TAX",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "FOR_TIME",
       "minutes": 11,
       "durationCategory": "short",
       "intensity": "standard",
-      "rounds": 4,
-      "badgeFormat": "4 ROUNDS FOR TIME",
+      "rounds": 3,
+      "badgeFormat": "3 ROUNDS FOR TIME",
       "difficultyLabel": "Balanced 3-Movement Metcon",
-      "prescriptionHeader": "4 Rounds For Time:",
+      "prescriptionHeader": "3 Rounds For Time:",
       "items": [
         {
           "movement": "movement:pullups",
@@ -879,14 +887,15 @@
       "isBenchmark": false,
       "title": "BACK STEP & FAST FEET",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "FOR_TIME",
       "minutes": 16,
       "durationCategory": "medium",
       "intensity": "standard",
-      "rounds": 5,
-      "badgeFormat": "5 ROUNDS FOR TIME",
+      "rounds": 4,
+      "badgeFormat": "4 ROUNDS FOR TIME",
       "difficultyLabel": "Balanced 3-Movement Metcon",
-      "prescriptionHeader": "5 Rounds For Time:",
+      "prescriptionHeader": "4 Rounds For Time:",
       "items": [
         {
           "movement": "movement:bulgarian_split_squats",
@@ -894,19 +903,19 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "16 reps (8 L/R)",
+          "repsDisplay": "18 reps (9 L/R)",
           "loadBadge": null,
           "prescriptionText": "Bulgarian Split Squats (Rear-Foot Elevated)",
-          "copyText": "16 Bulgarian Split Squats (Rear-Foot Elevated) (8 L / 8 R)",
+          "copyText": "18 Bulgarian Split Squats (Rear-Foot Elevated) (9 L / 9 R)",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:cossack_squats",
-            "repVal": 12,
+            "repVal": 14,
             "note": "Alternating Cossack Squats or Step-Back Lunges",
-            "text": "12 Alternating Cossack Squats (6 L / 6 R)"
+            "text": "14 Alternating Cossack Squats (7 L / 7 R)"
           }
         },
         {
@@ -925,9 +934,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:knee_pushups",
-            "repVal": 14,
+            "repVal": 15,
             "note": "Knee Push-Ups",
-            "text": "14 Knee Push-Ups"
+            "text": "15 Knee Push-Ups"
           }
         },
         {
@@ -936,10 +945,10 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "50 reps",
+          "repsDisplay": "55 reps",
           "loadBadge": null,
           "prescriptionText": "Jumping Jacks",
-          "copyText": "50 Jumping Jacks",
+          "copyText": "55 Jumping Jacks",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
@@ -956,14 +965,15 @@
       "isBenchmark": false,
       "title": "SINGLE LEG PACE",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "FOR_TIME",
       "minutes": 28,
       "durationCategory": "long",
       "intensity": "standard",
-      "rounds": 6,
-      "badgeFormat": "6 ROUNDS FOR TIME",
+      "rounds": 8,
+      "badgeFormat": "8 ROUNDS FOR TIME",
       "difficultyLabel": "Balanced 3-Movement Metcon",
-      "prescriptionHeader": "6 Rounds For Time:",
+      "prescriptionHeader": "8 Rounds For Time:",
       "items": [
         {
           "movement": "movement:pushups",
@@ -971,19 +981,19 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "18 reps",
+          "repsDisplay": "19 reps",
           "loadBadge": null,
           "prescriptionText": "Push-Ups",
-          "copyText": "18 Push-Ups",
+          "copyText": "19 Push-Ups",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:knee_pushups",
-            "repVal": 12,
+            "repVal": 13,
             "note": "Knee Push-Ups",
-            "text": "12 Knee Push-Ups"
+            "text": "13 Knee Push-Ups"
           }
         },
         {
@@ -992,19 +1002,19 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "18 reps (9 L/R)",
+          "repsDisplay": "20 reps (10 L/R)",
           "loadBadge": null,
           "prescriptionText": "Alternating Step-Forward Lunges",
-          "copyText": "18 Alternating Step-Forward Lunges (9 L / 9 R)",
+          "copyText": "20 Alternating Step-Forward Lunges (10 L / 10 R)",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:step_back_lunges",
-            "repVal": 14,
+            "repVal": 16,
             "note": "Step-Back Lunges or Air Squats",
-            "text": "14 Alternating Step-Back Lunges (7 L / 7 R)"
+            "text": "16 Alternating Step-Back Lunges (8 L / 8 R)"
           }
         },
         {
@@ -1013,32 +1023,32 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "14 reps (7 L/R)",
+          "repsDisplay": "16 reps (8 L/R)",
           "loadBadge": "24/16 kg",
           "prescriptionText": "Kettlebell Bent-Over Rows",
-          "copyText": "14 Kettlebell Bent-Over Rows (24/16 kg) (7 L / 7 R)",
+          "copyText": "16 Kettlebell Bent-Over Rows (24/16 kg) (8 L / 8 R)",
           "isOptionalGear": true,
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:bar_inverted_rows",
-            "repVal": 12,
-            "text": "12 Bar Inverted Rows"
+            "repVal": 13,
+            "text": "13 Bar Inverted Rows"
           },
           "alternativeOptions": [
             {
               "movement": "movement:bar_inverted_rows",
-              "repVal": 12,
-              "text": "12 Bar Inverted Rows"
+              "repVal": 13,
+              "text": "13 Bar Inverted Rows"
             },
             {
               "movement": "movement:ring_rows",
-              "repVal": 12,
-              "text": "12 Ring Inverted Rows"
+              "repVal": 13,
+              "text": "13 Ring Inverted Rows"
             },
             {
               "movement": "movement:table_rows",
-              "repVal": 10,
-              "text": "10 Table Inverted Rows"
+              "repVal": 11,
+              "text": "11 Table Inverted Rows"
             }
           ],
           "scaleDown": null
@@ -1361,6 +1371,7 @@
       "isBenchmark": false,
       "title": "EXPLOSIVE & CAST IRON",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "EMOM",
       "minutes": 9,
       "durationCategory": "short",
@@ -1421,8 +1432,8 @@
             },
             {
               "movement": "movement:mountain_climbers",
-              "repVal": 18,
-              "text": "18 Mountain Climbers (9 L / 9 R)"
+              "repVal": 46,
+              "text": "46 Mountain Climbers (23 L / 23 R)"
             }
           ],
           "scaleDown": null
@@ -1443,13 +1454,13 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:air_squats",
-            "repVal": 16,
+            "repVal": 25,
             "note": "Air Squats",
-            "text": "16 Air Squats"
+            "text": "25 Air Squats"
           }
         }
       ],
-      "stimulus": "Target ~40–50 seconds of consistent work each minute, leaving 10–20 seconds to breathe and transition to the next station.",
+      "stimulus": "Light moves take 30-40 seconds. Hard ones finish sooner, so use the rest of the minute to breathe.",
       "logic": "Alternates Hinge / Core → Cardio / Erg → Full Body / Plyo across alternating minutes so local muscle groups recover while systemic heart rate stays high."
     }
   ],
@@ -1458,6 +1469,7 @@
       "isBenchmark": false,
       "title": "DEEP DEFICIT TAX",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "INTERVALS",
       "minutes": 20,
       "durationCategory": "medium",
@@ -1616,6 +1628,7 @@
       "isBenchmark": false,
       "title": "CHALK TAX",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "AMRAP",
       "minutes": 24,
       "durationCategory": "long",
@@ -1717,6 +1730,7 @@
       "isBenchmark": false,
       "title": "EXPLOSIVE SPRINT",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "AMRAP",
       "minutes": 12,
       "durationCategory": "short",
@@ -1813,6 +1827,7 @@
       "isBenchmark": false,
       "title": "WHIPCORD LAP",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "AMRAP",
       "minutes": 14,
       "durationCategory": "medium",
@@ -1920,6 +1935,7 @@
       "isBenchmark": false,
       "title": "FAST FEET & BELL PULL",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "AMRAP",
       "minutes": 24,
       "durationCategory": "long",
@@ -2022,6 +2038,7 @@
       "isBenchmark": false,
       "title": "DEAD HANG & STATIC CORE",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "EMOM",
       "minutes": 8,
       "durationCategory": "short",
@@ -2077,8 +2094,8 @@
             },
             {
               "movement": "movement:mountain_climbers",
-              "repVal": 16,
-              "text": "16 Mountain Climbers (8 L / 8 R)"
+              "repVal": 46,
+              "text": "46 Mountain Climbers (23 L / 23 R)"
             }
           ],
           "scaleDown": null
@@ -2135,13 +2152,13 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:air_squats",
-            "repVal": 12,
+            "repVal": 25,
             "note": "Air Squats",
-            "text": "12 Air Squats"
+            "text": "25 Air Squats"
           }
         }
       ],
-      "stimulus": "Target ~40–50 seconds of consistent work each minute, leaving 10–20 seconds to breathe and transition to the next station.",
+      "stimulus": "Light moves take 30-40 seconds. Hard ones finish sooner, so use the rest of the minute to breathe.",
       "logic": "Alternates Hinge / Core → Cardio / Erg → Pull → Full Body / Plyo across alternating minutes so local muscle groups recover while systemic heart rate stays high."
     }
   ],
@@ -2150,6 +2167,7 @@
       "isBenchmark": false,
       "title": "CAST IRON & PAVEMENT",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "EMOM",
       "minutes": 15,
       "durationCategory": "medium",
@@ -2210,8 +2228,8 @@
             },
             {
               "movement": "movement:mountain_climbers",
-              "repVal": 18,
-              "text": "18 Mountain Climbers (9 L / 9 R)"
+              "repVal": 46,
+              "text": "46 Mountain Climbers (23 L / 23 R)"
             }
           ],
           "scaleDown": null
@@ -2222,23 +2240,23 @@
           "stationIndex": 2,
           "customScheme": null,
           "emomMinuteBadge": "MIN 3",
-          "repsDisplay": "16 reps (8 L/R)",
+          "repsDisplay": "20 reps (10 L/R)",
           "loadBadge": null,
           "prescriptionText": "Alternating Step-Back Lunges",
-          "copyText": "Minute 3: 16 Alternating Step-Back Lunges (8 L / 8 R)",
+          "copyText": "Minute 3: 20 Alternating Step-Back Lunges (10 L / 10 R)",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:air_squats",
-            "repVal": 15,
+            "repVal": 25,
             "note": "Air Squats",
-            "text": "15 Air Squats"
+            "text": "25 Air Squats"
           }
         }
       ],
-      "stimulus": "Target ~40–50 seconds of consistent work each minute, leaving 10–20 seconds to breathe and transition to the next station.",
+      "stimulus": "Light moves take 30-40 seconds. Hard ones finish sooner, so use the rest of the minute to breathe.",
       "logic": "Alternates Full Body / Plyo → Cardio / Erg → Squat / Lunge across alternating minutes so local muscle groups recover while systemic heart rate stays high."
     }
   ],
@@ -2247,6 +2265,7 @@
       "isBenchmark": false,
       "title": "FAST FEET TAX",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "EMOM",
       "minutes": 32,
       "durationCategory": "long",
@@ -2293,19 +2312,19 @@
           "stationIndex": 1,
           "customScheme": null,
           "emomMinuteBadge": "MIN 2",
-          "repsDisplay": "14 reps (7 L/R)",
+          "repsDisplay": "46 reps (23 L/R)",
           "loadBadge": null,
           "prescriptionText": "Mountain Climbers",
-          "copyText": "Minute 2: 14 Mountain Climbers (7 L / 7 R)",
+          "copyText": "Minute 2: 46 Mountain Climbers (23 L / 23 R)",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:high_knees",
-            "repVal": 30,
+            "repVal": 56,
             "note": "High Knees",
-            "text": "30 High Knees (15 L / 15 R)"
+            "text": "56 High Knees (28 L / 28 R)"
           }
         },
         {
@@ -2356,15 +2375,16 @@
           }
         }
       ],
-      "stimulus": "Target ~40–50 seconds of consistent work each minute, leaving 10–20 seconds to breathe and transition to the next station.",
+      "stimulus": "Light moves take 30-40 seconds. Hard ones finish sooner, so use the rest of the minute to breathe.",
       "logic": "Alternates Push → Cardio / Erg → Full Body / Plyo → Hinge / Core across alternating minutes so local muscle groups recover while systemic heart rate stays high."
     }
   ],
   "algorithmic/FOR_TIME/short/default": [
     {
       "isBenchmark": false,
-      "title": "FAST TWITCH",
+      "title": "LONG BOUND SPRINT",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "FOR_TIME",
       "minutes": 11,
       "durationCategory": "short",
@@ -2375,55 +2395,65 @@
       "prescriptionHeader": "21 - 15 - 9 Reps For Time:",
       "items": [
         {
-          "movement": "movement:bear_crawls",
-          "formatKey": "FOR_TIME",
-          "stationIndex": null,
-          "customScheme": "21 - 15 - 9",
-          "emomMinuteBadge": null,
-          "repsDisplay": "21 - 15 - 9s",
-          "loadBadge": null,
-          "prescriptionText": "Bear Crawls",
-          "copyText": "21 - 15 - 9s Bear Crawls",
-          "isOptionalGear": false,
-          "isMissingGear": false,
-          "alternative": null,
-          "alternativeOptions": [],
-          "scaleDown": null
-        },
-        {
-          "movement": "movement:single_unders",
+          "movement": "movement:broad_jumps",
           "formatKey": "FOR_TIME",
           "stationIndex": null,
           "customScheme": "21 - 15 - 9",
           "emomMinuteBadge": null,
           "repsDisplay": "21 - 15 - 9 reps",
           "loadBadge": null,
-          "prescriptionText": "Single-Unders (Jump Rope)",
-          "copyText": "21 - 15 - 9 Single-Unders (Jump Rope)",
+          "prescriptionText": "Broad Jumps",
+          "copyText": "21 - 15 - 9 Broad Jumps",
+          "isOptionalGear": false,
+          "isMissingGear": false,
+          "alternative": null,
+          "alternativeOptions": [],
+          "scaleDown": {
+            "movement": "movement:jump_squats",
+            "repVal": "21 - 15 - 9",
+            "note": "Jump Squats or Air Squats",
+            "text": "21 - 15 - 9 Jump Squats"
+          }
+        },
+        {
+          "movement": "movement:pullups",
+          "formatKey": "FOR_TIME",
+          "stationIndex": null,
+          "customScheme": "21 - 15 - 9",
+          "emomMinuteBadge": null,
+          "repsDisplay": "21 - 15 - 9 reps",
+          "loadBadge": null,
+          "prescriptionText": "Pull-Ups",
+          "copyText": "21 - 15 - 9 Pull-Ups",
           "isOptionalGear": true,
           "isMissingGear": false,
           "alternative": {
-            "movement": "movement:run",
-            "repVal": 200,
-            "text": "200m Run (Outdoor / Treadmill)"
+            "movement": "movement:ring_pullups",
+            "repVal": "21 - 15 - 9",
+            "text": "21 - 15 - 9 Ring Pull-Ups"
           },
           "alternativeOptions": [
             {
-              "movement": "movement:run",
-              "repVal": 200,
-              "text": "200m Run (Outdoor / Treadmill)"
+              "movement": "movement:ring_pullups",
+              "repVal": "21 - 15 - 9",
+              "text": "21 - 15 - 9 Ring Pull-Ups"
             },
             {
-              "movement": "movement:jumping_jacks",
+              "movement": "movement:table_rows",
               "repVal": "21 - 15 - 9",
-              "text": "21 - 15 - 9 Jumping Jacks"
+              "text": "21 - 15 - 9 Table Inverted Rows"
             }
           ],
-          "scaleDown": null
+          "scaleDown": {
+            "movement": "movement:bar_inverted_rows",
+            "repVal": "21 - 15 - 9",
+            "note": "Bar / Ring Inverted Rows",
+            "text": "21 - 15 - 9 Bar Inverted Rows"
+          }
         }
       ],
       "stimulus": "Classic anaerobic threshold couplet. Push the opening set aggressively and fight through the fatigue on set 2.",
-      "logic": "Complementary Full Body / Plyo + Cardio / Erg couplet eliminates muscular interference during high-speed cycling."
+      "logic": "Complementary Full Body / Plyo + Pull couplet eliminates muscular interference during high-speed cycling."
     }
   ],
   "algorithmic/FOR_TIME/medium/default": [
@@ -2431,14 +2461,15 @@
       "isBenchmark": false,
       "title": "LATS GRIND",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "FOR_TIME",
       "minutes": 16,
       "durationCategory": "medium",
       "intensity": "standard",
-      "rounds": 5,
-      "badgeFormat": "5 ROUNDS FOR TIME",
+      "rounds": 4,
+      "badgeFormat": "4 ROUNDS FOR TIME",
       "difficultyLabel": "Balanced 3-Movement Metcon",
-      "prescriptionHeader": "5 Rounds For Time:",
+      "prescriptionHeader": "4 Rounds For Time:",
       "items": [
         {
           "movement": "movement:kb_push_jerk",
@@ -2541,145 +2572,157 @@
   "algorithmic/FOR_TIME/long/default": [
     {
       "isBenchmark": false,
-      "title": "FAST FEET & HOLLOW HOLD",
+      "title": "DEAD HANG GRIND",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "FOR_TIME",
       "minutes": 28,
       "durationCategory": "long",
       "intensity": "standard",
       "rounds": 1,
       "badgeFormat": "CHIPPER FOR TIME",
-      "difficultyLabel": "5-Movement Chipper",
+      "difficultyLabel": "6-Movement Chipper",
       "prescriptionHeader": "For Time (Complete All Reps Before Moving On):",
       "items": [
         {
-          "movement": "movement:ring_dips",
+          "movement": "movement:air_squats",
           "formatKey": "FOR_TIME",
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "30 reps",
+          "repsDisplay": "95 reps",
           "loadBadge": null,
-          "prescriptionText": "Ring Dips",
-          "copyText": "30 Ring Dips",
-          "isOptionalGear": true,
-          "isMissingGear": false,
-          "alternative": {
-            "movement": "movement:parallel_bar_dips",
-            "repVal": 30,
-            "text": "30 Parallel Bar Dips"
-          },
-          "alternativeOptions": [
-            {
-              "movement": "movement:parallel_bar_dips",
-              "repVal": 30,
-              "text": "30 Parallel Bar Dips"
-            },
-            {
-              "movement": "movement:pike_pushups",
-              "repVal": 30,
-              "text": "30 Pike Push-Ups"
-            }
-          ],
-          "scaleDown": {
-            "movement": "movement:couch_dips",
-            "repVal": 35,
-            "note": "Couch Tricep Dips",
-            "text": "35 Couch Tricep Dips"
-          }
-        },
-        {
-          "movement": "movement:straight_arm_plank",
-          "formatKey": "FOR_TIME",
-          "stationIndex": null,
-          "customScheme": null,
-          "emomMinuteBadge": null,
-          "repsDisplay": "70s",
-          "loadBadge": null,
-          "prescriptionText": "Straight-Arm Plank",
-          "copyText": "70s Straight-Arm Plank",
+          "prescriptionText": "Air Squats",
+          "copyText": "95 Air Squats",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
-          "scaleDown": {
-            "movement": "movement:plank",
-            "repVal": 70,
-            "note": "Forearm Plank",
-            "text": "70s Forearm Plank"
-          }
+          "scaleDown": null
         },
         {
-          "movement": "movement:kb_clean_and_jerk",
+          "movement": "movement:bar_hang",
           "formatKey": "FOR_TIME",
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "30 reps (15 L/R)",
-          "loadBadge": "24/16 kg",
-          "prescriptionText": "Kettlebell Clean & Jerks",
-          "copyText": "30 Kettlebell Clean & Jerks (24/16 kg) (15 L / 15 R)",
+          "repsDisplay": "90s",
+          "loadBadge": null,
+          "prescriptionText": "Passive Bar Hang",
+          "copyText": "90s Passive Bar Hang",
           "isOptionalGear": true,
           "isMissingGear": false,
           "alternative": {
-            "movement": "movement:burpees",
-            "repVal": 30,
-            "text": "30 Burpees"
+            "movement": "movement:kb_suitcase_carry",
+            "repVal": 90,
+            "text": "90s Kettlebell Suitcase Carry / March (24/16 kg) (45s L / 45s R)"
           },
           "alternativeOptions": [
             {
-              "movement": "movement:burpees",
-              "repVal": 30,
-              "text": "30 Burpees"
+              "movement": "movement:kb_suitcase_carry",
+              "repVal": 90,
+              "text": "90s Kettlebell Suitcase Carry / March (24/16 kg) (45s L / 45s R)"
+            },
+            {
+              "movement": "movement:straight_arm_plank",
+              "repVal": 90,
+              "text": "90s Straight-Arm Plank"
             }
           ],
           "scaleDown": null
         },
         {
-          "movement": "movement:mountain_climbers",
+          "movement": "movement:broad_jumps",
           "formatKey": "FOR_TIME",
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "76 reps (38 L/R)",
+          "repsDisplay": "35 reps",
           "loadBadge": null,
-          "prescriptionText": "Mountain Climbers",
-          "copyText": "76 Mountain Climbers (38 L / 38 R)",
+          "prescriptionText": "Broad Jumps",
+          "copyText": "35 Broad Jumps",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
-            "movement": "movement:high_knees",
-            "repVal": 100,
-            "note": "High Knees",
-            "text": "100 High Knees (50 L / 50 R)"
+            "movement": "movement:jump_squats",
+            "repVal": 50,
+            "note": "Jump Squats or Air Squats",
+            "text": "50 Jump Squats"
           }
         },
         {
-          "movement": "movement:cossack_squats",
+          "movement": "movement:high_knees",
+          "formatKey": "FOR_TIME",
+          "stationIndex": null,
+          "customScheme": null,
+          "emomMinuteBadge": null,
+          "repsDisplay": "120 reps (60 L/R)",
+          "loadBadge": null,
+          "prescriptionText": "High Knees",
+          "copyText": "120 High Knees (60 L / 60 R)",
+          "isOptionalGear": false,
+          "isMissingGear": false,
+          "alternative": null,
+          "alternativeOptions": [],
+          "scaleDown": {
+            "movement": "movement:jumping_jacks",
+            "repVal": 120,
+            "note": "Jumping Jacks",
+            "text": "120 Jumping Jacks"
+          }
+        },
+        {
+          "movement": "movement:kb_push_jerk",
           "formatKey": "FOR_TIME",
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
           "repsDisplay": "40 reps (20 L/R)",
+          "loadBadge": "24/16 kg",
+          "prescriptionText": "Kettlebell Push Jerk",
+          "copyText": "40 Kettlebell Push Jerk (24/16 kg) (20 L / 20 R)",
+          "isOptionalGear": true,
+          "isMissingGear": false,
+          "alternative": {
+            "movement": "movement:pike_pushups",
+            "repVal": 45,
+            "text": "45 Pike Push-Ups"
+          },
+          "alternativeOptions": [
+            {
+              "movement": "movement:pike_pushups",
+              "repVal": 45,
+              "text": "45 Pike Push-Ups"
+            }
+          ],
+          "scaleDown": null
+        },
+        {
+          "movement": "movement:back_extensions",
+          "formatKey": "FOR_TIME",
+          "stationIndex": null,
+          "customScheme": null,
+          "emomMinuteBadge": null,
+          "repsDisplay": "60 reps",
           "loadBadge": null,
-          "prescriptionText": "Alternating Cossack Squats",
-          "copyText": "40 Alternating Cossack Squats (20 L / 20 R)",
+          "prescriptionText": "Back Extensions / Superman Arch-Ups",
+          "copyText": "60 Back Extensions / Superman Arch-Ups",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
-            "movement": "movement:air_squats",
-            "repVal": 60,
-            "note": "Air Squats or Shallow Side Lunges",
-            "text": "60 Air Squats"
+            "movement": "movement:glute_bridges",
+            "repVal": 95,
+            "note": "Glute Bridges",
+            "text": "95 Glute Bridges"
           }
         }
       ],
       "stimulus": "Break high-volume sets early (sets of 5–10 with quick 5-second rests) to protect grip and keep moving smoothly.",
-      "logic": "Sequential Push → Hinge / Core → Full Body / Plyo → Cardio / Erg → Squat / Lunge chipper spreads muscular fatigue across distinct movement patterns."
+      "logic": "Sequential Squat / Lunge → Pull → Full Body / Plyo → Cardio / Erg → Push → Hinge / Core chipper spreads muscular fatigue across distinct movement patterns."
     }
   ],
   "algorithmic/INTERVALS/short/default": [
@@ -2687,6 +2730,7 @@
       "isBenchmark": false,
       "title": "BEAR CRAWL & LATS",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "INTERVALS",
       "minutes": 8,
       "durationCategory": "short",
@@ -2757,6 +2801,7 @@
       "isBenchmark": false,
       "title": "DEEP LUNGE & COUCH PRESS",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "INTERVALS",
       "minutes": 16,
       "durationCategory": "medium",
@@ -2864,6 +2909,7 @@
       "isBenchmark": false,
       "title": "CORE LINE & FAST FEET",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "INTERVALS",
       "minutes": 24,
       "durationCategory": "long",
@@ -4460,6 +4506,7 @@
       "isBenchmark": false,
       "title": "FAST FEET & DEEP LUNGE",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "EMOM",
       "minutes": 20,
       "durationCategory": "medium",
@@ -4475,10 +4522,10 @@
           "stationIndex": 0,
           "customScheme": null,
           "emomMinuteBadge": "MIN 1",
-          "repsDisplay": "35 reps",
+          "repsDisplay": "50 reps",
           "loadBadge": null,
           "prescriptionText": "Jumping Jacks",
-          "copyText": "Minute 1: 35 Jumping Jacks",
+          "copyText": "Minute 1: 50 Jumping Jacks",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
@@ -4491,23 +4538,23 @@
           "stationIndex": 1,
           "customScheme": null,
           "emomMinuteBadge": "MIN 2",
-          "repsDisplay": "16 reps (8 L/R)",
+          "repsDisplay": "20 reps (10 L/R)",
           "loadBadge": null,
           "prescriptionText": "Alternating Step-Forward Lunges",
-          "copyText": "Minute 2: 16 Alternating Step-Forward Lunges (8 L / 8 R)",
+          "copyText": "Minute 2: 20 Alternating Step-Forward Lunges (10 L / 10 R)",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:step_back_lunges",
-            "repVal": 12,
+            "repVal": 20,
             "note": "Step-Back Lunges or Air Squats",
-            "text": "12 Alternating Step-Back Lunges (6 L / 6 R)"
+            "text": "20 Alternating Step-Back Lunges (10 L / 10 R)"
           }
         }
       ],
-      "stimulus": "Target ~40–50 seconds of consistent work each minute, leaving 10–20 seconds to breathe and transition to the next station.",
+      "stimulus": "Light moves take 30-40 seconds. Hard ones finish sooner, so use the rest of the minute to breathe.",
       "logic": "Alternates Cardio / Erg → Squat / Lunge across alternating minutes so local muscle groups recover while systemic heart rate stays high."
     }
   ],
@@ -4516,14 +4563,15 @@
       "isBenchmark": false,
       "title": "ONE LEG TAX",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "FOR_TIME",
       "minutes": 28,
       "durationCategory": "long",
       "intensity": "standard",
-      "rounds": 6,
-      "badgeFormat": "6 ROUNDS FOR TIME",
+      "rounds": 8,
+      "badgeFormat": "8 ROUNDS FOR TIME",
       "difficultyLabel": "Balanced 3-Movement Metcon",
-      "prescriptionHeader": "6 Rounds For Time:",
+      "prescriptionHeader": "8 Rounds For Time:",
       "items": [
         {
           "movement": "movement:toes_to_bar",
@@ -4531,19 +4579,19 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "10 reps",
+          "repsDisplay": "13 reps",
           "loadBadge": null,
           "prescriptionText": "Toes-to-Bar (T2B)",
-          "copyText": "10 Toes-to-Bar (T2B)",
+          "copyText": "13 Toes-to-Bar (T2B)",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:knees_to_elbows",
-            "repVal": 8,
+            "repVal": 11,
             "note": "Knees-to-Elbows or Hanging Knee Raises",
-            "text": "8 Knees-to-Elbows"
+            "text": "11 Knees-to-Elbows"
           }
         },
         {
@@ -4552,19 +4600,19 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "14 reps",
+          "repsDisplay": "18 reps",
           "loadBadge": null,
           "prescriptionText": "Parallel Bar Dips",
-          "copyText": "14 Parallel Bar Dips",
+          "copyText": "18 Parallel Bar Dips",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:box_dips",
-            "repVal": 12,
+            "repVal": 17,
             "note": "Box / Couch Tricep Dips",
-            "text": "12 Box Tricep Dips"
+            "text": "17 Box Tricep Dips"
           }
         },
         {
@@ -4573,19 +4621,19 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "8 reps (4 L/R)",
+          "repsDisplay": "10 reps (5 L/R)",
           "loadBadge": null,
           "prescriptionText": "Alternating Pistol Squats (1-Leg)",
-          "copyText": "8 Alternating Pistol Squats (1-Leg) (4 L / 4 R)",
+          "copyText": "10 Alternating Pistol Squats (1-Leg) (5 L / 5 R)",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:jumping_lunges",
-            "repVal": 10,
+            "repVal": 14,
             "note": "Alternating Jumping Lunges",
-            "text": "10 Alternating Jumping Lunges (5 L / 5 R)"
+            "text": "14 Alternating Jumping Lunges (7 L / 7 R)"
           }
         }
       ],
@@ -4598,6 +4646,7 @@
       "isBenchmark": false,
       "title": "HEX HEAD & HAND RELEASE",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "EMOM",
       "minutes": 12,
       "durationCategory": "short",
@@ -4677,7 +4726,7 @@
           "scaleDown": null
         }
       ],
-      "stimulus": "Target ~40–50 seconds of consistent work each minute, leaving 10–20 seconds to breathe and transition to the next station.",
+      "stimulus": "Light moves take 30-40 seconds. Hard ones finish sooner, so use the rest of the minute to breathe.",
       "logic": "Alternates Full Body / Plyo → Hinge / Core → Push → Pull across alternating minutes so local muscle groups recover while systemic heart rate stays high."
     }
   ],
@@ -4878,14 +4927,15 @@
       "isBenchmark": false,
       "title": "NEVER DROP",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "FOR_TIME",
       "minutes": 16,
       "durationCategory": "medium",
       "intensity": "standard",
-      "rounds": 4,
-      "badgeFormat": "4 ROUNDS FOR TIME",
+      "rounds": 3,
+      "badgeFormat": "3 ROUNDS FOR TIME",
       "difficultyLabel": "Balanced 4-Movement Metcon",
-      "prescriptionHeader": "4 Rounds For Time:",
+      "prescriptionHeader": "3 Rounds For Time:",
       "items": [
         {
           "movement": "movement:kb_rack_lunges",
@@ -5014,6 +5064,7 @@
       "isBenchmark": false,
       "title": "DEAD HANG SHIFT",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "EMOM",
       "minutes": 16,
       "durationCategory": "medium",
@@ -5065,19 +5116,19 @@
           "stationIndex": 1,
           "customScheme": null,
           "emomMinuteBadge": "MIN 2",
-          "repsDisplay": "16 reps (8 L/R)",
+          "repsDisplay": "20 reps (10 L/R)",
           "loadBadge": null,
           "prescriptionText": "Alternating Step-Forward Lunges",
-          "copyText": "Minute 2: 16 Alternating Step-Forward Lunges (8 L / 8 R)",
+          "copyText": "Minute 2: 20 Alternating Step-Forward Lunges (10 L / 10 R)",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:step_back_lunges",
-            "repVal": 12,
+            "repVal": 20,
             "note": "Step-Back Lunges or Air Squats",
-            "text": "12 Alternating Step-Back Lunges (6 L / 6 R)"
+            "text": "20 Alternating Step-Back Lunges (10 L / 10 R)"
           }
         },
         {
@@ -5133,13 +5184,14 @@
           "scaleDown": null
         }
       ],
-      "stimulus": "Target ~40–50 seconds of consistent work each minute, leaving 10–20 seconds to breathe and transition to the next station.",
+      "stimulus": "Light moves take 30-40 seconds. Hard ones finish sooner, so use the rest of the minute to breathe.",
       "logic": "Alternates Pull → Squat / Lunge → Hinge / Core → Push across alternating minutes so local muscle groups recover while systemic heart rate stays high."
     },
     {
       "isBenchmark": false,
       "title": "SINGLE LEG & PLANK PRESS",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "AMRAP",
       "minutes": 16,
       "durationCategory": "medium",
@@ -5250,6 +5302,7 @@
       "isBenchmark": false,
       "title": "HANGING CORE TAX",
       "badgeType": "ALGORITHMIC",
+      "repRules": 2,
       "format": "FOR_TIME",
       "minutes": 16,
       "durationCategory": "medium",

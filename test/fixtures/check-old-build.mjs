@@ -9,6 +9,9 @@
 // process, and prints what it got. For contrast it also opens the same ?wod=
 // payload relabelled as version 2, which is what this change would have
 // produced without the version bump.
+//
+// It also rolls 300 workouts and counts how many open in the old build with the
+// same movements and reps.
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -29,11 +32,13 @@ if (process.argv[2] === '--open') {
       location: { search: `?${param}=${payload}`, hash: '', href: `https://x/?${param}=${payload}` }
     };
     let result;
+    let reps;
     try {
       const r =
         param === 'wod'
           ? await WorkoutSharing.loadWodFromUrl()
           : WorkoutSharing.loadConfigFromUrl();
+      if (param === 'wod' && r) reps = r.items.map((i) => `${i.movement.id} ${i.repsDisplay}`);
       result =
         r === null
           ? 'null (refused: app rolls a fresh workout / keeps local setup)'
@@ -43,18 +48,18 @@ if (process.argv[2] === '--open') {
     } catch (err) {
       result = `THREW ${err}`;
     }
-    results.push({ name, result, warnings: [...warnings] });
+    results.push({ name, result, warnings: [...warnings], ...(reps ? { reps } : {}) });
   }
-  console.log(JSON.stringify(results, null, 2));
+  // Exit only once the pipe has taken it all.
+  await new Promise((done) => process.stdout.write(JSON.stringify(results), done));
   process.exit(0);
 }
 
 const oldRoot = path.resolve(process.argv[2]);
 const here = path.join(path.dirname(self), '../..');
 await import(pathToFileURL(path.join(here, 'test/setup-globals.js')).href);
-const { WorkoutSharing, AppState, MOVEMENTS_DB } = await import(
-  pathToFileURL(path.join(here, 'src/core/index.js')).href
-);
+const { WorkoutSharing, AppState, MOVEMENTS_DB, generateWorkout, DEFAULT_EQUIPMENT_STATES } =
+  await import(pathToFileURL(path.join(here, 'src/core/index.js')).href);
 
 const byId = (id) => MOVEMENTS_DB.find((m) => m.id === id);
 const wod = {
@@ -84,8 +89,42 @@ const links = [
   { name: `same bytes labelled v2: ${relabelled}`, param: 'wod', payload: relabelled },
   { name: `v3 ?cfg= (last movement excluded): ${cfg}`, param: 'cfg', payload: cfg }
 ];
-process.stdout.write(
-  execFileSync(process.execPath, [self, '--open', oldRoot, JSON.stringify(links)], {
-    encoding: 'utf8'
-  })
+const openInOldBuild = (list) =>
+  JSON.parse(
+    execFileSync(process.execPath, [self, '--open', oldRoot, JSON.stringify(list)], {
+      encoding: 'utf8',
+      maxBuffer: 1e8
+    })
+  );
+console.log(JSON.stringify(openInOldBuild(links), null, 2));
+
+const { mulberry32 } = await import(
+  pathToFileURL(path.join(here, 'test/helpers/seeded-random.js'))
 );
+const rng = mulberry32(1);
+const allGear = Object.fromEntries(
+  Object.keys(DEFAULT_EQUIPMENT_STATES).map((k) => [k, 'available'])
+);
+const rolls = [];
+for (let i = 0; i < 300; i++) {
+  const rolled = generateWorkout(
+    {
+      mode: 'algorithmic',
+      duration: ['short', 'medium', 'long'][i % 3],
+      equipmentStates: i % 2 ? allGear : DEFAULT_EQUIPMENT_STATES
+    },
+    { rng }
+  );
+  rolls.push({
+    name: rolled.title,
+    param: 'wod',
+    payload: await WorkoutSharing.encodeWod(rolled),
+    reps: rolled.items.map((it) => `${it.movement.id} ${it.repsDisplay}`)
+  });
+}
+const opened = openInOldBuild(rolls.map(({ reps: _reps, ...link }) => link));
+const wrong = rolls.filter((r, i) => JSON.stringify(r.reps) !== JSON.stringify(opened[i].reps));
+console.log(`rolled workouts: ${rolls.length - wrong.length} of ${rolls.length} open the same`);
+for (const w of wrong.slice(0, 5)) console.log('  differs:', w.name, w.payload);
+const chars = rolls.reduce((n, r) => n + r.payload.length, 0) / rolls.length;
+console.log(`average link: ${chars.toFixed(1)} characters`);
