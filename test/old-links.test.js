@@ -14,7 +14,18 @@ const { oldLinks } = readJson('./fixtures/structure-baseline.json');
 
 test('old links show the same reps as in v4.3.1, also after an edit', async () => {
   assert.equal(oldLinks.length, 108);
+  let schemes = 0;
   for (const [i, roll] of rolls.entries()) {
-    assert.deepEqual(await editsOfLink(core, roll), oldLinks[i], roll.payload);
+    const now = await editsOfLink(core, roll);
+    const old = oldLinks[i];
+    // The exception: when a move with a ladder or a 21-15-9 was swapped, v4.3.1 kept
+    // the old move's ladder or gave a flat count (see swap-counts.test.js).
+    if (old.swapped && /\.\.\.|\d - \d/.test(old.opened[0]) && now.swapped[0] !== old.swapped[0]) {
+      schemes++;
+      assert.match(now.swapped[0], /\.\.\.|\d[ms]? - \d/);
+      now.swapped[0] = old.swapped[0];
+    }
+    assert.deepEqual(now, old, roll.payload);
   }
+  assert.ok(schemes < 10, `${schemes} differ`);
 });

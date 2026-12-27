@@ -161,6 +161,11 @@ Lower and higher intensity move the step down or up by one, never below 1.
 The counter of available workouts must follow the new chipper sizes and the
 couplet rule.
 
+**Swaps and easier options.** A swap gets the reps the new move would get in the old
+one's place. A ladder stays a ladder: the new move's own when both are counted the same
+way, otherwise the same seconds of work each step (5, 6, 7 Cal on the bike is 80, 100,
+120 m of running). "Too hard?" never offers a harder move.
+
 ## 3. Old links keep their reps
 
 Most links store the moves but not the reps, so new rules would change them.

@@ -28,10 +28,10 @@
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
-            "movement": "movement:plank",
+            "movement": "movement:plank_shoulder_taps",
             "repVal": null,
-            "note": "Forearm Plank or Knee Plank",
-            "text": "Forearm Plank (20s:10s)"
+            "note": "Plank Shoulder Taps",
+            "text": "Plank Shoulder Taps (20s:10s — Alt L/R each rep)"
           }
         },
         {
@@ -49,10 +49,10 @@
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
-            "movement": "movement:knee_pushups",
+            "movement": "movement:pushups",
             "repVal": null,
-            "note": "Knee Push-Ups",
-            "text": "Knee Push-Ups (20s:10s)"
+            "note": "Push-Ups",
+            "text": "Push-Ups (20s:10s)"
           }
         },
         {
@@ -195,31 +195,31 @@
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:hanging_leg_raises",
-            "repVal": 8,
-            "text": "8 Hanging Leg Raises"
+            "repVal": 9,
+            "text": "9 Hanging Leg Raises"
           },
           "alternativeOptions": [
             {
               "movement": "movement:hanging_leg_raises",
-              "repVal": 8,
-              "text": "8 Hanging Leg Raises"
+              "repVal": 9,
+              "text": "9 Hanging Leg Raises"
             },
             {
               "movement": "movement:pbar_leg_raises",
-              "repVal": 9,
-              "text": "9 Parallel Bar Leg Raises"
+              "repVal": 10,
+              "text": "10 Parallel Bar Leg Raises"
             },
             {
               "movement": "movement:v_ups",
-              "repVal": 9,
-              "text": "9 V-Ups"
+              "repVal": 10,
+              "text": "10 V-Ups"
             }
           ],
           "scaleDown": {
             "movement": "movement:ring_knee_raises",
-            "repVal": 9,
+            "repVal": 10,
             "note": "Ring Hanging Knee Raises",
-            "text": "9 Ring Hanging Knee Raises"
+            "text": "10 Ring Hanging Knee Raises"
           }
         },
         {
@@ -237,10 +237,10 @@
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
-            "movement": "movement:knee_pushups",
-            "repVal": 13,
-            "note": "Knee Push-Ups",
-            "text": "13 Knee Push-Ups"
+            "movement": "movement:pushups",
+            "repVal": 19,
+            "note": "Push-Ups",
+            "text": "19 Push-Ups"
           }
         },
         {
@@ -257,14 +257,14 @@
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:table_rows",
-            "repVal": 9,
-            "text": "9 Table Inverted Rows"
+            "repVal": 12,
+            "text": "12 Table Inverted Rows"
           },
           "alternativeOptions": [
             {
               "movement": "movement:table_rows",
-              "repVal": 9,
-              "text": "9 Table Inverted Rows"
+              "repVal": 12,
+              "text": "12 Table Inverted Rows"
             }
           ],
           "scaleDown": null
@@ -326,9 +326,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:pike_pushups",
-            "repVal": 10,
+            "repVal": 12,
             "note": "Floor Pike Push-Ups",
-            "text": "10 Pike Push-Ups"
+            "text": "12 Pike Push-Ups"
           }
         },
         {
@@ -477,9 +477,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:jumping_jacks",
-            "repVal": 22,
+            "repVal": 30,
             "note": "Jumping Jacks",
-            "text": "22 Jumping Jacks"
+            "text": "30 Jumping Jacks"
           }
         },
         {
@@ -496,14 +496,14 @@
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:table_rows",
-            "repVal": 10,
-            "text": "10 Table Inverted Rows"
+            "repVal": 12,
+            "text": "12 Table Inverted Rows"
           },
           "alternativeOptions": [
             {
               "movement": "movement:table_rows",
-              "repVal": 10,
-              "text": "10 Table Inverted Rows"
+              "repVal": 12,
+              "text": "12 Table Inverted Rows"
             }
           ],
           "scaleDown": null
@@ -522,14 +522,14 @@
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:air_squats",
-            "repVal": 14,
-            "text": "14 Air Squats"
+            "repVal": 18,
+            "text": "18 Air Squats"
           },
           "alternativeOptions": [
             {
               "movement": "movement:air_squats",
-              "repVal": 14,
-              "text": "14 Air Squats"
+              "repVal": 18,
+              "text": "18 Air Squats"
             }
           ],
           "scaleDown": null
@@ -670,9 +670,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:athletic_up_downs",
-            "repVal": 10,
+            "repVal": 14,
             "note": "Athletic Up-Downs (No Push-Up)",
-            "text": "10 Athletic Up-Downs (Sprawls)"
+            "text": "14 Athletic Up-Downs (Sprawls)"
           }
         },
         {
@@ -752,14 +752,14 @@
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:table_rows",
-            "repVal": 8,
-            "text": "8 Table Inverted Rows"
+            "repVal": 10,
+            "text": "10 Table Inverted Rows"
           },
           "alternativeOptions": [
             {
               "movement": "movement:table_rows",
-              "repVal": 8,
-              "text": "8 Table Inverted Rows"
+              "repVal": 10,
+              "text": "10 Table Inverted Rows"
             }
           ],
           "scaleDown": null
@@ -820,26 +820,26 @@
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:ring_pullups",
-            "repVal": 10,
-            "text": "10 Ring Pull-Ups"
+            "repVal": 15,
+            "text": "15 Ring Pull-Ups"
           },
           "alternativeOptions": [
             {
               "movement": "movement:ring_pullups",
-              "repVal": 10,
-              "text": "10 Ring Pull-Ups"
+              "repVal": 15,
+              "text": "15 Ring Pull-Ups"
             },
             {
               "movement": "movement:table_rows",
-              "repVal": 12,
-              "text": "12 Table Inverted Rows"
+              "repVal": 18,
+              "text": "18 Table Inverted Rows"
             }
           ],
           "scaleDown": {
             "movement": "movement:bar_inverted_rows",
-            "repVal": 15,
+            "repVal": 18,
             "note": "Bar / Ring Inverted Rows",
-            "text": "15 Bar Inverted Rows"
+            "text": "18 Bar Inverted Rows"
           }
         },
         {
@@ -857,10 +857,10 @@
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
-            "movement": "movement:knee_pushups",
-            "repVal": 15,
-            "note": "Knee Push-Ups",
-            "text": "15 Knee Push-Ups"
+            "movement": "movement:pushups",
+            "repVal": 20,
+            "note": "Push-Ups",
+            "text": "20 Push-Ups"
           }
         },
         {
@@ -879,9 +879,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:step_back_lunges",
-            "repVal": 16,
+            "repVal": 20,
             "note": "Step-Back Lunges or Air Squats",
-            "text": "16 Alternating Step-Back Lunges (8 L / 8 R)"
+            "text": "20 Alternating Step-Back Lunges (10 L / 10 R)"
           }
         }
       ],
@@ -921,9 +921,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:cossack_squats",
-            "repVal": 14,
+            "repVal": 18,
             "note": "Alternating Cossack Squats or Step-Back Lunges",
-            "text": "14 Alternating Cossack Squats (7 L / 7 R)"
+            "text": "18 Alternating Cossack Squats (9 L / 9 R)"
           }
         },
         {
@@ -942,9 +942,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:knee_pushups",
-            "repVal": 15,
+            "repVal": 20,
             "note": "Knee Push-Ups",
-            "text": "15 Knee Push-Ups"
+            "text": "20 Knee Push-Ups"
           }
         },
         {
@@ -1000,9 +1000,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:knee_pushups",
-            "repVal": 13,
+            "repVal": 19,
             "note": "Knee Push-Ups",
-            "text": "13 Knee Push-Ups"
+            "text": "19 Knee Push-Ups"
           }
         },
         {
@@ -1021,9 +1021,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:step_back_lunges",
-            "repVal": 16,
+            "repVal": 20,
             "note": "Step-Back Lunges or Air Squats",
-            "text": "16 Alternating Step-Back Lunges (8 L / 8 R)"
+            "text": "20 Alternating Step-Back Lunges (10 L / 10 R)"
           }
         },
         {
@@ -1040,24 +1040,24 @@
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:bar_inverted_rows",
-            "repVal": 13,
-            "text": "13 Bar Inverted Rows"
+            "repVal": 17,
+            "text": "17 Bar Inverted Rows"
           },
           "alternativeOptions": [
             {
               "movement": "movement:bar_inverted_rows",
-              "repVal": 13,
-              "text": "13 Bar Inverted Rows"
+              "repVal": 17,
+              "text": "17 Bar Inverted Rows"
             },
             {
               "movement": "movement:ring_rows",
-              "repVal": 13,
-              "text": "13 Ring Inverted Rows"
+              "repVal": 17,
+              "text": "17 Ring Inverted Rows"
             },
             {
               "movement": "movement:table_rows",
-              "repVal": 11,
-              "text": "11 Table Inverted Rows"
+              "repVal": 16,
+              "text": "16 Table Inverted Rows"
             }
           ],
           "scaleDown": null
@@ -1405,14 +1405,14 @@
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:rfe_rdl",
-            "repVal": 10,
-            "text": "10 Rear-Foot Elevated Romanian Deadlift (RDL) (5 L / 5 R)"
+            "repVal": 12,
+            "text": "12 Rear-Foot Elevated Romanian Deadlift (RDL) (6 L / 6 R)"
           },
           "alternativeOptions": [
             {
               "movement": "movement:rfe_rdl",
-              "repVal": 10,
-              "text": "10 Rear-Foot Elevated Romanian Deadlift (RDL) (5 L / 5 R)"
+              "repVal": 12,
+              "text": "12 Rear-Foot Elevated Romanian Deadlift (RDL) (6 L / 6 R)"
             }
           ],
           "scaleDown": null
@@ -1663,26 +1663,26 @@
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:ring_pullups",
-            "repVal": 7,
-            "text": "7 Ring Pull-Ups"
+            "repVal": 8,
+            "text": "8 Ring Pull-Ups"
           },
           "alternativeOptions": [
             {
               "movement": "movement:ring_pullups",
-              "repVal": 7,
-              "text": "7 Ring Pull-Ups"
+              "repVal": 8,
+              "text": "8 Ring Pull-Ups"
             },
             {
               "movement": "movement:table_rows",
-              "repVal": 10,
-              "text": "10 Table Inverted Rows"
+              "repVal": 12,
+              "text": "12 Table Inverted Rows"
             }
           ],
           "scaleDown": {
             "movement": "movement:bar_inverted_rows",
-            "repVal": 10,
+            "repVal": 14,
             "note": "Bar / Ring Inverted Rows",
-            "text": "10 Bar Inverted Rows"
+            "text": "14 Bar Inverted Rows"
           }
         },
         {
@@ -1701,9 +1701,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:high_knees",
-            "repVal": 30,
+            "repVal": 40,
             "note": "High Knees",
-            "text": "30 High Knees (15 L / 15 R)"
+            "text": "40 High Knees (20 L / 20 R)"
           }
         },
         {
@@ -1720,14 +1720,14 @@
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:air_squats",
-            "repVal": 14,
-            "text": "14 Air Squats"
+            "repVal": 18,
+            "text": "18 Air Squats"
           },
           "alternativeOptions": [
             {
               "movement": "movement:air_squats",
-              "repVal": 14,
-              "text": "14 Air Squats"
+              "repVal": 18,
+              "text": "18 Air Squats"
             }
           ],
           "scaleDown": null
@@ -1766,14 +1766,14 @@
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:table_rows",
-            "repVal": 10,
-            "text": "10 Table Inverted Rows"
+            "repVal": 15,
+            "text": "15 Table Inverted Rows"
           },
           "alternativeOptions": [
             {
               "movement": "movement:table_rows",
-              "repVal": 10,
-              "text": "10 Table Inverted Rows"
+              "repVal": 15,
+              "text": "15 Table Inverted Rows"
             }
           ],
           "scaleDown": null
@@ -1794,9 +1794,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:air_squats",
-            "repVal": 16,
+            "repVal": 20,
             "note": "Air Squats",
-            "text": "16 Air Squats"
+            "text": "20 Air Squats"
           }
         },
         {
@@ -1824,8 +1824,8 @@
             },
             {
               "movement": "movement:mountain_climbers",
-              "repVal": 18,
-              "text": "18 Mountain Climbers (9 L / 9 R)"
+              "repVal": 26,
+              "text": "26 Mountain Climbers (13 L / 13 R)"
             }
           ],
           "scaleDown": null
@@ -1882,9 +1882,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:air_squats",
-            "repVal": 12,
+            "repVal": 15,
             "note": "Air Squats",
-            "text": "12 Air Squats"
+            "text": "15 Air Squats"
           }
         },
         {
@@ -1912,8 +1912,8 @@
             },
             {
               "movement": "movement:jumping_jacks",
-              "repVal": 30,
-              "text": "30 Jumping Jacks"
+              "repVal": 40,
+              "text": "40 Jumping Jacks"
             }
           ],
           "scaleDown": null
@@ -1934,9 +1934,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:step_back_lunges",
-            "repVal": 10,
+            "repVal": 12,
             "note": "Step-Back Lunges or Air Squats",
-            "text": "10 Alternating Step-Back Lunges (5 L / 5 R)"
+            "text": "12 Alternating Step-Back Lunges (6 L / 6 R)"
           }
         }
       ],
@@ -1975,9 +1975,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:step_back_lunges",
-            "repVal": 10,
+            "repVal": 14,
             "note": "Step-Back Lunges or Air Squats",
-            "text": "10 Alternating Step-Back Lunges (5 L / 5 R)"
+            "text": "14 Alternating Step-Back Lunges (7 L / 7 R)"
           }
         },
         {
@@ -1994,14 +1994,14 @@
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:table_rows",
-            "repVal": 10,
-            "text": "10 Table Inverted Rows"
+            "repVal": 12,
+            "text": "12 Table Inverted Rows"
           },
           "alternativeOptions": [
             {
               "movement": "movement:table_rows",
-              "repVal": 10,
-              "text": "10 Table Inverted Rows"
+              "repVal": 12,
+              "text": "12 Table Inverted Rows"
             }
           ],
           "scaleDown": null
@@ -2038,9 +2038,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:glute_bridges",
-            "repVal": 10,
+            "repVal": 14,
             "note": "Glute Bridges",
-            "text": "10 Glute Bridges"
+            "text": "14 Glute Bridges"
           }
         }
       ],
@@ -2130,26 +2130,26 @@
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:ring_pullups",
-            "repVal": 8,
-            "text": "8 Ring Pull-Ups"
+            "repVal": 10,
+            "text": "10 Ring Pull-Ups"
           },
           "alternativeOptions": [
             {
               "movement": "movement:ring_pullups",
-              "repVal": 8,
-              "text": "8 Ring Pull-Ups"
+              "repVal": 10,
+              "text": "10 Ring Pull-Ups"
             },
             {
               "movement": "movement:table_rows",
-              "repVal": 10,
-              "text": "10 Table Inverted Rows"
+              "repVal": 12,
+              "text": "12 Table Inverted Rows"
             }
           ],
           "scaleDown": {
             "movement": "movement:bar_inverted_rows",
-            "repVal": 10,
+            "repVal": 15,
             "note": "Bar / Ring Inverted Rows",
-            "text": "10 Bar Inverted Rows"
+            "text": "15 Bar Inverted Rows"
           }
         },
         {
@@ -2359,14 +2359,14 @@
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:burpees",
-            "repVal": 7,
-            "text": "7 Burpees"
+            "repVal": 8,
+            "text": "8 Burpees"
           },
           "alternativeOptions": [
             {
               "movement": "movement:burpees",
-              "repVal": 7,
-              "text": "7 Burpees"
+              "repVal": 8,
+              "text": "8 Burpees"
             }
           ],
           "scaleDown": null
@@ -2386,10 +2386,10 @@
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
-            "movement": "movement:plank",
-            "repVal": 45,
-            "note": "Forearm Plank or Knee Plank",
-            "text": "45s Forearm Plank"
+            "movement": "movement:plank_shoulder_taps",
+            "repVal": 12,
+            "note": "Plank Shoulder Taps",
+            "text": "12 Plank Shoulder Taps (6 L / 6 R)"
           }
         }
       ],
@@ -2505,14 +2505,14 @@
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:pike_pushups",
-            "repVal": 12,
-            "text": "12 Pike Push-Ups"
+            "repVal": 15,
+            "text": "15 Pike Push-Ups"
           },
           "alternativeOptions": [
             {
               "movement": "movement:pike_pushups",
-              "repVal": 12,
-              "text": "12 Pike Push-Ups"
+              "repVal": 15,
+              "text": "15 Pike Push-Ups"
             }
           ],
           "scaleDown": null
@@ -2531,26 +2531,26 @@
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:ring_pullups",
-            "repVal": 10,
-            "text": "10 Ring Pull-Ups"
+            "repVal": 14,
+            "text": "14 Ring Pull-Ups"
           },
           "alternativeOptions": [
             {
               "movement": "movement:ring_pullups",
-              "repVal": 10,
-              "text": "10 Ring Pull-Ups"
+              "repVal": 14,
+              "text": "14 Ring Pull-Ups"
             },
             {
               "movement": "movement:table_rows",
-              "repVal": 12,
-              "text": "12 Table Inverted Rows"
+              "repVal": 16,
+              "text": "16 Table Inverted Rows"
             }
           ],
           "scaleDown": {
             "movement": "movement:bar_inverted_rows",
-            "repVal": 14,
+            "repVal": 18,
             "note": "Bar / Ring Inverted Rows",
-            "text": "14 Bar Inverted Rows"
+            "text": "18 Bar Inverted Rows"
           }
         },
         {
@@ -2578,8 +2578,8 @@
             },
             {
               "movement": "movement:mountain_climbers",
-              "repVal": 22,
-              "text": "22 Mountain Climbers (11 L / 11 R)"
+              "repVal": 36,
+              "text": "36 Mountain Climbers (18 L / 18 R)"
             }
           ],
           "scaleDown": null
@@ -2668,9 +2668,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:jump_squats",
-            "repVal": 50,
+            "repVal": 55,
             "note": "Jump Squats or Air Squats",
-            "text": "50 Jump Squats"
+            "text": "55 Jump Squats"
           }
         },
         {
@@ -2708,14 +2708,14 @@
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:pike_pushups",
-            "repVal": 45,
-            "text": "45 Pike Push-Ups"
+            "repVal": 50,
+            "text": "50 Pike Push-Ups"
           },
           "alternativeOptions": [
             {
               "movement": "movement:pike_pushups",
-              "repVal": 45,
-              "text": "45 Pike Push-Ups"
+              "repVal": 50,
+              "text": "50 Pike Push-Ups"
             }
           ],
           "scaleDown": null
@@ -2736,9 +2736,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:glute_bridges",
-            "repVal": 95,
+            "repVal": 105,
             "note": "Glute Bridges",
-            "text": "95 Glute Bridges"
+            "text": "105 Glute Bridges"
           }
         }
       ],
@@ -3746,15 +3746,15 @@
             },
             {
               "movement": "movement:table_rows",
-              "repVal": "1, 2, 3, ...",
-              "text": "1, 2, 3, ... Table Inverted Rows"
+              "repVal": "2, 4, 6, ...",
+              "text": "2, 4, 6, ... Table Inverted Rows"
             }
           ],
           "scaleDown": {
             "movement": "movement:bar_inverted_rows",
-            "repVal": "1, 2, 3, ...",
+            "repVal": "2, 4, 6, ...",
             "note": "Bar / Ring Inverted Rows",
-            "text": "1, 2, 3, ... Bar Inverted Rows"
+            "text": "2, 4, 6, ... Bar Inverted Rows"
           },
           "benchmarkCustomLabel": "Min N: N Pull-Ups (+1 rep each minute)"
         }
@@ -4615,9 +4615,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:knees_to_elbows",
-            "repVal": 10,
+            "repVal": 15,
             "note": "Knees-to-Elbows or Hanging Knee Raises",
-            "text": "10 Knees-to-Elbows"
+            "text": "15 Knees-to-Elbows"
           }
         },
         {
@@ -4636,9 +4636,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:box_dips",
-            "repVal": 16,
+            "repVal": 20,
             "note": "Box / Couch Tricep Dips",
-            "text": "16 Box Tricep Dips"
+            "text": "20 Box Tricep Dips"
           }
         },
         {
@@ -4657,9 +4657,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:jumping_lunges",
-            "repVal": 14,
+            "repVal": 18,
             "note": "Alternating Jumping Lunges",
-            "text": "14 Alternating Jumping Lunges (7 L / 7 R)"
+            "text": "18 Alternating Jumping Lunges (9 L / 9 R)"
           }
         }
       ],
@@ -4730,10 +4730,10 @@
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
-            "movement": "movement:knee_pushups",
-            "repVal": 8,
-            "note": "Knee Push-Ups",
-            "text": "8 Knee Push-Ups"
+            "movement": "movement:pushups",
+            "repVal": 12,
+            "note": "Push-Ups",
+            "text": "12 Push-Ups"
           }
         },
         {
@@ -4979,14 +4979,14 @@
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:walking_lunges",
-            "repVal": 16,
-            "text": "16 Alternating Step-Forward Lunges (8 L / 8 R)"
+            "repVal": 20,
+            "text": "20 Alternating Step-Forward Lunges (10 L / 10 R)"
           },
           "alternativeOptions": [
             {
               "movement": "movement:walking_lunges",
-              "repVal": 16,
-              "text": "16 Alternating Step-Forward Lunges (8 L / 8 R)"
+              "repVal": 20,
+              "text": "20 Alternating Step-Forward Lunges (10 L / 10 R)"
             }
           ],
           "scaleDown": null
@@ -5005,24 +5005,24 @@
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:bar_inverted_rows",
-            "repVal": 14,
-            "text": "14 Bar Inverted Rows"
+            "repVal": 18,
+            "text": "18 Bar Inverted Rows"
           },
           "alternativeOptions": [
             {
               "movement": "movement:bar_inverted_rows",
-              "repVal": 14,
-              "text": "14 Bar Inverted Rows"
+              "repVal": 18,
+              "text": "18 Bar Inverted Rows"
             },
             {
               "movement": "movement:ring_rows",
-              "repVal": 14,
-              "text": "14 Ring Inverted Rows"
+              "repVal": 18,
+              "text": "18 Ring Inverted Rows"
             },
             {
               "movement": "movement:table_rows",
-              "repVal": 12,
-              "text": "12 Table Inverted Rows"
+              "repVal": 16,
+              "text": "16 Table Inverted Rows"
             }
           ],
           "scaleDown": null
@@ -5041,14 +5041,14 @@
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:rfe_rdl",
-            "repVal": 12,
-            "text": "12 Rear-Foot Elevated Romanian Deadlift (RDL) (6 L / 6 R)"
+            "repVal": 16,
+            "text": "16 Rear-Foot Elevated Romanian Deadlift (RDL) (8 L / 8 R)"
           },
           "alternativeOptions": [
             {
               "movement": "movement:rfe_rdl",
-              "repVal": 12,
-              "text": "12 Rear-Foot Elevated Romanian Deadlift (RDL) (6 L / 6 R)"
+              "repVal": 16,
+              "text": "16 Rear-Foot Elevated Romanian Deadlift (RDL) (8 L / 8 R)"
             }
           ],
           "scaleDown": null
@@ -5078,8 +5078,8 @@
             },
             {
               "movement": "movement:mountain_climbers",
-              "repVal": 16,
-              "text": "16 Mountain Climbers (8 L / 8 R)"
+              "repVal": 30,
+              "text": "30 Mountain Climbers (15 L / 15 R)"
             }
           ],
           "scaleDown": null
@@ -5364,9 +5364,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:air_squats",
-            "repVal": 50,
+            "repVal": 65,
             "note": "Air Squats",
-            "text": "50 Air Squats"
+            "text": "65 Air Squats"
           }
         },
         {
@@ -5399,26 +5399,26 @@
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:parallel_bar_dips",
-            "repVal": 40,
-            "text": "40 Parallel Bar Dips"
+            "repVal": 50,
+            "text": "50 Parallel Bar Dips"
           },
           "alternativeOptions": [
             {
               "movement": "movement:parallel_bar_dips",
-              "repVal": 40,
-              "text": "40 Parallel Bar Dips"
+              "repVal": 50,
+              "text": "50 Parallel Bar Dips"
             },
             {
               "movement": "movement:pike_pushups",
-              "repVal": 40,
-              "text": "40 Pike Push-Ups"
+              "repVal": 50,
+              "text": "50 Pike Push-Ups"
             }
           ],
           "scaleDown": {
             "movement": "movement:couch_dips",
-            "repVal": 40,
+            "repVal": 50,
             "note": "Couch Tricep Dips",
-            "text": "40 Couch Tricep Dips"
+            "text": "50 Couch Tricep Dips"
           }
         },
         {
@@ -5436,10 +5436,10 @@
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
-            "movement": "movement:plank",
-            "repVal": 80,
-            "note": "Forearm Plank or Knee Plank",
-            "text": "80s Forearm Plank"
+            "movement": "movement:plank_shoulder_taps",
+            "repVal": 60,
+            "note": "Plank Shoulder Taps",
+            "text": "60 Plank Shoulder Taps (30 L / 30 R)"
           }
         },
         {
@@ -5456,14 +5456,14 @@
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:walking_lunges",
-            "repVal": 46,
-            "text": "46 Alternating Step-Forward Lunges (23 L / 23 R)"
+            "repVal": 50,
+            "text": "50 Alternating Step-Forward Lunges (25 L / 25 R)"
           },
           "alternativeOptions": [
             {
               "movement": "movement:walking_lunges",
-              "repVal": 46,
-              "text": "46 Alternating Step-Forward Lunges (23 L / 23 R)"
+              "repVal": 50,
+              "text": "50 Alternating Step-Forward Lunges (25 L / 25 R)"
             }
           ],
           "scaleDown": null
