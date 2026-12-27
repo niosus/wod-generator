@@ -1765,12 +1765,16 @@ const WorkoutGenerator = {
           headerLoad
         );
       }
-      if (item.altDismissed && built.movement.id === item.movement.id) {
-        built.altDismissed = true;
-      }
+      this.keepDismissals(item, built);
       return built;
     });
     return wod;
+  },
+
+  /** Keep the blocks the user closed on a card closed when its item is rebuilt. */
+  keepDismissals(from, to) {
+    if (from.altDismissed) to.altDismissed = true;
+    if (from.scaleDismissed) to.scaleDismissed = true;
   },
 
   /**
@@ -1832,7 +1836,7 @@ const WorkoutGenerator = {
         : isAscendingEmom
           ? this.getAscendingEmomScheme(item.movement, tier)
           : null;
-      return this.buildItemPrescription(
+      const built = this.buildItemPrescription(
         item.movement,
         formatKey,
         stationIndex,
@@ -1840,6 +1844,8 @@ const WorkoutGenerator = {
         usedIds,
         context
       );
+      this.keepDismissals(item, built);
+      return built;
     });
 
     return wod;

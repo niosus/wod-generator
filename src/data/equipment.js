@@ -9,7 +9,7 @@ const EQUIPMENT_CATALOG = [
   { id: 'parallel_bars', name: 'Parallel / Dip Bars', icon: 'grip-vertical' },
   { id: 'kettlebell', name: 'Kettlebell', icon: 'dumbbell' },
   { id: 'dumbbell', name: 'Dumbbells', icon: 'dumbbell' },
-  { id: 'barbell', name: 'Barbell & Plates', icon: 'flame' },
+  { id: 'barbell', name: 'Barbell & Plates', icon: 'dumbbell' },
   { id: 'bike_erg', name: 'BikeErg / AirBike', icon: 'bike' },
   { id: 'row_erg', name: 'RowErg / Rower', icon: 'waves' },
   { id: 'ski_erg', name: 'SkiErg', icon: 'wind' },

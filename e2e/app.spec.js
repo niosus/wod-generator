@@ -128,7 +128,15 @@ test.describe('saved share links keep opening the same workout', () => {
       }
       for (const p of [page, await freshPage()]) {
         await gotoApp(p, link.path);
-        expect(await readWorkout(p)).toEqual(link.expected);
+        // Tabata rows leave their interval to the header, so look for it there.
+        const interval = / \((\d+s Work \/ \d+s Rest)\)$/;
+        const { prescriptions } = link.expected;
+        expect(await readWorkout(p)).toEqual({
+          ...link.expected,
+          prescriptions: prescriptions.map((text) => text.replace(interval, ''))
+        });
+        const [, shared] = prescriptions.join('\n').match(new RegExp(interval, 'm')) ?? [];
+        if (shared) await expect(p.locator('#wodPrescriptionHeader')).toContainText(shared);
         await expect(p.locator('#sharedWodNotice')).toBeVisible();
       }
     });
@@ -185,6 +193,65 @@ test('light/dark theme toggle persists across reload', async ({ page }) => {
   await expect(page.locator('#themeToggleLabel')).toHaveText('Light');
 });
 
+test('the "Too hard?" and "No gear?" blocks close, come back and change the movement', async ({
+  page
+}) => {
+  await gotoApp(page);
+  await page.locator('#openBenchmarksModalBtn').click();
+  await page.locator('#benchmarksModal').getByText('Cindy').first().click();
+  // Cindy opens with pull-ups; Minimal has the pull-up bar as optional.
+  const row = page.locator('[data-wod-row-index="0"]');
+  const name = row.locator('[data-wod-prescription-text]');
+  const scale = row.locator('[data-wod-scale-section]');
+  const alt = row.locator('[data-wod-alt-section]');
+  await expect(name).toContainText('Pull-Ups');
+  await expect(scale).toBeVisible();
+  await expect(alt).toBeVisible();
+
+  await scale.getByRole('button', { name: 'Hide the easier version' }).click();
+  await expect(scale).toHaveCount(0);
+  await expect(alt).toBeVisible();
+  await alt.getByRole('button', { name: /Hide swaps/ }).click();
+  await expect(alt).toHaveCount(0);
+
+  await row.locator('[data-restore-scale-index]').click();
+  await row.locator('[data-restore-alt-index]').click();
+  await expect(alt).toBeVisible();
+  await scale.locator('[data-scale-item-index]').click();
+  await expect(name).toContainText('Bar Inverted Rows');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+});
+
+test('opening and closing a movement leaves the scrolled page where it was', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 500 });
+  await gotoApp(page);
+  // Clicks retried while the loading placeholder is up would scroll the page.
+  await expect(page.locator('#appLoadingPlaceholder')).toHaveCount(0);
+  await page.evaluate(() => window.scrollTo(0, 120));
+  const positions = () =>
+    page.evaluate(() =>
+      ['#appHeader', '#wodTitle', '#wodMovementsList'].map((selector) => {
+        const { left, top, width } = document.querySelector(selector).getBoundingClientRect();
+        return { left, top, width };
+      })
+    );
+  // Hiding the overflow would make the scroll bar vanish while the dialog is open.
+  const pageOverflow = () =>
+    page.evaluate(() => getComputedStyle(document.documentElement).overflowY);
+  const before = await positions();
+  expect(await pageOverflow()).toBe('scroll');
+  await MODALS.demo.open(page);
+  expect(await pageOverflow()).toBe('scroll');
+  expect(await positions()).toEqual(before);
+  await page.mouse.move(5, 250);
+  await page.mouse.wheel(0, 300);
+  await page.waitForTimeout(200);
+  expect(await positions()).toEqual(before);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#movementDemoModal')).toBeHidden();
+  expect(await positions()).toEqual(before);
+});
+
 test('movement demo canvas draws a figure', async ({ page }) => {
   await gotoApp(page);
   await MODALS.demo.open(page);
@@ -226,7 +293,7 @@ test('progression graph: Tab reaches a movement node and Enter opens its demo', 
   const node = page.locator('[data-graph-node]:focus');
   await expect(node).toHaveCount(1);
   await expect(node).toHaveAttribute('role', 'button');
-  const label = await node.getAttribute('aria-label');
+  const label = await node.textContent();
 
   // The focus ring shows for keyboard focus only.
   expect(await node.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid');
@@ -234,7 +301,7 @@ test('progression graph: Tab reaches a movement node and Enter opens its demo', 
   await page.keyboard.press('Enter');
   await expect(page.locator('#movementDemoModal')).toBeVisible();
   const title = await page.locator('#demoModalTitle').textContent();
-  expect(label.startsWith(`${title} (`)).toBe(true);
+  expect(label).toContain(title.trim());
 });
 
 test('progression graph: clicking a node shows no focus ring', async ({ page }) => {

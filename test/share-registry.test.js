@@ -251,7 +251,8 @@ const movementIndex = new Map(V2_CANONICAL_MOVEMENT_IDS.map((id, i) => [id, i]))
 function setState({ mode, format, duration, gear }) {
   AppState.equipmentStates =
     gear === 'default'
-      ? { ...DEFAULT_EQUIPMENT_STATES }
+      ? // v4.0.8 links were made when the pull-up bar was on by default.
+        { ...DEFAULT_EQUIPMENT_STATES, pullup_bar: 'available' }
       : Object.fromEntries(
           Object.keys(DEFAULT_EQUIPMENT_STATES).map((k) => [
             k,

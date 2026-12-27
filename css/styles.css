@@ -40,7 +40,8 @@ html.dark {
 #shareModalBody,
 #advancedModalBody,
 #movementDemoCard,
-#timerFocusCard {
+#timerFocusCard,
+#timerFocusMovementsArea {
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
   overscroll-behavior: contain;
@@ -122,27 +123,23 @@ body {
   }
 }
 
-/* Subtle architectural grid background (Theme Adaptive) */
-.bg-gym-grid {
-  background-size: 28px 28px;
-  background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+/* A control that looks smaller than 44px but is as easy to hit (DESIGN.md). */
+.touch-target {
+  position: relative;
 }
 
-html.dark .bg-gym-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+.touch-target::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
 }
 
-/* Hide scrollbars inside horizontal quick-setup strip on mobile while keeping scroll */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+.bg-page {
+  background-color: var(--bg-app);
 }
 
 /* Deliberate & Smooth Workout Reveal Animation */
@@ -167,16 +164,6 @@ html.dark .bg-gym-grid {
   100% {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes flareSweep {
-  0% {
-    transform: translateX(-100%);
-  }
-
-  100% {
-    transform: translateX(250%);
   }
 }
 
@@ -335,34 +322,10 @@ summary,
     opacity 0.2s ease-out !important;
 }
 
-.accent-glow-sweep {
-  overflow: hidden;
-}
-
-.accent-glow-sweep:not(.absolute) {
-  position: relative;
-}
-
-.accent-glow-sweep::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 50%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
-  animation: flareSweep 0.8s ease-in-out;
-}
-
 .wod-outdated {
   border-style: dashed !important;
   border-color: var(--border-strong) !important;
   transition: border-color 0.3s ease;
-}
-
-.wod-outdated #wodAccentBar {
-  opacity: 0;
-  transition: opacity 0.3s ease;
 }
 
 .wod-outdated #wodTitleSection,
@@ -422,7 +385,7 @@ summary,
   overflow: hidden;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 640px) {
   .intensity-panel-collapse {
     grid-template-rows: 1fr;
     grid-template-columns: 1fr;
@@ -610,13 +573,11 @@ html.dark .timer-cue-pulse {
 
 .wod-row-active {
   border-color: #0284c7 !important;
-  box-shadow: 0 0 0 1px rgba(2, 132, 199, 0.22);
   background-color: rgba(2, 132, 199, 0.045) !important;
 }
 
 html.dark .wod-row-active {
   border-color: #38bdf8 !important;
-  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
   background-color: rgba(56, 189, 248, 0.065) !important;
 }
 
@@ -629,6 +590,7 @@ html.dark .wod-row-active {
 }
 
 canvas[data-ik-pose],
+canvas[data-choice-pose],
 canvas[data-matrix-pose],
 canvas[data-scale-pose],
 canvas[data-demo-ladder-pose],
@@ -707,16 +669,42 @@ canvas[data-demo-ladder-pose],
   }
 }
 
+/* Landscape phones: the full-screen timer keeps its buttons in view */
+@media (max-height: 540px) {
+  #timerFocusCard {
+    max-height: 100%;
+    padding-block: 0.75rem;
+  }
+
+  #timerFocusCard [data-timer-focus-clock] {
+    padding-block: 0.25rem 0.75rem;
+  }
+
+  #timerFocusCard [data-timer-clock] {
+    font-size: 4.5rem;
+  }
+
+  #timerFocusCard [data-timer-secondary] {
+    display: none;
+  }
+
+  #timerFocusCard [data-timer-round-strip] {
+    flex-direction: row;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-block: 0;
+  }
+
+  #timerFocusMovementsArea {
+    margin-bottom: 0.75rem;
+  }
+}
+
 /* Compact landscape / short-viewport layout for Progressions Graph modal */
 @media (max-height: 540px) {
   #scaleModalCard {
     height: 100%;
     max-height: 100%;
-  }
-
-  #scaleModalSubtitle,
-  #graphInteractionHint {
-    display: none;
   }
 
   #scaleModalHeader {
@@ -905,13 +893,11 @@ html.dark
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: "Fira Code", monospace;
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  color: #a1a1aa;
+  font-size: 14px;
+  color: #71717a;
   pointer-events: none;
 }
 
 html.dark .timer-card-covered::after {
-  color: #52525b;
+  color: #a1a1aa;
 }

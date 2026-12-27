@@ -151,175 +151,66 @@
 </head>
 
 <body
-  class="bg-gym-grid min-h-screen flex flex-col text-zinc-950 dark:text-zinc-50 selection:bg-volt selection:text-zinc-950">
+  class="bg-page min-h-screen flex flex-col text-zinc-950 dark:text-zinc-50 selection:bg-volt selection:text-zinc-950">
 
   <!-- FULL-PAGE INITIAL LOADING PLACEHOLDER (Covers all UI & workout steps, fades out once ready) -->
   <div id="appLoadingPlaceholder" role="status" aria-live="polite" aria-label="Loading workout"
-    class="fixed inset-0 z-[60] bg-gym-grid overflow-hidden flex flex-col">
-    <!-- Placeholder Top Bar -->
-    <div class="border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/85 dark:bg-zinc-950/85">
-      <div class="max-w-3xl mx-auto px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 shrink-0">
+    class="fixed inset-0 z-[60] bg-page overflow-hidden flex flex-col">
+    <div class="border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
           <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></span>
-          <span class="h-5 w-24 rounded-md bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></span>
+          <span class="h-5 w-24 rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></span>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <span class="h-7 w-7 sm:w-24 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 wod-skeleton-bar"></span>
-          <span class="h-7 w-7 sm:w-24 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 wod-skeleton-bar"></span>
-          <span class="h-7 w-7 sm:w-24 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 wod-skeleton-bar"></span>
-          <span class="h-7 w-14 sm:w-16 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 wod-skeleton-bar"></span>
-        </div>
+        <span class="h-7 w-32 sm:w-96 rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></span>
       </div>
     </div>
 
-    <!-- Placeholder Main Workspace -->
-    <div class="flex-1 max-w-3xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-7 flex flex-col gap-3.5">
-      <!-- Placeholder Workout Card -->
-      <div
-        class="bg-white dark:bg-zinc-900/95 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-6 shadow-sm dark:shadow-2xl relative overflow-hidden">
-        <div
-          class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-zinc-900 via-volt-600 to-zinc-900 dark:from-volt dark:via-zinc-200 dark:to-volt">
-        </div>
-
-        <!-- Skeleton Header -->
-        <div
-          class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4 pb-4 border-b border-zinc-200/80 dark:border-zinc-800/80">
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5 mb-2">
-              <span class="h-5 w-24 rounded-md bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></span>
-              <span
-                class="h-5 w-20 rounded-md bg-zinc-100 dark:bg-zinc-800/60 border border-zinc-200/80 dark:border-zinc-800 wod-skeleton-bar"></span>
-            </div>
-            <div class="h-8 sm:h-9 w-48 sm:w-64 max-w-full rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
-          </div>
-          <div class="flex items-center gap-1.5 w-full sm:w-auto sm:shrink-0 pt-0.5">
-            <span
-              class="flex-1 sm:flex-none h-8 sm:w-[74px] rounded-xl bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-800 wod-skeleton-bar"></span>
-            <span
-              class="flex-1 sm:flex-none h-8 sm:w-[70px] rounded-xl bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-800 wod-skeleton-bar"></span>
-            <span class="flex-1 sm:flex-none h-8 sm:w-[92px] rounded-xl bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></span>
+    <div class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col gap-4 sm:gap-6" aria-hidden="true">
+      <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+          <div class="h-8 sm:h-9 w-48 sm:w-64 max-w-full rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
+          <div class="flex items-center gap-2">
+            <span class="flex-1 sm:flex-none h-11 sm:w-24 rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></span>
+            <span class="flex-1 sm:flex-none h-11 sm:w-24 rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></span>
           </div>
         </div>
-
-        <!-- Skeleton Prescription & Clock Bar -->
-        <div
-          class="my-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800/80 px-3.5 py-2.5 flex items-center justify-between gap-2.5">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-2 h-2 rounded-full bg-volt-600 dark:bg-volt animate-pulse shrink-0"></span>
-            <span class="text-xs font-mono font-semibold text-zinc-500 dark:text-zinc-400 truncate">
-              Preparing your workout…
-            </span>
-          </div>
-          <span class="h-6 w-16 rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar shrink-0"></span>
-        </div>
-
-        <!-- Skeleton Movement Rows -->
-        <div class="space-y-2.5 my-4" aria-hidden="true">
-          <div
-            class="bg-zinc-50/75 dark:bg-zinc-950/60 border border-zinc-200/90 dark:border-zinc-800/90 rounded-xl p-3 sm:p-3.5 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0 flex-1">
-              <div
-                class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-zinc-200/70 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shrink-0 wod-skeleton-bar">
-              </div>
-              <div class="min-w-0 flex-1 space-y-2">
-                <div class="flex items-center gap-1.5">
-                  <span class="h-4 w-16 rounded bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></span>
-                  <span class="h-4 w-14 rounded bg-zinc-200/60 dark:bg-zinc-800/60 wod-skeleton-bar"></span>
-                </div>
-                <div class="h-4 sm:h-5 w-44 sm:w-56 max-w-full rounded bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
-                <div class="h-3 w-28 sm:w-36 rounded bg-zinc-200/60 dark:bg-zinc-800/60 wod-skeleton-bar"></div>
-              </div>
+        <div class="mt-4 h-6 w-48 rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
+        <div class="mt-2 h-11 w-full rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
+        <div class="mt-4 space-y-3">
+          <div class="flex items-center gap-3 p-3 rounded-xl bg-zinc-100 dark:bg-zinc-800/50">
+            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl shrink-0 bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></span>
+            <div class="flex-1 space-y-2">
+              <div class="h-4 w-20 rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
+              <div class="h-5 w-44 sm:w-56 max-w-full rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
             </div>
-            <span
-              class="shrink-0 h-7 w-7 sm:w-16 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 wod-skeleton-bar"></span>
           </div>
-
-          <div
-            class="bg-zinc-50/75 dark:bg-zinc-950/60 border border-zinc-200/90 dark:border-zinc-800/90 rounded-xl p-3 sm:p-3.5 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0 flex-1">
-              <div
-                class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-zinc-200/70 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shrink-0 wod-skeleton-bar">
-              </div>
-              <div class="min-w-0 flex-1 space-y-2">
-                <div class="flex items-center gap-1.5">
-                  <span class="h-4 w-14 rounded bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></span>
-                  <span class="h-4 w-16 rounded bg-zinc-200/60 dark:bg-zinc-800/60 wod-skeleton-bar"></span>
-                </div>
-                <div class="h-4 sm:h-5 w-36 sm:w-48 max-w-full rounded bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
-                <div class="h-3 w-32 sm:w-40 rounded bg-zinc-200/60 dark:bg-zinc-800/60 wod-skeleton-bar"></div>
-              </div>
+          <div class="flex items-center gap-3 p-3 rounded-xl bg-zinc-100 dark:bg-zinc-800/50">
+            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl shrink-0 bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></span>
+            <div class="flex-1 space-y-2">
+              <div class="h-4 w-20 rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
+              <div class="h-5 w-44 sm:w-56 max-w-full rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
             </div>
-            <span
-              class="shrink-0 h-7 w-7 sm:w-16 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 wod-skeleton-bar"></span>
           </div>
-
-          <div
-            class="bg-zinc-50/75 dark:bg-zinc-950/60 border border-zinc-200/90 dark:border-zinc-800/90 rounded-xl p-3 sm:p-3.5 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0 flex-1">
-              <div
-                class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-zinc-200/70 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shrink-0 wod-skeleton-bar">
-              </div>
-              <div class="min-w-0 flex-1 space-y-2">
-                <div class="flex items-center gap-1.5">
-                  <span class="h-4 w-16 rounded bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></span>
-                </div>
-                <div class="h-4 sm:h-5 w-40 sm:w-52 max-w-full rounded bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
-                <div class="h-3 w-24 sm:w-32 rounded bg-zinc-200/60 dark:bg-zinc-800/60 wod-skeleton-bar"></div>
-              </div>
+          <div class="flex items-center gap-3 p-3 rounded-xl bg-zinc-100 dark:bg-zinc-800/50">
+            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl shrink-0 bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></span>
+            <div class="flex-1 space-y-2">
+              <div class="h-4 w-20 rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
+              <div class="h-5 w-44 sm:w-56 max-w-full rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
             </div>
-            <span
-              class="shrink-0 h-7 w-7 sm:w-16 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 wod-skeleton-bar"></span>
           </div>
-
-          <div
-            class="bg-zinc-50/75 dark:bg-zinc-950/60 border border-zinc-200/90 dark:border-zinc-800/90 rounded-xl p-3 sm:p-3.5 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0 flex-1">
-              <div
-                class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-zinc-200/70 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shrink-0 wod-skeleton-bar">
-              </div>
-              <div class="min-w-0 flex-1 space-y-2">
-                <div class="flex items-center gap-1.5">
-                  <span class="h-4 w-14 rounded bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></span>
-                  <span class="h-4 w-12 rounded bg-zinc-200/60 dark:bg-zinc-800/60 wod-skeleton-bar"></span>
-                </div>
-                <div class="h-4 sm:h-5 w-44 sm:w-56 max-w-full rounded bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
-                <div class="h-3 w-28 sm:w-36 rounded bg-zinc-200/60 dark:bg-zinc-800/60 wod-skeleton-bar"></div>
-              </div>
+          <div class="flex items-center gap-3 p-3 rounded-xl bg-zinc-100 dark:bg-zinc-800/50">
+            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl shrink-0 bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></span>
+            <div class="flex-1 space-y-2">
+              <div class="h-4 w-20 rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
+              <div class="h-5 w-44 sm:w-56 max-w-full rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
             </div>
-            <span
-              class="shrink-0 h-7 w-7 sm:w-16 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 wod-skeleton-bar"></span>
           </div>
-        </div>
-
-        <!-- Skeleton Coach's Notes Footer -->
-        <div class="mt-4 pt-3.5 border-t border-zinc-200/80 dark:border-zinc-800/80 flex items-center justify-between">
-          <span class="h-4 w-44 rounded bg-zinc-200/65 dark:bg-zinc-800/65 wod-skeleton-bar"></span>
-          <span class="h-4 w-4 rounded bg-zinc-200/65 dark:bg-zinc-800/65 wod-skeleton-bar"></span>
         </div>
       </div>
-
-      <!-- Placeholder Quick Setup Bar -->
-      <div
-        class="bg-white/90 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 rounded-xl p-2 shadow-sm flex flex-col gap-1.5"
-        aria-hidden="true">
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <span class="h-7 w-full sm:w-52 rounded-lg bg-zinc-100 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800 wod-skeleton-bar"></span>
-          <span class="h-7 w-36 rounded-lg bg-zinc-100 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800 wod-skeleton-bar"></span>
-          <span class="h-7 w-24 rounded-lg bg-zinc-100 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800 wod-skeleton-bar"></span>
-          <span class="ml-auto h-7 w-20 rounded-lg bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700/80 wod-skeleton-bar"></span>
-        </div>
-        <div class="pt-1.5 border-t border-zinc-200/70 dark:border-zinc-800/70 flex flex-wrap items-center justify-between gap-2">
-          <span class="h-7 w-full sm:w-52 rounded-lg bg-zinc-100 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800 wod-skeleton-bar"></span>
-          <span class="h-4 w-44 rounded bg-zinc-200/70 dark:bg-zinc-800/70 wod-skeleton-bar"></span>
-        </div>
-      </div>
-
-      <!-- Placeholder Footer -->
-      <div
-        class="rounded-xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/60 dark:bg-zinc-900/50 px-3.5 py-2.5 flex items-center justify-between gap-2"
-        aria-hidden="true">
-        <span class="h-3.5 w-48 rounded bg-zinc-200/70 dark:bg-zinc-800/70 wod-skeleton-bar"></span>
-        <span class="h-3.5 w-24 rounded bg-zinc-200/70 dark:bg-zinc-800/70 wod-skeleton-bar"></span>
+      <div class="flex flex-col gap-2">
+        <div class="h-11 w-full rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
+        <div class="h-11 w-full rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
       </div>
     </div>
   </div>
@@ -327,64 +218,56 @@
   <!-- TOP NAVIGATION BAR -->
   <header id="appHeader"
     class="sticky top-0 z-30 bg-white dark:bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800">
-    <div id="headerInner" class="max-w-3xl mx-auto px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-2 transition-[max-width] duration-300">
+    <div id="headerInner" class="max-w-3xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2 transition-[max-width] duration-300">
       <!-- Brand Identity -->
-      <div class="flex items-center gap-2 shrink-0 group" title="WODROLL">
+      <div class="flex items-center gap-2 shrink-0">
         <div
-          class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-zinc-950 dark:bg-volt flex items-center justify-center text-white dark:text-zinc-950 font-black group-hover:scale-105 transition-transform shrink-0">
+          class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-zinc-950 dark:bg-volt flex items-center justify-center text-white dark:text-zinc-950 shrink-0">
           <i data-lucide="zap" class="w-4 h-4 stroke-[2.5]"></i>
         </div>
-        <span class="font-black tracking-tight text-base sm:text-lg text-zinc-950 dark:text-white">
+        <span class="font-black tracking-tight text-base sm:text-lg text-zinc-950 dark:text-zinc-50">
           WOD<span class="text-volt-700 dark:text-volt">ROLL</span>
         </span>
       </div>
 
       <!-- Minimal Header Actions -->
-      <nav class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+      <nav class="flex flex-1 items-center justify-end min-w-0 -mr-3 sm:-mr-2 lg:-mr-3">
         <!-- Benchmark Library -->
         <button id="openBenchmarksModalBtn"
-          class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-transparent hover:bg-zinc-100 dark:hover:bg-zinc-900 border border-transparent hover:border-zinc-200 dark:hover:border-zinc-800 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition shrink-0"
-          title="Browse Classical Benchmarks">
-          <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
+          class="flex items-center justify-center gap-1.5 h-11 w-11 sm:w-auto sm:px-2 lg:px-3 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 transition"
+          title="Benchmarks" aria-label="Benchmarks">
+          <i data-lucide="trophy" class="w-4 h-4"></i>
           <span class="hidden sm:inline">Benchmarks</span>
         </button>
 
         <!-- Progressions Graph Library -->
         <button id="openScaleModalBtn"
-          class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-transparent hover:bg-zinc-100 dark:hover:bg-zinc-900 border border-transparent hover:border-zinc-200 dark:hover:border-zinc-800 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition shrink-0"
-          title="Browse Progressions">
-          <i data-lucide="git-merge" class="w-3.5 h-3.5"></i>
+          class="flex items-center justify-center gap-1.5 h-11 w-11 sm:w-auto sm:px-2 lg:px-3 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 transition"
+          title="Progressions" aria-label="Progressions">
+          <i data-lucide="git-merge" class="w-4 h-4"></i>
           <span class="hidden sm:inline">Progressions</span>
-        </button>
-
-        <!-- Copy Short Setup Link (?cfg=...) -->
-        <button id="shareConfigBtn"
-          class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-transparent hover:bg-zinc-100 dark:hover:bg-zinc-900 border border-transparent hover:border-zinc-200 dark:hover:border-zinc-800 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition shrink-0"
-          title="Copy Short Setup Link">
-          <i data-lucide="link" class="w-3.5 h-3.5"></i>
-          <span id="shareConfigLabel" class="hidden md:inline">Share Setup</span>
         </button>
 
         <!-- GitHub Sponsors -->
         <a href="https://github.com/sponsors/niosus" target="_blank" rel="noopener noreferrer"
-          class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-rose-50/70 hover:bg-rose-100/80 dark:bg-rose-950/30 dark:hover:bg-rose-950/60 border border-rose-200/80 hover:border-rose-300 dark:border-rose-900/60 dark:hover:border-rose-800 text-xs font-medium text-rose-700 dark:text-rose-300 transition shrink-0"
+          class="flex items-center justify-center gap-1.5 h-11 w-11 sm:w-auto sm:px-2 lg:px-3 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 transition"
           title="Sponsor on GitHub" aria-label="Sponsor on GitHub">
-          <i data-lucide="heart" class="w-3.5 h-3.5 text-rose-500 dark:text-rose-400 fill-rose-500/20 dark:fill-rose-400/20"></i>
-          <span class="hidden md:inline">Sponsor</span>
+          <i data-lucide="heart" class="w-4 h-4 text-rose-600 dark:text-rose-400"></i>
+          <span class="hidden sm:inline">Sponsor</span>
         </a>
 
         <!-- Theme Toggle (Immediate Flip + Auto Reset) -->
         <div
-          class="inline-flex items-center p-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shrink-0">
+          class="inline-flex items-center min-w-0">
           <button id="themeToggleBtn" type="button"
-            class="flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-zinc-200/80 dark:hover:bg-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 transition shrink-0"
+            class="flex items-center justify-center gap-1.5 h-11 w-11 sm:w-auto sm:px-2 lg:px-3 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 transition"
             title="Toggle Light / Dark Theme">
-            <i id="themeToggleIcon" data-lucide="sun" class="w-3.5 h-3.5"></i>
-            <span id="themeToggleLabel" class="hidden sm:inline text-[11px] font-mono">Auto</span>
+            <i id="themeToggleIcon" data-lucide="sun" class="w-4 h-4"></i>
+            <span id="themeToggleLabel" class="hidden sm:inline">Auto</span>
           </button>
           <button id="themeAutoResetBtn" type="button"
-            class="hidden items-center px-1.5 py-1 rounded-md text-[10px] font-mono font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200/60 dark:hover:bg-zinc-800 border-l border-zinc-200/80 dark:border-zinc-800 transition shrink-0"
-            title="Reset to System Theme (Auto)">
+            class="hidden items-center h-11 px-2 lg:px-3 rounded-lg text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+            title="Use the system theme">
             Auto
           </button>
         </div>
@@ -393,120 +276,87 @@
   </header>
 
   <!-- MAIN WORKSPACE: SINGLE-COLUMN CENTERED (EXPANDS WHEN TIMER OPENS) -->
-  <main id="appMain" class="flex-1 max-w-3xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-7">
-    <div id="wodWorkspaceGrid" class="grid grid-cols-1 gap-3.5">
-      <div id="wodPrimaryColumn" class="flex flex-col gap-3.5 min-w-0 lg:col-start-1">
+  <main id="appMain" class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6">
+    <div id="wodWorkspaceGrid" class="grid grid-cols-1 gap-4">
+      <div id="wodPrimaryColumn" class="flex flex-col gap-4 sm:gap-6 min-w-0 lg:col-start-1">
 
     <!-- HERO SECTION: FRONT & CENTRAL GENERATED WOD BOARD -->
     <section id="heroWodSection" class="w-full relative">
       <!-- SHARED WORKOUT / CONFIG BANNER -->
       <div id="sharedWodNotice"
-        class="hidden mb-3 px-3.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-700 dark:text-zinc-300 flex items-center justify-between gap-3 shadow-sm transition-all">
+        class="hidden mb-4 pl-4 pr-1 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm text-zinc-950 dark:text-zinc-50 flex items-center justify-between gap-3 transition-all">
         <div class="flex items-center gap-2 min-w-0">
-          <span class="w-2 h-2 rounded-full bg-volt-600 dark:bg-volt shrink-0"></span>
-          <span class="truncate">
-            Viewing shared workout: <strong id="sharedWodTitleNotice"
-              class="text-zinc-950 dark:text-white font-bold"></strong>
+          <span class="py-2">
+            Shared workout: <strong id="sharedWodTitleNotice"
+              class="text-zinc-950 dark:text-zinc-50 font-bold"></strong>
           </span>
         </div>
-        <button id="dismissSharedNoticeBtn"
-          class="text-zinc-500 hover:text-zinc-950 dark:hover:text-white text-xs font-medium px-2 py-0.5 rounded transition flex items-center gap-1 shrink-0">
-          <span>Dismiss</span>
-          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        <button id="dismissSharedNoticeBtn" type="button" aria-label="Dismiss" title="Dismiss"
+          class="w-11 h-11 rounded-lg text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 flex items-center justify-center transition shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
       <!-- ACTIVE WOD WHITEBOARD CARD -->
       <div id="wodCardContainer"
-        class="bg-white dark:bg-zinc-900/95 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-6 shadow-sm dark:shadow-2xl relative overflow-hidden transition-colors duration-200">
-        <!-- Minimal Top Accent Line with sweep animation -->
-        <div id="wodAccentBar"
-          class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-zinc-900 via-volt-600 to-zinc-900 dark:from-volt dark:via-zinc-200 dark:to-volt">
-        </div>
-
+        class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-6 relative overflow-hidden transition-colors duration-200">
         <!-- WOD Header -->
-        <div
-          class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4 pb-4 border-b border-zinc-200/80 dark:border-zinc-800/80">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div id="wodTitleSection" class="min-w-0 flex-1 transition-all duration-300">
-            <div class="flex flex-wrap items-center gap-1.5 mb-2">
-              <span id="wodBadgeFormat"
-                class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950 whitespace-nowrap">
-              </span>
-              <span id="wodBadgeType"
-                class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800/60 border border-zinc-200/80 dark:border-zinc-800 whitespace-nowrap">
-              </span>
-            </div>
             <h1 id="wodTitle"
-              class="text-2xl sm:text-3xl font-black tracking-tight text-zinc-950 dark:text-white break-words">
+              class="text-2xl sm:text-3xl font-black tracking-tight text-zinc-950 dark:text-zinc-50 break-words">
             </h1>
+            <p id="wodBadgeType" class="hidden mt-1 text-sm text-zinc-600 dark:text-zinc-400"></p>
           </div>
 
-          <!-- Action Buttons: Share (opens the share sheet) & Re-Roll -->
-          <div class="flex items-center gap-1.5 w-full sm:w-auto sm:shrink-0 pt-0.5">
+          <!-- Action Buttons: Share (opens the share sheet) & Re-roll -->
+          <div class="flex items-center gap-2 w-full sm:w-auto sm:shrink-0">
             <button id="shareWodBtn" type="button"
-              class="flex-1 sm:flex-none justify-center px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800/80 hover:bg-zinc-200/80 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-700/80 text-xs font-semibold text-zinc-700 dark:text-zinc-200 flex items-center gap-1.5 transition whitespace-nowrap"
-              title="Share this workout" aria-haspopup="dialog" aria-controls="shareModal">
-              <i data-lucide="share-2" class="w-3.5 h-3.5 shrink-0"></i>
+              class="flex-1 sm:flex-none justify-center h-11 px-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm font-semibold text-zinc-950 dark:text-zinc-50 flex items-center gap-1.5 transition whitespace-nowrap"
+              aria-haspopup="dialog" aria-controls="shareModal">
+              <i data-lucide="share-2" class="w-4 h-4 shrink-0"></i>
               <span>Share</span>
             </button>
-            <span id="rerollSideDot" class="hidden w-2.5 h-2.5 rounded-full bg-volt-600 dark:bg-volt shrink-0"
-              title="Settings changed"></span>
             <button id="rerollWodBtn"
-              class="flex-1 sm:flex-none justify-center px-4 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 dark:bg-volt dark:hover:bg-volt-400 active:scale-[0.98] text-white dark:text-zinc-950 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-sm transition whitespace-nowrap"
-              title="Generate Another WOD">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5 stroke-[2.5] shrink-0"></i>
-              <span id="rerollWodLabel">Re-Roll</span>
+              class="flex-1 sm:flex-none justify-center h-11 px-4 rounded-lg bg-zinc-950 hover:bg-zinc-800 dark:bg-volt dark:hover:bg-volt-400 active:scale-[0.98] text-white dark:text-zinc-950 font-semibold text-sm flex items-center gap-1.5 transition whitespace-nowrap">
+              <i data-lucide="refresh-cw" class="w-4 h-4 shrink-0"></i>
+              <span id="rerollWodLabel">Re-roll</span>
             </button>
           </div>
         </div>
 
         <!-- Outdated-Muted Card Body Wrapper -->
         <div id="wodCardBody" class="transition-opacity duration-300">
-          <!-- Workout Prescription + Clock + Intensity Bar -->
-          <div
-            class="my-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:bg-zinc-50 dark:md:bg-zinc-950/60 md:border md:border-zinc-200/80 dark:md:border-zinc-800/80 md:rounded-xl md:px-3.5 md:py-2">
-            <!-- Workout Prescription & Timecap Clock -->
-            <div
-              class="flex items-center justify-between gap-2.5 bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800/80 rounded-xl px-3.5 py-2 md:flex-1 md:min-w-0 md:bg-transparent md:border-0 md:rounded-none md:p-0">
+          <!-- Workout Prescription + Clock + Intensity -->
+          <div class="mt-4 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2">
+            <div class="flex items-center justify-between gap-3 sm:contents">
               <p id="wodPrescriptionHeader"
-                class="text-sm font-bold text-zinc-900 dark:text-zinc-100 leading-snug min-w-0">
+                class="text-base font-bold text-zinc-950 dark:text-zinc-50 leading-snug min-w-0 sm:basis-full">
               </p>
               <button type="button" id="wodTimeCapBadge"
-                class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-mono font-bold tabular-nums text-zinc-800 dark:text-zinc-200 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-volt px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0 transition cursor-pointer"
-                title="Open Workout Timer" aria-expanded="false" aria-controls="wodTimerSection">
-                <span data-cap-icon="play" class="inline-flex items-center"><i data-lucide="play" class="w-3 h-3 text-volt-600 dark:text-volt fill-current shrink-0"></i></span>
-                <span data-cap-icon="timer" class="hidden items-center"><i data-lucide="timer" class="w-3.5 h-3.5 text-volt-600 dark:text-volt shrink-0"></i></span>
-                <span data-cap-icon="pause" class="hidden items-center"><i data-lucide="pause" class="w-3.5 h-3.5 text-volt-600 dark:text-volt shrink-0"></i></span>
+                class="inline-flex items-center gap-1.5 text-sm font-semibold tabular-nums text-zinc-950 dark:text-zinc-50 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 h-11 px-4 rounded-lg whitespace-nowrap shrink-0 transition cursor-pointer"
+                title="Open workout timer" aria-expanded="false" aria-controls="wodTimerSection">
+                <span data-cap-icon="play" class="inline-flex items-center"><i data-lucide="play" class="w-4 h-4 fill-current shrink-0"></i></span>
+                <span data-cap-icon="timer" class="hidden items-center"><i data-lucide="timer" class="w-4 h-4 shrink-0"></i></span>
+                <span data-cap-icon="pause" class="hidden items-center"><i data-lucide="pause" class="w-4 h-4 shrink-0"></i></span>
                 <span id="wodTimeCapText"></span>
               </button>
             </div>
 
             <!-- Post-Generation Workout Intensity Choice -->
-            <div id="wodIntensityPanel" class="intensity-panel-collapse md:ml-3 md:shrink-0">
+            <div id="wodIntensityPanel" class="intensity-panel-collapse sm:shrink-0">
               <div class="intensity-panel-inner">
-                <div
-                  class="flex flex-wrap md:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800/80 rounded-xl px-2.5 sm:px-3 py-1.5 md:w-max md:bg-transparent md:border-0 md:rounded-none md:p-0 md:pl-3 md:border-l md:border-zinc-200 dark:md:border-zinc-800">
-                  <div class="flex items-center gap-1.5 min-w-0 shrink-0">
-                    <i data-lucide="gauge" class="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400 shrink-0"></i>
-                    <span
-                      class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Intensity</span>
-                  </div>
-
+                <div class="flex items-center justify-between gap-3 sm:w-max">
+                  <span class="text-sm font-semibold text-zinc-600 dark:text-zinc-400">Intensity</span>
                   <div id="wodIntensityChoiceGrid"
-                    class="inline-flex items-center gap-0.5 bg-zinc-200/70 dark:bg-zinc-900 p-0.5 rounded-lg border border-zinc-200 dark:border-zinc-800 shrink-0"
-                    role="radiogroup" aria-label="Workout intensity tier">
+                    class="inline-flex items-center bg-zinc-100 dark:bg-zinc-800 p-1 rounded-lg shrink-0"
+                    role="radiogroup" aria-label="Workout intensity">
                     <button type="button" data-wod-intensity="moderate" role="radio" aria-checked="false"
-                      class="wod-intensity-choice-btn py-1 px-2 sm:px-2.5 rounded-md text-[11px] font-mono font-bold whitespace-nowrap transition">
-                      Moderate
-                    </button>
+                      class="wod-intensity-choice-btn">Moderate</button>
                     <button type="button" data-wod-intensity="standard" role="radio" aria-checked="true"
-                      class="wod-intensity-choice-btn py-1 px-2 sm:px-2.5 rounded-md text-[11px] font-mono font-bold whitespace-nowrap transition">
-                      Standard
-                    </button>
+                      class="wod-intensity-choice-btn">Standard</button>
                     <button type="button" data-wod-intensity="high" role="radio" aria-checked="false"
-                      class="wod-intensity-choice-btn py-1 px-2 sm:px-2.5 rounded-md text-[11px] font-mono font-bold whitespace-nowrap transition">
-                      High
-                    </button>
+                      class="wod-intensity-choice-btn">High</button>
                   </div>
                 </div>
               </div>
@@ -514,169 +364,77 @@
           </div>
 
           <!-- Movements Prescription List (Primary Visual Focus) -->
-          <div id="wodMovementsList" class="space-y-2.5 my-4">
+          <div id="wodMovementsList" class="mt-4 space-y-3">
             <!-- Populated dynamically by JS -->
           </div>
 
-          <!-- Collapsible Coach's Stimulus & Logic Disclosure -->
-          <details id="wodCoachNotesDetails"
-            class="group mt-4 pt-3.5 border-t border-zinc-200/80 dark:border-zinc-800/80">
+          <!-- Coach's Notes Disclosure -->
+          <details id="wodCoachNotesDetails" class="group mt-4 -mb-2 open:mb-0">
             <summary
-              class="flex items-center justify-between gap-3 cursor-pointer list-none select-none py-1 text-xs text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition">
-              <div class="flex items-center gap-2 min-w-0">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-volt-600 dark:text-volt shrink-0"></i>
-                <span class="font-semibold text-zinc-800 dark:text-zinc-200 shrink-0">Coach's Notes &amp;
-                  Stimulus</span>
-                <span id="wodCoachPreviewText"
-                  class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate hidden sm:inline"></span>
-              </div>
+              class="flex items-center gap-1.5 cursor-pointer list-none select-none h-11 text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 transition">
+              <span>Coach's notes</span>
               <i data-lucide="chevron-down"
-                class="w-4 h-4 text-zinc-400 transition-transform duration-200 group-open:rotate-180 shrink-0"></i>
+                class="w-4 h-4 transition-transform duration-200 group-open:rotate-180 shrink-0"></i>
             </summary>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-3">
-              <div
-                class="bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800/80 rounded-xl p-3">
-                <div
-                  class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-200 mb-1">
-                  <i data-lucide="flame" class="w-3.5 h-3.5 text-volt-600 dark:text-volt"></i>
-                  <span>Intended Stimulus</span>
-                </div>
-                <p id="wodStimulusText" class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed"></p>
+            <div class="space-y-4 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              <div>
+                <h2 class="font-semibold text-zinc-950 dark:text-zinc-50">Stimulus</h2>
+                <p id="wodStimulusText"></p>
               </div>
-
-              <div
-                class="bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800/80 rounded-xl p-3">
-                <div
-                  class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-200 mb-1">
-                  <i data-lucide="shield-check" class="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400"></i>
-                  <span>Programming Logic</span>
-                </div>
-                <p id="wodLogicText" class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed mb-2"></p>
-                <div id="wodPatternTags" class="flex flex-wrap gap-1"></div>
+              <div>
+                <h2 class="font-semibold text-zinc-950 dark:text-zinc-50">Programming</h2>
+                <p id="wodLogicText"></p>
               </div>
             </div>
           </details>
         </div>
       </div>
-
-      <!-- Zero-Shift Outdated Floating Pill Overlay -->
-      <div id="wodOutdatedBadge" class="hidden absolute inset-0 pointer-events-none items-center justify-center z-20">
-        <button id="outdatedOverlayRollBtn" type="button"
-          class="pointer-events-auto cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition px-4 py-2 rounded-full bg-white/95 dark:bg-zinc-950/95 border border-zinc-300 dark:border-volt/50 shadow-xl flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-volt-600 dark:bg-volt"></span>
-          <span class="font-mono text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
-            Settings Modified • Tap Re-Roll
-          </span>
-        </button>
-      </div>
     </section>
 
     <!-- SIMPLE MODE QUICK SETUP BAR (Positioned below Workout Card so WOD leads immediately) -->
-    <section aria-label="Quick Setup" class="w-full">
-      <div
-        class="bg-white/90 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 rounded-xl p-2 shadow-sm flex flex-col gap-1.5">
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <!-- Gear Preset Group (Row 1 on mobile, inline on sm+) -->
-          <div
-            class="w-full sm:w-auto flex items-center p-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800"
-            role="group" aria-label="Equipment preset">
-            <button type="button" data-preset="bodyweight"
-              class="quick-preset-btn flex-1 sm:flex-initial px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-semibold transition whitespace-nowrap text-center">
-              Bodyweight
-            </button>
-            <button type="button" data-preset="minimal"
-              class="quick-preset-btn flex-1 sm:flex-initial px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-semibold transition whitespace-nowrap text-center"
-              title="Bodyweight, Pull-Up Bar + Optional Rings, KB, BikeErg, Rope, Running">
-              Minimal
-            </button>
-            <button type="button" data-preset="full"
-              class="quick-preset-btn flex-1 sm:flex-initial px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-semibold transition whitespace-nowrap text-center">
-              Full Gym
-            </button>
+    <section aria-label="Quick Setup" class="w-full flex flex-col gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Gear preset (row 1 on mobile, inline on sm+) -->
+        <div class="w-full sm:w-auto flex items-center p-1 rounded-lg bg-zinc-200/60 dark:bg-zinc-900" role="group" aria-label="Equipment preset">
+            <button type="button" data-preset="bodyweight" class="quick-preset-btn">Bodyweight</button>
+            <button type="button" data-preset="minimal" class="quick-preset-btn" title="Bodyweight, with optional pull-up bar, rings, dip bars, kettlebell, bike, rope and running">Minimal</button>
+            <button type="button" data-preset="full" class="quick-preset-btn">Full gym</button>
             <button type="button" id="customPresetBadge"
-              class="hidden flex-1 sm:flex-initial px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-semibold bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950 transition whitespace-nowrap text-center"
-              title="Custom equipment selection active — click to edit">
-              Custom
-            </button>
-          </div>
-
-          <!-- Duration Group (Row 2 on mobile, inline on sm+) -->
-          <div
-            class="inline-flex items-center p-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800"
-            role="group" aria-label="Workout duration">
-            <button type="button" data-duration="short"
-              class="quick-duration-btn px-2 py-1 rounded-md text-[11px] font-mono font-semibold transition whitespace-nowrap"
-              title="8 – 12 Min">
-              ~10m
-            </button>
-            <button type="button" data-duration="medium"
-              class="quick-duration-btn px-2 py-1 rounded-md text-[11px] font-mono font-semibold transition whitespace-nowrap"
-              title="14 – 20 Min">
-              ~15m
-            </button>
-            <button type="button" data-duration="long"
-              class="quick-duration-btn px-2 py-1 rounded-md text-[11px] font-mono font-semibold transition whitespace-nowrap"
-              title="24 – 40 Min">
-              25m+
-            </button>
-          </div>
-
-          <!-- Skill Tier Quick Toggle -->
-          <button type="button" id="quickSkillToggleBtn"
-            class="px-2 sm:px-2.5 py-1.5 rounded-lg border text-[11px] font-mono font-semibold transition whitespace-nowrap flex items-center gap-1.5"
-            title="Toggle High-Skill Rx+ Movements (Muscle-Ups, HSPU, Pistols, Double-Unders, Squat Snatch)">
-            <span id="quickSkillDot" class="w-1.5 h-1.5 rounded-full"></span>
-            <span id="quickSkillLabel">Standard</span>
-          </button>
-
-          <!-- Advanced Mode Trigger (Right-aligned on Row 2 on mobile, right-aligned on sm+) -->
-          <button type="button" id="openAdvancedModalBtn"
-            class="ml-auto flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800/80 hover:bg-zinc-200/80 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-700/80 text-[11px] font-semibold text-zinc-800 dark:text-zinc-200 transition shrink-0 whitespace-nowrap"
-            title="Open Advanced Equipment, Format & Movement Pool Controls">
-            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-            <span>Tune</span>
-            <span id="advancedActiveBadge"
-              class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950">0</span>
-          </button>
+              class="hidden touch-target flex-1 sm:flex-initial h-9 px-2 sm:px-3 rounded-lg text-sm font-semibold bg-white dark:bg-zinc-600 text-zinc-950 dark:text-zinc-50 transition whitespace-nowrap text-center"
+              title="Edit equipment">Custom</button>
         </div>
 
-        <!-- Source Mode Selector (Mixed / Algorithmic / Classics) + Current Selection Pool Summary -->
-        <div id="selectionPoolSummary"
-          class="pt-1.5 border-t border-zinc-200/70 dark:border-zinc-800/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400"
-          title="Number of unique workouts matching your current equipment, movements, format, and duration">
-          <div
-            class="w-full sm:w-auto flex items-center p-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800"
-            role="group" aria-label="Workout source">
-            <button type="button" data-mode="smart"
-              class="quick-mode-btn flex-1 sm:flex-initial px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-semibold transition whitespace-nowrap text-center"
-              title="Smart Mixed — Algorithmic workouts + Classical benchmarks">
-              Mixed
-            </button>
-            <button type="button" data-mode="algorithmic"
-              class="quick-mode-btn flex-1 sm:flex-initial px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-semibold transition whitespace-nowrap text-center"
-              title="Algorithmic Only — Custom generated HIIT workouts">
-              Algorithmic
-            </button>
-            <button type="button" data-mode="benchmark"
-              class="quick-mode-btn flex-1 sm:flex-initial px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-semibold transition whitespace-nowrap text-center"
-              title="Classics Only — Girls Benchmarks, Hero Benchmarks &amp; Hybrid Conditioning">
-              Classics
-            </button>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between sm:justify-end gap-x-2.5 gap-y-1 w-full sm:w-auto px-1 sm:px-0.5 min-w-0">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <i id="selectionPoolIcon" data-lucide="layers" class="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 shrink-0"></i>
-              <span id="selectionPoolHeadline" class="truncate">
-                <strong class="font-mono font-bold tabular-nums text-zinc-900 dark:text-zinc-100">0</strong> algorithmic · <strong class="font-mono font-bold tabular-nums text-zinc-900 dark:text-zinc-100">0</strong> classics
-              </span>
-            </div>
-            <div id="selectionPoolBreakdown" class="font-mono text-[10px] text-zinc-500 dark:text-zinc-400 flex flex-wrap items-center gap-x-1.5">
-            </div>
-          </div>
+        <!-- Duration -->
+        <div class="inline-flex items-center p-1 rounded-lg bg-zinc-200/60 dark:bg-zinc-900" role="group" aria-label="Workout duration">
+            <button type="button" data-duration="short" class="quick-duration-btn" title="8 to 12 minutes">10 min</button>
+            <button type="button" data-duration="medium" class="quick-duration-btn" title="14 to 20 minutes">15 min</button>
+            <button type="button" data-duration="long" class="quick-duration-btn" title="24 to 40 minutes">25+ min</button>
         </div>
+
+        <button type="button" id="openAdvancedModalBtn"
+          class="ml-auto flex items-center gap-1.5 h-11 px-3 rounded-lg bg-zinc-200/60 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-sm font-semibold text-zinc-950 dark:text-zinc-50 transition shrink-0 whitespace-nowrap">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          <span>Tune</span>
+          <span id="advancedActiveBadge"
+            class="hidden px-1.5 rounded-lg text-xs font-bold tabular-nums bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950"
+            title="Changed settings">0</span>
+        </button>
       </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Source -->
+        <div class="flex-1 sm:flex-none flex items-center p-1 rounded-lg bg-zinc-200/60 dark:bg-zinc-900" role="group" aria-label="Workout source">
+            <button type="button" data-mode="smart" class="quick-mode-btn" title="Generated workouts and classic benchmarks">Mixed</button>
+            <button type="button" data-mode="algorithmic" class="quick-mode-btn" title="Generated workouts only">Generated</button>
+            <button type="button" data-mode="benchmark" class="quick-mode-btn" title="Classic benchmarks only">Benchmarks</button>
+        </div>
+
+        <button type="button" id="quickSkillToggleBtn" aria-pressed="false"
+          title="Include high-skill movements: muscle-ups, handstand push-ups, pistols, double-unders, squat snatch">Rx+</button>
+      </div>
+
+      <!-- Shown only when the settings match no workouts -->
+      <p id="selectionPoolWarning" role="status" class="hidden text-sm text-rose-700 dark:text-rose-300"></p>
     </section>
       </div><!-- /#wodPrimaryColumn -->
 
@@ -686,204 +444,185 @@
 
         <!-- COMPACT TOP STICKY BAR (Mobile / Tablet < lg) -->
         <div id="wodTimerCompactCard"
-          class="lg:hidden bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-md dark:shadow-xl relative overflow-hidden transition-colors">
-          <div data-timer-accent
-            class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-zinc-900 via-volt-600 to-zinc-900 dark:from-volt dark:via-zinc-200 dark:to-volt transition-colors">
-          </div>
+          class="lg:hidden bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-md dark:shadow-xl relative overflow-hidden transition-colors">
           <div data-round-glow class="round-glow" aria-hidden="true"></div>
 
-          <!-- Row 1: Clock + Phase + Controls -->
-          <div class="px-3 pt-2.5 pb-1.5 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 overflow-hidden">
-              <span data-timer-status-dot class="w-2 h-2 rounded-full bg-zinc-400 shrink-0"></span>
-              <span data-timer-clock
-                class="font-mono text-lg sm:text-2xl font-extrabold tracking-tight tabular-nums text-zinc-950 dark:text-white shrink-0">
-                15:00
-              </span>
-              <span data-timer-phase data-timer-phase-row1
-                class="hidden min-[360px]:inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 whitespace-nowrap shrink-0">
-                READY
-              </span>
-            </div>
+          <!-- Clock and main controls, then the current movement; one row from sm -->
+          <div class="flex flex-wrap items-center gap-2 p-3">
+            <span data-timer-clock
+              class="mr-auto sm:mr-2 text-5xl font-bold tracking-tight tabular-nums leading-none text-zinc-950 dark:text-zinc-50 shrink-0">
+              15:00
+            </span>
 
-            <div class="flex items-center gap-1 shrink-0">
+            <div class="flex items-center gap-2 shrink-0 sm:order-last">
               <button type="button" data-timer-action="toggle"
-                class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-zinc-950 hover:bg-zinc-800 dark:bg-volt dark:hover:bg-volt-400 text-white dark:text-zinc-950 flex items-center justify-center transition shrink-0"
-                title="Start / Pause Timer" aria-label="Start / Pause Timer">
-                <span data-timer-toggle-icon="play" class="inline-flex items-center"><i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i></span>
-                <span data-timer-toggle-icon="pause" class="hidden items-center"><i data-lucide="pause" class="w-3.5 h-3.5"></i></span>
-                <span data-timer-toggle-icon="restart" class="hidden items-center"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i></span>
-              </button>
-              <button type="button" data-timer-action="reset"
-                class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 flex items-center justify-center transition shrink-0"
-                title="Reset Timer" aria-label="Reset Timer">
-                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-              </button>
-              <button type="button" data-timer-action="mute"
-                class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 flex items-center justify-center transition shrink-0"
-                title="Toggle Sound Cues" aria-label="Toggle Sound Cues">
-                <span data-timer-mute-icon="on" class="inline-flex items-center"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i></span>
-                <span data-timer-mute-icon="off" class="hidden items-center"><i data-lucide="volume-x" class="w-3.5 h-3.5"></i></span>
+                class="w-11 h-11 rounded-lg bg-zinc-950 hover:bg-zinc-800 dark:bg-volt dark:hover:bg-volt-400 text-white dark:text-zinc-950 flex items-center justify-center transition shrink-0"
+                title="Start or pause timer" aria-label="Start or pause timer">
+                <span data-timer-toggle-icon="play" class="inline-flex items-center"><i data-lucide="play" class="w-4 h-4 fill-current"></i></span>
+                <span data-timer-toggle-icon="pause" class="hidden items-center"><i data-lucide="pause" class="w-4 h-4"></i></span>
+                <span data-timer-toggle-icon="restart" class="hidden items-center"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></span>
               </button>
               <button type="button" data-timer-action="focus"
-                class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 flex items-center justify-center transition shrink-0"
-                title="Expand Gym Clock View" aria-label="Expand Gym Clock View">
-                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                class="w-11 h-11 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition shrink-0"
+                title="Full-screen timer" aria-label="Full-screen timer">
+                <i data-lucide="maximize-2" class="w-4 h-4"></i>
               </button>
               <button type="button" data-timer-action="close"
-                class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-500 dark:text-zinc-400 flex items-center justify-center transition shrink-0"
-                title="Close Timer" aria-label="Close Timer">
-                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                class="w-11 h-11 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition shrink-0"
+                title="Close timer" aria-label="Close timer">
+                <i data-lucide="x" class="w-4 h-4"></i>
               </button>
             </div>
-          </div>
 
-          <!-- Row 2: Full-width Active Movement / Rounds + Next / Contextual Action -->
-          <div class="px-3 pb-2 pt-1 flex items-center justify-between gap-2 text-xs border-t border-zinc-100 dark:border-zinc-800/80">
-            <div class="flex items-center gap-1.5 min-w-0 flex-1">
-              <span data-timer-phase data-timer-phase-xs
-                class="inline-block min-[360px]:hidden px-1.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 whitespace-nowrap shrink-0">
-                READY
-              </span>
-              <span data-timer-active-line class="font-semibold text-zinc-800 dark:text-zinc-100 truncate min-w-0"></span>
+            <div class="basis-full sm:basis-0 flex-1 min-w-0 flex items-center gap-2">
+              <div class="flex-1 min-w-0">
+                <span data-timer-phase class="inline-block"></span>
+                <p data-timer-active-line class="empty:hidden text-base font-bold text-zinc-950 dark:text-zinc-50 leading-snug"></p>
+                <p data-timer-compact-right class="empty:hidden text-xs text-zinc-600 dark:text-zinc-400"></p>
+              </div>
+              <button type="button" data-timer-action="reset"
+                class="w-11 h-11 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition shrink-0"
+                title="Reset timer" aria-label="Reset timer">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              </button>
+              <button type="button" data-timer-action="mute"
+                class="w-11 h-11 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition shrink-0"
+                title="Toggle sound" aria-label="Toggle sound">
+                <span data-timer-mute-icon="on" class="inline-flex items-center"><i data-lucide="volume-2" class="w-4 h-4"></i></span>
+                <span data-timer-mute-icon="off" class="hidden items-center"><i data-lucide="volume-x" class="w-4 h-4"></i></span>
+              </button>
+            </div>
+
+            <!-- AMRAP rounds or the For Time finish button (hidden while empty) -->
+            <div data-timer-context-row class="hidden order-last basis-full items-center gap-3">
               <!-- AMRAP round readout (animated by src/ui/round-feedback.js) -->
-              <span data-timer-compact-rounds class="hidden min-w-0 shrink-0">
-                <span data-round-pop class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md font-semibold text-zinc-800 dark:text-zinc-100">
+              <span data-timer-compact-rounds class="hidden min-w-0">
+                <span data-round-pop class="inline-flex items-center gap-1 text-base font-bold text-zinc-950 dark:text-zinc-50">
                   Rounds: <span data-round-counter class="round-counter leading-tight tabular-nums">0</span>
                 </span>
               </span>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0 max-w-[55%]">
-              <span data-timer-compact-right class="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 truncate"></span>
               <button type="button" data-timer-action="round-minus" data-timer-round-minus
-                class="round-tap hidden w-6 h-6 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-200 items-center justify-center transition shrink-0"
-                title="Subtract Round" aria-label="Subtract round">
+                class="round-tap hidden ml-auto w-11 h-11 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-lg font-bold text-zinc-950 dark:text-zinc-50 items-center justify-center transition shrink-0"
+                title="Subtract round" aria-label="Subtract round">
                 −
               </button>
               <button type="button" data-timer-context-btn
-                class="round-tap hidden px-2.5 py-1 rounded-md bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 dark:hover:bg-volt dark:hover:text-zinc-950 text-white dark:text-zinc-100 border border-zinc-900 dark:border-zinc-700 text-[11px] font-mono font-bold transition whitespace-nowrap shrink-0">
-                +1 Rnd
+                class="round-tap hidden h-11 px-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 text-sm font-semibold transition whitespace-nowrap shrink-0">
+                +1 round
               </button>
             </div>
           </div>
 
-          <div class="h-[2px] w-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+          <div class="h-1 w-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
             <div data-timer-progress class="h-full w-full origin-left bg-zinc-950 dark:bg-volt transition-transform duration-150" style="transform: scaleX(0);"></div>
           </div>
         </div>
 
         <!-- FULL SIDE DOCK CARD (Wide Screen lg+) -->
         <div id="wodTimerDesktopCard"
-          class="hidden lg:flex flex-col bg-white dark:bg-zinc-900/95 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm dark:shadow-2xl relative overflow-hidden transition-colors">
-          <div data-timer-accent
-            class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-zinc-900 via-volt-600 to-zinc-900 dark:from-volt dark:via-zinc-200 dark:to-volt transition-colors">
-          </div>
+          class="hidden lg:flex flex-col bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 relative overflow-hidden transition-colors">
           <div data-round-glow class="round-glow" aria-hidden="true"></div>
 
           <!-- Header Row -->
-          <div class="flex items-center justify-between gap-2 pb-3 border-b border-zinc-200/80 dark:border-zinc-800/80">
+          <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
-              <span data-timer-status-dot class="w-2 h-2 rounded-full bg-zinc-400 shrink-0"></span>
               <span data-timer-phase
-                class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950 whitespace-nowrap">
+                class="px-2 py-0.5 rounded-lg text-xs font-semibold bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950 whitespace-nowrap">
                 AMRAP
-              </span>
-              <span data-timer-subphase class="text-xs font-medium text-zinc-500 dark:text-zinc-400 truncate">
               </span>
             </div>
 
-            <div class="flex items-center gap-1 shrink-0">
+            <div class="flex items-center gap-2 shrink-0">
               <button type="button" data-timer-action="mute"
-                class="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800/80 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 flex items-center justify-center transition"
-                title="Toggle Sound Cues" aria-label="Toggle Sound Cues">
-                <span data-timer-mute-icon="on" class="inline-flex items-center"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i></span>
-                <span data-timer-mute-icon="off" class="hidden items-center"><i data-lucide="volume-x" class="w-3.5 h-3.5"></i></span>
+                class="touch-target w-9 h-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition"
+                title="Toggle sound" aria-label="Toggle sound">
+                <span data-timer-mute-icon="on" class="inline-flex items-center"><i data-lucide="volume-2" class="w-4 h-4"></i></span>
+                <span data-timer-mute-icon="off" class="hidden items-center"><i data-lucide="volume-x" class="w-4 h-4"></i></span>
               </button>
               <button type="button" data-timer-action="focus"
-                class="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800/80 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 flex items-center justify-center transition"
-                title="Expand Gym Clock View" aria-label="Expand Gym Clock View">
-                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                class="touch-target w-9 h-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition"
+                title="Full-screen timer" aria-label="Full-screen timer">
+                <i data-lucide="maximize-2" class="w-4 h-4"></i>
               </button>
               <button type="button" data-timer-action="close"
-                class="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800/80 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-500 dark:text-zinc-400 flex items-center justify-center transition"
-                title="Close Timer" aria-label="Close Timer">
-                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                class="touch-target w-9 h-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition"
+                title="Close timer" aria-label="Close timer">
+                <i data-lucide="x" class="w-4 h-4"></i>
               </button>
             </div>
           </div>
 
           <!-- Primary Digital Clock -->
-          <div
-            class="my-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800/80 px-4 py-4 text-center relative overflow-hidden">
+          <div class="my-6 text-center">
+            <div data-timer-subphase class="mb-2 text-sm text-zinc-600 dark:text-zinc-400 empty:hidden"></div>
             <div data-timer-clock
-              class="font-mono text-5xl font-extrabold tracking-tight tabular-nums text-zinc-950 dark:text-white leading-none">
+              class="text-5xl font-bold tracking-tight tabular-nums text-zinc-950 dark:text-zinc-50 leading-none">
               15:00
             </div>
             <div data-timer-secondary
-              class="mt-2 text-[11px] font-mono text-zinc-500 dark:text-zinc-400 tabular-nums">
+              class="mt-2 text-sm text-zinc-600 dark:text-zinc-400 tabular-nums">
               15:00 total
             </div>
-            <div class="mt-3 h-1 w-full rounded-full bg-zinc-200/80 dark:bg-zinc-800 overflow-hidden">
+            <div class="mt-4 h-1 w-full rounded-full bg-zinc-200/80 dark:bg-zinc-800 overflow-hidden">
               <div data-timer-progress class="h-full w-full origin-left bg-zinc-950 dark:bg-volt transition-transform duration-150" style="transform: scaleX(0);"></div>
             </div>
           </div>
 
           <!-- Workout-Tailored Station / Round / Cap Context -->
-          <div data-timer-station-box class="hidden space-y-2 mb-3.5">
-            <div class="rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-volt-600/40 dark:border-volt/40 px-3 py-2.5">
-              <div class="flex items-center justify-between gap-2 mb-0.5">
-                <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-volt-600 dark:text-volt">Now</span>
-                <span data-timer-ascending-pill class="hidden text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-volt-600/10 dark:bg-volt/15 text-volt-700 dark:text-volt"></span>
+          <div data-timer-station-box class="hidden space-y-4 mb-6">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs text-zinc-600 dark:text-zinc-400">Now</span>
+                <span data-timer-ascending-pill class="hidden text-xs font-semibold text-volt-700 dark:text-volt"></span>
               </div>
-              <p data-timer-active-line class="text-sm font-bold text-zinc-950 dark:text-white leading-snug"></p>
+              <p data-timer-active-line class="text-base font-bold text-zinc-950 dark:text-zinc-50 leading-snug"></p>
             </div>
-            <div data-timer-next-wrap class="hidden px-2.5 py-1.5 rounded-lg bg-zinc-50/70 dark:bg-zinc-950/40 border border-zinc-200/70 dark:border-zinc-800/70 flex items-center justify-between gap-2 text-xs">
-              <span class="text-[10px] font-mono font-semibold uppercase tracking-wider text-zinc-400 shrink-0">Next</span>
-              <span data-timer-next-line class="text-zinc-600 dark:text-zinc-300 font-medium truncate"></span>
+            <div data-timer-next-wrap class="hidden">
+              <span class="text-xs text-zinc-600 dark:text-zinc-400">Next</span>
+              <p data-timer-next-line class="text-base text-zinc-600 dark:text-zinc-400 leading-snug"></p>
             </div>
           </div>
 
           <!-- AMRAP Round Stepper -->
           <div data-timer-amrap-box
-            class="hidden mb-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800/80 px-3 py-2 flex items-center justify-between gap-2">
+            class="hidden mb-6 flex items-center justify-between gap-2">
             <div>
-              <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">Rounds</span>
-              <span data-round-counter class="round-counter font-mono text-lg font-extrabold tabular-nums text-zinc-950 dark:text-white leading-tight">0</span>
+              <span class="text-sm text-zinc-600 dark:text-zinc-400 block">Rounds</span>
+              <span data-round-counter class="round-counter text-3xl font-bold tabular-nums text-zinc-950 dark:text-zinc-50 leading-tight">0</span>
             </div>
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-3">
               <button type="button" data-timer-action="round-minus" aria-label="Subtract round"
-                class="round-tap w-8 h-8 rounded-lg bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-200 transition">
+                class="round-tap w-11 h-11 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-lg font-bold text-zinc-950 dark:text-zinc-50 transition">
                 −
               </button>
               <button type="button" data-timer-action="round-plus"
-                class="round-tap px-3 h-8 rounded-lg bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 dark:hover:bg-volt dark:hover:text-zinc-950 text-white dark:text-zinc-100 border border-zinc-900 dark:border-zinc-700 text-xs font-mono font-bold transition">
-                +1 Round
+                class="round-tap h-11 px-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 text-sm font-semibold transition">
+                +1 round
               </button>
             </div>
           </div>
 
           <!-- FOR TIME Finish Action -->
-          <div data-timer-fortime-box class="hidden mb-3.5">
+          <div data-timer-fortime-box class="hidden mb-3">
             <button type="button" data-timer-action="finish"
-              class="w-full py-2 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-800/90 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs font-mono font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100 flex items-center justify-center gap-1.5 transition">
-              <i data-lucide="flag" class="w-3.5 h-3.5 text-volt-600 dark:text-volt"></i>
-              <span>Finish &amp; Log Time</span>
+              class="w-full h-11 px-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm font-semibold text-zinc-950 dark:text-zinc-50 flex items-center justify-center gap-1.5 transition">
+              <span>Finish</span>
             </button>
           </div>
 
           <!-- Primary Controls -->
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-3">
             <button type="button" data-timer-action="toggle"
-              class="flex-1 py-2.5 px-4 rounded-xl bg-zinc-950 hover:bg-zinc-800 dark:bg-volt dark:hover:bg-volt-400 active:scale-[0.98] text-white dark:text-zinc-950 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-sm transition">
-              <span data-timer-toggle-icon="play" class="inline-flex items-center"><i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i></span>
-              <span data-timer-toggle-icon="pause" class="hidden items-center"><i data-lucide="pause" class="w-3.5 h-3.5"></i></span>
-              <span data-timer-toggle-icon="restart" class="hidden items-center"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i></span>
+              class="flex-1 h-11 px-4 rounded-lg bg-zinc-950 hover:bg-zinc-800 dark:bg-volt dark:hover:bg-volt-400 active:scale-[0.98] text-white dark:text-zinc-950 font-semibold text-sm flex items-center justify-center gap-1.5 transition">
+              <span data-timer-toggle-icon="play" class="inline-flex items-center"><i data-lucide="play" class="w-4 h-4 fill-current"></i></span>
+              <span data-timer-toggle-icon="pause" class="hidden items-center"><i data-lucide="pause" class="w-4 h-4"></i></span>
+              <span data-timer-toggle-icon="restart" class="hidden items-center"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></span>
               <span data-timer-toggle-label>Start</span>
             </button>
             <button type="button" data-timer-action="reset"
-              class="px-3 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800/80 hover:bg-zinc-200/80 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-700/80 text-xs font-semibold text-zinc-700 dark:text-zinc-200 flex items-center justify-center transition"
-              title="Reset Timer" aria-label="Reset Timer">
-              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              class="w-11 h-11 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm font-semibold text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition"
+              title="Reset timer" aria-label="Reset timer">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
             </button>
           </div>
         </div>
@@ -892,49 +631,25 @@
   </main>
 
   <!-- MINIMAL FOOTER & INDEXABLE OVERVIEW -->
-  <footer id="appFooter" class="max-w-3xl w-full mx-auto px-3.5 sm:px-6 pb-20 pt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
-    <div id="appFooterAbout"
-      class="group rounded-xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/60 dark:bg-zinc-900/50 px-3.5 py-2 transition-colors">
-      <div id="appFooterAboutRow"
-        class="flex flex-wrap items-center justify-between gap-2 cursor-pointer list-none select-none hover:text-zinc-900 dark:hover:text-zinc-200 transition">
-        <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span class="inline-flex items-center gap-1.5">
-            <span class="font-semibold text-zinc-700 dark:text-zinc-300">WODROLL</span>
-            <span id="appVersionBadge"
-              class="hidden px-1.5 py-0.5 rounded-md font-mono text-[10px] font-semibold leading-none tabular-nums bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-700/80 text-zinc-600 dark:text-zinc-300"
-              title="WODROLL version"></span>
-          </span>
-          <span>•</span>
-          <span>Free HIIT &amp; Functional Fitness WOD Generator</span>
-        </div>
-        <div class="flex items-center gap-3">
-          <a href="https://github.com/niosus/wod-generator" target="_blank" rel="noopener noreferrer"
-            class="hover:text-zinc-950 dark:hover:text-white underline decoration-zinc-300 dark:decoration-zinc-700 underline-offset-2 transition">
-            GitHub
-          </a>
-          <button type="button" id="appFooterAboutBtn" aria-expanded="false" aria-controls="appFooterAboutPanel"
-            class="inline-flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
-            <span>About</span>
-            <i data-lucide="chevron-down"
-              class="w-3.5 h-3.5 transition-transform duration-200 group-open:rotate-180"></i>
-          </button>
-        </div>
+  <footer id="appFooter" class="max-w-3xl w-full mx-auto px-4 sm:px-6 pb-20 pt-1 text-xs text-zinc-600 dark:text-zinc-400">
+    <div id="appFooterAbout" class="group">
+      <div id="appFooterAboutRow" class="flex items-center gap-4 cursor-pointer select-none">
+        <span>WODROLL <span id="appVersionBadge" class="hidden tabular-nums"></span></span>
+        <a href="https://github.com/niosus/wod-generator" target="_blank" rel="noopener noreferrer"
+          class="ml-auto h-11 min-w-11 flex items-center justify-center hover:text-zinc-950 dark:hover:text-zinc-50 transition">GitHub</a>
+        <button type="button" id="appFooterAboutBtn" aria-expanded="false" aria-controls="appFooterAboutPanel"
+          class="inline-flex items-center gap-1.5 h-11 hover:text-zinc-950 dark:hover:text-zinc-50 transition">
+          <span>About</span>
+          <i data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-200 group-open:rotate-180"></i>
+        </button>
       </div>
 
       <div id="appFooterAboutPanel" hidden>
-      <div
-        class="mt-2.5 pt-2.5 border-t border-zinc-200/70 dark:border-zinc-800/70 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-        <p>
-          <strong class="text-zinc-800 dark:text-zinc-200">Tailored to Your Gear:</strong>
-          Generate random bodyweight, home-gym, minimal-equipment, or full-gym workouts across AMRAP, EMOM, For Time, and
-          Tabata formats for short, medium, or long sessions.
+        <p class="pt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+          WODROLL is a free HIIT and functional fitness WOD generator. It rolls AMRAP, EMOM, For Time and Tabata
+          workouts for bodyweight, home gym or full gym equipment, and includes classic Girls and Hero benchmarks.
+          Every movement has an animated form demo and scaling options, and any workout can be shared as a link or an image.
         </p>
-        <p>
-          <strong class="text-zinc-800 dark:text-zinc-200">Animated Movements &amp; Classic Benchmarks:</strong>
-          Includes multi-view 2D biomechanical stick-figure form demos, collision-free scaling ladders, and classic Girls Benchmarks,
-          Hero Benchmarks, Hybrid Conditioning, and Death By WODs with URL and PNG card sharing.
-        </p>
-      </div>
       </div>
     </div>
   </footer>
@@ -943,247 +658,132 @@
   <dialog id="advancedModal" aria-labelledby="advancedModalTitle" tabindex="-1" autofocus
     class="app-modal fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-zinc-950/60 dark:bg-zinc-950/85">
     <div id="advancedModalCard"
-      class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-4xl w-full max-h-full sm:max-h-[min(100%,88dvh)] flex flex-col shadow-2xl relative overflow-hidden">
+      class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-4xl w-full h-full sm:h-[min(100%,88dvh)] flex flex-col shadow-2xl relative overflow-hidden">
 
       <!-- Modal Header -->
       <div
-        class="flex items-center justify-between px-4 sm:px-6 pt-4 sm:pt-5 pb-3 border-b border-zinc-200 dark:border-zinc-800 shrink-0">
+        class="flex items-center justify-between px-4 sm:px-6 pt-4 sm:pt-6 pb-4 shrink-0">
         <div>
-          <h2 id="advancedModalTitle" class="text-base sm:text-lg font-black text-zinc-950 dark:text-white flex items-center gap-2">
-            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-volt-600 dark:text-volt"></i>
-            <span>Tune Setup &amp; Movement Pool</span>
-          </h2>
-          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Fine-tune available equipment, workout format rules, or individual movement animations.
-          </p>
+          <h2 id="advancedModalTitle" class="text-lg font-bold text-zinc-950 dark:text-zinc-50">Tune</h2>
         </div>
-        <button id="closeAdvancedModalBtn" type="button" aria-label="Close setup"
-          class="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 flex items-center justify-center transition shrink-0 ml-2">
+        <button id="closeAdvancedModalBtn" type="button" aria-label="Close"
+          class="touch-target w-9 h-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition shrink-0 ml-2">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
       <!-- Segmented Tabs -->
       <div
-        class="px-4 sm:px-6 py-2.5 bg-zinc-50 dark:bg-zinc-950/60 border-b border-zinc-200 dark:border-zinc-800 shrink-0 flex flex-wrap items-center justify-between gap-2">
+        class="px-4 sm:px-6 shrink-0 flex flex-wrap items-center justify-between gap-2">
         <div
-          class="inline-flex items-center gap-1 p-1 rounded-xl bg-zinc-200/70 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 w-full sm:w-auto">
+          class="inline-flex items-center p-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 w-full sm:w-auto">
           <button type="button" data-adv-tab="equipment"
             class="adv-tab-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition">
             Equipment
           </button>
           <button type="button" data-adv-tab="rules"
             class="adv-tab-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition">
-            Format &amp; Rules
+            Format
           </button>
           <button type="button" data-adv-tab="movements"
             class="adv-tab-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5">
-            <span>Movements</span>
-            <span id="activePoolSummary" class="font-mono text-[10px] opacity-80">0/0</span>
+            Movements
           </button>
         </div>
 
-        <div id="modalSelectionPoolBadge"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] text-zinc-600 dark:text-zinc-300 ml-auto sm:ml-0"
-          title="Algorithmic workouts &amp; classical benchmarks in current selection">
-          <i data-lucide="layers" class="w-3.5 h-3.5 text-volt-600 dark:text-volt shrink-0"></i>
-          <span id="modalSelectionPoolText">
-            <strong class="font-mono font-bold tabular-nums text-zinc-950 dark:text-white">0</strong> algo · <strong class="font-mono font-bold tabular-nums text-zinc-950 dark:text-white">0</strong> classics
-          </span>
-        </div>
+        <p id="modalSelectionPoolText" class="text-xs tabular-nums text-zinc-600 dark:text-zinc-400 ml-auto"></p>
       </div>
 
       <!-- Tab Panels Container -->
       <div id="advancedModalBody" class="flex-1 overflow-y-auto p-4 sm:p-6">
 
         <!-- TAB 1: EQUIPMENT MATRIX -->
-        <div id="advTabEquipment" class="space-y-4">
+        <div id="advTabEquipment" class="space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Quick Gear Presets</span>
-            <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Equipment preset">
               <button data-preset="bodyweight"
-                class="preset-btn text-[11px] font-medium px-2.5 py-1 rounded-lg border transition">
+                class="preset-btn">
                 Bodyweight
               </button>
               <button data-preset="minimal"
-                class="preset-btn text-[11px] font-medium px-2.5 py-1 rounded-lg border transition">
+                class="preset-btn">
                 Minimal
               </button>
               <button data-preset="full"
-                class="preset-btn text-[11px] font-medium px-2.5 py-1 rounded-lg border transition">
-                Full Gym
+                class="preset-btn">
+                Full gym
               </button>
             </div>
           </div>
 
-          <div
-            class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2">
-            <span class="flex items-center gap-1.5"><span
-                class="w-2 h-2 rounded-full bg-zinc-950 dark:bg-volt"></span><strong
-                class="text-zinc-900 dark:text-zinc-100">HAVE:</strong> Primary gear</span>
-            <span class="flex items-center gap-1.5"><span
-                class="w-2 h-2 rounded-full bg-amber-600 dark:bg-amber-500"></span><strong
-                class="text-amber-800 dark:text-amber-300">OPT:</strong> Inline subs</span>
-            <span class="flex items-center gap-1.5"><span
-                class="w-2 h-2 rounded-full bg-zinc-400 dark:bg-zinc-600"></span><strong
-                class="text-zinc-500 dark:text-zinc-400">OFF:</strong> Excluded</span>
-          </div>
-
-          <div id="equipmentGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          <div id="equipmentGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-6">
             <!-- Populated by JS -->
           </div>
         </div>
 
         <!-- TAB 2: FORMAT & RULES -->
-        <div id="advTabRules" class="hidden space-y-5">
-          <!-- Programming Source -->
+        <div id="advTabRules" class="hidden space-y-6">
           <div>
-            <div id="modeSelectorLabel" class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
-              Programming Source
-            </div>
-            <div class="grid grid-cols-3 gap-2" role="group" aria-labelledby="modeSelectorLabel" id="modeSelectorGrid">
-              <button data-mode="smart"
-                class="mode-btn py-2.5 px-2 rounded-xl border text-xs font-semibold transition flex flex-col items-center text-center gap-0.5">
-                <span>Smart Mixed</span>
-                <span class="text-[10px] font-normal opacity-75">Algo + Classics</span>
-              </button>
-              <button data-mode="algorithmic"
-                class="mode-btn py-2.5 px-2 rounded-xl border text-xs font-semibold transition flex flex-col items-center text-center gap-0.5">
-                <span>Custom HIIT</span>
-                <span class="text-[10px] font-normal opacity-75">Pure Rules</span>
-              </button>
-              <button data-mode="benchmark"
-                class="mode-btn py-2.5 px-2 rounded-xl border text-xs font-semibold transition flex flex-col items-center text-center gap-0.5">
-                <span>Classics Only</span>
-                <span class="text-[10px] font-normal opacity-75">Benchmarks</span>
-              </button>
+            <div id="modeSelectorLabel" class="block text-sm font-semibold text-zinc-950 dark:text-zinc-50 mb-2">Source</div>
+            <div class="grid grid-cols-3 p-1 rounded-lg bg-zinc-100 dark:bg-zinc-800" role="group" aria-labelledby="modeSelectorLabel" id="modeSelectorGrid">
+              <button type="button" data-mode="smart" class="mode-btn">Mixed</button>
+              <button type="button" data-mode="algorithmic" class="mode-btn">Generated</button>
+              <button type="button" data-mode="benchmark" class="mode-btn">Benchmarks</button>
             </div>
           </div>
 
-          <!-- Workout Format -->
           <div>
-            <div id="formatSelectorLabel" class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
-              Workout Format
-            </div>
-            <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5" role="group" aria-labelledby="formatSelectorLabel" id="formatSelectorGrid">
-              <button data-format="ANY"
-                class="format-btn py-2 px-2 rounded-xl border text-xs font-mono font-semibold transition">ANY</button>
-              <button data-format="AMRAP"
-                class="format-btn py-2 px-2 rounded-xl border text-xs font-mono font-semibold transition">AMRAP</button>
-              <button data-format="EMOM"
-                class="format-btn py-2 px-2 rounded-xl border text-xs font-mono font-semibold transition">EMOM</button>
-              <button data-format="FOR_TIME"
-                class="format-btn py-2 px-2 rounded-xl border text-xs font-mono font-semibold transition">FOR
-                TIME</button>
-              <button data-format="INTERVALS"
-                class="format-btn py-2 px-2 rounded-xl border text-xs font-mono font-semibold transition col-span-2 sm:col-span-1">TABATA</button>
+            <div id="formatSelectorLabel" class="block text-sm font-semibold text-zinc-950 dark:text-zinc-50 mb-2">Format</div>
+            <div class="grid grid-cols-3 sm:grid-cols-5 p-1 rounded-lg bg-zinc-100 dark:bg-zinc-800" role="group" aria-labelledby="formatSelectorLabel" id="formatSelectorGrid">
+              <button type="button" data-format="ANY" class="format-btn">Any</button>
+              <button type="button" data-format="AMRAP" class="format-btn">AMRAP</button>
+              <button type="button" data-format="EMOM" class="format-btn">EMOM</button>
+              <button type="button" data-format="FOR_TIME" class="format-btn">For time</button>
+              <button type="button" data-format="INTERVALS" class="format-btn">Tabata</button>
             </div>
           </div>
 
-          <!-- Time Domain -->
           <div>
-            <div id="durationSelectorLabel" class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
-              Time Domain
-            </div>
-            <div class="grid grid-cols-3 gap-2" role="group" aria-labelledby="durationSelectorLabel" id="durationSelectorGrid">
-              <button data-duration="short"
-                class="duration-btn py-2.5 px-2.5 rounded-xl border text-xs font-semibold transition flex flex-col items-center">
-                <span>Sprint / Short</span>
-                <span class="text-[10px] font-mono opacity-75">8 – 12 Min</span>
-              </button>
-              <button data-duration="medium"
-                class="duration-btn py-2.5 px-2.5 rounded-xl border text-xs font-semibold transition flex flex-col items-center">
-                <span>Classic Metcon</span>
-                <span class="text-[10px] font-mono opacity-75">14 – 20 Min</span>
-              </button>
-              <button data-duration="long"
-                class="duration-btn py-2.5 px-2.5 rounded-xl border text-xs font-semibold transition flex flex-col items-center">
-                <span>Engine / Hybrid</span>
-                <span class="text-[10px] font-mono opacity-75">24 – 40 Min</span>
-              </button>
+            <div id="durationSelectorLabel" class="block text-sm font-semibold text-zinc-950 dark:text-zinc-50 mb-2">Duration</div>
+            <div class="grid grid-cols-3 p-1 rounded-lg bg-zinc-100 dark:bg-zinc-800" role="group" aria-labelledby="durationSelectorLabel" id="durationSelectorGrid">
+              <button type="button" data-duration="short" class="duration-btn">8–12 min</button>
+              <button type="button" data-duration="medium" class="duration-btn">14–20 min</button>
+              <button type="button" data-duration="long" class="duration-btn">24–40 min</button>
             </div>
           </div>
 
-          <!-- High-Skill Movements Toggle -->
-          <div
-            class="bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-3.5 space-y-3">
-            <div class="flex items-center justify-between gap-3">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span id="hardSwitchLabel" class="text-xs font-bold uppercase tracking-wider text-zinc-950 dark:text-white">
-                    High-Skill Rx+ Movements
-                  </span>
-                  <span id="hardCountBadge"
-                    class="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold">
-                    0 Active
-                  </span>
-                </div>
-                <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
-                  Muscle-Ups, HSPU, Pistol Squats, Squat Snatch, Devil Press, Double-Unders, Toes-to-Bar
-                </p>
-              </div>
-              <button id="toggleHardSwitch" type="button" role="switch" aria-checked="false" aria-labelledby="hardSwitchLabel"
-                class="relative inline-flex h-7 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none bg-zinc-300 dark:bg-zinc-700"
-                style="width: 52px;">
-                <span id="toggleHardKnob"
-                  class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 ease-in-out translate-x-0"></span>
-              </button>
-            </div>
-
-            <div class="grid grid-cols-3 gap-1.5">
-              <button data-skillpreset="normal_only"
-                class="skill-preset-btn py-1.5 px-2 rounded-lg text-[10px] font-mono font-bold border transition">
-                Standard Only
-              </button>
-              <button data-skillpreset="all_enabled"
-                class="skill-preset-btn py-1.5 px-2 rounded-lg text-[10px] font-mono font-bold border transition">
-                All Available
-              </button>
-              <button data-skillpreset="custom"
-                class="skill-preset-btn py-1.5 px-2 rounded-lg text-[10px] font-mono font-bold border transition">
-                Custom Pool
-              </button>
-            </div>
+          <div class="flex items-center justify-between gap-3">
+            <span id="hardSwitchLabel" class="text-sm font-semibold text-zinc-950 dark:text-zinc-50"
+              title="Muscle-ups, handstand push-ups, pistol squats, squat snatch, devil press, double-unders, toes-to-bar">
+              Rx+ high-skill movements
+            </span>
+            <button id="toggleHardSwitch" type="button" role="switch" aria-checked="false" aria-labelledby="hardSwitchLabel"
+              class="relative inline-flex h-7 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none bg-zinc-300 dark:bg-zinc-700"
+              style="width: 52px;">
+              <span id="toggleHardKnob"
+                class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 ease-in-out translate-x-0"></span>
+            </button>
           </div>
         </div>
 
         <!-- TAB 3: VISUAL MOVEMENT POOL -->
         <div id="advTabMovements" class="hidden space-y-4">
+          <div id="matrixCategoryTabs" class="flex flex-wrap gap-2"></div>
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-xs text-zinc-500 dark:text-zinc-400">
-              Click a card to include or exclude it. Click "Cues" for form &amp; progression.
-            </p>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button id="toggleShowAllMovementsBtn" type="button"
-                class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-[11px] font-mono font-semibold text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 transition">
-                Show All Movements
-              </button>
-              <button id="enableAllMovementsBtn"
-                class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-[11px] font-mono font-semibold text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 transition">
-                Select Visible
-              </button>
-              <button id="disableAllMovementsBtn"
-                class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-[11px] font-mono font-semibold text-zinc-500 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700 transition">
-                Clear Visible
-              </button>
+            <div class="flex items-center gap-2 flex-wrap" role="group" aria-label="Difficulty">
+              <button type="button" data-difffilter="ALL" class="diff-filter-btn">Any difficulty</button>
+              <button type="button" data-difffilter="easy" class="diff-filter-btn">Easy</button>
+              <button type="button" data-difffilter="normal" class="diff-filter-btn">Normal</button>
+              <button type="button" data-difffilter="hard" class="diff-filter-btn">Rx+</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="toggleShowAllMovementsBtn" type="button" aria-pressed="false">Include other equipment</button>
+              <button id="enableAllMovementsBtn" type="button" class="touch-target h-9 px-3 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm font-semibold text-zinc-950 dark:text-zinc-50 transition">Select all shown</button>
+              <button id="disableAllMovementsBtn" type="button" class="touch-target h-9 px-3 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm font-semibold text-zinc-950 dark:text-zinc-50 transition">Clear all shown</button>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2.5">
-            <div id="matrixCategoryTabs" class="flex flex-wrap gap-1.5"></div>
-            <div class="flex items-center gap-1 flex-wrap">
-              <button data-difffilter="ALL"
-                class="diff-filter-btn px-2 py-1 rounded-lg text-[10px] font-mono font-bold border transition">ALL</button>
-              <button data-difffilter="easy"
-                class="diff-filter-btn px-2 py-1 rounded-lg text-[10px] font-mono font-bold border transition">EASY</button>
-              <button data-difffilter="normal"
-                class="diff-filter-btn px-2 py-1 rounded-lg text-[10px] font-mono font-bold border transition">NORMAL</button>
-              <button data-difffilter="hard"
-                class="diff-filter-btn px-2 py-1 rounded-lg text-[10px] font-mono font-bold border transition">HARD</button>
-            </div>
-          </div>
-
-          <div id="movementAnimatedGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pt-1">
+          <div id="movementAnimatedGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
             <!-- Populated by JS -->
           </div>
         </div>
@@ -1191,26 +791,25 @@
 
       <!-- Modal Footer -->
       <div
-        class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 shrink-0">
-        <div class="flex items-center gap-2">
+        class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3 border-t border-zinc-200 dark:border-zinc-800 shrink-0">
+        <div class="flex items-center gap-2 -ml-3">
           <button id="resetPrefsBtn"
-            class="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:border-rose-400/60 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 flex items-center gap-1.5 transition">
-            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            class="h-11 px-3 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm font-semibold text-zinc-600 dark:text-zinc-400 flex items-center gap-1.5 transition">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
             <span>Reset</span>
           </button>
           <button id="copyConfigModalBtn"
-            class="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5 transition">
-            <i data-lucide="link" class="w-3.5 h-3.5"></i>
-            <span>Copy Setup Link</span>
+            class="h-11 px-3 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm font-semibold text-zinc-600 dark:text-zinc-400 flex items-center gap-1.5 transition">
+            <i data-lucide="link" class="w-4 h-4"></i>
+            <span>Copy setup link</span>
           </button>
         </div>
 
         <div class="flex items-center gap-2 ml-auto">
-          <span id="generateWodSideDot" class="hidden w-2.5 h-2.5 rounded-full bg-volt-600 dark:bg-volt"></span>
           <button id="generateWodBtn"
-            class="px-4 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 dark:bg-volt dark:hover:bg-volt-400 active:scale-[0.98] text-white dark:text-zinc-950 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-sm transition">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 stroke-[2.5]"></i>
-            <span id="generateWodBtnLabel">Apply &amp; Roll Workout</span>
+            class="h-11 px-4 rounded-lg bg-zinc-950 hover:bg-zinc-800 dark:bg-volt dark:hover:bg-volt-400 active:scale-[0.98] text-white dark:text-zinc-950 font-semibold text-sm flex items-center gap-1.5 transition">
+            <i data-lucide="refresh-cw" class="w-4 h-4 stroke-[2.5]"></i>
+            <span id="generateWodBtnLabel">Roll workout</span>
           </button>
         </div>
       </div>
@@ -1224,72 +823,44 @@
       class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-xl w-full max-h-full sm:max-h-[min(100%,88dvh)] overflow-y-auto p-4 sm:p-6 shadow-2xl relative">
       <!-- Close Button -->
       <button id="closeDemoModalBtn" type="button" aria-label="Close movement demo"
-        class="sticky float-right top-0 z-10 w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 flex items-center justify-center transition">
+        class="sticky float-right top-0 z-10 w-9 h-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition">
         <i data-lucide="x" class="w-4 h-4"></i>
       </button>
 
       <!-- Header -->
-      <div class="flex flex-wrap items-center gap-1.5 mb-1.5 pr-10">
-        <span id="demoModalPatternBadge"
-          class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md border">
-          SQUAT / LUNGE
-        </span>
-        <span id="demoModalDifficultyBadge"
-          class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md border">
-          NORMAL
-        </span>
-        <span id="demoModalEquipBadge"
-          class="text-[10px] font-mono uppercase px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">
-          Bodyweight
-        </span>
+      <h3 id="demoModalTitle" class="text-lg font-bold text-zinc-950 dark:text-zinc-50 pr-10"></h3>
+      <div class="flex items-center gap-2 mt-1 mb-4 text-sm text-zinc-600 dark:text-zinc-400">
+        <span id="demoModalEquip"></span>
+        <span id="demoModalDifficultyBadge" class="hidden"></span>
       </div>
-      <h3 id="demoModalTitle" class="text-xl sm:text-2xl font-black text-zinc-950 dark:text-white mb-3 pr-10">
-        Air Squat
-      </h3>
 
       <!-- 2D Inverse Kinematics Canvas Viewport -->
       <div
-        class="bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl p-2 flex flex-col items-center justify-center relative overflow-hidden mb-4">
+        class="bg-zinc-100 dark:bg-zinc-950 rounded-xl p-2 flex flex-col items-center justify-center relative overflow-hidden mb-6">
         <canvas id="demoModalCanvas" width="260" height="210" class="w-[260px] h-[210px] block"></canvas>
       </div>
 
-      <!-- Execution Cues & Quick Scaling Note -->
-      <div class="space-y-2 text-xs sm:text-sm mb-4">
-        <div class="bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-3">
-          <div class="font-bold text-zinc-900 dark:text-zinc-100 uppercase text-[10px] tracking-wider mb-1">Execution
-            &amp; Biomechanical Cues</div>
-          <p id="demoModalCues" class="text-zinc-600 dark:text-zinc-300 leading-relaxed text-xs"></p>
+      <!-- Form cues & scaling note -->
+      <div class="space-y-4 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+        <div>
+          <h4 class="font-semibold text-zinc-950 dark:text-zinc-50">Form</h4>
+          <p id="demoModalCues"></p>
         </div>
-        <div class="bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-3">
-          <div class="font-bold text-zinc-900 dark:text-zinc-100 uppercase text-[10px] tracking-wider mb-1">Scaling
-            Summary</div>
-          <p id="demoModalScaling" class="text-zinc-600 dark:text-zinc-300 leading-relaxed text-xs"></p>
+        <div>
+          <h4 class="font-semibold text-zinc-950 dark:text-zinc-50">Scaling</h4>
+          <p id="demoModalScaling"></p>
         </div>
       </div>
 
       <!-- Interactive Scaling Progression Section for this Movement -->
-      <div id="demoModalProgressionSection" class="pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-volt-700 dark:text-volt">
-              Movement Scaling Progression
-            </div>
-            <h4 id="demoModalProgressionTitle" class="text-sm font-black text-zinc-950 dark:text-white">
-              Progression Ladder
-            </h4>
-            <p id="demoModalProgressionSubtitle" class="text-[11px] text-zinc-500 dark:text-zinc-400"></p>
-          </div>
-        </div>
-
-        <div id="demoModalProgressionSteps" class="space-y-2">
+      <div id="demoModalProgressionSection" class="pt-6 space-y-4">
+        <div id="demoModalProgressionSteps" class="space-y-6">
           <!-- Populated dynamically by JS -->
         </div>
 
         <button id="demoToAllProgressionsBtn" type="button"
-          class="w-full py-2.5 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-800/80 hover:bg-zinc-200/80 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-700/80 text-xs font-semibold text-zinc-800 dark:text-zinc-200 flex items-center justify-center gap-1.5 transition">
-          <i data-lucide="git-merge" class="w-3.5 h-3.5"></i>
-          <span>View Progressions</span>
-          <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          class="w-full h-11 px-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm font-semibold text-zinc-950 dark:text-zinc-50 flex items-center justify-center gap-1.5 transition">
+          <span>Open progression graph</span>
         </button>
       </div>
     </div>
@@ -1301,43 +872,33 @@
     <div id="benchmarksModalCard"
       class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-4xl w-full max-h-full sm:max-h-[min(100%,88dvh)] flex flex-col shadow-2xl relative overflow-hidden">
       <div
-        class="flex items-center justify-between px-4 sm:px-6 pt-4 sm:pt-5 pb-3 border-b border-zinc-200 dark:border-zinc-800 shrink-0">
+        class="flex items-center justify-between px-4 sm:px-6 pt-4 sm:pt-6 pb-4 shrink-0">
         <div>
-          <h3 id="benchmarksModalTitle" class="text-base sm:text-lg font-black text-zinc-950 dark:text-white flex items-center gap-2">
-            <i data-lucide="trophy" class="w-4 h-4 text-volt-600 dark:text-volt"></i>
-            <span>Classical Benchmarks</span>
-          </h3>
-          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
-            40+ classic Girls Benchmarks, Hero Benchmarks &amp; Hybrid Conditioning workouts. Click any workout to load it.
-          </p>
+          <h3 id="benchmarksModalTitle" class="text-lg font-bold text-zinc-950 dark:text-zinc-50">Benchmarks</h3>
         </div>
         <button id="closeBenchmarksModalBtn" type="button" aria-label="Close benchmarks"
-          class="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 flex items-center justify-center transition shrink-0 ml-2">
+          class="touch-target w-9 h-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition shrink-0 ml-2">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
       <!-- Filter Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 my-3 shrink-0">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button data-bfilter="all" class="bfilter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">All
-            Classics</button>
-          <button data-bfilter="girls"
-            class="bfilter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">Girls Benchmarks</button>
-          <button data-bfilter="heroes"
-            class="bfilter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">Hero Benchmarks</button>
-          <button data-bfilter="eligible"
-            class="bfilter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">Ready With My Gear</button>
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 pb-4 shrink-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-bfilter="all" class="bfilter-btn">All</button>
+          <button type="button" data-bfilter="girls" class="bfilter-btn">Girls</button>
+          <button type="button" data-bfilter="heroes" class="bfilter-btn">Heroes</button>
+          <button type="button" data-bfilter="eligible" class="bfilter-btn">Matches my gear</button>
         </div>
         <div class="relative w-full sm:w-56">
-          <input id="benchmarksSearchInput" type="text" placeholder="Search workouts..."
-            class="w-full px-3 py-1.5 text-xs bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-zinc-400 dark:focus:border-volt" />
+          <input id="benchmarksSearchInput" type="text" placeholder="Search benchmarks" aria-label="Search benchmarks"
+            class="w-full h-11 px-3 text-base bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg text-zinc-950 dark:text-zinc-50 placeholder-zinc-600 dark:placeholder-zinc-400 focus:outline-none focus:border-zinc-400 dark:focus:border-volt" />
         </div>
       </div>
 
       <!-- Benchmarks List -->
       <div id="benchmarksListContainer"
-        class="flex-1 overflow-y-auto px-4 sm:px-6 pb-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        class="flex-1 overflow-y-auto px-4 sm:px-6 pb-4 sm:pb-6 grid grid-cols-1 sm:grid-cols-2 gap-3 content-start">
         <!-- Populated by JS -->
       </div>
     </div>
@@ -1348,20 +909,14 @@
     class="app-modal fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-2 sm:p-4 bg-zinc-950/60 dark:bg-zinc-950/85">
     <div id="shareModalCard"
       class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-sm w-full max-h-full flex flex-col shadow-2xl relative overflow-hidden">
-      <div class="flex items-start justify-between gap-2 px-4 pt-4 pb-3 border-b border-zinc-200 dark:border-zinc-800 shrink-0">
-        <div class="min-w-0">
-          <h3 id="shareModalTitle" class="text-base font-black text-zinc-950 dark:text-white flex items-center gap-2">
-            <i data-lucide="share-2" class="w-4 h-4 text-volt-600 dark:text-volt"></i>
-            <span>Share workout</span>
-          </h3>
-          <p id="shareModalSubtitle" class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 truncate"></p>
-        </div>
+      <div class="flex items-center justify-between gap-2 px-4 pt-4 pb-2 shrink-0">
+        <h3 id="shareModalTitle" class="text-lg font-bold text-zinc-950 dark:text-zinc-50">Share workout</h3>
         <button id="closeShareModalBtn" type="button" aria-label="Close share sheet"
-          class="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 flex items-center justify-center transition shrink-0">
+          class="touch-target w-9 h-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition shrink-0">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div id="shareModalBody" class="flex-1 overflow-y-auto px-2 py-2">
+      <div id="shareModalBody" class="flex-1 overflow-y-auto px-2 pb-3">
         <!-- Populated by JS -->
       </div>
     </div>
@@ -1374,35 +929,31 @@
       class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-6xl xl:max-w-7xl w-full h-full max-h-full sm:h-[min(100%,91dvh)] sm:max-h-full flex flex-col shadow-2xl relative overflow-y-auto overflow-x-hidden">
       <div id="scaleModalTopBar" class="shrink-0">
         <div id="scaleModalHeader"
-          class="flex items-center justify-between px-4 sm:px-6 pt-4 sm:pt-5 pb-3 border-b border-zinc-200 dark:border-zinc-800">
+          class="flex items-center justify-between px-4 sm:px-6 pt-4 sm:pt-6 pb-4">
           <div id="scaleModalTitleWrap" class="flex items-center gap-2.5 min-w-0">
             <button id="scaleModalBackBtn" type="button"
-              class="hidden items-center gap-1 px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-semibold text-zinc-700 dark:text-zinc-200 transition shrink-0">
-              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+              class="hidden touch-target items-center gap-1.5 h-9 px-3 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm font-semibold text-zinc-950 dark:text-zinc-50 transition shrink-0">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
               <span>Back</span>
             </button>
             <div class="min-w-0">
-              <h3 id="scaleModalTitle" class="text-base sm:text-lg font-black text-zinc-950 dark:text-white flex items-center gap-2 truncate">
-                <i data-lucide="git-merge" class="w-4 h-4 text-volt-600 dark:text-volt shrink-0"></i>
+              <h3 id="scaleModalTitle" class="text-lg font-bold text-zinc-950 dark:text-zinc-50 flex items-center gap-2 truncate">
                 <span class="truncate">Progressions</span>
               </h3>
-              <p id="scaleModalSubtitle" class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
-                Explore scale-downs, lateral equipment swaps, and no-gear alternatives with live 2D form demos.
-              </p>
             </div>
           </div>
           <button id="closeScaleModalBtn" type="button" aria-label="Close movement library"
-            class="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 flex items-center justify-center transition shrink-0 ml-2">
+            class="touch-target w-9 h-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition shrink-0 ml-2">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
 
         <!-- Search -->
-        <div id="scaleModalSearchRow" class="px-4 sm:px-6 pt-3 pb-2.5 border-b border-zinc-200/70 dark:border-zinc-800/70">
+        <div id="scaleModalSearchRow" class="px-4 sm:px-6">
           <div id="scaleLibrarySearchWrap" class="relative w-full">
             <input id="movementLibrarySearchInput" type="text"
-              placeholder="Search movements by name, pattern, or gear..."
-              class="w-full px-3 py-1.5 text-xs bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-zinc-400 dark:focus:border-volt" />
+              placeholder="Search movements" aria-label="Search movements"
+              class="w-full h-11 px-3 text-base bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg text-zinc-950 dark:text-zinc-50 placeholder-zinc-600 dark:placeholder-zinc-400 focus:outline-none focus:border-zinc-400 dark:focus:border-volt" />
           </div>
         </div>
       </div>
@@ -1418,50 +969,45 @@
   <dialog id="timerFocusModal" aria-labelledby="timerFocusDialogLabel timerFocusWodTitle" tabindex="-1" autofocus
     class="app-modal fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-zinc-950/75 dark:bg-zinc-950/90">
     <div id="timerFocusCard"
-      class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-xl w-full max-h-full sm:max-h-[min(100%,94dvh)] flex flex-col shadow-2xl relative overflow-y-auto overflow-x-hidden p-5 sm:p-7">
-      <div data-timer-accent
-        class="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-zinc-900 via-volt-600 to-zinc-900 dark:from-volt dark:via-zinc-200 dark:to-volt transition-colors">
-      </div>
+      class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-xl w-full max-h-full sm:max-h-[min(100%,94dvh)] flex flex-col shadow-2xl relative overflow-y-auto overflow-x-hidden p-4 sm:p-6">
       <div data-round-glow class="round-glow" aria-hidden="true"></div>
 
       <!-- Focus Header -->
-      <div class="flex items-center justify-between gap-2 pb-3 border-b border-zinc-200/80 dark:border-zinc-800/80">
+      <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
-          <span data-timer-status-dot class="w-2.5 h-2.5 rounded-full bg-zinc-400 shrink-0"></span>
           <span data-timer-phase
-            class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold uppercase tracking-wider bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950 whitespace-nowrap">
+            class="px-2 py-0.5 rounded-lg text-xs font-semibold bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950 whitespace-nowrap">
             AMRAP
           </span>
           <span id="timerFocusDialogLabel" class="sr-only">Gym clock</span>
           <span id="timerFocusWodTitle"
-            class="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider truncate">
+            class="text-sm font-semibold text-zinc-600 dark:text-zinc-400">
           </span>
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
           <button type="button" data-timer-action="mute"
-            class="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 flex items-center justify-center transition"
-            title="Toggle Sound Cues" aria-label="Toggle Sound Cues">
+            class="touch-target w-9 h-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition"
+            title="Toggle sound" aria-label="Toggle sound">
             <span data-timer-mute-icon="on" class="inline-flex items-center"><i data-lucide="volume-2" class="w-4 h-4"></i></span>
             <span data-timer-mute-icon="off" class="hidden items-center"><i data-lucide="volume-x" class="w-4 h-4"></i></span>
           </button>
-          <button type="button" id="closeTimerFocusBtn" aria-label="Exit focus view"
-            class="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 flex items-center justify-center transition"
-            title="Exit Focus View">
+          <button type="button" id="closeTimerFocusBtn" aria-label="Exit full screen"
+            class="touch-target w-9 h-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition"
+            title="Exit full screen">
             <i data-lucide="minimize-2" class="w-4 h-4"></i>
           </button>
         </div>
       </div>
 
       <!-- Giant Clock -->
-      <div class="py-6 sm:py-8 text-center">
-        <div data-timer-subphase class="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
-        </div>
+      <div data-timer-focus-clock class="shrink-0 py-6 sm:py-8 text-center">
+        <div data-timer-subphase class="text-sm text-zinc-600 dark:text-zinc-400 mb-2 empty:hidden"></div>
         <div data-timer-clock
-          class="font-mono text-7xl sm:text-8xl font-extrabold tracking-tight tabular-nums text-zinc-950 dark:text-white leading-none">
+          class="text-7xl sm:text-8xl font-bold tracking-tight tabular-nums text-zinc-950 dark:text-zinc-50 leading-none">
           15:00
         </div>
-        <div data-timer-secondary class="mt-3 text-xs font-mono text-zinc-500 dark:text-zinc-400 tabular-nums">
+        <div data-timer-secondary class="mt-3 text-sm text-zinc-600 dark:text-zinc-400 tabular-nums">
         </div>
         <div class="mt-4 h-1.5 w-full rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
           <div data-timer-progress class="h-full w-full origin-left bg-zinc-950 dark:bg-volt transition-transform duration-150" style="transform: scaleX(0);"></div>
@@ -1470,37 +1016,37 @@
 
       <!-- AMRAP round counter (AMRAP only, revealed once the clock runs; animated by src/ui/round-feedback.js) -->
       <div data-timer-round-strip class="hidden flex-col items-center -mt-3 mb-4">
-        <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Rounds</span>
+        <span class="text-sm text-zinc-600 dark:text-zinc-400">Rounds</span>
         <span data-round-counter
-          class="round-counter font-mono text-5xl font-extrabold tabular-nums text-zinc-950 dark:text-white leading-tight">0</span>
+          class="round-counter text-5xl font-bold tabular-nums text-zinc-950 dark:text-zinc-50 leading-tight">0</span>
       </div>
 
       <!-- Active / Workout Movements Context -->
-      <div id="timerFocusMovementsArea" class="mb-5 space-y-2 overflow-y-auto max-h-44">
+      <div id="timerFocusMovementsArea" class="mb-6 overflow-y-auto max-h-44">
         <!-- Populated dynamically for EMOM/Tabata active movement + canvas, or AMRAP/ForTime list -->
       </div>
 
       <!-- Focus Controls -->
-      <div data-timer-controls class="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-200/80 dark:border-zinc-800/80">
+      <div data-timer-controls class="flex flex-wrap items-center gap-3">
         <button type="button" data-timer-action="round-minus" data-timer-round-minus
-          class="round-tap hidden w-10 h-11 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 text-lg font-mono font-bold text-zinc-700 dark:text-zinc-200 items-center justify-center transition shrink-0"
-          title="Subtract Round" aria-label="Subtract round">
+          class="round-tap hidden w-11 h-11 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-lg font-bold text-zinc-950 dark:text-zinc-50 items-center justify-center transition shrink-0"
+          title="Subtract round" aria-label="Subtract round">
           −
         </button>
         <button type="button" data-timer-context-btn
-          class="round-tap hidden px-3 sm:px-4 py-3 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 text-xs font-mono font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100 transition whitespace-nowrap">
-          +1 Round
+          class="round-tap hidden h-11 px-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm font-semibold text-zinc-950 dark:text-zinc-50 transition whitespace-nowrap">
+          +1 round
         </button>
         <button type="button" data-timer-action="toggle"
-          class="flex-1 py-3 px-3 sm:px-5 rounded-xl bg-zinc-950 hover:bg-zinc-800 dark:bg-volt dark:hover:bg-volt-400 active:scale-[0.98] text-white dark:text-zinc-950 font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition">
+          class="flex-1 h-11 px-4 rounded-lg bg-zinc-950 hover:bg-zinc-800 dark:bg-volt dark:hover:bg-volt-400 active:scale-[0.98] text-white dark:text-zinc-950 font-semibold text-sm flex items-center justify-center gap-1.5 transition">
           <span data-timer-toggle-icon="play" class="inline-flex items-center"><i data-lucide="play" class="w-4 h-4 fill-current"></i></span>
           <span data-timer-toggle-icon="pause" class="hidden items-center"><i data-lucide="pause" class="w-4 h-4"></i></span>
           <span data-timer-toggle-icon="restart" class="hidden items-center"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></span>
           <span data-timer-toggle-label>Start</span>
         </button>
         <button type="button" data-timer-action="reset"
-          class="px-4 py-3 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 text-xs font-semibold text-zinc-700 dark:text-zinc-200 flex items-center justify-center gap-1.5 transition"
-          title="Reset Timer">
+          class="h-11 px-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm font-semibold text-zinc-950 dark:text-zinc-50 flex items-center justify-center gap-1.5 transition"
+          title="Reset timer">
           <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
           <span class="hidden sm:inline">Reset</span>
         </button>
@@ -1511,39 +1057,32 @@
   <!-- FLOATING RE-ROLL CTA (Appears when top Re-Roll button scrolls off screen) -->
   <div id="floatingRerollBar"
     class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 transition-[opacity,transform,visibility] duration-300 opacity-0 translate-y-10 pointer-events-none invisible">
-    <div class="flex items-center gap-2">
-      <span id="floatingRerollSideDot"
-        class="hidden w-2.5 h-2.5 rounded-full bg-volt-600 dark:bg-volt shadow-sm shrink-0"
-        title="Settings changed"></span>
       <button id="floatingRerollBtn" type="button"
-        class="flex items-center gap-2 px-5 py-2.5 rounded-full bg-zinc-950 hover:bg-zinc-800 dark:bg-volt dark:hover:bg-volt-400 active:scale-[0.98] text-white dark:text-zinc-950 font-bold text-xs uppercase tracking-wider shadow-xl border border-zinc-800/80 dark:border-volt/50 transition whitespace-nowrap"
-        title="Generate Another WOD">
-        <i data-lucide="refresh-cw" class="w-3.5 h-3.5 stroke-[2.5] shrink-0"></i>
-        <span id="floatingRerollLabel">Re-Roll</span>
-        <i data-lucide="arrow-up" class="w-3.5 h-3.5 stroke-[2.5] shrink-0"></i>
+        class="flex items-center gap-1.5 h-11 px-4 rounded-lg bg-zinc-950 hover:bg-zinc-800 dark:bg-volt dark:hover:bg-volt-400 active:scale-[0.98] text-white dark:text-zinc-950 font-semibold text-sm shadow-xl transition whitespace-nowrap"
+       >
+        <i data-lucide="refresh-cw" class="w-4 h-4 shrink-0"></i>
+        <span id="floatingRerollLabel">Re-roll</span>
       </button>
-    </div>
   </div>
 
   <!-- TIMER RESET CONFIRMATION (native <dialog>: top layer, focus trap, inert page) -->
   <dialog id="timerResetDialog" aria-labelledby="timerResetDialogTitle" aria-describedby="timerResetDialogDesc"
     class="timer-reset-dialog m-auto p-0 w-[calc(100%-1.5rem)] max-w-sm bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl text-zinc-950 dark:text-zinc-50">
-    <div class="px-5 pt-5 pb-4">
-      <h2 id="timerResetDialogTitle" class="text-base font-black text-zinc-950 dark:text-white flex items-center gap-2">
-        <i data-lucide="timer" class="w-4 h-4 text-volt-600 dark:text-volt shrink-0" aria-hidden="true"></i>
-        <span>Reset timer?</span>
+    <div class="p-4 sm:p-6 sm:pb-4">
+      <h2 id="timerResetDialogTitle" class="text-lg font-bold text-zinc-950 dark:text-zinc-50 flex items-center gap-2">
+        Reset timer?
       </h2>
-      <p id="timerResetDialogDesc" class="text-xs text-zinc-600 dark:text-zinc-400 mt-2 leading-relaxed">
+      <p id="timerResetDialogDesc" class="text-sm text-zinc-600 dark:text-zinc-400 mt-2 leading-relaxed">
         Changing this will reset your running timer.
       </p>
     </div>
-    <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 px-5 pb-5">
+    <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 px-4 pb-4 sm:px-6 sm:pb-6">
       <button type="button" id="timerResetKeepBtn" autofocus
-        class="px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-100 font-bold text-xs uppercase tracking-wider transition">
+        class="h-11 px-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 font-semibold text-sm transition">
         Keep timer
       </button>
       <button type="button" id="timerResetConfirmBtn"
-        class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 dark:bg-rose-500 dark:hover:bg-rose-400 active:scale-[0.98] text-white dark:text-zinc-950 font-bold text-xs uppercase tracking-wider shadow-sm transition">
+        class="h-11 px-4 rounded-lg bg-rose-600 hover:bg-rose-700 dark:bg-rose-500 dark:hover:bg-rose-400 active:scale-[0.98] text-white dark:text-zinc-950 font-semibold text-sm transition">
         Reset timer
       </button>
     </div>

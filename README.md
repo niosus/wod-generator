@@ -29,7 +29,7 @@ Generate competition-grade HIIT and Functional Fitness workouts tailored to your
     <td width="50%" valign="top">
       <h3>⚡ Smart HIIT Solver &amp; Live Scaling</h3>
       <ul>
-        <li><b>3 Programming Modes:</b> <i>Smart Mixed</i> (35% eligible classics + algorithmic), <i>Custom HIIT</i> (pure rules), and <i>Classics Only</i>.</li>
+        <li><b>3 Programming Modes:</b> <i>Mixed</i> (35% eligible benchmarks + generated), <i>Generated</i> (pure rules), and <i>Benchmarks</i>.</li>
         <li><b>5 Formats:</b> <code>ANY</code>, <code>AMRAP</code>, <code>EMOM</code>, <code>FOR TIME</code> (including <code>21-15-9</code> &amp; <code>15-12-9</code> descending couplets), and <code>TABATA</code> intervals.</li>
         <li><b>3 Time Domains:</b> Sprint/Short (<code>8–12m</code>), Classic Metcon (<code>14–20m</code>), and Engine/Hybrid (<code>24–40m</code>).</li>
         <li><b>Post-Roll Intensity Toggle:</b> Switch between <b>Moderate</b>, <b>Standard</b>, and <b>High</b> directly on the WOD card to rescale reps, distances, calories, and Tabata splits in place.</li>
@@ -71,8 +71,8 @@ Generate competition-grade HIIT and Functional Fitness workouts tailored to your
 
 ## 🎛️ Page Workflow at a Glance
 
-1. **Lead With the Workout:** Opening the app immediately generates a tailored WOD card with live 2D thumbnails, rep/load badges, collapsible **Coach's Notes & Stimulus**, and inline **Scale** / **Swap** / **Progression** actions.
-2. **Tune in Place or Rapidly Re-Roll:** Use the **Quick Setup** bar below the card (`Bodyweight` / `Minimal` / `Full Gym`, `~10m` / `~15m` / `25m+`, `Standard` / `Rx+`) or open **Tune** to customize all 14 gear items, format rules, and the movement pool.
+1. **Lead With the Workout:** Opening the app immediately generates a tailored WOD card with live 2D thumbnails, reps and loads, collapsible **Coach's notes**, and inline **Scale** / **Swap** actions; tap a movement for its form demo and progressions.
+2. **Tune in Place or Rapidly Re-roll:** Use the **Quick Setup** bar below the card (`Bodyweight` / `Minimal` / `Full gym`, `10 min` / `15 min` / `25+ min`, `Mixed` / `Generated` / `Benchmarks`, `Rx+`) or open **Tune** to customize all 14 gear items, format rules, and the movement pool.
 3. **Export Anywhere:** Tap **Share** to copy a compact `?wod=...` link, copy/save/share a **1080×1080 PNG card** or copy the workout as text, or bookmark/share your equipment setup with `?cfg=...`.
 
 ---

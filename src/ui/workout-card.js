@@ -1,5 +1,5 @@
-// Workout card: the rolled WOD's header, intensity switch, movement rows,
-// alternative-gear chips and pattern tags. Rendered with lit-html; see README.md.
+// Workout card: the rolled WOD's header, intensity switch, movement rows and
+// alternative-gear chips. Rendered with lit-html; see README.md.
 import { html, nothing, render } from 'lit-html';
 import { classMap } from 'lit-html/directives/class-map.js';
 import { keyed } from 'lit-html/directives/keyed.js';
@@ -7,11 +7,17 @@ import {
   BiomechanicalStickAnimator,
   EQUIPMENT_CATALOG,
   MOVEMENTS_DB,
-  PATTERNS,
-  ProgressionEngine,
   WorkoutGenerator
 } from '../core/index.js';
+import { segmentClass } from './control-classes.js';
 import { icon } from './icon.js';
+import {
+  benchmarkCategoryLabel,
+  plainPrescription,
+  rowReps,
+  sentenceCase,
+  withoutInterval
+} from './labels.js';
 
 // Render state of the movement list. `generation` changes on every new workout so
 // lit rebuilds the rows (and their entry animation replays) instead of patching
@@ -64,106 +70,192 @@ function altOptionsOf(item) {
   return item.alternative ? [item.alternative] : [];
 }
 
+// One group of tiles per reason to change the movement (see DESIGN.md). The color marks
+// the reason: the group's question, and the figure and badge of each choice that answers it.
+const TONES = {
+  easier: {
+    icon: 'arrow-down',
+    figure: 'ring-emerald-700 dark:ring-emerald-400',
+    badge: 'bg-emerald-700 dark:bg-emerald-400',
+    text: 'text-emerald-800 dark:text-emerald-300',
+    hover: 'hover:bg-emerald-50'
+  },
+  optionalGear: {
+    icon: 'repeat',
+    figure: 'ring-orange-700 dark:ring-orange-400',
+    badge: 'bg-orange-700 dark:bg-orange-400',
+    text: 'text-orange-800 dark:text-orange-300',
+    hover: 'hover:bg-orange-50'
+  },
+  missingGear: {
+    icon: 'repeat',
+    figure: 'ring-rose-700 dark:ring-rose-400',
+    badge: 'bg-rose-700 dark:bg-rose-400',
+    text: 'text-rose-700 dark:text-rose-300',
+    hover: 'hover:bg-rose-50'
+  }
+};
+const gearTone = (item) => (item.isMissingGear ? TONES.missingGear : TONES.optionalGear);
+
+const tileClass = (tone) =>
+  `relative w-full min-w-0 sm:min-h-[4.5rem] p-2 rounded-xl flex items-center gap-3 text-left text-sm leading-snug bg-white dark:bg-zinc-900 dark:hover:bg-zinc-950/70 text-zinc-950 dark:text-zinc-50 transition ${tone.hover}`;
+
+/** The movement's figure at the start of a tile. */
+const tileFigureTemplate = (tone, movement) =>
+  movement?.poseType
+    ? html`<div class="w-11 h-11 rounded-lg bg-white dark:bg-zinc-950 ring-2 shrink-0 overflow-hidden ${tone.figure}">
+            <canvas data-choice-pose=${movement.poseType} width="44" height="44" class="w-11 h-11 block"></canvas>
+          </div>`
+    : nothing;
+
+/** The group's icon on the corner of a tile. */
+const tileBadgeTemplate = (tone) => html`<span
+          class="absolute -top-1.5 -right-1.5 w-[18px] h-[18px] rounded-full flex items-center justify-center text-white dark:text-zinc-950 ${tone.badge}"
+        >${icon(tone.icon, 'w-3 h-3')}</span>`;
+
+/** The question above a group of tiles, with its close button. */
+const blockHeaderTemplate = (tone, question, closeButton) => html`
+        <div class="flex items-center justify-between gap-2 pl-1">
+          <span class="inline-flex items-center gap-1.5 text-sm font-semibold ${tone.text}">
+            ${icon(tone.icon, 'w-4 h-4 shrink-0')}
+            ${question}
+          </span>
+          ${closeButton}
+        </div>
+`;
+
+const CLOSE_CLASS =
+  'w-11 h-11 rounded-xl inline-flex items-center justify-center text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 transition shrink-0';
+
 export function altChipsTemplate(item, index) {
   return altOptionsOf(item).map((opt) => {
-    const optEq = findEquipment(opt.movement.equipment);
-    const isNoGear = opt.movement.equipment === 'bodyweight';
-    const tag = isNoGear ? 'No Gear' : optEq ? optEq.name : '';
-    const chipCls = isNoGear
-      ? 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-900 dark:text-emerald-200 border-emerald-600/35 dark:border-emerald-400/40'
-      : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-950 dark:text-amber-100 border-amber-600/35 dark:border-amber-400/40';
+    const gear =
+      opt.movement.equipment === 'bodyweight'
+        ? 'No gear'
+        : findEquipment(opt.movement.equipment)?.name;
     return html`
         <button
           type="button"
           data-swap-item-index=${index}
           data-swap-mov-id=${opt.movement.id}
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition text-left ${chipCls}"
-          title="Swap to ${opt.text}"
+          class=${tileClass(gearTone(item))}
+          title="Swap to ${withoutInterval(opt.text)}"
         >
-          <span>${opt.text}</span>
-          ${tag ? html`<span class="text-[9px] font-mono uppercase opacity-80 px-1 rounded bg-black/5 dark:bg-white/10 shrink-0">${tag}</span>` : nothing}
+          ${tileFigureTemplate(gearTone(item), opt.movement)}
+          <div class="min-w-0 flex-1">
+            <span class="block font-semibold break-words">${withoutInterval(opt.text)}</span>
+            ${gear ? html`<span class="block text-xs text-zinc-600 dark:text-zinc-400">${gear}</span>` : nothing}
+          </div>
+          ${tileBadgeTemplate(gearTone(item))}
         </button>
       `;
   });
 }
 
+const RESTORE_CLASS =
+  'touch-target inline-flex items-center gap-1.5 font-semibold hover:underline whitespace-nowrap';
+
+/** Markers after a movement's gear: missing gear, or a way back to closed blocks. */
 export function gearBadgeTemplate(item, index) {
-  const eqInfo = findEquipment(item.movement.equipment);
-  if (item.isOptionalGear) {
-    if (item.altDismissed) {
-      return html`
-          <button
-            type="button"
-            data-restore-alt-index=${index}
-            class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-zinc-200/75 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-300/80 dark:border-zinc-700 hover:border-amber-500/60 hover:text-amber-800 dark:hover:text-amber-300 transition whitespace-nowrap inline-flex items-center gap-1"
-            title="Show swap options if you don't have ${eqInfo ? eqInfo.name : 'this gear'}"
-          >
-            <span>Opt: ${eqInfo ? eqInfo.name : ''}</span>
-            ${icon('repeat', 'w-2.5 h-2.5')}
-          </button>
-        `;
-    }
-    return html`
-        <span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-amber-600/15 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-600/35 dark:border-amber-500/30 whitespace-nowrap">
-          Opt: ${eqInfo ? eqInfo.name : ''}
-        </span>
+  const gearName = findEquipment(item.movement.equipment)?.name || 'this gear';
+  const altClosed = needsAlt(item) && item.altDismissed;
+  return html`
+        ${
+          item.isMissingGear && !altClosed
+            ? html`<span class="font-semibold text-rose-700 dark:text-rose-300 whitespace-nowrap">Not in your gear</span>`
+            : nothing
+        }
+        ${
+          item.scaleDown && item.scaleDismissed
+            ? html`<button
+          type="button"
+          data-restore-scale-index=${index}
+          class="${RESTORE_CLASS} ${TONES.easier.text}"
+          title="Show the easier version"
+        >
+          ${icon('arrow-down', 'w-4 h-4')}
+          <span>Easier</span>
+        </button>`
+            : nothing
+        }
+        ${
+          altClosed
+            ? html`<button
+          type="button"
+          data-restore-alt-index=${index}
+          class="${RESTORE_CLASS} ${gearTone(item).text}"
+          title="Show swaps for ${gearName}"
+        >
+          ${icon('repeat', 'w-4 h-4')}
+          <span>Swap</span>
+        </button>`
+            : nothing
+        }
       `;
-  }
-  if (item.isMissingGear) {
-    if (item.altDismissed) {
-      return html`
-          <button
-            type="button"
-            data-restore-alt-index=${index}
-            class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-zinc-200/75 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-300/80 dark:border-zinc-700 hover:border-rose-500/60 transition whitespace-nowrap inline-flex items-center gap-1"
-            title="Show swap options"
-          >
-            <span>No ${eqInfo ? eqInfo.name : 'Gear'}</span>
-            ${icon('repeat', 'w-2.5 h-2.5')}
-          </button>
-        `;
-    }
-    return html`
-        <span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 whitespace-nowrap">
-          No ${eqInfo ? eqInfo.name : 'Gear'}
-        </span>
-      `;
-  }
-  return nothing;
 }
 
-/**
- * The "No gear? Swap to:" bar. `keepWhileDismissed` keeps it mounted after the
- * user dismissed it, so its collapse animation can finish before lit removes it.
- */
-export function altSectionTemplate(item, index, { keepWhileDismissed = false } = {}) {
-  if (!(item.isOptionalGear || item.isMissingGear)) return nothing;
-  if (item.altDismissed && !keepWhileDismissed) return nothing;
+/** The "Too hard?" block with the easier version. */
+function scaleSectionTemplate(item, index) {
+  if (!item.scaleDown || item.scaleDismissed) return nothing;
+  return html`
+      <div data-wod-scale-section class="min-w-0">
+        ${blockHeaderTemplate(
+          TONES.easier,
+          'Too hard?',
+          html`<button
+            type="button"
+            data-dismiss-scale-index=${index}
+            class=${CLOSE_CLASS}
+            title="Hide the easier version"
+            aria-label="Hide the easier version"
+          >
+            ${icon('x', 'w-4 h-4')}
+          </button>`
+        )}
+        <button type="button" data-scale-item-index=${index} class=${tileClass(TONES.easier)}>
+          ${tileFigureTemplate(TONES.easier, item.scaleDown.movement)}
+          <span data-wod-scale-text class="min-w-0 flex-1 font-semibold break-words">${withoutInterval(item.scaleDown.text)}</span>
+          ${tileBadgeTemplate(TONES.easier)}
+        </button>
+      </div>
+    `;
+}
+
+/** The "No kettlebell?" block with its swaps. */
+function altSectionTemplate(item, index) {
+  if (!needsAlt(item)) return nothing;
+  if (item.altDismissed) return nothing;
   if (altOptionsOf(item).length === 0) return nothing;
   const eqInfo = findEquipment(item.movement.equipment);
   return html`
-      <div data-wod-alt-section class="pt-2 border-t border-amber-600/30 dark:border-amber-400/30 text-xs space-y-1.5">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 text-amber-900 dark:text-amber-200/90 font-semibold min-w-0">
-            ${icon('repeat', 'w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0')}
-            <span>No ${eqInfo ? eqInfo.name : 'Gear'}? Swap to:</span>
-          </div>
-          <button
+      <div data-wod-alt-section class="min-w-0">
+        ${blockHeaderTemplate(
+          gearTone(item),
+          `No ${eqInfo ? eqInfo.name : 'gear'}?`,
+          html`<button
             type="button"
             data-dismiss-alt-index=${index}
-            class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-mono text-amber-800/80 dark:text-amber-300/80 hover:text-amber-950 dark:hover:text-white hover:bg-amber-500/15 transition shrink-0"
-            title="Hide swap options (I have this gear)"
-            aria-label="Hide swap options"
+            class=${CLOSE_CLASS}
+            title="Hide swaps, I have this gear"
+            aria-label="Hide swaps, I have this gear"
           >
-            <span>Have gear</span>
-            ${icon('x', 'w-3 h-3')}
-          </button>
-        </div>
-        <div class="flex flex-wrap gap-1.5" data-wod-alt-options>
-          ${altChipsTemplate(item, index)}
-        </div>
+            ${icon('x', 'w-4 h-4')}
+          </button>`
+        )}
+        <div data-wod-alt-options class="grid gap-2 ${altOptionsOf(item).length > 1 ? 'sm:grid-cols-2' : ''}">${altChipsTemplate(item, index)}</div>
       </div>
     `;
+}
+
+const needsAlt = (item) => Boolean(item.isOptionalGear || item.isMissingGear);
+
+/** The movement's gear, or '' when it needs none or its name already says it. */
+function unnamedGear(mov) {
+  if (mov.equipment === 'bodyweight') return '';
+  const gear = findEquipment(mov.equipment)?.name || '';
+  return mov.name.toLowerCase().includes(gear.split(/[ /]/)[0].toLowerCase().replace(/s$/, ''))
+    ? ''
+    : gear;
 }
 
 /**
@@ -171,48 +263,35 @@ export function altSectionTemplate(item, index, { keepWhileDismissed = false } =
  * @param {object} opts
  * @param {boolean} [opts.animated] play the staggered entry animation
  * @param {string} [opts.delayStyle] inline style with the animation delay
- * @param {boolean} [opts.keepAltSection] see altSectionTemplate
  */
-export function wodRowTemplate(
-  item,
-  index,
-  { animated = false, delayStyle, keepAltSection = false } = {}
-) {
+export function wodRowTemplate(item, index, { animated = false, delayStyle } = {}) {
   const mov = item.movement;
-  const pat = PATTERNS[mov.pattern];
   const isHard = mov.difficulty === 'hard';
-  const eqInfo = findEquipment(mov.equipment);
-
-  const primaryLadder = ProgressionEngine.getLaddersForMovement(mov.id)[0] || null;
-  const tierNum = primaryLadder
-    ? ProgressionEngine.getMovementTierInCluster(primaryLadder, mov.id)
-    : null;
-  const totalTiers =
-    primaryLadder && Array.isArray(primaryLadder.tiers) ? primaryLadder.tiers.length : 0;
-  const hasLadder = Boolean(primaryLadder && tierNum && totalTiers > 0);
-
-  const hasSubBorder = (item.isOptionalGear || item.isMissingGear) && !item.altDismissed;
-  const rowClasses = {
-    'wod-item-animated': animated,
-    'border-amber-600/65': hasSubBorder,
-    'dark:border-amber-500/50': hasSubBorder,
-    'border-zinc-200/90': !hasSubBorder,
-    'dark:border-zinc-800/90': !hasSubBorder
-  };
+  const reps = rowReps(item.repsDisplay);
+  const altShown = needsAlt(item) && !item.altDismissed && altOptionsOf(item).length > 0;
+  const gearName = altShown ? '' : unnamedGear(mov);
+  const scaleSection = scaleSectionTemplate(item, index);
+  const altSection = altSectionTemplate(item, index);
+  // Closing a block puts a link on the details line; keep that line so nothing moves for it.
+  const canClose = Boolean(item.scaleDown || (needsAlt(item) && altOptionsOf(item).length > 0));
+  const blocks = [scaleSection, altSection].filter((section) => section !== nothing).length;
+  // Side by side, every tile gets about the same width.
+  const columns =
+    altOptionsOf(item).length > 1 ? 'sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]' : 'sm:grid-cols-2';
 
   return html`
       <div
         data-wod-row-index=${index}
-        class="bg-zinc-50/75 dark:bg-zinc-950/60 border rounded-xl p-3 sm:p-3.5 transition-[opacity,border-color,background-color] space-y-2.5 ${classMap(rowClasses)}"
+        class="group border border-transparent rounded-xl p-3 transition-[opacity,border-color,background-color] bg-zinc-100 dark:bg-zinc-800/50 hover:bg-zinc-200/70 dark:hover:bg-zinc-800/75 ${classMap({ 'wod-item-animated': animated })}"
         style=${delayStyle ?? nothing}
       >
-        <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
           <div
             data-demo-mov=${mov.id}
             data-wod-row=${index}
-            class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer group"
+            class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer"
           >
-            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center shrink-0 overflow-hidden">
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-white dark:bg-zinc-950 ring-2 ring-zinc-300 dark:ring-zinc-700 shrink-0 overflow-hidden">
               <canvas
                 data-ik-pose=${mov.poseType}
                 width="72"
@@ -222,53 +301,28 @@ export function wodRowTemplate(
             </div>
 
             <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+              <div data-wod-row-meta class="flex flex-wrap items-center gap-x-3 text-base font-bold leading-snug text-zinc-950 dark:text-zinc-50">
                 ${
                   item.emomMinuteBadge
-                    ? html`
-                  <span data-wod-emom-badge class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-800 dark:bg-sky-400/15 dark:text-sky-300 border border-sky-500/30 whitespace-nowrap">
-                    ${item.emomMinuteBadge}
-                  </span>
-                `
+                    ? html`<span data-wod-emom-badge class="whitespace-nowrap">${sentenceCase(item.emomMinuteBadge)}</span>`
                     : nothing
                 }
-                <span data-wod-reps-badge class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950 whitespace-nowrap">
-                  ${item.repsDisplay}
-                </span>
+                ${reps ? html`<span data-wod-reps-badge>${reps}</span>` : nothing}
                 ${
                   item.loadBadge
-                    ? html`
-                  <span data-wod-load-badge class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-zinc-200/85 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200 border border-zinc-300/80 dark:border-zinc-700 whitespace-nowrap">
-                    ${item.loadBadge}
-                  </span>
-                `
+                    ? html`<span data-wod-load-badge class="whitespace-nowrap">${item.loadBadge}</span>`
                     : nothing
                 }
-                ${
-                  hasLadder
-                    ? html`
-                  <button
-                    type="button"
-                    data-open-progression-mov=${mov.id}
-                    data-wod-row=${index}
-                    class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-volt hover:text-zinc-950 dark:hover:text-volt transition whitespace-nowrap flex items-center gap-1"
-                    title="View connections &amp; scaling in ${primaryLadder.name}"
-                  >
-                    ${icon('git-merge', 'w-2.5 h-2.5')}
-                    <span>Tier ${tierNum}/${totalTiers}</span>
-                  </button>
-                `
-                    : nothing
-                }
+              </div>
+
+              <div data-wod-prescription-text class="text-base font-bold text-zinc-950 dark:text-zinc-50 break-words leading-snug">
+                ${withoutInterval(item.prescriptionText)}
+              </div>
+
+              <div class="flex flex-wrap items-center gap-x-3 text-xs text-zinc-600 dark:text-zinc-400 leading-snug ${canClose ? 'min-h-5' : ''}">
+                ${gearName ? html`<span>${gearName}</span>` : nothing}
+                ${isHard ? html`<span class="font-semibold text-zinc-950 dark:text-zinc-50">Rx+</span>` : nothing}
                 <span data-wod-gear-badge class="contents">${gearBadgeTemplate(item, index)}</span>
-              </div>
-
-              <div data-wod-prescription-text class="text-sm sm:text-base font-bold text-zinc-950 dark:text-white group-hover:text-volt-700 dark:group-hover:text-volt transition break-words leading-snug">
-                ${item.prescriptionText}
-              </div>
-
-              <div class="text-[11px] text-zinc-500 dark:text-zinc-400 break-words leading-snug mt-0.5">
-                ${pat.label} · ${eqInfo ? eqInfo.name : 'Bodyweight'}${isHard ? ' · Rx+' : ''}
               </div>
             </div>
           </div>
@@ -277,68 +331,26 @@ export function wodRowTemplate(
             type="button"
             data-demo-mov=${mov.id}
             data-wod-row=${index}
-            class="shrink-0 p-2 sm:px-2.5 sm:py-1.5 rounded-lg bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-600 dark:text-zinc-300 flex items-center gap-1 transition"
-            title="Inspect form cues & scaling progression"
+            class="touch-target shrink-0 w-9 h-9 rounded-lg flex items-center justify-center text-zinc-600 dark:text-zinc-400 group-hover:text-zinc-950 dark:group-hover:text-zinc-50 transition"
+            aria-label="Form and scaling for ${mov.name}"
           >
-            <span class="hidden sm:inline">Details</span>
-            ${icon('chevron-right', 'w-3.5 h-3.5')}
+            ${icon('chevron-right', 'w-4 h-4')}
           </button>
         </div>
 
-        ${
-          item.scaleDown
-            ? html`
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-200/80 dark:border-zinc-800/80 text-xs">
-            <div class="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-300 min-w-0">
-              ${icon('trending-down', 'w-3.5 h-3.5 text-zinc-400 shrink-0')}
-              <span class="break-words leading-snug"><span class="font-medium text-zinc-500 dark:text-zinc-400">Scale:</span> <span data-wod-scale-text class="font-semibold text-zinc-800 dark:text-zinc-200">${item.scaleDown.text}</span></span>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              ${
-                hasLadder
-                  ? html`
-                <button
-                  type="button"
-                  data-open-progression-mov=${mov.id}
-                  data-wod-row=${index}
-                  class="px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 font-mono font-semibold text-[10px] uppercase tracking-wider transition"
-                >
-                  Progression
-                </button>
-              `
-                  : nothing
-              }
-              <button
-                type="button"
-                data-scale-item-index=${index}
-                class="px-2.5 py-1 rounded-lg bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-700 dark:hover:bg-volt dark:hover:text-zinc-950 text-white dark:text-zinc-100 border border-zinc-900 dark:border-zinc-700 font-mono font-bold text-[10px] uppercase tracking-wider transition"
-              >
-                Scale
-              </button>
-            </div>
-          </div>
-        `
-            : nothing
-        }
-
-        ${altSectionTemplate(item, index, { keepWhileDismissed: keepAltSection })}
+        <div class="grid gap-x-4 gap-y-1 items-start ${blocks ? 'mt-1' : ''} ${blocks > 1 ? columns : ''}">
+          ${scaleSection}
+          ${altSection}
+        </div>
       </div>
     `;
 }
 
 const emptyListTemplate = () => html`
-        <div class="p-6 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 text-center text-sm text-zinc-500 dark:text-zinc-400">
-          No active movements selected. Open <button type="button" data-open-adv-from-empty class="underline font-semibold text-zinc-950 dark:text-volt">Tune</button> to enable gear or movements.
+        <div class="py-6 text-center text-sm text-zinc-600 dark:text-zinc-400">
+          No movements are turned on. <button type="button" data-open-adv-from-empty class="underline font-semibold text-zinc-950 dark:text-volt">Choose equipment</button>
         </div>
       `;
-
-function patternTagsTemplate(wod) {
-  const uniquePatterns = Array.from(new Set(wod.items.map((i) => i.movement.pattern)));
-  return uniquePatterns.map((pid) => {
-    const pat = PATTERNS[pid];
-    return html`<span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded border whitespace-nowrap shrink-0 ${pat.color}">${pat.label}</span>`;
-  });
-}
 
 // ---------------------------------------------------------------------------
 // Rendering
@@ -353,19 +365,12 @@ function refreshRowTemplate(idx) {
   list.rowTemplates[idx] = wodRowTemplate(list.wod.items[idx], idx, list.rowOpts[idx]);
 }
 
-function renderPatternTags(wod) {
-  const el = document.getElementById('wodPatternTags');
-  if (el) render(patternTagsTemplate(wod), el);
-}
-
 /** Show or hide the post-roll intensity switch and mark the active tier. */
 export function renderWodIntensityControl(wod) {
   const panel = document.getElementById('wodIntensityPanel');
   const choiceBtns = document.querySelectorAll('.wod-intensity-choice-btn');
   if (!panel) return;
 
-  const baseBtnClass =
-    'wod-intensity-choice-btn py-1 px-2 sm:px-2.5 rounded-md text-[11px] font-mono font-bold whitespace-nowrap transition duration-200';
   const isEmpty = !wod || !Array.isArray(wod.items) || wod.items.length === 0;
   const shouldHide = Boolean(!wod || wod.isBenchmark || isEmpty);
 
@@ -393,48 +398,40 @@ export function renderWodIntensityControl(wod) {
   }
 
   const activeTier = WorkoutGenerator.normalizeIntensity(wod.intensity);
-  const activeTierClasses = {
-    moderate: 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-zinc-950 shadow-sm',
-    standard: 'bg-volt-600 text-white dark:bg-volt dark:text-zinc-950 shadow-sm',
-    high: 'bg-rose-600 text-white dark:bg-rose-500 dark:text-white shadow-sm'
-  };
-  const inactiveClass =
-    'text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white';
-
   choiceBtns.forEach((btn) => {
     btn.disabled = false;
     btn.tabIndex = 0;
     const tier = btn.dataset.wodIntensity;
     const isActive = tier === activeTier;
     btn.setAttribute('aria-checked', isActive ? 'true' : 'false');
-    btn.className = `${baseBtnClass} cursor-pointer ${
-      isActive ? activeTierClasses[tier] || activeTierClasses.standard : inactiveClass
-    }`;
+    btn.className = `wod-intensity-choice-btn ${segmentClass(isActive)}`;
+  });
+}
+
+/** Draw the still figures of the replacement tiles inside `root`. */
+function drawChoicePoses(root) {
+  root.querySelectorAll('canvas[data-choice-pose]').forEach((canvas) => {
+    BiomechanicalStickAnimator.registerCanvas(canvas, canvas.dataset.choicePose, {
+      mode: 'static'
+    });
   });
 }
 
 /** Render a freshly rolled (or shared) workout into the card. */
 export function renderWorkoutCard(wod, { animate = true, playPreview = true } = {}) {
   const cardContainer = document.getElementById('wodCardContainer');
-  const accentBar = document.getElementById('wodAccentBar');
-  if (animate) {
-    if (cardContainer) {
-      cardContainer.classList.remove('wod-card-refresh');
-      void cardContainer.offsetWidth;
-      cardContainer.classList.add('wod-card-refresh');
-    }
-    if (accentBar) {
-      accentBar.classList.remove('accent-glow-sweep');
-      void accentBar.offsetWidth;
-      accentBar.classList.add('accent-glow-sweep');
-    }
+  if (animate && cardContainer) {
+    cardContainer.classList.remove('wod-card-refresh');
+    void cardContainer.offsetWidth;
+    cardContainer.classList.add('wod-card-refresh');
   }
 
-  document.getElementById('wodBadgeType').textContent = wod.badgeType;
-  document.getElementById('wodBadgeFormat').textContent = wod.badgeFormat;
+  const category = benchmarkCategoryLabel(wod);
+  const categoryEl = document.getElementById('wodBadgeType');
+  categoryEl.textContent = category;
+  categoryEl.classList.toggle('hidden', !category);
   document.getElementById('wodTitle').textContent = wod.title;
-  document.getElementById('wodPrescriptionHeader').textContent =
-    WorkoutGenerator.formatBannerPrescriptionHeader(wod.prescriptionHeader, wod.format);
+  document.getElementById('wodPrescriptionHeader').textContent = plainPrescription(wod);
 
   const clockLabel = WorkoutGenerator.getClockBadgeLabel(wod);
   const timeCapBadgeEl = document.getElementById('wodTimeCapBadge');
@@ -452,10 +449,6 @@ export function renderWorkoutCard(wod, { animate = true, playPreview = true } = 
 
   document.getElementById('wodStimulusText').textContent = wod.stimulus;
   document.getElementById('wodLogicText').textContent = wod.logic;
-  const previewEl = document.getElementById('wodCoachPreviewText');
-  if (previewEl) {
-    previewEl.textContent = wod.stimulus ? `— ${wod.stimulus}` : '';
-  }
 
   renderWodIntensityControl(wod);
 
@@ -477,8 +470,7 @@ export function renderWorkoutCard(wod, { animate = true, playPreview = true } = 
       mode: playPreview ? 'preview' : 'static'
     });
   });
-
-  renderPatternTags(wod);
+  drawChoicePoses(listEl);
 }
 
 /**
@@ -496,10 +488,9 @@ export function applyWodIntensity(wod, tier) {
 
   WorkoutGenerator.rescaleWodIntensity(wod, normalized);
 
-  animateTextUpdate(document.getElementById('wodBadgeFormat'), wod.badgeFormat, 'rep-pulse');
   animateTextUpdate(
     document.getElementById('wodPrescriptionHeader'),
-    wod.prescriptionHeader,
+    plainPrescription(wod),
     'text-pulse'
   );
 
@@ -523,6 +514,7 @@ export function applyWodIntensity(wod, tier) {
       refreshRowTemplate(idx);
     });
     renderList(listEl);
+    drawChoicePoses(listEl);
 
     for (const [el, text, animClass] of before) {
       if (el.isConnected && el.textContent.trim() !== text) pulse(el, animClass);
@@ -533,93 +525,69 @@ export function applyWodIntensity(wod, tier) {
   return true;
 }
 
-const SECTION_TRANSITION =
-  'height 220ms cubic-bezier(0.22, 1, 0.36, 1), margin-top 220ms cubic-bezier(0.22, 1, 0.36, 1), padding-top 220ms cubic-bezier(0.22, 1, 0.36, 1), border-top-width 220ms ease-out';
+const BLOCK_SELECTOR = '[data-wod-scale-section], [data-wod-alt-section]';
+const BLOCK_TIMING = {
+  id: 'wod-block',
+  duration: 220,
+  easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+};
 
-/** Dismiss (or bring back) the "No gear? Swap to:" bar of one row, animated. */
-export function toggleWodAltBar(wod, idx, dismissed) {
+/** Close (or bring back) the "No kettlebell?" block of one row, animated. */
+export const toggleWodAltBar = (wod, idx, dismissed) =>
+  toggleBlock('altDismissed', wod, idx, dismissed);
+
+/** Close (or bring back) the "Too hard?" block of one row, animated. */
+export const toggleWodScaleBar = (wod, idx, dismissed) =>
+  toggleBlock('scaleDismissed', wod, idx, dismissed);
+
+/**
+ * Draw the row's final layout at once, then glide the row's height and the block that
+ * stays from where they were. A block that comes back fades in once there is room for it.
+ */
+function toggleBlock(flag, wod, idx, dismissed) {
   const item = wod?.items?.[idx];
   const listEl = getListEl();
   const rowEl = listEl && getRowEl(listEl, idx);
   if (!item || !rowEl || list.wod !== wod) return;
 
-  item.altDismissed = dismissed;
-  const opts = list.rowOpts[idx];
-  const existingSection = rowEl.querySelector('[data-wod-alt-section]');
-
-  if (dismissed) {
-    // Border and gear badge switch now; the bar stays mounted while it collapses.
-    opts.keepAltSection = Boolean(existingSection);
-    refreshRowTemplate(idx);
-    renderList(listEl);
-    if (!existingSection) return;
-
-    const startHeight = existingSection.getBoundingClientRect().height;
-    existingSection.style.height = `${startHeight}px`;
-    existingSection.style.overflow = 'hidden';
-    existingSection.style.pointerEvents = 'none';
-    void existingSection.offsetHeight;
-
-    existingSection.style.transition = `${SECTION_TRANSITION}, opacity 160ms ease-out`;
-    requestAnimationFrame(() => {
-      existingSection.style.height = '0px';
-      existingSection.style.opacity = '0';
-      existingSection.style.marginTop = '0px';
-      existingSection.style.paddingTop = '0px';
-      existingSection.style.borderTopWidth = '0px';
-    });
-
-    const generation = list.generation;
-    setTimeout(() => {
-      if (!item.altDismissed || list.generation !== generation || !existingSection.isConnected) {
-        return;
-      }
-      opts.keepAltSection = false;
-      refreshRowTemplate(idx);
-      renderList(listEl);
-    }, 240);
-    return;
+  const blocks = () => [...rowEl.querySelectorAll(BLOCK_SELECTOR)];
+  const rowBefore = rowEl.getBoundingClientRect();
+  const before = new Map(blocks().map((el) => [el, el.getBoundingClientRect()]));
+  for (const animation of rowEl.getAnimations?.({ subtree: true }) ?? []) {
+    if (animation.id === BLOCK_TIMING.id) animation.cancel();
   }
 
-  opts.keepAltSection = false;
+  item[flag] = dismissed;
   refreshRowTemplate(idx);
   renderList(listEl);
-
-  if (existingSection) {
-    // Brought back while still collapsing: show it again at full size.
-    existingSection.style.cssText = '';
-    return;
+  for (const el of before.keys()) {
+    if (!el.isConnected) BiomechanicalStickAnimator.unregisterCanvasesIn(el);
   }
-  const newSection = rowEl.querySelector('[data-wod-alt-section]');
-  if (!newSection) return;
+  drawChoicePoses(rowEl);
 
-  // lit has just inserted the bar; collapse it before the browser paints, then grow it.
-  newSection.style.opacity = '0';
-  const targetHeight = newSection.getBoundingClientRect().height;
-  newSection.style.overflow = 'hidden';
-  newSection.style.height = '0px';
-  newSection.style.marginTop = '0px';
-  newSection.style.paddingTop = '0px';
-  newSection.style.borderTopWidth = '0px';
-  void newSection.offsetHeight;
+  if (!rowEl.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  newSection.style.transition = `${SECTION_TRANSITION}, opacity 180ms ease-out 40ms`;
-  requestAnimationFrame(() => {
-    newSection.style.height = `${targetHeight}px`;
-    newSection.style.opacity = '1';
-    newSection.style.marginTop = '';
-    newSection.style.paddingTop = '';
-    newSection.style.borderTopWidth = '';
+  const rowAfter = rowEl.getBoundingClientRect();
+  // Measure every block before the first animation starts to move them.
+  const moves = blocks().map((el) => {
+    const from = before.get(el);
+    if (!from) return [el, { opacity: [0, 0, 0, 1] }];
+    const to = el.getBoundingClientRect();
+    const x = from.left - to.left;
+    const y = from.top - rowBefore.top - (to.top - rowAfter.top);
+    return [
+      el,
+      {
+        width: [`${from.width}px`, `${to.width}px`],
+        transform: [`translate(${x}px, ${y}px)`, 'none']
+      }
+    ];
   });
-
-  setTimeout(() => {
-    if (!item.altDismissed && newSection.isConnected) {
-      newSection.style.transition = '';
-      newSection.style.overflow = '';
-      newSection.style.height = '';
-      newSection.style.opacity = '';
-    }
-  }, 240);
+  rowEl.animate(
+    { height: [`${rowBefore.height}px`, `${rowAfter.height}px`], overflow: ['hidden', 'hidden'] },
+    BLOCK_TIMING
+  );
+  for (const [el, keyframes] of moves) el.animate(keyframes, BLOCK_TIMING);
 }
 
 /**
@@ -712,16 +680,23 @@ export function updateWodRow(wod, idx, { onUpdated } = {}) {
         mode: 'preview'
       });
     }
+    drawChoicePoses(rowEl);
 
-    renderPatternTags(wod);
     onUpdated?.();
   }, 140);
+}
+
+/** Closing a block was about the old movement, so a new one starts with both open. */
+function reopenBlocks(item) {
+  delete item.altDismissed;
+  delete item.scaleDismissed;
 }
 
 /** Swap row `idx` to another movement and refresh the workout metadata. */
 function swapRowMovement(wod, idx, movement, repVal) {
   const item = wod.items[idx];
   item.movement = movement;
+  reopenBlocks(item);
   if (repVal !== undefined) item.customScheme = repVal;
   delete item.benchmarkCustomLabel;
   WorkoutGenerator.refreshWodCollisionFreeMetadata(wod);
@@ -751,6 +726,7 @@ export function applyLadderMovementToWod(wod, idx, targetMovId) {
   }
 
   currentItem.movement = targetMov;
+  reopenBlocks(currentItem);
   currentItem.customScheme = nextCustomScheme;
   delete currentItem.benchmarkCustomLabel;
 
@@ -775,7 +751,7 @@ export function bindWorkoutCard({ getWod, ui }) {
     });
   }
 
-  // Swap, scale down, open progression, or open the movement demo.
+  // Swap, scale down, or open the movement demo.
   getListEl().addEventListener('click', (e) => {
     const wod = getWod();
 
@@ -794,6 +770,18 @@ export function bindWorkoutCard({ getWod, ui }) {
     if (restoreAltBtn && wod) {
       e.stopPropagation();
       ui.toggleWodAltBar(parseInt(restoreAltBtn.dataset.restoreAltIndex, 10), false);
+      return;
+    }
+
+    const dismissScaleBtn = e.target.closest('[data-dismiss-scale-index]');
+    if (dismissScaleBtn && wod) {
+      ui.toggleWodScaleBar(parseInt(dismissScaleBtn.dataset.dismissScaleIndex, 10), true);
+      return;
+    }
+
+    const restoreScaleBtn = e.target.closest('[data-restore-scale-index]');
+    if (restoreScaleBtn && wod) {
+      ui.toggleWodScaleBar(parseInt(restoreScaleBtn.dataset.restoreScaleIndex, 10), false);
       return;
     }
 
@@ -821,18 +809,6 @@ export function bindWorkoutCard({ getWod, ui }) {
         swapRowMovement(wod, idx, currentItem.scaleDown.movement, currentItem.scaleDown.repVal);
         ui.updateWodRow(idx);
       }
-      return;
-    }
-
-    const progBtn = e.target.closest('[data-open-progression-mov]');
-    if (progBtn) {
-      e.stopPropagation();
-      const rowIdx =
-        progBtn.dataset.wodRow !== undefined ? parseInt(progBtn.dataset.wodRow, 10) : null;
-      ui.openMovementDemoModal(progBtn.dataset.openProgressionMov, {
-        wodRowIndex: rowIdx,
-        focusProgression: true
-      });
       return;
     }
 

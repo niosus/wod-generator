@@ -17,6 +17,16 @@ const VALID_DURATIONS = ['short', 'medium', 'long'];
 const VALID_EQUIPMENT_STATES = ['available', 'optional', 'off'];
 const MAX_RECENT_WORKOUTS = 25;
 
+// Saved with the preferences. Version 2 made the pull-up bar optional in Minimal.
+const PRESET_VERSION = 2;
+
+/** True for equipment saved as the Minimal preset before version 2. */
+const isOldMinimal = (states) =>
+  EQUIPMENT_CATALOG.every(({ id }) => {
+    const expected = id === 'pullup_bar' ? 'available' : EQUIPMENT_PRESETS.minimal[id] || 'off';
+    return (states[id] || 'off') === expected;
+  });
+
 const isPlainObject = (value) =>
   value !== null && typeof value === 'object' && !Array.isArray(value) && !(value instanceof Set);
 
@@ -143,6 +153,9 @@ const AppState = {
         );
         this.equipmentStates.running_area = hadOtherGear ? 'optional' : 'off';
       }
+      if (parsed.presetVersion !== PRESET_VERSION && isOldMinimal(this.equipmentStates)) {
+        this.equipmentStates.pullup_bar = 'optional';
+      }
     }
     if ('includeHardMovements' in prefs) {
       this.includeHardMovements = prefs.includeHardMovements;
@@ -165,6 +178,7 @@ const AppState = {
       const payload = {
         theme: this.theme,
         equipmentStates: this.equipmentStates,
+        presetVersion: PRESET_VERSION,
         includeHardMovements: this.includeHardMovements,
         excludedMovements: Array.from(this.excludedMovements),
         mode: this.mode,

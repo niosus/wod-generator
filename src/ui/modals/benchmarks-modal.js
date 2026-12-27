@@ -1,8 +1,10 @@
 // Classical benchmarks modal: filter chips, search and the benchmark cards.
 // Rendered with lit-html; see ../README.md.
-import { html, render } from 'lit-html';
+import { html, nothing, render } from 'lit-html';
 import { CLASSICAL_BENCHMARKS, MOVEMENTS_DB, WorkoutGenerator } from '../../core/index.js';
+import { chipClass } from '../control-classes.js';
 import { icon } from '../icon.js';
+import { plainPrescription } from '../labels.js';
 import {
   ESCAPE_PRIORITY,
   bindBackdropClose,
@@ -47,9 +49,7 @@ export function filterBenchmarks(filter, searchQuery, isEligible) {
 // ---------------------------------------------------------------------------
 
 export function benchmarkCardTemplate(bm, eligible) {
-  const isGirl = bm.category.toLowerCase().includes('girl');
-  const isHero = bm.category.toLowerCase().includes('hero');
-  const hasHard = bm.items.some((it) => {
+  const isRx = bm.items.some((it) => {
     const m = MOVEMENTS_DB.find((x) => x.id === it.movementId);
     return m && m.difficulty === 'hard';
   });
@@ -59,52 +59,30 @@ export function benchmarkCardTemplate(bm, eligible) {
       data-load-benchmark=${bm.id}
       role="button"
       tabindex="0"
-      aria-label=${`Load ${bm.title}`}
-      class="cursor-pointer bg-zinc-50 dark:bg-zinc-950/60 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 border ${
-        eligible ? 'border-zinc-950/30 dark:border-volt/40' : 'border-zinc-200 dark:border-zinc-800'
-      } rounded-xl p-3.5 flex flex-col justify-between gap-2.5 transition"
+      class="cursor-pointer rounded-xl p-4 flex items-start gap-3 transition bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700"
     >
-      <div>
-        <div class="flex items-start sm:items-center justify-between gap-2 mb-1.5">
-          <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-            <span class="font-bold text-sm text-zinc-950 dark:text-white">${bm.title}</span>
-            <span class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300">
-              ${isGirl ? 'GIRL' : isHero ? 'HERO' : 'SPECIAL'}
-            </span>
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            ${hasHard ? html`<span class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/30">RX+</span>` : ''}
-            <span class="text-[10px] font-mono px-2 py-0.5 rounded border ${
-              eligible
-                ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-volt/15 dark:text-volt dark:border-volt/30'
-                : 'bg-zinc-200/70 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border-zinc-300 dark:border-zinc-700'
-            }">
-              ${eligible ? 'Ready' : 'Gear Needed'}
-            </span>
-          </div>
+      <div class="min-w-0 flex-1 text-sm">
+        <div class="flex flex-wrap items-baseline gap-x-2">
+          <span class="text-base font-bold text-zinc-950 dark:text-zinc-50">${bm.title}</span>
+          ${isRx ? html`<span class="text-xs font-semibold text-zinc-950 dark:text-zinc-50">Rx+</span>` : nothing}
+          ${eligible ? nothing : html`<span class="text-xs font-semibold text-rose-700 dark:text-rose-300">Needs other gear</span>`}
         </div>
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <div class="text-[11px] font-mono text-zinc-600 dark:text-zinc-300">${WorkoutGenerator.formatBannerPrescriptionHeader(bm.prescriptionHeader, bm.format)}</div>
-          <span class="inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-zinc-600 dark:text-zinc-300 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 px-1.5 py-0.5 rounded whitespace-nowrap shrink-0">
-            ${icon('clock', 'w-3 h-3 shrink-0')}
-            <span>${WorkoutGenerator.getClockBadgeLabel(bm)}</span>
-          </span>
+        <div class="flex flex-wrap gap-x-3 text-zinc-600 dark:text-zinc-400">
+          <span>${plainPrescription(bm)}</span>
+          <span class="tabular-nums whitespace-nowrap">${WorkoutGenerator.getClockBadgeLabel(bm)}</span>
         </div>
-        <ul class="text-xs text-zinc-600 dark:text-zinc-300 space-y-0.5">
-          ${bm.items.map((it) => html`<li>• ${it.label}</li>`)}
+        <ul class="mt-2 text-zinc-600 dark:text-zinc-400">
+          ${bm.items.map((it) => html`<li>${it.label}</li>`)}
         </ul>
       </div>
-      <div class="text-[11px] font-mono font-semibold text-zinc-950 dark:text-volt flex items-center justify-end gap-1 pt-2 border-t border-zinc-200/80 dark:border-zinc-800">
-        <span>Load Workout</span>
-        ${icon('arrow-right', 'w-3.5 h-3.5')}
-      </div>
+      ${icon('chevron-right', 'w-4 h-4 mt-0.5 shrink-0 text-zinc-600 dark:text-zinc-400')}
     </div>
   `;
 }
 
 const emptyListTemplate = html`
-  <div class="col-span-2 text-center py-8 text-xs text-zinc-500 dark:text-zinc-400">
-    No classical benchmarks match your current filter.
+  <div class="col-span-full text-center py-8 text-sm text-zinc-600 dark:text-zinc-400">
+    No benchmarks match.
   </div>
 `;
 
@@ -127,17 +105,10 @@ export function renderBenchmarksModal(filter, searchQuery, isEligible) {
   );
 }
 
-const FILTER_BASE_CLASS =
-  'bfilter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition border';
-const FILTER_ACTIVE_CLASS =
-  'bg-zinc-950 text-white border-zinc-950 dark:bg-volt dark:text-zinc-950 dark:border-volt';
-const FILTER_IDLE_CLASS =
-  'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:text-zinc-950 dark:hover:text-white';
-
 export function updateBenchmarkFilterButtons(filter) {
   document.querySelectorAll('.bfilter-btn').forEach((b) => {
     const isMatch = b.dataset.bfilter === filter;
-    b.className = `${FILTER_BASE_CLASS} ${isMatch ? FILTER_ACTIVE_CLASS : FILTER_IDLE_CLASS}`;
+    b.className = `bfilter-btn ${chipClass(isMatch)}`;
   });
 }
 

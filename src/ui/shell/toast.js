@@ -7,9 +7,8 @@ import { renderOwned } from '../render-owned.js';
 let hideTimeout = null;
 
 const toastTemplate = (message, isOk) => html`
-      <div class="px-4 py-2.5 rounded-xl bg-zinc-950 dark:bg-zinc-900 border ${isOk ? 'border-zinc-800 dark:border-volt/40 text-white' : 'border-rose-500/40 text-rose-200'} shadow-xl flex items-center gap-2.5">
-        <div class="w-2 h-2 rounded-full ${isOk ? 'bg-volt' : 'bg-rose-500'} shrink-0"></div>
-        <p class="text-xs font-medium leading-relaxed">${message}</p>
+      <div class="px-4 py-2.5 rounded-xl bg-zinc-950 dark:bg-zinc-900 border ${isOk ? 'border-zinc-800 dark:border-zinc-700 text-white' : 'border-rose-500/40 text-rose-200'} shadow-xl">
+        <p class="text-sm font-semibold">${message}</p>
       </div>
     `;
 

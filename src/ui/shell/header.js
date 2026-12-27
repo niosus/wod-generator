@@ -70,20 +70,14 @@ export function renderTheme(theme) {
 
   if (theme === 'system') {
     if (labelEl) labelEl.textContent = 'Auto';
-    if (btn)
-      btn.title = isDark
-        ? 'Theme: Auto (Dark) — Click to switch to Light'
-        : 'Theme: Auto (Light) — Click to switch to Dark';
+    if (btn) btn.title = isDark ? 'Switch to light theme' : 'Switch to dark theme';
     if (autoBtn) {
       autoBtn.classList.add('hidden');
       autoBtn.classList.remove('inline-flex');
     }
   } else {
     if (labelEl) labelEl.textContent = isDark ? 'Dark' : 'Light';
-    if (btn)
-      btn.title = isDark
-        ? 'Theme: Dark — Click to switch to Light'
-        : 'Theme: Light — Click to switch to Dark';
+    if (btn) btn.title = isDark ? 'Switch to light theme' : 'Switch to dark theme';
     if (autoBtn) {
       autoBtn.classList.remove('hidden');
       autoBtn.classList.add('inline-flex');

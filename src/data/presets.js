@@ -4,7 +4,7 @@
 const DEFAULT_EQUIPMENT_STATES = {
   bodyweight: 'available',
   running_area: 'optional',
-  pullup_bar: 'available',
+  pullup_bar: 'optional',
   gym_rings: 'optional',
   parallel_bars: 'optional',
   kettlebell: 'optional',
@@ -25,7 +25,7 @@ const EQUIPMENT_PRESETS = {
   minimal: {
     bodyweight: 'available',
     running_area: 'optional',
-    pullup_bar: 'available',
+    pullup_bar: 'optional',
     gym_rings: 'optional',
     parallel_bars: 'optional',
     kettlebell: 'optional',

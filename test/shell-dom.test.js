@@ -24,12 +24,11 @@ test('toast shows its message as text, not markup, and re-renders', () => {
     toast.querySelector('p').textContent,
     '<img src=x onerror=alert(1)> copied & shared'
   );
-  assert.match(toast.querySelector('.rounded-full').className, /bg-volt/);
 
   showToast('Could not copy.', 'error');
   assert.equal(document.querySelectorAll('#wodRollToast p').length, 1);
   assert.equal(toast.querySelector('p').textContent, 'Could not copy.');
-  assert.match(toast.querySelector('.rounded-full').className, /bg-rose-500/);
+  assert.match(toast.innerHTML, /border-rose/);
   assert.equal(toast.classList.contains('opacity-0'), false);
 });
 

@@ -44,7 +44,7 @@ for (const colorScheme of ['light', 'dark']) {
 // --- <dialog> behaviour: names, focus in and back, Escape order, overlays ---
 
 const DIALOG_NAMES = {
-  advanced: /Tune Setup/,
+  advanced: /^Tune$/,
   demo: /\S/,
   benchmarks: /Benchmark/i,
   scale: /\S/,

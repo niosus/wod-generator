@@ -13,6 +13,7 @@ globalThis.document = window.document;
 const { render } = await import('lit-html');
 const { WorkoutSharing, MOVEMENTS_DB } = await import('../src/core/index.js');
 const { wodRowTemplate, altChipsTemplate } = await import('../src/ui/workout-card.js');
+const { rowReps, withoutInterval } = await import('../src/ui/labels.js');
 const { icon } = await import('../src/ui/icon.js');
 const { renderLucideIcons } = await import('../src/ui/lucide-icons.js');
 
@@ -118,7 +119,7 @@ test('rows keep re-rendering after lucide.createIcons() runs over the page', () 
 
   render(wodRowTemplate(item, 0, opts), el);
   const svgCount = el.querySelectorAll('svg').length;
-  assert.ok(svgCount >= 4, 'row icons are inline SVG');
+  assert.ok(svgCount >= 2, 'row icons are inline SVG');
   assert.equal(el.querySelectorAll('i[data-lucide]').length, 0, 'no <i data-lucide> in lit DOM');
 
   renderLucideIcons();
@@ -129,8 +130,6 @@ test('rows keep re-rendering after lucide.createIcons() runs over the page', () 
   assert.equal(el.querySelector('[data-wod-row-index]'), rowEl, 'row element is reused');
   assert.equal(el.querySelector('[data-wod-alt-section]'), null);
   assert.ok(el.querySelector('[data-restore-alt-index="0"] svg.lucide-repeat'));
-  assert.ok(rowEl.classList.contains('border-zinc-200/90'));
-  assert.ok(!rowEl.classList.contains('border-amber-600/65'));
 
   renderLucideIcons();
 
@@ -141,6 +140,54 @@ test('rows keep re-rendering after lucide.createIcons() runs over the page', () 
   assert.equal(el.querySelector('[data-wod-prescription-text]').textContent.trim(), '12 reps');
   assert.equal(el.querySelectorAll('svg').length, svgCount);
   assert.ok(rowEl.classList.contains('wod-row-active'));
-  assert.ok(rowEl.classList.contains('border-amber-600/65'));
   assert.equal(rowEl.getAttribute('style'), 'animation-delay: 90ms;');
+});
+
+test('each block holds its own choices and closes on its own', () => {
+  const ringPushups = MOVEMENTS_DB.find((m) => m.equipment === 'gym_rings');
+  const easier = MOVEMENTS_DB.find((m) => m.equipment === 'bodyweight');
+  const item = {
+    movement: ringPushups,
+    repsDisplay: '8',
+    prescriptionText: '8 Ring Push-Ups',
+    isOptionalGear: true,
+    alternativeOptions: [{ movement: easier, text: '12 Push-Ups' }],
+    scaleDown: { movement: easier, text: '12 Push-Ups' }
+  };
+  const el = freshContainer();
+  const scale = () => el.querySelector('[data-wod-scale-section]');
+  const alt = () => el.querySelector('[data-wod-alt-section]');
+
+  // The same movement answers both questions, so it is listed in both blocks.
+  render(wodRowTemplate(item, 0), el);
+  assert.match(scale().textContent, /Too hard\?\s+12 Push-Ups/);
+  assert.match(alt().textContent, /No Gymnastic Rings\?\s+12 Push-Ups\s+No gear/);
+  for (const tile of [scale(), alt()]) {
+    assert.equal(tile.querySelector('canvas').dataset.choicePose, easier.poseType);
+  }
+
+  render(wodRowTemplate({ ...item, scaleDismissed: true }, 0), el);
+  assert.equal(scale(), null);
+  assert.ok(alt());
+  assert.ok(el.querySelector('[data-restore-scale-index="0"]'));
+  assert.equal(el.querySelector('[data-restore-alt-index]'), null);
+
+  render(wodRowTemplate({ ...item, altDismissed: true }, 0), el);
+  assert.ok(scale());
+  assert.equal(alt(), null);
+  assert.ok(el.querySelector('[data-restore-alt-index="0"]'));
+  assert.equal(el.querySelector('[data-restore-scale-index]'), null);
+});
+
+test('Tabata rows leave the interval to the prescription header', () => {
+  assert.equal(withoutInterval('Pull-Ups (20s Work / 10s Rest)'), 'Pull-Ups');
+  assert.equal(withoutInterval('Bar Inverted Rows (20s:10s)'), 'Bar Inverted Rows');
+  assert.equal(
+    withoutInterval('Cossack Squats (20s:10s — Alt L/R each rep)'),
+    'Cossack Squats (Alt L/R each rep)'
+  );
+  assert.equal(withoutInterval('16 Twists (8 L / 8 R)'), '16 Twists (8 L / 8 R)');
+  assert.equal(rowReps('8x 20s:10s'), '');
+  assert.equal(rowReps('8x 20s:10s (Alt L/R)'), 'Alternate sides');
+  assert.equal(rowReps('10 reps (5 L/R)'), '10 reps (5 L/R)');
 });

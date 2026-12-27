@@ -554,7 +554,7 @@ const WorkoutTimer = {
         primaryDisplay: `0:${String(cdSec).padStart(2, '0')}`,
         secondaryDisplay:
           `Starting ${this.formatClock(totalSec)} ${plan.format === 'FOR_TIME' ? 'Cap' : ''}`.trim(),
-        phaseLabel: 'GET READY',
+        phaseLabel: 'Get ready',
         phaseTone: 'countdown',
         subPhaseLabel: items[0] ? `First: ${items[0].movement?.name || ''}` : 'Starting soon',
         progressPct:
@@ -604,9 +604,9 @@ const WorkoutTimer = {
       let subPhaseLabel = `Round ${roundNumber} of ${totalRounds}`;
       if (plan.emomMode === 'ascending' && plan.ascendingRule) {
         const target = plan.ascendingRule.start + activeMinIdx * plan.ascendingRule.step;
-        subPhaseLabel = `Min ${minNumber} Target: ${target} ${plan.ascendingRule.unit}`;
+        subPhaseLabel = `Target ${target} ${plan.ascendingRule.unit}`;
       } else if (plan.emomMode === 'every_min') {
-        subPhaseLabel = `All movements inside minute`;
+        subPhaseLabel = 'All movements every minute';
       }
 
       const liveTargetText =
@@ -633,9 +633,9 @@ const WorkoutTimer = {
             : this.formatClock(secLeftInMin),
         secondaryDisplay:
           this._status === 'idle'
-            ? `${plan.totalMinutes}:00 total • ${plan.stationsCount > 1 && plan.emomMode === 'stations' ? `${plan.stationsCount} stations` : '1-min intervals'}`
+            ? `${plan.totalMinutes}:00 total, ${plan.stationsCount > 1 && plan.emomMode === 'stations' ? `${plan.stationsCount} stations` : '1-min intervals'}`
             : `${this.formatClock(remainingTotalSec)} total left`,
-        phaseLabel: completed ? 'COMPLETE' : `MIN ${minNumber} / ${plan.totalMinutes}`,
+        phaseLabel: completed ? 'Complete' : `Minute ${minNumber} of ${plan.totalMinutes}`,
         phaseTone: completed
           ? 'done'
           : isWarning
@@ -684,12 +684,12 @@ const WorkoutTimer = {
       const remainingTotalSec = Math.max(0, totalSec - elapsedSec);
 
       const phaseLabel = completed
-        ? 'COMPLETE'
+        ? 'Complete'
         : this._status === 'idle'
-          ? `${plan.workSec}s : ${plan.restSec}s TABATA`
+          ? 'Tabata'
           : isWork
-            ? 'WORK'
-            : 'REST';
+            ? 'Work'
+            : 'Rest';
 
       const liveTargetText = this._getItemSummary(items[activeItemIndex], plan, blockIdx);
       const nextTargetText =
@@ -697,12 +697,12 @@ const WorkoutTimer = {
           ? roundIdx + 1 < plan.roundsPerBlock
             ? `Set ${roundIdx + 2}/${plan.roundsPerBlock}: ${items[activeItemIndex]?.movement?.name || ''}`
             : nextItemIndex !== null
-              ? `Next Block: ${items[nextItemIndex]?.movement?.name || ''}`
-              : 'Final sprint ahead'
+              ? items[nextItemIndex]?.movement?.name || ''
+              : 'Finish'
           : nextItemIndex !== null && roundIdx === plan.roundsPerBlock - 1
-            ? `Next Block: ${items[nextItemIndex]?.movement?.name || ''}`
+            ? items[nextItemIndex]?.movement?.name || ''
             : isWork
-              ? `Rest ${plan.restSec}s next`
+              ? `${plan.restSec}s rest`
               : null;
 
       return {
@@ -715,7 +715,7 @@ const WorkoutTimer = {
             : this.formatClock(secLeftInPhase),
         secondaryDisplay:
           this._status === 'idle'
-            ? `${plan.blocksCount} ${plan.blocksCount === 1 ? 'block' : 'blocks'} • ${this.formatClock(totalSec)} total`
+            ? `${plan.blocksCount} ${plan.blocksCount === 1 ? 'block' : 'blocks'}, ${this.formatClock(totalSec)} total`
             : `${this.formatClock(remainingTotalSec)} total left`,
         phaseLabel,
         phaseTone: completed
@@ -727,7 +727,7 @@ const WorkoutTimer = {
               : isWork
                 ? 'work'
                 : 'rest',
-        subPhaseLabel: `Block ${blockIdx + 1}/${plan.blocksCount} • Interval ${roundIdx + 1}/${plan.roundsPerBlock}`,
+        subPhaseLabel: `Block ${blockIdx + 1} of ${plan.blocksCount}, interval ${roundIdx + 1} of ${plan.roundsPerBlock}`,
         progressPct: completed
           ? 100
           : this._status === 'idle'
@@ -753,10 +753,12 @@ const WorkoutTimer = {
         primaryDisplay: this.formatClock(elapsedSec),
         secondaryDisplay: completed
           ? isCap
-            ? `Reached ${this.formatClock(totalSec)} Time Cap`
+            ? `Reached ${this.formatClock(totalSec)} time cap`
             : `Finished under ${this.formatClock(totalSec)} cap`
-          : `Time Cap ${this.formatClock(totalSec)} • ${this.formatClock(remainingToCapSec)} left`,
-        phaseLabel: completed ? (isCap ? 'TIME CAP' : 'FINISHED') : 'FOR TIME',
+          : this._status === 'idle'
+            ? `${this.formatClock(totalSec)} time cap`
+            : `${this.formatClock(remainingToCapSec)} until time cap`,
+        phaseLabel: completed ? (isCap ? 'Time cap' : 'Finished') : 'For time',
         phaseTone: completed
           ? isCap
             ? 'warning'
@@ -766,13 +768,7 @@ const WorkoutTimer = {
             : this._status === 'idle'
               ? 'idle'
               : 'work',
-        subPhaseLabel: completed
-          ? isCap
-            ? 'Cap reached'
-            : `Logged time: ${this.formatClock(elapsedSec)}`
-          : this._status === 'idle'
-            ? 'Counts up to time cap'
-            : 'Clock running',
+        subPhaseLabel: '',
         progressPct: overallProgressPct,
         activeItemIndex: null,
         nextItemIndex: null,
@@ -791,7 +787,7 @@ const WorkoutTimer = {
       format: 'AMRAP',
       primaryDisplay: this.formatClock(remainingSec),
       secondaryDisplay: `${this.formatClock(elapsedSec)} elapsed of ${this.formatClock(totalSec)}`,
-      phaseLabel: completed ? 'TIME!' : 'AMRAP',
+      phaseLabel: completed ? 'Complete' : 'AMRAP',
       phaseTone: completed
         ? 'done'
         : isWarning
@@ -799,7 +795,7 @@ const WorkoutTimer = {
           : this._status === 'idle'
             ? 'idle'
             : 'work',
-      subPhaseLabel: 'Max rounds',
+      subPhaseLabel: '',
       progressPct: overallProgressPct,
       activeItemIndex: null,
       nextItemIndex: null,
@@ -815,9 +811,7 @@ const WorkoutTimer = {
       const target = plan.ascendingRule.start + idx * plan.ascendingRule.step;
       return `${target} ${plan.ascendingRule.unit} ${name}`.trim();
     }
-    if (plan.format === 'INTERVALS') {
-      return `${name} (${plan.workSec}s/${plan.restSec}s)`.trim();
-    }
+    if (plan.format === 'INTERVALS') return name;
     const reps = item.repsDisplay ? `${item.repsDisplay} ` : '';
     return `${reps}${name}`.trim();
   },

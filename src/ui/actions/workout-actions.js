@@ -20,17 +20,10 @@ export async function shareConfig(ui) {
     }
     await WorkoutSharing.copyToClipboard(shareUrl);
 
-    const headerLabel = document.getElementById('shareConfigLabel');
-    if (headerLabel) {
-      headerLabel.textContent = 'Copied!';
-      setTimeout(() => {
-        headerLabel.textContent = 'Share Setup';
-      }, 2000);
-    }
-    ui.showToast('Short setup link copied! Anyone opening it gets your exact gear & settings.');
+    ui.showToast('Setup link copied. It opens WODROLL with your equipment and settings.');
   } catch (err) {
     console.error('Share config error:', err);
-    ui.showToast('Could not copy setup link to clipboard.', 'error');
+    ui.showToast('Could not copy the setup link.', 'error');
   }
 }
 
@@ -40,11 +33,6 @@ export async function shareConfig(ui) {
  * @param {object} deps.ui the UI facade
  */
 export function bindWorkoutActions({ ui }) {
-  // Share Config (Header + Advanced Modal Footer)
-  const shareCfgBtn = document.getElementById('shareConfigBtn');
-  if (shareCfgBtn) {
-    shareCfgBtn.addEventListener('click', () => ui.shareConfig());
-  }
   const copyCfgModalBtn = document.getElementById('copyConfigModalBtn');
   if (copyCfgModalBtn) {
     copyCfgModalBtn.addEventListener('click', () => ui.shareConfig());
@@ -58,20 +46,13 @@ export function bindWorkoutActions({ ui }) {
   document.getElementById('rerollWodBtn').addEventListener('click', () => {
     ui.generateAndDisplayWod();
   });
-  const outdatedRollBtn = document.getElementById('outdatedOverlayRollBtn');
-  if (outdatedRollBtn) {
-    outdatedRollBtn.addEventListener('click', () => {
-      ui.generateAndDisplayWod();
-    });
-  }
-
   // Reset Preferences Button
   const resetPrefsBtn = document.getElementById('resetPrefsBtn');
   resetPrefsBtn.addEventListener('click', () => {
     if (
       ui._guardTimerFromWorkoutReplace(
         () => resetPrefsBtn.click(),
-        'Resetting preferences will reset your running timer.'
+        'Resetting settings will also reset your running timer.'
       )
     )
       return;
@@ -91,6 +72,6 @@ export function bindWorkoutActions({ ui }) {
     ui.renderParameterControls();
     ui.closeAdvancedModal();
     ui.generateAndDisplayWod();
-    ui.showToast('Preferences reset to defaults.');
+    ui.showToast('Settings reset.');
   });
 }

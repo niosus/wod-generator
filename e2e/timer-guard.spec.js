@@ -16,9 +16,9 @@ const quickDuration = (page, d) => page.locator(`.quick-duration-btn[data-durati
 const savedDuration = (page) =>
   page.evaluate((key) => JSON.parse(localStorage.getItem(key) || '{}').duration, PREFS_KEY);
 
-// The quick-bar button for the active duration is the filled one.
+// The quick-bar button for the active duration is marked as pressed.
 async function expectActiveDuration(page, d) {
-  await expect(quickDuration(page, d)).toHaveClass(/bg-zinc-950/);
+  await expect(quickDuration(page, d)).toHaveAttribute('aria-pressed', 'true');
   expect(await savedDuration(page)).toBe(d);
 }
 
@@ -58,12 +58,12 @@ test.beforeEach(async ({ page }) => {
 
 test('no prompt when the timer was never started', async ({ page }) => {
   await quickDuration(page, 'short').click();
-  await expect(page.locator('#wodOutdatedBadge')).toBeVisible();
+  await expect(page.locator('#wodCardContainer.wod-outdated')).toHaveCount(1);
   await expectActiveDuration(page, 'short');
 
   // Open but idle (not started) timer: still no prompt; the timer closes as before.
-  await page.locator('#outdatedOverlayRollBtn').click();
-  await expect(page.locator('#wodOutdatedBadge')).toBeHidden();
+  await page.locator('#rerollWodBtn').click();
+  await expect(page.locator('#wodCardContainer.wod-outdated')).toHaveCount(0);
   await openTimer(page);
   await quickDuration(page, 'long').click();
   await expectActiveDuration(page, 'long');
@@ -92,7 +92,7 @@ test('changing a setting with a running timer asks; Keep reverts it and leaves t
   await dialog(page).getByRole('button', { name: 'Keep timer', exact: true }).click();
   await expect(dialog(page)).toBeHidden();
   await expectActiveDuration(page, 'medium');
-  await expect(page.locator('#wodOutdatedBadge')).toBeHidden();
+  await expect(page.locator('#wodCardContainer.wod-outdated')).toHaveCount(0);
   await expect(timerSection(page)).toBeVisible();
   await expect(toggle(page)).toHaveText(/pause/i);
   await expectClockRunning(page);
@@ -109,7 +109,7 @@ test('Reset applies the setting and closes the timer', async ({ page }) => {
 
   await expect(dialog(page)).toBeHidden();
   await expectActiveDuration(page, 'short');
-  await expect(page.locator('#wodOutdatedBadge')).toBeVisible();
+  await expect(page.locator('#wodCardContainer.wod-outdated')).toHaveCount(1);
   await expect(timerSection(page)).toBeHidden();
 });
 
