@@ -3,6 +3,7 @@ import { BiomechanicalStickAnimator, renderFrame } from '../animator/index.js';
 import { AppState } from '../state/app-state.js';
 import { WorkoutGenerator } from '../generator/workout-generator.js';
 import { REP_RULES } from '../generator/rep-rules.js';
+import { nameText } from '../generator/workout-names.js';
 import {
   benchmarkCategoryLabel,
   plainPrescription,
@@ -21,6 +22,7 @@ const WOD_SHARE_DURATIONS = ['short', 'medium', 'long'];
 const OVERRIDE_SCHEMES = 1; // a rep count or scheme per row
 const OVERRIDE_TITLE = 2; // a title of its own
 const OVERRIDE_RULES_2 = 4; // made with rep rules 2 (src/generator/rep-rules.js); adds no bytes
+const OVERRIDE_NAME = 8; // the number of its name (wod.nameId), two bytes at the very end
 
 // Limits for free-text fields read from legacy (u./z.) share links.
 const SHARE_TEXT_MAX = 200;
@@ -105,6 +107,7 @@ function sanitizeLegacyShareData(data) {
     rn: shareNumber(data.rn),
     ic: data.ic ? 1 : 0,
     rr: data.rr === REP_RULES ? REP_RULES : undefined,
+    nn: !data.ib && nameText(data.nn) !== null ? data.nn : undefined,
     it: items
   };
 }
@@ -661,8 +664,9 @@ const WorkoutSharing = {
       totalMinutes: minutes,
       rounds: rounds || undefined
     });
-    const hasCustomTitle = Boolean(wod.title && wod.title !== expectedTitle);
-    const hasOverrides = hasCustomSchemes || hasCustomTitle || usesRules2;
+    const hasNameId = nameText(wod.nameId) !== null && wod.title === nameText(wod.nameId);
+    const hasCustomTitle = Boolean(!hasNameId && wod.title && wod.title !== expectedTitle);
+    const hasOverrides = hasCustomSchemes || hasCustomTitle || usesRules2 || hasNameId;
 
     const byte1 =
       (durationIdx & 0b11) |
@@ -689,7 +693,8 @@ const WorkoutSharing = {
       out.push(
         (hasCustomSchemes ? OVERRIDE_SCHEMES : 0) |
           (hasCustomTitle ? OVERRIDE_TITLE : 0) |
-          (usesRules2 ? OVERRIDE_RULES_2 : 0)
+          (usesRules2 ? OVERRIDE_RULES_2 : 0) |
+          (hasNameId ? OVERRIDE_NAME : 0)
       );
       if (hasCustomSchemes) {
         for (const scheme of schemes) {
@@ -702,6 +707,7 @@ const WorkoutSharing = {
         out.push(titleBytes.length);
         for (let i = 0; i < titleBytes.length; i++) out.push(titleBytes[i]);
       }
+      if (hasNameId) out.push(wod.nameId >> 8, wod.nameId & 0xff);
     }
 
     return this.finishWodBinary(out);
@@ -785,6 +791,7 @@ const WorkoutSharing = {
     const customSchemes = new Array(numItems).fill(null);
     let customTitle = null;
     let repRules;
+    let nameId = null;
 
     if (hasOverrides && offset.pos < bytes.length) {
       const overrideFlags = bytes[offset.pos++];
@@ -798,6 +805,10 @@ const WorkoutSharing = {
         const titleLen = bytes[offset.pos++];
         customTitle = new TextDecoder().decode(bytes.slice(offset.pos, offset.pos + titleLen));
         offset.pos += titleLen;
+      }
+      if (overrideFlags & OVERRIDE_NAME && offset.pos + 1 < bytes.length) {
+        nameId = (bytes[offset.pos] << 8) | bytes[offset.pos + 1];
+        offset.pos += 2;
       }
     }
 
@@ -874,7 +885,9 @@ const WorkoutSharing = {
       repRules
     });
 
+    const name = nameText(nameId);
     const title =
+      name ||
       customTitle ||
       wg.generateName({
         format,
@@ -895,6 +908,7 @@ const WorkoutSharing = {
       intensity,
       rounds: rounds || undefined,
       ...(repRules ? { repRules } : {}),
+      ...(name ? { nameId } : {}),
       ...(isDescendingCouplet ? { isDescendingCouplet: true } : {}),
       badgeFormat: meta.badgeFormat,
       difficultyLabel: meta.difficultyLabel,
@@ -941,6 +955,7 @@ const WorkoutSharing = {
       rn: wod.rounds || undefined,
       ic: wod.isDescendingCouplet ? 1 : 0,
       rr: wod.isBenchmark ? undefined : wod.repRules,
+      nn: wod.isBenchmark ? undefined : wod.nameId,
       it: (wod.items || []).map((i) => ({
         id: i.movement.id,
         fk: i.formatKey,
@@ -1055,6 +1070,7 @@ const WorkoutSharing = {
     const isBenchmark = Boolean(data.ib);
     const restoredWod = {
       title:
+        nameText(data.nn) ||
         data.t ||
         (WorkoutGenerator
           ? WorkoutGenerator.generateName({
@@ -1077,6 +1093,7 @@ const WorkoutSharing = {
       durationCategory: data.dc,
       rounds: data.rn,
       ...(data.rr && !isBenchmark ? { repRules: data.rr } : {}),
+      ...(data.nn !== undefined ? { nameId: data.nn } : {}),
       isDescendingCouplet: Boolean(
         data.ic ||
           (!data.ib &&

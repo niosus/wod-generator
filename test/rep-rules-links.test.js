@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
-import { applyRollState, repsShown, swapCandidates } from './helpers/structure.js';
+import { applyRollState, repsShown, rollMany, swapCandidates } from './helpers/structure.js';
 
 const core = await import('../src/core/index.js');
 const { WorkoutGenerator, WorkoutSharing, MOVEMENTS_DB, CLASSICAL_BENCHMARKS } = core;
@@ -230,4 +230,87 @@ test('a timer saved before the update comes back with the same workout and reps'
     const restored = await decodeStoredWorkout({ snap, restored: resolveRestoredState(snap, now) });
     assert.deepEqual(repsShown(restored), baseline.oldLinks[i].opened, roll.payload);
   }
+});
+
+// ---- Names -----------------------------------------------------------------
+
+const { nameText } = await import('../src/generator/workout-names.js');
+const { WORKOUT_NAMES } = await import('../src/data/workout-names.js');
+const movementIds = (wod) => wod.items.map((it) => it.movement.id);
+const namedRoll = () => rollMany(core, 'full', 1, 1, { format: 'AMRAP' })[0];
+const titleToday = (wod) =>
+  WorkoutGenerator.generateName({ ...wod, movements: wod.items.map((it) => it.movement) });
+
+test('300 rolled workouts reach the reader with the same name, moves and reps', async () => {
+  const rolls = [...rollMany(core, 'full', 150, 5), ...rollMany(core, 'default', 150, 6)];
+  let chars = 0;
+  for (const wod of rolls) {
+    const payload = await WorkoutSharing.encodeWod(wod);
+    chars += payload.length;
+    for (const opened of [await WorkoutSharing.decodeWod(payload), await viaText(wod)]) {
+      assert.equal(opened.title, wod.title);
+      assert.equal(opened.nameId, wod.nameId);
+      assert.deepEqual(movementIds(opened), movementIds(wod));
+      assert.deepEqual(repsShown(opened), repsShown(wod));
+    }
+    assert.equal(await WorkoutSharing.encodeWod(await WorkoutSharing.decodeWod(payload)), payload);
+  }
+  assert.ok(chars / rolls.length <= 18, `${chars / rolls.length} characters on average`);
+});
+
+test('a link made after a swap carries the new name', async () => {
+  let renamed = 0;
+  for (const wod of rollMany(core, 'full', 60, 7, { format: 'FOR_TIME' })) {
+    const before = wod.nameId;
+    if (swapCandidates(core, wod).length === 0) continue;
+    swapFirst(wod);
+    WorkoutGenerator.renameAfterSwap(wod);
+    if (wod.nameId !== before) renamed++;
+    const opened = await viaBinary(wod);
+    assert.equal(opened.title, wod.title);
+    assert.equal(opened.nameId, wod.nameId);
+  }
+  assert.ok(renamed > 5);
+});
+
+test('an unknown name number or a cut link opens with a title made from the moves', async () => {
+  const wod = namedRoll();
+  const bytes = WorkoutSharing.encodeWodBinary(wod);
+  assert.deepEqual([...bytes.slice(-2)], [wod.nameId >> 8, wod.nameId & 255]);
+  const unknown = Uint8Array.from([...bytes.slice(0, -2), 0xff, 0xff]);
+  for (const damaged of [unknown, bytes.slice(0, -1), bytes.slice(0, -2)]) {
+    const opened = await WorkoutSharing.decodeWod(WorkoutSharing.toBase64Url(damaged));
+    assert.equal(opened.title, titleToday(wod));
+    assert.equal('nameId' in opened, false);
+    assert.deepEqual(repsShown(opened), repsShown(wod));
+  }
+});
+
+test('a name number replaces the title text; other titles are written as before', () => {
+  const wod = namedRoll();
+  const named = WorkoutSharing.encodeWodBinary(wod);
+  const plain = WorkoutSharing.encodeWodBinary({
+    ...wod,
+    nameId: undefined,
+    title: titleToday(wod)
+  });
+  assert.equal(named.length, plain.length + 2);
+  const custom = WorkoutSharing.encodeWodBinary({ ...wod, nameId: undefined, title: 'MY OWN' });
+  assert.equal(custom.length, plain.length + 1 + 'MY OWN'.length);
+});
+
+test('a text link with a bad name number keeps its title', async () => {
+  const open = (nn) => {
+    const data = { v: 1, t: 'MINE', f: 'AMRAP', m: 12, nn, it: [{ id: 'air_squats', rd: '10' }] };
+    const json = zlib.deflateRawSync(JSON.stringify(data)).toString('base64url');
+    return WorkoutSharing.decodeWod(`z.${json}`);
+  };
+  for (const nn of [-1, 'x', 1.5, WORKOUT_NAMES.length, null]) {
+    const wod = await open(nn);
+    assert.equal(wod.title, 'MINE', String(nn));
+    assert.equal('nameId' in wod, false);
+  }
+  const wod = await open(3);
+  assert.equal(wod.title, nameText(3));
+  assert.equal(wod.nameId, 3);
 });

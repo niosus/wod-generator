@@ -109,6 +109,32 @@ test('share round trip opens the same workout in a new page', async ({ page, con
   expect(reopened.reps).toEqual(original.reps);
 });
 
+test('swapping the move a name is about renames the workout, also in the copied link', async ({
+  page,
+  context
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  // Pull-ups, air squats and sit-ups, named after the pull-ups.
+  await gotoApp(page, '?wod=QtkPAA8fNgEMAPQ');
+  const title = page.locator('#wodTitle');
+  await expect(title).toHaveText('PULL YOURSELF TOGETHER');
+
+  await page
+    .locator('#wodCardBody [data-swap-item-index="0"][data-swap-mov-id="table_rows"]')
+    .click();
+  await expect(title).not.toHaveText('PULL YOURSELF TOGETHER');
+  await expect.poll(async () => (await readWorkout(page)).movementIds[0]).toBe('table_rows');
+  const swapped = await readWorkout(page);
+  await expect(page.locator('#timerFocusWodTitle')).toHaveText(swapped.title);
+
+  await page.locator('#shareWodBtn').click();
+  await page.locator('[data-share-action="copy-link"]').click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/[?&]wod=/);
+  const other = await context.newPage();
+  await gotoApp(other, await page.evaluate(() => navigator.clipboard.readText()));
+  expect(await readWorkout(other)).toEqual(swapped);
+});
+
 test.describe('saved share links keep opening the same workout', () => {
   for (const link of SHARE_LINKS) {
     test(link.name, async ({ page, freshPage }) => {
