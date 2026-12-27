@@ -295,7 +295,7 @@ test('save-image downloads with the safe filename and revokes the object URL', a
   assert.deepEqual(revoked, ['blob:abc']);
 });
 
-test('buildWodText includes link only when present', () => {
+test('buildWodText lists the selected movements, and the link only when present', () => {
   const full = {
     ...wod,
     items: [
@@ -306,7 +306,8 @@ test('buildWodText includes link only when present', () => {
   const withUrl = WorkoutSharing.buildWodText(full, 'https://u');
   assert.match(withUrl, /^Iron Lungs \(AMRAP/);
   assert.match(withUrl, /- 10 Air Squats/);
-  assert.match(withUrl, /- 5 Pull-ups \[Or Sub: Ring Rows\]/);
+  assert.match(withUrl, /^- 5 Pull-ups$/m);
+  assert.ok(!withUrl.includes('Ring Rows'));
   assert.match(withUrl, /Workout Link: https:\/\/u$/);
   assert.ok(!WorkoutSharing.buildWodText(full).includes('Workout Link'));
 });

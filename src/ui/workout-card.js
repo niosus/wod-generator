@@ -16,6 +16,7 @@ import {
   plainPrescription,
   rowReps,
   sentenceCase,
+  unnamedGear,
   withoutInterval
 } from './labels.js';
 
@@ -248,15 +249,6 @@ function altSectionTemplate(item, index) {
 }
 
 const needsAlt = (item) => Boolean(item.isOptionalGear || item.isMissingGear);
-
-/** The movement's gear, or '' when it needs none or its name already says it. */
-function unnamedGear(mov) {
-  if (mov.equipment === 'bodyweight') return '';
-  const gear = findEquipment(mov.equipment)?.name || '';
-  return mov.name.toLowerCase().includes(gear.split(/[ /]/)[0].toLowerCase().replace(/s$/, ''))
-    ? ''
-    : gear;
-}
 
 /**
  * One movement row.

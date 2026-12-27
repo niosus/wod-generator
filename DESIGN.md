@@ -200,7 +200,7 @@ Use motion to show what changed, not as decoration. Keep it under 350ms, and res
 ## Exceptions
 
 - **Stick figures:** canvas drawing in `src/animator/` has its own colors and geometry.
-- **Shared image:** the PNG card in `src/sharing/` is a fixed 1080 by 1080 image with its own sizes.
+- **Shared image:** the PNG card in `src/sharing/` is a fixed 1080 by 1080 image with its own sizes. It follows the neutrals, wording and row order of the workout card, but shows only the selected movements, never swaps or easier versions. Because it is seen outside the app, it also has a solid `volt` band with the app icon, name and link, and its reps, loads and clock are `volt-700`, or `volt` in dark.
 - **Progressions graph:** labels may be 11px, because the graph can be zoomed.
 - **Wordmark:** "WODROLL" stays in capitals.
 

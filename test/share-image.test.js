@@ -1,0 +1,106 @@
+// The shared PNG card, drawn on a canvas that records its calls.
+import './setup-globals.js';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+const { BiomechanicalStickAnimator, CLASSICAL_BENCHMARKS, WorkoutGenerator, WorkoutSharing } =
+  await import('../src/core/index.js');
+
+// The figures have their own drawing and labels; most tests look only at the card around them.
+const drawFigure = BiomechanicalStickAnimator.renderFrame;
+BiomechanicalStickAnimator.renderFrame = () => {};
+globalThis.Path2D = class {};
+
+const benchmark = (id) =>
+  WorkoutGenerator.formatBenchmarkWod(CLASSICAL_BENCHMARKS.find((b) => b.id === id));
+
+/** Render `wod` and return the text it drew, in order, and the fonts it used. */
+function renderCard(wod, shareUrl = '') {
+  const texts = [];
+  const fonts = new Set();
+  const state = {
+    measureText: (text) => ({ width: String(text).length * 12 }),
+    fillText: (text) => {
+      texts.push(text);
+      fonts.add(state.font);
+    },
+    createLinearGradient: () => assert.fail('the card has no gradients')
+  };
+  const ctx = new Proxy(state, { get: (target, key) => target[key] ?? (() => {}) });
+  const originalDocument = globalThis.document;
+  globalThis.document = {
+    documentElement: { classList: { contains: () => false } },
+    createElement: () => ({ getContext: () => ctx })
+  };
+  try {
+    WorkoutSharing.renderWodCardCanvas(wod, shareUrl);
+  } finally {
+    globalThis.document = originalDocument;
+  }
+  return { texts, fonts: [...fonts] };
+}
+
+const count = (texts, text) => texts.filter((t) => t === text).length;
+
+test('share image says what the workout card says, once', () => {
+  const { texts } = renderCard(benchmark('fran'), 'https://example.com/?wod=agI');
+  for (const text of [
+    'FRAN',
+    'Girls benchmark',
+    '8:00 Cap',
+    '43/30 kg',
+    'Barbell Thrusters',
+    'Pull-Ups',
+    'WODROLL',
+    'example.com/?wod=agI'
+  ]) {
+    assert.equal(count(texts, text), 1, `"${text}" in ${JSON.stringify(texts)}`);
+  }
+});
+
+test('share image has no monospace text and no bullet separators', () => {
+  for (const { id } of CLASSICAL_BENCHMARKS) {
+    const { texts, fonts } = renderCard(benchmark(id));
+    assert.ok(!texts.some((t) => /[•·]/.test(t)), `${id}: ${JSON.stringify(texts)}`);
+    assert.ok(!fonts.some((f) => /mono|Fira/i.test(f)), `${id}: ${JSON.stringify(fonts)}`);
+  }
+});
+
+test('share image states a Tabata interval only in the prescription', () => {
+  const { texts } = renderCard(benchmark('tabata_gauntlet'));
+  assert.equal(texts.filter((t) => /20s/.test(t)).length, 1);
+  assert.equal(count(texts, 'Max Burpees'), 1);
+});
+
+test('share image never shows swaps or easier versions', () => {
+  for (const { id } of CLASSICAL_BENCHMARKS) {
+    const wod = benchmark(id);
+    for (const item of wod.items) {
+      item.isOptionalGear = true;
+      item.alternative = { movement: item.movement, text: 'SWAP' };
+      item.scaleDown = { movement: item.movement, text: 'EASIER' };
+    }
+    const { texts } = renderCard(wod);
+    assert.ok(!texts.some((t) => /SWAP|EASIER|\?$/.test(t)), `${id}: ${JSON.stringify(texts)}`);
+  }
+});
+
+test('a figure label sits in its box whatever text alignment the canvas had', () => {
+  const drawn = [];
+  const state = {
+    textBaseline: 'top',
+    textAlign: 'right',
+    measureText: () => ({ width: 50 }),
+    fillText: (text) => drawn.push([text, state.textBaseline, state.textAlign])
+  };
+  const ctx = new Proxy(state, { get: (target, key) => target[key] ?? (() => {}) });
+  const frame = BiomechanicalStickAnimator.computePose('step_back_lunge', 1200);
+  drawFigure.call(BiomechanicalStickAnimator, ctx, frame);
+  assert.equal(drawn.length, 1);
+  assert.deepEqual(drawn[0].slice(1), ['alphabetic', 'left']);
+});
+
+test('share image renders without movements', () => {
+  const { texts } = renderCard({ title: 'Empty', format: 'AMRAP', minutes: 10, items: [] });
+  assert.ok(texts.includes('No movements are turned on.'));
+});

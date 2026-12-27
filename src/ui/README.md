@@ -56,7 +56,8 @@ modal's timer display) is passed in as callbacks from the facade.
 
 `control-classes.js` holds the classes of segmented controls, filters and page
 toggles, sized and colored as in `DESIGN.md`. `labels.js` turns generated
-workout text into display text (sentence case, reps without the interval).
+workout text into display text (sentence case, reps without the interval). The
+shared image in `src/sharing/` uses it too, so it must not import `core/index.js`.
 
 ## Settings panel
 
