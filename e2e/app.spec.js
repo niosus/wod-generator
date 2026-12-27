@@ -126,6 +126,7 @@ test('swapping the move a name is about renames the workout, also in the copied 
   await expect.poll(async () => (await readWorkout(page)).movementIds[0]).toBe('table_rows');
   const swapped = await readWorkout(page);
   await expect(page.locator('#timerFocusWodTitle')).toHaveText(swapped.title);
+  await expect(page.locator('#sharedWodTitleNotice')).toHaveText(swapped.title);
 
   await page.locator('#shareWodBtn').click();
   await page.locator('[data-share-action="copy-link"]').click();

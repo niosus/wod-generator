@@ -232,7 +232,7 @@ a move that is gone. Instead:
 
 Each line has a fixed number, and new links carry it, so both people see the same name.
 Lines are only ever added or retired, never renumbered. Links without a number keep
-today's naming rules. Links grow from 12.0 to 16.9 characters with reps and name
+today's naming rules. Links grow from 12.0 to about 18 characters with reps and name
 together. Tested with 1,500 links in v4.3.1: all opened with the right moves and reps, but that
 version shows its own name for them.
 
