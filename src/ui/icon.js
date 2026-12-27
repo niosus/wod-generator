@@ -32,6 +32,14 @@ import { escapeHtml } from './html.js';
 // Icons that lit templates may use. Add an entry here (kebab-case name, as in
 // `data-lucide`) before using a new icon in a template.
 const ICON_NODES = {
+  // Lucide has no gym bench
+  bench: [
+    ['rect', { x: '2', y: '8', width: '20', height: '4', rx: '1.5' }],
+    ['path', { d: 'M6 12v7' }],
+    ['path', { d: 'M18 12v7' }],
+    ['path', { d: 'M4 19h4' }],
+    ['path', { d: 'M16 19h4' }]
+  ],
   activity: Activity,
   'arrow-down': ArrowDown,
   'arrow-left-right': ArrowLeftRight,

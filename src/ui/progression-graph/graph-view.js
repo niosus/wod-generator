@@ -2,7 +2,7 @@
 // to other trees. Rendered with lit-html (templates.js); see ../README.md.
 import { keyed } from 'lit-html/directives/keyed.js';
 import { render } from 'lit-html';
-import { MOVEMENTS_DB, EQUIPMENT_CATALOG, PATTERNS, ProgressionEngine } from '../../data/index.js';
+import { MOVEMENTS_DB, gearNames, PATTERNS, ProgressionEngine } from '../../data/index.js';
 import { BiomechanicalStickAnimator } from '../../animator/index.js';
 import { renderOwned } from '../render-owned.js';
 import {
@@ -515,9 +515,7 @@ class ProgressionGraphView {
     if (!q) return;
 
     MOVEMENTS_DB.forEach((mov) => {
-      const eqName = (
-        EQUIPMENT_CATALOG.find((e) => e.id === mov.equipment)?.name || 'Bodyweight'
-      ).toLowerCase();
+      const eqName = (gearNames(mov) || 'Bodyweight').toLowerCase();
       const patLabel = (PATTERNS[mov.pattern]?.label || mov.pattern).toLowerCase();
       const block = this._blockByMovId.get(mov.id);
       if (

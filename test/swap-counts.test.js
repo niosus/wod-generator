@@ -186,7 +186,8 @@ test('close-grip and hand-release push-ups scale to push-ups', () => {
     assert.equal(item.scaleDown.movement.id, 'pushups');
   }
   const [item] = build('AMRAP', ['hand_release_pushups', 'pushups'], {}).items;
-  assert.equal(item.scaleDown.movement.id, 'knee_pushups');
+  // `build` has every kind of gear, so the next step down is on the bench.
+  assert.equal(item.scaleDown.movement.id, 'incline_pushups');
 });
 
 test('"Too hard?" never offers a harder move, whatever else is in the workout', () => {

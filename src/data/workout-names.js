@@ -421,7 +421,40 @@ export const WORKOUT_NAMES = Object.freeze([
   'RUN, FLOP, REPEAT',
   'QUADS HAVE QUESTIONS',
   'LIMBO CHAMPION',
-  'LOW BAR, HIGH HOPES'
+  'LOW BAR, HIGH HOPES',
+  'OFF THE BENCH',
+  'BENCH WARMER',
+  'BENCH MEETING',
+  'ORDER IN THE COURT',
+  'PIGEONS NOT INCLUDED',
+  'PRESSED FOR TIME',
+  'LYING DOWN ON THE JOB',
+  'SHUTTLE SERVICE',
+  'SPACE SHUTTLE',
+  'BACK AND FORTH',
+  'AIRPORT SHUTTLE',
+  'THERE AND BACK AGAIN',
+  'U-TURN AHEAD',
+  'SKATING BY',
+  'THIN ICE',
+  'ICE TO MEET YOU',
+  'ZAMBONI BREAK',
+  'NO RINK REQUIRED',
+  'HALF-PIPE DREAM',
+  'FEATURE, NOT A BUG',
+  'BUG REPORT',
+  'DEBUG MODE',
+  'SNUG AS A BUG',
+  "WHAT'S BUGGING YOU?",
+  'BUG FIXES INCLUDED',
+  'LATERAL THINKING',
+  'HANDS DOWN',
+  'WALLFLOWER',
+  'STEP UP YOUR GAME',
+  'STAIRWAY TO HEAVY',
+  'UP, OVER AND OUT',
+  'SPECIAL DELIVERY',
+  'ONE-LANE BRIDGE'
 ]);
 
 /** Indices of names that are no longer given out. Old links still show them. */
@@ -447,7 +480,9 @@ export const NAME_RULES = Object.freeze([
       'pbar_pushups',
       'box_decline_pushups',
       'box_pike_pushups',
-      'couch_pike_pushups'
+      'couch_pike_pushups',
+      'incline_pushups',
+      'bench_decline_pushups'
     ],
     names: [
       'PUSHING MY LUCK',
@@ -462,7 +497,14 @@ export const NAME_RULES = Object.freeze([
   },
   {
     kind: 'move',
-    moves: ['pike_pushups', 'hspu', 'box_pike_pushups', 'couch_pike_pushups', 'wall_walks'],
+    moves: [
+      'pike_pushups',
+      'hspu',
+      'box_pike_pushups',
+      'couch_pike_pushups',
+      'wall_walks',
+      'handstand_hold'
+    ],
     names: [
       'HEAD OVER HEELS',
       'UP THE WALL',
@@ -474,7 +516,7 @@ export const NAME_RULES = Object.freeze([
   },
   {
     kind: 'move',
-    moves: ['ring_dips', 'parallel_bar_dips', 'box_dips', 'couch_dips'],
+    moves: ['ring_dips', 'parallel_bar_dips', 'box_dips', 'couch_dips', 'bench_dips'],
     names: [
       'DOUBLE DIPPING',
       'CHIPS AND DIPS',
@@ -566,7 +608,8 @@ export const NAME_RULES = Object.freeze([
       'jumping_lunges',
       'db_walking_lunges',
       'kb_rack_lunges',
-      'bb_front_rack_lunges'
+      'bb_front_rack_lunges',
+      'lateral_lunges'
     ],
     names: [
       'OUT TO LUNGE',
@@ -613,7 +656,7 @@ export const NAME_RULES = Object.freeze([
   },
   {
     kind: 'move',
-    moves: ['cossack_squats'],
+    moves: ['cossack_squats', 'lateral_lunges'],
     names: ['SIDE HUSTLE', 'SIDE QUEST', 'SIDE DISH', 'SLIDE TO THE SIDE']
   },
   {
@@ -630,7 +673,7 @@ export const NAME_RULES = Object.freeze([
   },
   {
     kind: 'move',
-    moves: ['box_jumps', 'box_step_ups', 'box_jump_overs'],
+    moves: ['box_jumps', 'box_step_ups', 'box_jump_overs', 'db_step_ups', 'burpee_box_jump_overs'],
     names: [
       'BOX OFFICE HIT',
       'OUTSIDE THE BOX',
@@ -684,7 +727,7 @@ export const NAME_RULES = Object.freeze([
   },
   {
     kind: 'move',
-    moves: ['glute_bridges', 'bb_hip_thrust'],
+    moves: ['glute_bridges', 'bb_hip_thrust', 'single_leg_bridges', 'bench_hip_thrusts'],
     names: [
       'UNDER THE BRIDGE',
       'BRIDGE LOAN',
@@ -748,7 +791,13 @@ export const NAME_RULES = Object.freeze([
   },
   {
     kind: 'move',
-    moves: ['plank_up_downs', 'burpees', 'athletic_up_downs', 'bar_facing_burpees'],
+    moves: [
+      'plank_up_downs',
+      'burpees',
+      'athletic_up_downs',
+      'bar_facing_burpees',
+      'burpee_box_jump_overs'
+    ],
     names: [
       'FLOOR ENTHUSIAST',
       'UP, DOWN, REGRET',
@@ -832,7 +881,8 @@ export const NAME_RULES = Object.freeze([
       'kb_thrusters',
       'kb_snatch',
       'kb_clean_and_jerk',
-      'kb_turkish_getup'
+      'kb_turkish_getup',
+      'kb_floor_press'
     ],
     names: [
       'SAVED BY THE BELL',
@@ -985,7 +1035,13 @@ export const NAME_RULES = Object.freeze([
   },
   {
     kind: 'move',
-    moves: ['kb_bent_row', 'db_renegade_row', 'bb_bent_row', 'db_plank_renegade_row'],
+    moves: [
+      'kb_bent_row',
+      'db_renegade_row',
+      'bb_bent_row',
+      'db_plank_renegade_row',
+      'db_bench_row'
+    ],
     names: ['REBEL ROWS', 'FRONT ROW SEATS', 'ALL IN A ROW', 'ROW MODEL']
   },
   {
@@ -1023,7 +1079,9 @@ export const NAME_RULES = Object.freeze([
       'bar_facing_burpees',
       'bb_squat_clean',
       'bb_clean_and_jerk',
-      'bb_power_snatch'
+      'bb_power_snatch',
+      'bb_floor_press',
+      'bb_bench_press'
     ],
     names: ['RAISING THE BAR', 'BAR TAB', 'BAR NONE', 'OPEN BAR', 'BAR HOPPING', 'NO HOLDS BARRED']
   },
@@ -1053,7 +1111,10 @@ export const NAME_RULES = Object.freeze([
       'db_thrusters',
       'db_snatch',
       'db_clean_and_jerk',
-      'db_turkish_getup'
+      'db_turkish_getup',
+      'db_floor_press',
+      'db_bench_press',
+      'db_step_ups'
     ],
     names: [
       'DUMBBELL, SMART MOVE',
@@ -1481,7 +1542,11 @@ export const NAME_RULES = Object.freeze([
     moves: ['diamond_pushups'],
     names: ['DIAMOND IN THE ROUGH', 'UNPOLISHED DIAMOND']
   },
-  { kind: 'move', moves: ['box_decline_pushups'], names: ['POLITELY DECLINED', 'STEADY DECLINE'] },
+  {
+    kind: 'move',
+    moves: ['box_decline_pushups', 'bench_decline_pushups'],
+    names: ['POLITELY DECLINED', 'STEADY DECLINE']
+  },
   {
     kind: 'move',
     moves: ['knee_pushups', 'knee_plank'],
@@ -1506,8 +1571,16 @@ export const NAME_RULES = Object.freeze([
     moves: ['broad_jumps'],
     names: ['LEAPS AND BOUNDS', 'KANGAROO COURT', 'FROG MODE']
   },
-  { kind: 'move', moves: ['box_step_ups'], names: ['STAIRWAY TO NOWHERE', 'NEXT STEPS'] },
-  { kind: 'move', moves: ['box_jump_overs'], names: ['GET OVER IT', 'OVER AND OVER'] },
+  {
+    kind: 'move',
+    moves: ['box_step_ups', 'db_step_ups'],
+    names: ['STAIRWAY TO NOWHERE', 'NEXT STEPS']
+  },
+  {
+    kind: 'move',
+    moves: ['box_jump_overs', 'burpee_box_jump_overs'],
+    names: ['GET OVER IT', 'OVER AND OVER']
+  },
   { kind: 'move', moves: ['v_ups'], names: ['V FOR VICTORY'] },
   { kind: 'move', moves: ['tuck_ups'], names: ['TUCKED IN'] },
   { kind: 'move', moves: ['side_plank'], names: ['PICK A SIDE', 'SIDE EFFECTS'] },
@@ -1678,5 +1751,89 @@ export const NAME_RULES = Object.freeze([
     ],
     names: ['QUADS HAVE QUESTIONS']
   },
-  { kind: 'move', moves: ['bar_inverted_rows'], names: ['LIMBO CHAMPION', 'LOW BAR, HIGH HOPES'] }
+  { kind: 'move', moves: ['bar_inverted_rows'], names: ['LIMBO CHAMPION', 'LOW BAR, HIGH HOPES'] },
+  {
+    kind: 'move',
+    moves: [
+      'bb_bench_press',
+      'db_bench_press',
+      'db_bench_row',
+      'incline_pushups',
+      'bench_decline_pushups',
+      'bench_dips',
+      'bench_hip_thrusts'
+    ],
+    names: [
+      'OFF THE BENCH',
+      'BENCH WARMER',
+      'BENCH MEETING',
+      'ORDER IN THE COURT',
+      'PIGEONS NOT INCLUDED'
+    ]
+  },
+  {
+    kind: 'move',
+    moves: [
+      'bb_bench_press',
+      'db_bench_press',
+      'bb_floor_press',
+      'db_floor_press',
+      'kb_floor_press'
+    ],
+    names: [
+      'PRESSED FOR TIME',
+      'LYING DOWN ON THE JOB',
+      'PRESSING MATTERS',
+      'FREE PRESS',
+      'STOP THE PRESSES',
+      'PRESS ANY KEY',
+      'HOT OFF THE PRESS',
+      'FULL COURT PRESS'
+    ]
+  },
+  {
+    kind: 'move',
+    moves: ['shuttle_runs'],
+    names: [
+      'SHUTTLE SERVICE',
+      'SPACE SHUTTLE',
+      'BACK AND FORTH',
+      'AIRPORT SHUTTLE',
+      'THERE AND BACK AGAIN',
+      'U-TURN AHEAD'
+    ]
+  },
+  {
+    kind: 'move',
+    moves: ['skater_hops'],
+    names: [
+      'SKATING BY',
+      'THIN ICE',
+      'ICE TO MEET YOU',
+      'ZAMBONI BREAK',
+      'NO RINK REQUIRED',
+      'HALF-PIPE DREAM'
+    ]
+  },
+  {
+    kind: 'move',
+    moves: ['dead_bugs'],
+    names: [
+      'FEATURE, NOT A BUG',
+      'BUG REPORT',
+      'DEBUG MODE',
+      'SNUG AS A BUG',
+      "WHAT'S BUGGING YOU?",
+      'BUG FIXES INCLUDED'
+    ]
+  },
+  { kind: 'move', moves: ['lateral_lunges'], names: ['LATERAL THINKING'] },
+  { kind: 'move', moves: ['handstand_hold'], names: ['HANDS DOWN', 'WALLFLOWER'] },
+  { kind: 'move', moves: ['db_step_ups'], names: ['STEP UP YOUR GAME', 'STAIRWAY TO HEAVY'] },
+  {
+    kind: 'move',
+    moves: ['burpee_box_jump_overs'],
+    names: ['UP, OVER AND OUT', 'SPECIAL DELIVERY']
+  },
+  { kind: 'move', moves: ['single_leg_bridges'], names: ['ONE-LANE BRIDGE'] }
 ]);

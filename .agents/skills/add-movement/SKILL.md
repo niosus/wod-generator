@@ -16,6 +16,7 @@ Follow this cross-file checklist so new or updated movements integrate cleanly a
 
 1. **Movement Definition (`src/data/movements.js`)**
    - Define a unique `id`, `name`, valid `equipment` (matching `EQUIPMENT_CATALOG` in `src/data/equipment.js`), `pattern`, `difficulty` (`'easy' | 'normal' | 'hard'`), `intensity`, `repSec`, `muscleFocus`, `poseType`, `unit`, `reps`, `scaleDownId`, `scaleNote`, `fallbackCandidates`, `cues`, and `scaling`.
+   - If the move needs a second kind of gear (a bench press needs a barbell and a bench), add it as `needs: 'bench'`. The move then only comes up when both are there. Read gear through `gearOf(mov)` and `gearNames(mov)`, not `mov.equipment` alone.
    - Use singular implement wording/loads (e.g., `'15/10 kg'`) for single-dumbbell or single-kettlebell exercises, vs `'2x...'` for pairs.
    - Use `unilateral: 'alternating'` for alternating left/right reps or `'split'` for evenly split sets; both display L/R UI badges and round prescribed reps cleanly.
    - Cross-link related variants in `fallbackCandidates` on both the new entry and its sibling movements.

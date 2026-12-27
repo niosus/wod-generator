@@ -22,14 +22,27 @@ export const WORLD_PAD_Y = 54;
 export const GROUP_BLOCKS = {
   // Push
   dips: { label: 'Supported Dips', movementIds: ['ring_dips', 'parallel_bar_dips'] },
-  bench_dips: { label: 'Box / Couch Dips', movementIds: ['box_dips', 'couch_dips'] },
+  bench_dips: {
+    label: 'Box / Couch / Bench Dips',
+    movementIds: ['box_dips', 'couch_dips', 'bench_dips']
+  },
+  lying_press: {
+    label: 'Bench & Floor Press',
+    movementIds: [
+      'bb_bench_press',
+      'db_bench_press',
+      'bb_floor_press',
+      'db_floor_press',
+      'kb_floor_press'
+    ]
+  },
   elevated_pike_pushup: {
     label: 'Elevated Pike Push-Ups',
     movementIds: ['box_pike_pushups', 'couch_pike_pushups']
   },
   elevated_pushup: {
     label: 'Elevated Push-Ups',
-    movementIds: ['ring_pushups', 'pbar_pushups', 'box_decline_pushups']
+    movementIds: ['ring_pushups', 'pbar_pushups', 'box_decline_pushups', 'bench_decline_pushups']
   },
   pushup_var: {
     label: 'Push-Up Variations',
@@ -140,14 +153,20 @@ export const GROUP_BLOCKS = {
 export const STACK_TREES = [
   {
     id: 'push',
-    label: 'Push & OH Press',
+    label: 'Push & Press',
     pattern: 'PUSH',
     columns: [
       { 0: 'hspu', 1: 'group:elevated_pike_pushup', 2: 'group:elevated_pushup' },
-      { 2: 'pike_pushups', 3: 'group:pushup_var', 4: 'knee_pushups' },
+      {
+        1: 'handstand_hold',
+        2: 'pike_pushups',
+        3: 'group:pushup_var',
+        4: 'incline_pushups',
+        5: 'knee_pushups'
+      },
       { 1: 'group:push_jerk', 2: 'group:dips', 3: 'group:bench_dips' },
       { 1: 'group:strict_press' },
-      { 1: 'group:push_press' }
+      { 1: 'group:push_press', 2: 'group:lying_press' }
     ]
   },
   {
@@ -164,7 +183,7 @@ export const STACK_TREES = [
         5: 'superman_pulls'
       },
       { 2: 'db_plank_renegade_row', 3: 'group:bent_row' },
-      { 2: 'group:bar_hang' }
+      { 2: 'group:bar_hang', 3: 'db_bench_row' }
     ]
   },
   {
@@ -172,7 +191,7 @@ export const STACK_TREES = [
     label: 'Squats & Lunges',
     pattern: 'SQUAT',
     columns: [
-      { 2: 'broad_jumps', 3: 'jump_squats' },
+      { 2: 'broad_jumps', 3: 'jump_squats', 4: 'lateral_lunges' },
       {
         0: 'pistol_squats',
         1: 'jumping_lunges',
@@ -182,7 +201,7 @@ export const STACK_TREES = [
       },
       { 2: 'bulgarian_split_squats', 3: 'cossack_squats', 4: 'wall_sit' },
       { 0: 'group:thruster', 1: 'group:overhead_squat', 2: 'group:loaded_squat' },
-      { 1: 'group:loaded_lunge', 2: 'group:loaded_split_squat' }
+      { 0: 'db_step_ups', 1: 'group:loaded_lunge', 2: 'group:loaded_split_squat' }
     ]
   },
   {
@@ -201,8 +220,9 @@ export const STACK_TREES = [
     pattern: 'HINGE_CORE',
     columns: [
       { 0: 'bb_hip_thrust', 1: 'rfe_rdl', 2: 'glute_bridges' },
-      { 0: 'group:rfe_rdl', 1: 'back_extensions' },
-      { 0: 'bb_good_morning', 1: 'group:rdl', 2: 'group:deadlift' }
+      { 0: 'group:rfe_rdl', 1: 'back_extensions', 2: 'single_leg_bridges' },
+      { 0: 'bb_good_morning', 1: 'group:rdl', 2: 'group:deadlift' },
+      { 1: 'bench_hip_thrusts' }
     ]
   },
   {
@@ -218,7 +238,13 @@ export const STACK_TREES = [
         4: 'tuck_ups',
         5: 'group:situp'
       },
-      { 0: 'group:l_sit', 1: 'group:leg_raise', 3: 'hollow_rocks', 4: 'hollow_hold' },
+      {
+        0: 'group:l_sit',
+        1: 'group:leg_raise',
+        3: 'hollow_rocks',
+        4: 'hollow_hold',
+        5: 'dead_bugs'
+      },
       { 0: 'ring_fallouts', 3: 'plank', 4: 'knee_plank', 5: 'group:twists' },
       { 1: 'group:support_hold', 2: 'group:plank_var', 3: 'bear_crawls' },
       { 0: 'group:overhead_carry', 1: 'group:farmers_carry', 2: 'group:suitcase_carry' }
@@ -229,9 +255,9 @@ export const STACK_TREES = [
     label: 'Full-Body Conditioning',
     pattern: 'FULL_BODY',
     columns: [
-      { 0: 'wall_walks', 1: 'box_jump_overs', 2: 'box_jumps', 3: 'box_step_ups' },
+      { 0: 'burpee_box_jump_overs', 1: 'box_jump_overs', 2: 'box_jumps', 3: 'box_step_ups' },
       { 0: 'bar_facing_burpees', 1: 'burpees', 2: 'athletic_up_downs' },
-      { 1: 'med_ball_slams', 2: 'wall_balls' },
+      { 0: 'wall_walks', 1: 'med_ball_slams', 2: 'wall_balls' },
       { 0: 'man_makers', 2: 'med_ball_cleans' },
       { 0: 'devil_press', 1: 'group:turkish_getup' }
     ]
@@ -243,6 +269,7 @@ export const STACK_TREES = [
     columns: [
       { 0: 'double_unders', 1: 'single_unders', 2: 'jumping_jacks' },
       { 0: 'mountain_climbers', 1: 'high_knees' },
+      { 0: 'shuttle_runs', 1: 'skater_hops' },
       { 0: 'group:erg_cal', 1: 'group:erg_meters' }
     ]
   }

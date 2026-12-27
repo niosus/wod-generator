@@ -31,7 +31,23 @@ const MOVEMENT_PEER_GROUPS = [
     movementIds: ['ring_rows', 'bar_inverted_rows', 'table_rows']
   },
   { id: 'dips', name: 'Supported Dips', movementIds: ['ring_dips', 'parallel_bar_dips'] },
-  { id: 'bench_dips', name: 'Box / Couch Tricep Dips', movementIds: ['box_dips', 'couch_dips'] },
+  {
+    id: 'bench_dips',
+    name: 'Box / Couch / Bench Dips',
+    movementIds: ['box_dips', 'couch_dips', 'bench_dips']
+  },
+  {
+    id: 'lying_press',
+    name: 'Bench & Floor Press',
+    exclusiveInWod: true,
+    movementIds: [
+      'bb_bench_press',
+      'db_bench_press',
+      'bb_floor_press',
+      'db_floor_press',
+      'kb_floor_press'
+    ]
+  },
   {
     id: 'elevated_pike_pushup',
     name: 'Elevated Pike Push-Ups',
@@ -40,7 +56,7 @@ const MOVEMENT_PEER_GROUPS = [
   {
     id: 'elevated_pushup',
     name: 'Elevated / Deficit Push-Ups',
-    movementIds: ['ring_pushups', 'pbar_pushups', 'box_decline_pushups']
+    movementIds: ['ring_pushups', 'pbar_pushups', 'box_decline_pushups', 'bench_decline_pushups']
   },
   {
     id: 'floor_pushup',
@@ -202,6 +218,7 @@ const REGRESSION_RULES = {
     'ring_pushups',
     'pbar_pushups',
     'box_decline_pushups',
+    'bench_decline_pushups',
     'parallel_bar_dips',
     'ring_dips'
   ],
@@ -210,6 +227,7 @@ const REGRESSION_RULES = {
     'parallel_bar_dips',
     'ring_dips',
     'box_decline_pushups',
+    'bench_decline_pushups',
     'pbar_pushups',
     'ring_pushups'
   ],
@@ -218,6 +236,16 @@ const REGRESSION_RULES = {
     'parallel_bar_dips',
     'ring_dips',
     'box_decline_pushups',
+    'bench_decline_pushups',
+    'pbar_pushups',
+    'ring_pushups'
+  ],
+  bench_dips: [
+    'pushups',
+    'parallel_bar_dips',
+    'ring_dips',
+    'box_decline_pushups',
+    'bench_decline_pushups',
     'pbar_pushups',
     'ring_pushups'
   ],
@@ -327,9 +355,9 @@ const RAW_CLUSTERS = [
     name: 'Bodyweight & Gymnastics Push',
     pattern: 'PUSH',
     description:
-      'Inverted HSPU scaling down through box pike and pike push-ups, supported dips to box tricep dips, elevated/floor push-up variations, and knee push-ups.',
+      'Inverted HSPU scaling down through box pike and pike push-ups, supported dips to box tricep dips, elevated/floor push-up variations, and incline and knee push-ups.',
     tiers: [
-      { label: 'Elite Inverted', nodes: ['hspu'] },
+      { label: 'Elite Inverted', nodes: ['hspu', 'handstand_hold'] },
       {
         label: 'Box Pike & Dips',
         nodes: [{ peerGroup: 'elevated_pike_pushup' }, { peerGroup: 'dips' }]
@@ -337,15 +365,15 @@ const RAW_CLUSTERS = [
       { label: 'Pike & Box Dips', nodes: ['pike_pushups', { peerGroup: 'bench_dips' }] },
       { label: 'Elevated / Deficit Push-Ups', nodes: [{ peerGroup: 'elevated_pushup' }] },
       { label: 'Push-Up Variations', nodes: [{ peerGroup: 'floor_pushup' }] },
-      { label: 'Scale-Down', nodes: ['knee_pushups'] }
+      { label: 'Scale-Down', nodes: ['incline_pushups', 'knee_pushups'] }
     ]
   },
   {
     id: 'overhead_press_ladder',
-    name: 'Loaded Overhead Press & Jerk',
+    name: 'Weighted Press & Jerk',
     pattern: 'PUSH',
     description:
-      'Push jerk, strict press, and push press with lateral gear swaps (scale by weight; Pike Push-Ups is the no-gear alternative).',
+      'Push jerk, strict press, push press, and bench or floor press with lateral gear swaps, scaling down to Push-Ups.',
     tiers: [
       {
         label: 'Overhead Press & Jerk',
@@ -354,7 +382,8 @@ const RAW_CLUSTERS = [
           { peerGroup: 'strict_press' },
           { peerGroup: 'push_press' }
         ]
-      }
+      },
+      { label: 'Bench & Floor Press', nodes: [{ peerGroup: 'lying_press' }] }
     ]
   },
   {
@@ -372,7 +401,7 @@ const RAW_CLUSTERS = [
       },
       {
         label: 'Inverted & Bent-Over Rows',
-        nodes: [{ peerGroup: 'inverted_row' }, { peerGroup: 'bent_row' }]
+        nodes: [{ peerGroup: 'inverted_row' }, { peerGroup: 'bent_row' }, 'db_bench_row']
       },
       { label: 'Home Row Scale-Downs', nodes: ['doorway_towel_rows', 'superman_pulls'] }
     ]
@@ -391,8 +420,8 @@ const RAW_CLUSTERS = [
         nodes: ['walking_lunges', 'bulgarian_split_squats', 'jump_squats']
       },
       {
-        label: 'Step-Back Lunge, Cossack & Wall Sit',
-        nodes: ['step_back_lunges', 'cossack_squats', 'wall_sit']
+        label: 'Step-Back & Lateral Lunge, Cossack & Wall Sit',
+        nodes: ['step_back_lunges', 'cossack_squats', 'lateral_lunges', 'wall_sit']
       },
       { label: 'Foundational Squat', nodes: ['air_squats'] }
     ]
@@ -402,7 +431,7 @@ const RAW_CLUSTERS = [
     name: 'Weighted Squat, Lunge & Thruster',
     pattern: 'SQUAT',
     description:
-      'Independent barbell, dumbbell, and kettlebell squat and thruster equipment-swap groups (scale by weight).',
+      'Barbell, dumbbell, and kettlebell squat, lunge and thruster equipment-swap groups, scaling by weight or to the bodyweight version.',
     tiers: [
       {
         label: 'Thruster & Overhead Squat',
@@ -413,7 +442,8 @@ const RAW_CLUSTERS = [
         nodes: [
           { peerGroup: 'loaded_squat' },
           { peerGroup: 'loaded_lunge' },
-          { peerGroup: 'loaded_split_squat' }
+          { peerGroup: 'loaded_split_squat' },
+          'db_step_ups'
         ]
       }
     ]
@@ -458,6 +488,7 @@ const RAW_CLUSTERS = [
           { peerGroup: 'situp' },
           'hollow_hold',
           { peerGroup: 'twists' },
+          'dead_bugs',
           'knee_plank'
         ]
       }
@@ -468,7 +499,7 @@ const RAW_CLUSTERS = [
     name: 'Deadlift & Posterior Hinge',
     pattern: 'HINGE_CORE',
     description:
-      'Independent barbell, dumbbell, and kettlebell hinge groups (scale by weight), plus bodyweight RFE RDL and back extensions to glute bridges.',
+      'Barbell, dumbbell, and kettlebell hinge groups, scaling by weight or down through bodyweight RFE RDL, back extensions and single-leg bridges to glute bridges.',
     tiers: [
       {
         label: 'Weighted Hinge & RFE RDL',
@@ -480,7 +511,10 @@ const RAW_CLUSTERS = [
           { peerGroup: 'deadlift' }
         ]
       },
-      { label: 'Bodyweight Hinge', nodes: ['rfe_rdl', 'back_extensions'] },
+      {
+        label: 'Bodyweight Hinge',
+        nodes: ['rfe_rdl', 'back_extensions', 'bench_hip_thrusts', 'single_leg_bridges']
+      },
       { label: 'Glute Bridge Base', nodes: ['glute_bridges'] }
     ]
   },
@@ -489,7 +523,7 @@ const RAW_CLUSTERS = [
     name: 'Olympic & Explosive Lifts',
     pattern: 'FULL_BODY',
     description:
-      'Independent barbell, dumbbell, and kettlebell Olympic lifts, SDHP, and kettlebell swings (scale by weight; swap laterally across gear).',
+      'Barbell, dumbbell, and kettlebell Olympic lifts, SDHP, and kettlebell swings, scaling by weight or to a simpler lift with the same gear.',
     tiers: [
       {
         label: 'Squat Lifts & Clean & Jerk',
@@ -511,7 +545,7 @@ const RAW_CLUSTERS = [
     name: 'Full-Body Conditioning & Get-Ups',
     pattern: 'FULL_BODY',
     description:
-      'Independent loaded conditioning (man makers, devil press, Turkish get-ups), plus burpees, bar-facing burpees, and med-ball scale-downs.',
+      'Loaded conditioning (man makers, devil press, Turkish get-ups), burpees, bar-facing burpees, and med-ball moves.',
     tiers: [
       {
         label: 'Loaded Conditioning & Wall Walks',
@@ -530,8 +564,9 @@ const RAW_CLUSTERS = [
     name: 'Plyometric Box',
     pattern: 'FULL_BODY',
     description:
-      'Box jump-overs scaling down to two-foot box jumps and low-impact alternating box step-ups.',
+      'Burpee box jump-overs and box jump-overs scaling down to two-foot box jumps and low-impact alternating box step-ups.',
     tiers: [
+      { label: 'Burpee Box Jump-Over', nodes: ['burpee_box_jump_overs'] },
       { label: 'Box Jump-Over', nodes: ['box_jump_overs'] },
       { label: 'Box Jump', nodes: ['box_jumps'] },
       { label: 'Scale-Down', nodes: ['box_step_ups'] }
@@ -550,7 +585,13 @@ const RAW_CLUSTERS = [
       },
       {
         label: 'Standard Rhythm & Distance',
-        nodes: ['single_unders', 'high_knees', { peerGroup: 'erg_meters' }]
+        nodes: [
+          'single_unders',
+          'high_knees',
+          'skater_hops',
+          'shuttle_runs',
+          { peerGroup: 'erg_meters' }
+        ]
       },
       { label: 'Floor Cardio Base', nodes: ['jumping_jacks'] }
     ]

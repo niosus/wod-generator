@@ -2,6 +2,8 @@
  * Pose registry: poseType -> handler. Assembled from the per-pattern modules;
  * a poseType listed twice is a bug and fails at load time.
  */
+import { AGILITY_POSES } from './agility.js';
+import { BENCH_AND_FLOOR_POSES } from './bench-and-floor.js';
 import { CORE_POSES } from './core.js';
 import { ERG_POSES } from './erg.js';
 import { HINGE_POSES } from './hinge.js';
@@ -12,6 +14,8 @@ import { PUSH_POSES } from './push.js';
 import { SQUAT_POSES } from './squat.js';
 
 const MODULES = [
+  AGILITY_POSES,
+  BENCH_AND_FLOOR_POSES,
   CORE_POSES,
   ERG_POSES,
   HINGE_POSES,

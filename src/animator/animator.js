@@ -27,7 +27,10 @@ const SIDE_SWITCHABLE_POSES = new Set([
   'kb_overhead_carry',
   'db_overhead_carry',
   'kb_suitcase_carry',
-  'db_suitcase_carry'
+  'db_suitcase_carry',
+  'kb_floor_press',
+  'single_leg_bridge',
+  'db_bench_row'
 ]);
 
 const STATIC_POSE_TYPES = new Set(['bar_hang', 'active_bar_hang', 'knee_plank', 'side_plank']);

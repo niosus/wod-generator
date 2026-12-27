@@ -978,6 +978,36 @@ const drawJumpRope = (ctx, pr, behind, isLight) => {
   ctx.restore();
 };
 
+/** Floor marks that move with the camera, and a cone at each end of the run. */
+function drawShuttleLane(ctx, pr, isLight) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, 200, 200);
+  ctx.clip();
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = resolveThemeColor('rgba(56, 189, 248, 0.35)', isLight);
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 5; i++) {
+    const x = 16 + ((((i * 40 - pr.world) % 200) + 200) % 200);
+    if (x > 170) continue;
+    ctx.beginPath();
+    ctx.moveTo(x, 176);
+    ctx.lineTo(x + 14, 176);
+    ctx.stroke();
+  }
+  ctx.fillStyle = resolveThemeColor('#38bdf8', isLight);
+  for (const x of [pr.left, pr.right]) {
+    if (x < 18 || x > 182) continue;
+    ctx.beginPath();
+    ctx.moveTo(x, 152);
+    ctx.lineTo(x - 6, 168);
+    ctx.lineTo(x + 6, 168);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 const drawBackgroundProp = (ctx, pr, frame, isLight) => {
   switch (pr.type) {
     case 'overhead_beam':
@@ -1098,6 +1128,29 @@ const drawBackgroundProp = (ctx, pr, frame, isLight) => {
       ctx.lineWidth = 3;
       ctx.fillRect(pr.x, pr.y, pr.w, pr.h);
       ctx.strokeRect(pr.x, pr.y, pr.w, pr.h);
+      break;
+    case 'bench':
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = resolveThemeColor('#475569', isLight);
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      for (const x of [pr.x + 9, pr.x + pr.w - 9]) {
+        ctx.moveTo(x, pr.y + 8);
+        ctx.lineTo(x, pr.floorY - 3);
+        ctx.moveTo(x - 6, pr.floorY - 3);
+        ctx.lineTo(x + 6, pr.floorY - 3);
+      }
+      ctx.stroke();
+      ctx.fillStyle = resolveThemeColor('#1e293b', isLight);
+      ctx.strokeStyle = resolveThemeColor('#f59e0b', isLight);
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.roundRect(pr.x, pr.y, pr.w, 8, 3);
+      ctx.fill();
+      ctx.stroke();
+      break;
+    case 'shuttle_lane':
+      drawShuttleLane(ctx, pr, isLight);
       break;
     case 'couch_edge':
       ctx.fillStyle = resolveThemeColor('#334155', isLight);

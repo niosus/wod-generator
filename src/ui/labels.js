@@ -1,7 +1,7 @@
 // Display wording shared by the workout card, the benchmarks list and the shared image.
 // The generator's own strings stay as they are: share links and snapshots store them.
 // `src/sharing` imports this file, so it must not import `core/index.js`, which imports sharing.
-import { EQUIPMENT_CATALOG } from '../data/index.js';
+import { EQUIPMENT_CATALOG, gearOf } from '../data/index.js';
 import { WorkoutGenerator } from '../generator/workout-generator.js';
 
 export const sentenceCase = (text) => {
@@ -45,8 +45,10 @@ export const rowReps = (repsDisplay) =>
 /** The movement's gear, or '' when it needs none or the shown `name` already says it. */
 export function unnamedGear(mov, name = mov.name) {
   if (!mov.equipment || mov.equipment === 'bodyweight') return '';
-  const gear = EQUIPMENT_CATALOG.find((e) => e.id === mov.equipment)?.name || '';
-  return name.toLowerCase().includes(gear.split(/[ /]/)[0].toLowerCase().replace(/s$/, ''))
-    ? ''
-    : gear;
+  const isNamed = (gear) =>
+    name.toLowerCase().includes(gear.split(/[ /]/)[0].toLowerCase().replace(/s$/, ''));
+  return gearOf(mov)
+    .map((id) => EQUIPMENT_CATALOG.find((e) => e.id === id)?.name || '')
+    .filter((gear) => gear && !isNamed(gear))
+    .join(' + ');
 }

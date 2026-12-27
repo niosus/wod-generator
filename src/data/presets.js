@@ -15,7 +15,8 @@ const DEFAULT_EQUIPMENT_STATES = {
   ski_erg: 'off',
   jump_rope: 'optional',
   plyo_box: 'off',
-  wall_ball: 'off'
+  wall_ball: 'off',
+  bench: 'off'
 };
 
 const EQUIPMENT_PRESETS = {

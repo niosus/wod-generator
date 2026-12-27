@@ -1,5 +1,6 @@
 import { ProgressionEngine } from '../data/progressions.js';
 import { MOVEMENT_IDS } from '../data/movement-ids.js';
+import { gearOf } from '../data/equipment.js';
 
 /**
  * Read-only queries over workout settings: which movements are usable, how to
@@ -33,6 +34,22 @@ export const SelectionQueries = {
     return this.equipmentStates[eqId] === 'optional';
   },
 
+  /** 'available' when all of a move's gear is, 'off' when any is off, else 'optional'. */
+  getMovementGearState(mov) {
+    const states = gearOf(mov).map((id) => this.equipmentStates[id]);
+    if (states.every((st) => st === 'available')) return 'available';
+    return states.every((st) => st === 'available' || st === 'optional') ? 'optional' : 'off';
+  },
+
+  isMovementGearUsable(mov) {
+    return this.getMovementGearState(mov) !== 'off';
+  },
+
+  /** The gear of a move that the user doesn't surely have: what its swaps replace. */
+  getUncertainGear(mov) {
+    return gearOf(mov).filter((id) => this.equipmentStates[id] !== 'available');
+  },
+
   /**
    * Checks if a movement (such as Doorway Towel Rows) should be suppressed
    * because the athlete already has a dedicated Pull-Up Bar or Rings/Dip Bars
@@ -47,14 +64,14 @@ export const SelectionQueries = {
 
   getAvailableMovementsByEquipment() {
     return this.movementsDb.filter(
-      (m) => this.isEquipmentUsable(m.equipment) && !this.isMovementSuppressedByBetterGear(m)
+      (m) => this.isMovementGearUsable(m) && !this.isMovementSuppressedByBetterGear(m)
     );
   },
 
   getActiveMovementPool() {
     return this.movementsDb.filter(
       (m) =>
-        this.isEquipmentUsable(m.equipment) &&
+        this.isMovementGearUsable(m) &&
         !this.isMovementSuppressedByBetterGear(m) &&
         !this.excludedMovements.has(m.id) &&
         (this.includeHardMovements || m.difficulty !== 'hard')
@@ -79,7 +96,7 @@ export const SelectionQueries = {
 
   /**
    * Returns all usable alternative options when a movement's gear is 'optional' or 'off':
-   * 1) All usable different-gear options from its Lateral Peer Group ('available' before 'optional')
+   * 1) All usable options without the uncertain gear from its Lateral Peer Group ('available' before 'optional')
    * 2) Usable non-bodyweight fallbacks when no peer group options exist
    * 3) A matching No-Gear (bodyweight) alternative
    */
@@ -89,10 +106,12 @@ export const SelectionQueries = {
     forbidden.add(mov.id);
 
     const findById = (id) => this.movementsDb.find((m) => m.id === id);
+    const uncertain = this.getUncertainGear(mov);
+    const avoided = new Set(uncertain.length > 0 ? uncertain : [mov.equipment]);
     const isAllowedDiffGear = (c) =>
       c &&
-      c.equipment !== mov.equipment &&
-      this.isEquipmentUsable(c.equipment) &&
+      !gearOf(c).some((id) => avoided.has(id)) &&
+      this.isMovementGearUsable(c) &&
       (this.includeHardMovements || c.difficulty !== 'hard') &&
       !forbidden.has(c.id);
 
@@ -112,14 +131,10 @@ export const SelectionQueries = {
     const usablePeers = peerIds.map(findById).filter(isAllowedDiffGear);
 
     usablePeers
-      .filter(
-        (c) => this.equipmentStates[c.equipment] === 'available' && c.equipment !== 'bodyweight'
-      )
+      .filter((c) => this.getMovementGearState(c) === 'available' && c.equipment !== 'bodyweight')
       .forEach(addOption);
     usablePeers
-      .filter(
-        (c) => this.equipmentStates[c.equipment] === 'optional' && c.equipment !== 'bodyweight'
-      )
+      .filter((c) => this.getMovementGearState(c) === 'optional' && c.equipment !== 'bodyweight')
       .forEach(addOption);
     usablePeers.filter((c) => c.equipment === 'bodyweight').forEach(addOption);
 
@@ -187,7 +202,7 @@ export const SelectionQueries = {
     const samePatternAny = this.movementsDb.find(
       (m) =>
         m.pattern === mov.pattern &&
-        this.equipmentStates[m.equipment] === 'available' &&
+        this.getMovementGearState(m) === 'available' &&
         m.difficulty === 'normal' &&
         !forbidden.has(m.id)
     );
@@ -213,7 +228,7 @@ export const SelectionQueries = {
     const isCandidateValid = (candidate) =>
       candidate &&
       isScaleEquipmentAllowed(candidate) &&
-      this.isEquipmentUsable(candidate.equipment) &&
+      this.isMovementGearUsable(candidate) &&
       !forbiddenMovementIds.has(candidate.id);
 
     const visited = new Set([mov.id]);

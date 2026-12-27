@@ -4,7 +4,8 @@
 import { html, nothing, render } from 'lit-html';
 import {
   BiomechanicalStickAnimator,
-  EQUIPMENT_CATALOG,
+  gearNames,
+  gearOf,
   MOVEMENTS_DB,
   ProgressionEngine
 } from '../../core/index.js';
@@ -47,8 +48,8 @@ const RX_CLASS = 'font-semibold text-zinc-950 dark:text-zinc-50';
 function relationRowTemplate(targetId, canApply, data) {
   const targetMov = findMovement(targetId);
   if (!targetMov) return nothing;
-  const eqName = EQUIPMENT_CATALOG.find((e) => e.id === targetMov.equipment)?.name || 'Bodyweight';
-  const isGearOff = (data.equipmentStates[targetMov.equipment] || 'off') === 'off';
+  const eqName = gearNames(targetMov) || 'Bodyweight';
+  const isGearOff = gearOf(targetMov).some((id) => (data.equipmentStates[id] || 'off') === 'off');
 
   return html`
     <div
@@ -162,10 +163,8 @@ export function openMovementDemoModal(movementId, options, data) {
     wodRowIndex: wodRowIndex !== null && wodRowIndex !== undefined ? Number(wodRowIndex) : null
   };
 
-  const eq = EQUIPMENT_CATALOG.find((e) => e.id === mov.equipment);
-
   // The header is static markup in index.html (not lit-owned), so it is filled in place.
-  document.getElementById('demoModalEquip').textContent = eq ? eq.name : 'Bodyweight';
+  document.getElementById('demoModalEquip').textContent = gearNames(mov) || 'Bodyweight';
   const difficulty = document.getElementById('demoModalDifficultyBadge');
   difficulty.textContent = { hard: 'Rx+', easy: 'Easy' }[mov.difficulty] ?? '';
   difficulty.className = difficulty.textContent ? RX_CLASS : 'hidden';
