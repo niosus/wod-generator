@@ -13,6 +13,7 @@ import { BiomechanicalStickAnimator } from '../../core/index.js';
 
 let activeModalCount = 0;
 let lockedScrollY = 0;
+let pinnedBody = false;
 let onCountChange = null;
 
 /** Number of modals currently open (or opening). */
@@ -30,21 +31,50 @@ export function isModalShown(modal) {
   return Boolean(modal && !modal.classList.contains('hidden') && !modal._isClosing);
 }
 
+/** True inside a scrolling part of a dialog; CSS (overscroll-behavior) keeps its scroll there. */
+function isInScroller(el) {
+  for (let node = el; node && node !== document.body; node = node.parentElement) {
+    if (
+      node.scrollHeight > node.clientHeight &&
+      /auto|scroll/.test(getComputedStyle(node).overflowY)
+    )
+      return true;
+  }
+  return false;
+}
+
+function blockPageWheel(e) {
+  // Ctrl + wheel is a pinch or page zoom.
+  if (!e.ctrlKey && !isInScroller(e.target)) e.preventDefault();
+}
+
+/** Undo page scrolling that isn't from a wheel, such as keys or dragging the scroll bar. */
+function holdPageScroll() {
+  if (Math.abs(window.scrollY - lockedScrollY) > 0.5) {
+    window.scrollTo({ top: lockedScrollY, behavior: 'instant' });
+  }
+}
+
 export function lockBodyScroll() {
   activeModalCount++;
   if (activeModalCount === 1) {
-    const scrollY = window.scrollY || window.pageYOffset || 0;
-    lockedScrollY = scrollY;
-    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-    document.documentElement.style.overflow = 'hidden';
-    document.body.style.position = 'fixed';
-    document.body.style.top = `-${scrollY}px`;
-    document.body.style.left = '0';
-    document.body.style.right = '0';
-    document.body.style.width = '100%';
-    document.body.style.overflow = 'hidden';
-    if (scrollbarWidth > 0 && window.innerWidth === document.documentElement.clientWidth) {
-      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    lockedScrollY = window.scrollY || window.pageYOffset || 0;
+    const { body } = document;
+    pinnedBody = !window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (pinnedBody) {
+      // iOS keeps scrolling a page that only hides its overflow, so pin the body.
+      body.style.position = 'fixed';
+      body.style.top = `-${lockedScrollY}px`;
+      body.style.left = '0';
+      body.style.right = '0';
+      body.style.width = '100%';
+      body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+    } else {
+      // With a mouse, hiding the overflow would make the scroll bar vanish and come
+      // back, so leave the page's styles alone and stop the scrolling itself.
+      document.addEventListener('wheel', blockPageWheel, { passive: false });
+      window.addEventListener('scroll', holdPageScroll);
     }
   }
   if (onCountChange) onCountChange();
@@ -53,7 +83,8 @@ export function lockBodyScroll() {
 export function unlockBodyScroll() {
   activeModalCount = Math.max(0, activeModalCount - 1);
   if (activeModalCount === 0) {
-    const scrollY = lockedScrollY || 0;
+    document.removeEventListener('wheel', blockPageWheel);
+    window.removeEventListener('scroll', holdPageScroll);
     document.documentElement.style.overflow = '';
     document.body.style.position = '';
     document.body.style.top = '';
@@ -61,9 +92,8 @@ export function unlockBodyScroll() {
     document.body.style.right = '';
     document.body.style.width = '';
     document.body.style.overflow = '';
-    document.body.style.paddingRight = '';
-    if (scrollY) {
-      window.scrollTo(0, scrollY);
+    if (pinnedBody && lockedScrollY) {
+      window.scrollTo(0, lockedScrollY);
     }
     lockedScrollY = 0;
   }

@@ -1,10 +1,6 @@
 // Advanced modal, rules tab: the source mode, format and duration pickers. The
 // buttons are static markup in index.html; this module sets their classes.
-
-const ACTIVE =
-  'bg-zinc-950 text-white border-zinc-950 dark:bg-volt/15 dark:border-volt dark:text-volt shadow-sm';
-const IDLE =
-  'bg-zinc-50 dark:bg-zinc-950/60 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white';
+import { segmentClass } from '../control-classes.js';
 
 /**
  * Highlight the mode, format and duration buttons for `state`.
@@ -13,23 +9,22 @@ const IDLE =
 export function renderParameterControls(state) {
   document.querySelectorAll('.mode-btn').forEach((btn) => {
     const active = btn.dataset.mode === state.mode;
-    btn.className = `mode-btn py-2.5 px-2 rounded-xl border text-xs font-semibold transition flex flex-col items-center text-center gap-0.5 ${
-      active ? ACTIVE : IDLE
-    }`;
+    btn.setAttribute('aria-pressed', String(active));
+    btn.className = `mode-btn ${segmentClass(active)}`;
   });
 
   document.querySelectorAll('.format-btn').forEach((btn) => {
     const active = btn.dataset.format === state.format;
-    btn.className = `format-btn py-2 px-2 rounded-xl border text-xs font-mono font-semibold transition ${
+    btn.setAttribute('aria-pressed', String(active));
+    btn.className = `format-btn ${
       btn.dataset.format === 'INTERVALS' ? 'col-span-2 sm:col-span-1 ' : ''
-    }${active ? ACTIVE : IDLE}`;
+    }${segmentClass(active)}`;
   });
 
   document.querySelectorAll('.duration-btn').forEach((btn) => {
     const active = btn.dataset.duration === state.duration;
-    btn.className = `duration-btn py-2.5 px-2.5 rounded-xl border text-xs font-semibold transition flex flex-col items-center ${
-      active ? ACTIVE : IDLE
-    }`;
+    btn.setAttribute('aria-pressed', String(active));
+    btn.className = `duration-btn ${segmentClass(active)}`;
   });
 }
 

@@ -731,19 +731,19 @@ class ProgressionGraphView {
     if (isReg) {
       return {
         label: 'SCALE-DOWN',
-        cls: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30'
+        cls: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
       };
     }
     if (mov.difficulty === 'hard') {
       return {
         label: 'HARD',
-        cls: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30'
+        cls: 'bg-rose-500/10 text-rose-700 dark:text-rose-300'
       };
     }
     if (mov.difficulty === 'easy') {
       return {
         label: 'EASY',
-        cls: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+        cls: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
       };
     }
     return {

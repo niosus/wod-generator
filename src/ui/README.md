@@ -28,7 +28,8 @@ the rest.
 `modals/modal-base.js` owns what every modal shares: the open/close animation
 (`openModalEl` / `closeModalEl`, which the iOS wrapper reaches as
 `UI._openModalEl` / `UI._closeModalEl`), the body scroll lock with its
-open-modal counter, backdrop clicks (`bindBackdropClose`) and a single Escape
+open-modal counter (touch devices pin the body; with a mouse the page keeps its
+scroll bar and only the scrolling is blocked, so the layout never moves), backdrop clicks (`bindBackdropClose`) and a single Escape
 listener. Each modal module registers itself with `registerEscapeClose(id,
 ESCAPE_PRIORITY.x, close)`; Escape closes the shown modal with the lowest
 priority number. To add a modal, give it a slot in `ESCAPE_PRIORITY`. The
@@ -51,16 +52,22 @@ A modal module keeps its own open state and exports `open*` / `close*` /
 (the advanced modal's equipment grid and movement matrix, the timer focus
 modal's timer display) is passed in as callbacks from the facade.
 
+## Shared classes and labels
+
+`control-classes.js` holds the classes of segmented controls, filters and page
+toggles, sized and colored as in `DESIGN.md`. `labels.js` turns generated
+workout text into display text (sentence case, reps without the interval).
+
 ## Settings panel
 
 `settings/` holds the quick bar and the advanced modal's tab contents:
 
 - `quick-bar.js`: preset, duration, mode and skill buttons, the Tune badge, the
   outdated-workout state of the roll buttons and the floating re-roll bar.
-- `pool-summary.js`: the selection pool counts.
-- `equipment-grid.js`: the HAVE / OPT / OFF cards.
-- `movement-matrix.js`: the hard switch, skill presets, filters and movement
-  cards.
+- `pool-summary.js`: the workout count in the Tune modal and the warning shown
+  under the quick bar when no workout matches.
+- `equipment-grid.js`: the Have / Optional / Off switches.
+- `movement-matrix.js`: the hard switch, filters and movement cards.
 - `parameter-controls.js`: the mode, format and duration pickers.
 
 Their `render*` functions take `AppState` (or the part they draw) as an

@@ -106,31 +106,34 @@ Neutrals are Tailwind's `zinc`. Every color needs both themes.
 | Page                          | `--bg-app`               | `--bg-app`              |
 | Card, dialog                  | `bg-white`               | `bg-zinc-900`           |
 | Tinted area, secondary button | `bg-zinc-100`            | `bg-zinc-800`           |
+| Selected segment              | `bg-white`               | `bg-zinc-600`           |
 | Border, when needed           | `border-zinc-200`        | `border-zinc-800`       |
 | Main text                     | `text-zinc-950`          | `text-zinc-50`          |
 | Secondary text                | `text-zinc-600`          | `text-zinc-400`         |
 | Primary button                | `bg-zinc-950 text-white` | `bg-volt text-zinc-950` |
 | Link, active movement         | `text-volt-700`          | `text-volt`             |
 
-Status colors have one meaning each:
+Status colors mark the timer and the movement choices:
 
 | Color   | Meaning                                                                 | Text classes                             |
 | ------- | ----------------------------------------------------------------------- | ---------------------------------------- |
 | Amber   | Timer rest and countdown                                                | `text-amber-800 dark:text-amber-300`     |
+| Orange  | Optional gear and its swaps                                             | `text-orange-800 dark:text-orange-300`   |
 | Rose    | Missing gear, errors, destructive actions, and the timer's last seconds | `text-rose-700 dark:text-rose-300`       |
-| Emerald | Timer finished                                                          | `text-emerald-700 dark:text-emerald-300` |
+| Emerald | Timer finished. An easier version of a movement                         | `text-emerald-700 dark:text-emerald-300` |
 
 - Text needs a contrast of at least 4.5:1, or 3:1 when it is bold or at least 18pt **[HIG]**. We use 4.5:1 for all text below 24px.
 - Don't use these for text: `volt-600` on white (4.10:1), `zinc-500` on `zinc-100` (4.40:1), or `zinc-500` on `zinc-900` (3.67:1).
 - Never rely on color alone. Pair it with a word or an icon **[HIG]**. The timer says "Rest" as well as turning amber.
+- Swap and scale-down tiles are neutral. Their status color marks the question above them, the outline of the figure in each tile, and the small badge on the tile's corner. In light mode the emerald question uses `emerald-800` for contrast.
 - No gradients, glows, or background patterns.
 
 ## Shape
 
 | Class          | Size | Use                                                   |
 | -------------- | ---- | ----------------------------------------------------- |
-| `rounded-lg`   | 8px  | Buttons, fields, segmented controls and their options |
-| `rounded-xl`   | 12px | Movement rows, thumbnails, tinted areas inside a card |
+| `rounded-lg`   | 8px  | Buttons, fields, segmented controls, figures in tiles |
+| `rounded-xl`   | 12px | Movement rows, tiles, thumbnails, tinted areas        |
 | `rounded-2xl`  | 16px | Cards and dialogs                                     |
 | `rounded-full` |      | Progress bars, switches, and dots only                |
 
@@ -154,14 +157,19 @@ Only things that float have a shadow: dialogs, the toast, and the floating re-ro
 - Buttons that sit together have the same height. Show priority with style, not size **[HIG]**.
 - One filled primary button per view: re-roll on the workout, start or pause in the timer.
 - Each custom button has hover, pressed, and keyboard focus states. Use the global focus ring in `css/styles.css`.
+- Take the classes of segmented controls and toggles from `src/ui/control-classes.js`. A selected "Optional" gear button has an orange background. Its text matches the other options. Use `touch-target` to extend a hit area.
 - An icon-only button needs an `aria-label`. Use Lucide icons through `icon()`, at `w-4 h-4`.
 
 ### Movement row
 
 - The whole row opens the movement's details, with a chevron at the end.
-- The thumbnail is `w-14 h-14`, or `w-16 h-16` from `sm`. Text starts on the same line in every row, and actions below it align to that text.
+- The thumbnail is `w-14 h-14`, or `w-16 h-16` from `sm`, with a neutral `ring-2 ring-zinc-300 dark:ring-zinc-700`. Colored outlines are only for ways to change the movement. Text starts on the same line in every row.
 - Reps and load come first and are plain bold text, not badges.
-- Mark a row only when it needs attention, such as missing gear.
+- Each row is a subtle card: `bg-zinc-100 dark:bg-zinc-800/50`, `rounded-xl`, `p-3`, and no visible border.
+- Ways to change the movement sit below it as separate tiles, grouped by reason under a question: "Too hard?" (emerald) and "No kettlebell?" (orange, or rose when the gear is off). From `sm` the groups and their tiles sit side by side. On phones tiles stack.
+- A tile is `bg-white dark:bg-zinc-900`, `rounded-xl`, `p-2`. On hover it takes a faint tint in light mode and gets slightly darker in dark mode. It has a still `w-11 h-11` figure of the movement, on the same background as the row's own figure, with a `ring-2` in the group's color. An 18px badge with the group's icon sits on the tile's top right corner.
+- A group has one color and holds every choice that answers its question, even one that the other group also lists. Name the gear each swap needs, or "No gear".
+- Each group closes on its own and leaves a small link to bring it back. A row that needs nothing stays unmarked.
 
 ### Dialogs
 
@@ -205,14 +213,8 @@ Use motion to show what changed, not as decoration. Keep it under 350ms, and res
 
 ## Known gaps
 
-Measured on v4.2.0 at 375px wide, with one Tabata workout on screen:
-
-- None of the visible controls was 44px tall. The tallest was 34px, and the smallest was 17px.
-- Most text was 11px or smaller.
-- Reps, times, and many labels use Fira Code, and many labels are in capitals.
-- Movement rows are bordered boxes inside a bordered card.
-- Amber also marks missing gear, and emerald marks swaps that need no gear.
 - Colors are written as `zinc` classes in most places, while `css/styles.css` defines a second, partly unused set of variables.
+- Movement details open on top of setup and the progressions graph instead of replacing them.
 
 Remove an item here once it is fixed.
 

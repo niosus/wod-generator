@@ -152,6 +152,23 @@ test('prefs saved before running_area existed keep the bodyweight-only migration
   assert.equal(state.equipmentStates.running_area, 'off');
 });
 
+test('equipment saved as the old Minimal preset moves to the new one, once', () => {
+  const oldMinimal = { ...DEFAULT_EQUIPMENT_STATES, pullup_bar: 'available' };
+  load({ equipmentStates: oldMinimal });
+  assert.equal(AppState.equipmentStates.pullup_bar, 'optional');
+  assert.equal(AppState.getActiveEquipmentPreset(), 'minimal');
+
+  // Turning the bar back to Have afterwards is a choice, and it sticks.
+  AppState.equipmentStates.pullup_bar = 'available';
+  AppState.saveToStorage();
+  AppState.loadFromStorage();
+  assert.equal(AppState.equipmentStates.pullup_bar, 'available');
+
+  // Any other saved setup keeps its pull-up bar.
+  load({ equipmentStates: { ...oldMinimal, barbell: 'available' } });
+  assert.equal(AppState.equipmentStates.pullup_bar, 'available');
+});
+
 test('unknown movement IDs are dropped from exclusions; hard movements stay excluded', () => {
   const kept = normalIds[0];
   const state = load({ excludedMovements: [kept, 'not-a-movement', 42, null, { id: kept }] });

@@ -15,6 +15,7 @@ import {
   renderWodIntensityControl,
   renderWorkoutCard,
   toggleWodAltBar,
+  toggleWodScaleBar,
   updateWodRow
 } from './workout-card.js';
 import * as modalBase from './modals/modal-base.js';
@@ -338,14 +339,6 @@ const UI = {
     return movementMatrix.getMatrixSourceMovements(AppState);
   },
 
-  _getDifficultyBadgeClass(difficulty) {
-    return movementMatrix.getDifficultyBadgeClass(difficulty);
-  },
-
-  _getMovementBadgeMeta(mov) {
-    return movementMatrix.getMovementBadgeMeta(mov);
-  },
-
   renderMovementMatrix() {
     movementMatrix.renderMovementMatrix(AppState, {
       gridVisible: this._isAdvancedModalOpen && this._activeAdvTab === 'movements'
@@ -415,6 +408,10 @@ const UI = {
 
   toggleWodAltBar(idx, dismissed) {
     toggleWodAltBar(AppState.currentWod, idx, dismissed);
+  },
+
+  toggleWodScaleBar(idx, dismissed) {
+    toggleWodScaleBar(AppState.currentWod, idx, dismissed);
   },
 
   updateWodRow(idx) {
@@ -493,8 +490,7 @@ const UI = {
   _demoData() {
     return {
       currentWod: AppState.currentWod,
-      equipmentStates: AppState.equipmentStates,
-      getBadgeMeta: (mov) => this._getMovementBadgeMeta(mov)
+      equipmentStates: AppState.equipmentStates
     };
   },
 

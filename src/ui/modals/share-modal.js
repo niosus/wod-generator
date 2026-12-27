@@ -34,32 +34,31 @@ const getBody = () => document.getElementById('shareModalBody');
 const rowTemplate = (action, state) => html`
   <button
     type="button"
+    title=${action.description}
     data-share-action=${action.id}
     data-state=${state}
     aria-busy=${state === 'busy' ? 'true' : 'false'}
-    class="w-full flex items-center gap-3 px-2 py-2 rounded-xl text-left transition hover:bg-zinc-100 dark:hover:bg-zinc-800/70 data-[state=busy]:opacity-60 data-[state=busy]:cursor-wait"
+    class="w-full flex items-center gap-3 h-11 px-2 rounded-lg text-left transition hover:bg-zinc-100 dark:hover:bg-zinc-800 data-[state=busy]:opacity-60 data-[state=busy]:cursor-wait"
   >
-    <span class="w-9 h-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 flex items-center justify-center shrink-0">
+    <span class="w-5 h-5 text-zinc-600 dark:text-zinc-400 flex items-center justify-center shrink-0">
       ${
         state === 'done'
           ? icon('check', 'w-4 h-4 text-volt-600 dark:text-volt')
           : icon(action.icon, 'w-4 h-4')
       }
     </span>
-    <span class="min-w-0 flex-1">
-      <span class="block text-sm font-semibold text-zinc-900 dark:text-zinc-100">${action.label}</span>
-      <span class="block text-[11px] text-zinc-500 dark:text-zinc-400 leading-snug">${
-        state === 'done' && action.successLabel ? action.successLabel : action.description
-      }</span>
-    </span>
+    <span class="text-sm font-semibold text-zinc-950 dark:text-zinc-50">${
+      state === 'done' && action.successLabel ? action.successLabel : action.label
+    }</span>
   </button>
 `;
 
 export function shareSheetTemplate(groups, rows = new Map()) {
   return groups.map(
-    (group, i) => html`
-      <p class="px-2 ${i === 0 ? 'pt-1' : 'pt-3'} pb-1 text-[10px] font-mono font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">${group.label}</p>
-      ${group.actions.map((action) => rowTemplate(action, rows.get(action.id) ?? 'idle'))}
+    (group) => html`
+      <div role="group" aria-label=${group.label}>
+        ${group.actions.map((action) => rowTemplate(action, rows.get(action.id) ?? 'idle'))}
+      </div>
     `
   );
 }
@@ -133,7 +132,6 @@ export function openShareModal(wod) {
     rows: new Map(),
     timers: new Map()
   };
-  document.getElementById('shareModalSubtitle').textContent = ctx.title;
   draw();
   openModalEl(modal, document.getElementById('shareModalCard'));
   return true;

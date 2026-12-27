@@ -32,7 +32,7 @@ const setBody = (markup) => {
   document.body.innerHTML = markup;
 };
 
-test('equipment grid replaces the placeholder and its icons follow state after createIcons()', () => {
+test('equipment grid replaces the placeholder and its switches follow state after createIcons()', () => {
   setBody('<div id="equipmentGrid"><!-- Populated by JS --><p>placeholder</p></div>');
   const grid = document.getElementById('equipmentGrid');
   const [first] = EQUIPMENT_CATALOG;
@@ -43,25 +43,27 @@ test('equipment grid replaces the placeholder and its icons follow state after c
   assert.equal(grid.querySelectorAll('.eq-state-btn').length, EQUIPMENT_CATALOG.length * 3);
   assert.equal(grid.querySelectorAll('svg[data-lucide]').length, EQUIPMENT_CATALOG.length);
   const iconOf = () => grid.querySelector(`svg.lucide-${first.icon}`);
-  assert.match(iconOf().getAttribute('class'), /text-zinc-400/);
+  const pressed = () =>
+    [...grid.querySelectorAll(`[data-eq-id="${first.id}"][aria-pressed="true"]`)].map(
+      (b) => b.dataset.eqState
+    );
+  assert.ok(iconOf());
+  assert.deepEqual(pressed(), ['off']);
 
   renderLucideIcons();
   states[first.id] = 'available';
   renderEquipmentGrid(states);
-  assert.match(iconOf().getAttribute('class'), /text-zinc-950 dark:text-volt/);
-  const haveBtn = grid.querySelector(`[data-eq-id="${first.id}"][data-eq-state="available"]`);
-  assert.match(haveBtn.className, /bg-zinc-950/);
+  assert.ok(iconOf());
+  assert.deepEqual(pressed(), ['available']);
   assert.equal(grid.querySelectorAll('svg[data-lucide]').length, EQUIPMENT_CATALOG.length);
 
   renderLucideIcons();
   states[first.id] = 'optional';
   renderEquipmentGrid(states);
-  assert.match(iconOf().getAttribute('class'), /text-amber-700/);
-  assert.match(grid.firstElementChild.className, /border-dashed/);
+  assert.deepEqual(pressed(), ['optional']);
 });
 
 const matrixMarkup = `
-  <span id="activePoolSummary"></span>
   <button id="toggleShowAllMovementsBtn"></button>
   <div id="matrixCategoryTabs"></div>
   <div id="movementAnimatedGrid"><!-- Populated by JS --></div>`;
@@ -109,12 +111,12 @@ test('movement matrix draws fresh cards per render and clears when hidden', () =
   matrix.setShowAllEquipment(false);
 });
 
-test('pool summary replaces the static headline and renders counts as text', () => {
+test('pool summary shows a count and warns only when nothing matches', () => {
   setBody(`
-    <div id="selectionPoolSummary"><span id="selectionPoolHeadline">
-      <strong>0</strong> algorithmic · <strong>0</strong> classics
-    </span><span id="selectionPoolBreakdown"></span></div>
-    <span id="modalSelectionPoolBadge"><span id="modalSelectionPoolText"><strong>0</strong> algo</span></span>`);
+    <p id="selectionPoolWarning" class="hidden"></p>
+    <p id="modalSelectionPoolText">placeholder</p>`);
+  const count = () => document.getElementById('modalSelectionPoolText').textContent;
+  const warning = document.getElementById('selectionPoolWarning');
   const stats = {
     activeMovementCount: 12,
     effectiveMovementCount: 10,
@@ -125,19 +127,20 @@ test('pool summary replaces the static headline and renders counts as text', () 
   };
 
   renderSelectionPoolSummary(stats);
-  const headline = document.getElementById('selectionPoolHeadline');
-  assert.equal(headline.textContent, `${(12345).toLocaleString()} algorithmic·1 classic`);
-  assert.equal(headline.querySelectorAll('strong').length, 2);
-  assert.equal(
-    document.getElementById('selectionPoolBreakdown').textContent,
-    'For Time · 12 movements'
-  );
-  assert.equal(
-    document.getElementById('modalSelectionPoolText').textContent,
-    `${(12345).toLocaleString()} algo·1 classic`
-  );
+  assert.equal(count(), `${(12345).toLocaleString()} generated workouts and 1 benchmark`);
+  assert.equal(warning.textContent, '');
+  assert.ok(warning.classList.contains('hidden'));
 
   renderSelectionPoolSummary({ ...stats, activeMovementCount: 0 });
-  assert.equal(headline.textContent, '0 algorithmic·0 classics');
-  assert.match(document.getElementById('modalSelectionPoolBadge').className, /border-rose-300/);
+  assert.equal(count(), 'No workouts');
+  assert.match(warning.textContent, /No movements are turned on/);
+  assert.ok(!warning.classList.contains('hidden'));
+
+  renderSelectionPoolSummary({ ...stats, mode: 'benchmark', benchmarkCount: 0 });
+  assert.equal(count(), 'No matching benchmarks');
+  assert.match(warning.textContent, /that may need other equipment/);
+
+  renderSelectionPoolSummary({ ...stats, mode: 'benchmark' });
+  assert.equal(count(), '1 benchmark');
+  assert.ok(warning.classList.contains('hidden'));
 });

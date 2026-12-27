@@ -107,7 +107,7 @@ export function openWorkoutTimer(ui) {
       grid.classList.add(
         'lg:grid-cols-[minmax(0,1fr)_340px]',
         'xl:grid-cols-[minmax(0,1fr)_376px]',
-        'lg:gap-5',
+        'lg:gap-6',
         'lg:items-start'
       );
     }
@@ -171,7 +171,7 @@ export function closeWorkoutTimer(ui) {
       grid.classList.remove(
         'lg:grid-cols-[minmax(0,1fr)_340px]',
         'xl:grid-cols-[minmax(0,1fr)_376px]',
-        'lg:gap-5',
+        'lg:gap-6',
         'lg:items-start'
       );
     }
@@ -291,6 +291,9 @@ export function setIconState(root, selector, activeKey) {
   });
 }
 
+const TIME_CAP_BASE =
+  'inline-flex items-center gap-1.5 text-sm font-semibold tabular-nums h-11 px-4 rounded-lg whitespace-nowrap shrink-0 transition cursor-pointer';
+
 export function updateTimeCapBadgeState(ui, isOpen, status, liveClockText = null) {
   const badge = document.getElementById('wodTimeCapBadge');
   const textEl = document.getElementById('wodTimeCapText');
@@ -310,13 +313,13 @@ export function updateTimeCapBadgeState(ui, isOpen, status, liveClockText = null
   if (isOpen) {
     ui._setClass(
       badge,
-      'inline-flex items-center gap-1.5 text-xs sm:text-sm font-mono font-bold tabular-nums text-zinc-950 dark:text-volt bg-sky-50 dark:bg-volt/15 border border-volt-600/50 dark:border-volt/60 px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0 transition cursor-pointer'
+      `${TIME_CAP_BASE} text-zinc-950 dark:text-zinc-50 bg-zinc-200 dark:bg-zinc-700`
     );
     ui._setIconState(badge, '[data-cap-icon]', isRunning ? 'pause' : 'timer');
   } else {
     ui._setClass(
       badge,
-      'inline-flex items-center gap-1.5 text-xs sm:text-sm font-mono font-bold tabular-nums text-zinc-800 dark:text-zinc-200 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-volt px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0 transition cursor-pointer'
+      `${TIME_CAP_BASE} text-zinc-950 dark:text-zinc-50 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700`
     );
     ui._setIconState(badge, '[data-cap-icon]', 'play');
   }
@@ -341,22 +344,13 @@ export function renderTimerSnapshot(ui, snap) {
   // animated changes arrive earlier through the `round` cue).
   RoundFeedback.sync(snap.rounds || 0);
 
-  const toneDotClasses = {
-    idle: 'bg-zinc-400 dark:bg-zinc-500',
-    countdown: 'bg-amber-500',
-    work: 'bg-volt-600 dark:bg-volt',
-    rest: 'bg-amber-500 dark:bg-amber-400',
-    warning: 'bg-rose-500',
-    done: 'bg-emerald-500'
-  };
-
   const tonePhaseClasses = {
-    idle: 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200',
-    countdown: 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30',
+    idle: 'bg-zinc-100 dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50',
+    countdown: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
     work: 'bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950',
-    rest: 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30',
-    warning: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/35',
-    done: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+    rest: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
+    warning: 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
+    done: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
   };
 
   const toneProgressClasses = {
@@ -408,26 +402,13 @@ export function renderTimerSnapshot(ui, snap) {
     });
     root.querySelectorAll('[data-timer-phase]').forEach((el) => {
       ui._setText(el, snap.phaseLabel);
-      let base =
-        'px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider whitespace-nowrap';
-      if (el.hasAttribute('data-timer-phase-row1')) {
-        base =
-          'hidden min-[360px]:inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider whitespace-nowrap shrink-0';
-      } else if (el.hasAttribute('data-timer-phase-xs')) {
-        base =
-          'inline-block min-[360px]:hidden px-1.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider whitespace-nowrap shrink-0';
-      }
-      ui._setClass(el, `${base} ${tonePhaseClasses[snap.phaseTone] || tonePhaseClasses.idle}`);
+      ui._setClass(
+        el,
+        `shrink-0 px-2 py-0.5 rounded-lg text-xs font-semibold whitespace-nowrap ${tonePhaseClasses[snap.phaseTone] || tonePhaseClasses.idle}`
+      );
     });
     root.querySelectorAll('[data-timer-subphase]').forEach((el) => {
       ui._setText(el, snap.subPhaseLabel || '');
-    });
-    root.querySelectorAll('[data-timer-status-dot]').forEach((el) => {
-      const sizeCls = el.closest('#timerFocusCard') ? 'w-2.5 h-2.5' : 'w-2 h-2';
-      ui._setClass(
-        el,
-        `${sizeCls} rounded-full shrink-0 ${toneDotClasses[snap.phaseTone] || toneDotClasses.idle}`
-      );
     });
     root.querySelectorAll('[data-timer-progress]').forEach((el) => {
       if (el.style.transform !== nextTransform) {
@@ -449,20 +430,19 @@ export function renderTimerSnapshot(ui, snap) {
         // The AMRAP round readout lives in its own animated element.
         ui._setText(el, '');
       } else if (snap.format === 'FOR_TIME') {
-        ui._setText(el, snap.subPhaseLabel || '');
+        ui._setText(el, snap.secondaryDisplay || '');
       } else {
         ui._setText(el, '');
       }
     });
 
     root.querySelectorAll('[data-timer-next-line]').forEach((el) => {
-      ui._setText(el, snap.nextTargetText ? `Next: ${snap.nextTargetText}` : '');
+      ui._setText(el, snap.nextTargetText || '');
     });
 
     root.querySelectorAll('[data-timer-compact-right]').forEach((el) => {
-      const showForTimeFinish =
-        snap.format === 'FOR_TIME' && (snap.status === 'running' || snap.status === 'paused');
-      if (snap.format === 'AMRAP' || showForTimeFinish) {
+      // For Time shows its cap in the active line, so it needs nothing here.
+      if (snap.format === 'AMRAP' || snap.format === 'FOR_TIME') {
         ui._setText(el, '');
         el.classList.add('hidden');
       } else {
@@ -502,6 +482,15 @@ export function renderTimerSnapshot(ui, snap) {
       if ((el.dataset.roundMode || '') !== mode) el.dataset.roundMode = mode;
     });
 
+    // The compact card's second row holds only these round and finish controls.
+    const showContextRow =
+      roundsActive ||
+      (snap.format === 'FOR_TIME' && (snap.status === 'running' || snap.status === 'paused'));
+    root.querySelectorAll('[data-timer-context-row]').forEach((el) => {
+      el.classList.toggle('hidden', !showContextRow);
+      el.classList.toggle('flex', showContextRow);
+    });
+
     const compactCard = root.querySelector('#wodTimerCompactCard');
     if (compactCard) {
       const compactReset = compactCard.querySelector('[data-timer-action="reset"]');
@@ -516,7 +505,7 @@ export function renderTimerSnapshot(ui, snap) {
     root.querySelectorAll('[data-timer-context-btn]').forEach((btn) => {
       if (snap.format === 'AMRAP') {
         btn.classList.toggle('hidden', !roundsActive);
-        ui._setText(btn, btn.closest('#wodTimerCompactCard') ? '+1 Rnd' : '+1 Round');
+        ui._setText(btn, '+1 round');
       } else if (
         snap.format === 'FOR_TIME' &&
         (snap.status === 'running' || snap.status === 'paused')
@@ -608,25 +597,25 @@ export function syncTimerRowHighlights(ui, snap) {
 
     if (isActive) {
       row.classList.add('wod-row-active');
-      const badgeRow = row.querySelector('.flex.flex-wrap.items-center.gap-1\\.5.mb-1');
+      const badgeRow = row.querySelector('[data-wod-row-meta]');
       if (badgeRow) {
         const tag = document.createElement('span');
         tag.dataset.timerRowTag = 'now';
         tag.className =
-          'font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-volt-600 text-white dark:bg-volt dark:text-zinc-950 whitespace-nowrap';
-        tag.textContent = snap.ascendingTarget ? `NOW • ${snap.ascendingTarget}` : 'NOW';
+          'text-xs font-bold px-2 py-0.5 rounded-lg bg-volt-700 text-white dark:bg-volt dark:text-zinc-950 whitespace-nowrap';
+        tag.textContent = snap.ascendingTarget ? `Now ${snap.ascendingTarget}` : 'Now';
         badgeRow.prepend(tag);
       }
     } else {
       row.classList.add('wod-row-dimmed');
       if (isNext) {
-        const badgeRow = row.querySelector('.flex.flex-wrap.items-center.gap-1\\.5.mb-1');
+        const badgeRow = row.querySelector('[data-wod-row-meta]');
         if (badgeRow) {
           const tag = document.createElement('span');
           tag.dataset.timerRowTag = 'next';
           tag.className =
-            'font-mono text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 whitespace-nowrap';
-          tag.textContent = 'NEXT';
+            'text-xs font-semibold px-2 py-0.5 rounded-lg bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 whitespace-nowrap';
+          tag.textContent = 'Next';
           badgeRow.prepend(tag);
         }
       }
@@ -661,30 +650,29 @@ export function syncTimerRowHighlights(ui, snap) {
 let focusRender = 0;
 
 const activeMovementTemplate = (targetText, nextTargetText) => html`
-        <div class="rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-volt-600/50 dark:border-volt/50 p-3 flex items-center gap-3">
-          <div class="w-14 h-14 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center shrink-0 overflow-hidden">
+        <div class="flex items-center gap-3">
+          <div class="w-14 h-14 rounded-xl bg-zinc-100 dark:bg-zinc-950 shrink-0 overflow-hidden">
             <canvas id="timerFocusCanvas" width="72" height="72" class="w-14 h-14 block"></canvas>
           </div>
           <div class="min-w-0 flex-1">
-            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-volt-600 dark:text-volt">Active Movement</span>
-            <p class="text-base font-extrabold text-zinc-950 dark:text-white leading-snug break-words">${targetText}</p>
-            ${nextTargetText ? html`<p class="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">Next: ${nextTargetText}</p>` : ''}
+            <p class="text-lg font-bold text-zinc-950 dark:text-zinc-50 leading-snug break-words">${targetText}</p>
+            ${nextTargetText ? html`<p class="text-base text-zinc-600 dark:text-zinc-400">Next: ${nextTargetText}</p>` : ''}
           </div>
         </div>
       `;
 
 // AMRAP / FOR_TIME / EVERY_MIN: compact checklist of all movements so you always see the WOD
 const checklistTemplate = (items) => html`
-      <div class="rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800/80 divide-y divide-zinc-200/70 dark:divide-zinc-800/70">
+      <ul class="space-y-2">
         ${items.map(
           (it) => html`
-          <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs">
-            <span class="font-bold text-zinc-900 dark:text-zinc-100 truncate">${it.prescriptionText || it.movement?.name || ''}</span>
-            <span class="font-mono font-bold px-2 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 whitespace-nowrap shrink-0">${it.repsDisplay}</span>
-          </div>
+          <li class="flex items-baseline justify-between gap-3 text-base">
+            <span class="font-semibold text-zinc-950 dark:text-zinc-50">${it.prescriptionText || it.movement?.name || ''}</span>
+            <span class="tabular-nums text-zinc-600 dark:text-zinc-400 whitespace-nowrap shrink-0">${it.repsDisplay}</span>
+          </li>
         `
         )}
-      </div>
+      </ul>
     `;
 
 export function renderTimerFocusMovements(ui, snap) {
@@ -745,9 +733,6 @@ export function animateTimerRefresh(ui) {
     ui._pulseOnce(card, 'wod-card-refresh');
   });
 
-  timerSection.querySelectorAll('[data-timer-accent]').forEach((bar) => {
-    ui._pulseOnce(bar, 'accent-glow-sweep');
-  });
   timerSection.querySelectorAll('[data-timer-clock], [data-timer-phase]').forEach((el) => {
     ui._pulseOnce(el, 'rep-pulse');
   });
@@ -787,16 +772,6 @@ export function handleTimerCue(ui, cue, snap) {
     void el.offsetWidth;
     el.classList.add('timer-cue-pulse');
   });
-
-  const accentBar = document.getElementById('wodAccentBar');
-  if (
-    accentBar &&
-    (cue.type === 'minute_change' || cue.type === 'complete' || cue.type === 'time_cap')
-  ) {
-    accentBar.classList.remove('accent-glow-sweep');
-    void accentBar.offsetWidth;
-    accentBar.classList.add('accent-glow-sweep');
-  }
 
   if (cue.type === 'complete' || cue.type === 'time_cap') {
     ui._notifyExtensions('onWorkoutFinished', {

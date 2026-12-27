@@ -10,20 +10,18 @@
  *   - the number rolls to its new value (up for +1, down for -1);
  *   - the number is tinted (volt for +1, amber for -1) and fades back to its
  *     normal colour after about a second;
- *   - the compact pill pops, the card's top accent bar brightens, and the
- *     whole card outline pulses (every timer view).
+ *   - the compact pill pops and the whole card outline pulses (every timer view).
  *
  * Markup contract (all optional except the counter):
  *   [data-round-counter]  the number. Owned by this module: nothing else may
  *                         write its text.
  *   [data-round-pop]      element that pops (compact card pill).
  *   [data-round-glow]     outline glow layer inside each timer card.
- *   [data-timer-accent]   the card's top accent bar.
  *
  * Robustness rules (rapid tapping must never stack artifacts):
  *   - the counter keeps exactly one "current" digit span; every bump first
  *     settles the previous animation (drops stale spans, cancels animations);
- *   - tint / pop / glow / accent animations are cancelled before restarting;
+ *   - tint / pop / glow animations are cancelled before restarting;
  *   - layout is read in one pass before any DOM write (no forced reflow);
  *   - only transform / opacity / colour are animated, all one-shot.
  */
@@ -32,7 +30,6 @@ const ROLL_MS = 180;
 const TINT_MS = 1400;
 const POP_MS = 320;
 const GLOW_MS = 500;
-const ACCENT_MS = 400;
 
 const SCENE_SELECTOR = '#wodTimerCompactCard, #wodTimerDesktopCard, #timerFocusCard';
 const TINT = {
@@ -156,18 +153,6 @@ function popPill(pop) {
   );
 }
 
-function flashAccent(accent) {
-  restart(
-    accent,
-    [
-      { filter: 'brightness(1)', offset: 0 },
-      { filter: 'brightness(2)', offset: 0.2 },
-      { filter: 'brightness(1)', offset: 1 }
-    ],
-    { duration: ACCENT_MS, easing: 'ease-out' }
-  );
-}
-
 function flashGlow(glow, dir, scrollTop) {
   glow.dataset.dir = dir;
   // The card can scroll; keep the glow pinned to the visible area.
@@ -190,7 +175,6 @@ function feedbackFor(entry, delta, reduce) {
   if (!root) return;
 
   tintCounter(el, dir); // colour only: fine with reduced motion
-  flashAccent(root.querySelector('[data-timer-accent]'));
 
   const glow = root.querySelector('[data-round-glow]');
   if (glow) flashGlow(glow, dir, entry.scrollTop);

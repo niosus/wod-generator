@@ -385,10 +385,25 @@
           "loadBadge": null,
           "prescriptionText": "Pull-Ups",
           "copyText": "5 Pull-Ups",
-          "isOptionalGear": false,
+          "isOptionalGear": true,
           "isMissingGear": false,
-          "alternative": null,
-          "alternativeOptions": [],
+          "alternative": {
+            "movement": "movement:ring_pullups",
+            "repVal": 5,
+            "text": "5 Ring Pull-Ups"
+          },
+          "alternativeOptions": [
+            {
+              "movement": "movement:ring_pullups",
+              "repVal": 5,
+              "text": "5 Ring Pull-Ups"
+            },
+            {
+              "movement": "movement:table_rows",
+              "repVal": 5,
+              "text": "5 Table Inverted Rows"
+            }
+          ],
           "scaleDown": {
             "movement": "movement:bar_inverted_rows",
             "repVal": 5,
@@ -464,10 +479,25 @@
           "loadBadge": null,
           "prescriptionText": "Chin-Ups",
           "copyText": "8 Chin-Ups",
-          "isOptionalGear": false,
+          "isOptionalGear": true,
           "isMissingGear": false,
-          "alternative": null,
-          "alternativeOptions": [],
+          "alternative": {
+            "movement": "movement:ring_pullups",
+            "repVal": 7,
+            "text": "7 Ring Pull-Ups"
+          },
+          "alternativeOptions": [
+            {
+              "movement": "movement:ring_pullups",
+              "repVal": 7,
+              "text": "7 Ring Pull-Ups"
+            },
+            {
+              "movement": "movement:table_rows",
+              "repVal": 10,
+              "text": "10 Table Inverted Rows"
+            }
+          ],
           "scaleDown": {
             "movement": "movement:bar_inverted_rows",
             "repVal": 10,
@@ -587,10 +617,25 @@
           "loadBadge": null,
           "prescriptionText": "Active Bar Hang",
           "copyText": "Minute 1: 25s Active Bar Hang",
-          "isOptionalGear": false,
+          "isOptionalGear": true,
           "isMissingGear": false,
-          "alternative": null,
-          "alternativeOptions": [],
+          "alternative": {
+            "movement": "movement:kb_suitcase_carry",
+            "repVal": 40,
+            "text": "40s Kettlebell Suitcase Carry / March (24/16 kg) (20s L / 20s R)"
+          },
+          "alternativeOptions": [
+            {
+              "movement": "movement:kb_suitcase_carry",
+              "repVal": 40,
+              "text": "40s Kettlebell Suitcase Carry / March (24/16 kg) (20s L / 20s R)"
+            },
+            {
+              "movement": "movement:straight_arm_plank",
+              "repVal": 35,
+              "text": "35s Straight-Arm Plank"
+            }
+          ],
           "scaleDown": null
         },
         {
@@ -837,10 +882,25 @@
           "loadBadge": null,
           "prescriptionText": "Pull-Ups",
           "copyText": "16 Pull-Ups",
-          "isOptionalGear": false,
+          "isOptionalGear": true,
           "isMissingGear": false,
-          "alternative": null,
-          "alternativeOptions": [],
+          "alternative": {
+            "movement": "movement:ring_pullups",
+            "repVal": 10,
+            "text": "10 Ring Pull-Ups"
+          },
+          "alternativeOptions": [
+            {
+              "movement": "movement:ring_pullups",
+              "repVal": 10,
+              "text": "10 Ring Pull-Ups"
+            },
+            {
+              "movement": "movement:table_rows",
+              "repVal": 12,
+              "text": "12 Table Inverted Rows"
+            }
+          ],
           "scaleDown": {
             "movement": "movement:bar_inverted_rows",
             "repVal": 15,
@@ -1032,10 +1092,30 @@
           "loadBadge": null,
           "prescriptionText": "Hanging Leg Raises",
           "copyText": "12 Hanging Leg Raises",
-          "isOptionalGear": false,
+          "isOptionalGear": true,
           "isMissingGear": false,
-          "alternative": null,
-          "alternativeOptions": [],
+          "alternative": {
+            "movement": "movement:ring_leg_raises",
+            "repVal": 10,
+            "text": "10 Ring Hanging Leg Raises"
+          },
+          "alternativeOptions": [
+            {
+              "movement": "movement:ring_leg_raises",
+              "repVal": 10,
+              "text": "10 Ring Hanging Leg Raises"
+            },
+            {
+              "movement": "movement:pbar_leg_raises",
+              "repVal": 10,
+              "text": "10 Parallel Bar Leg Raises"
+            },
+            {
+              "movement": "movement:v_ups",
+              "repVal": 10,
+              "text": "10 V-Ups"
+            }
+          ],
           "scaleDown": {
             "movement": "movement:hanging_knee_raises",
             "repVal": 10,
@@ -1128,10 +1208,25 @@
           "loadBadge": null,
           "prescriptionText": "8x (20s Max Pull-Ups / 10s Rest)",
           "copyText": "8x (20s Max Pull-Ups / 10s Rest)",
-          "isOptionalGear": false,
+          "isOptionalGear": true,
           "isMissingGear": false,
-          "alternative": null,
-          "alternativeOptions": [],
+          "alternative": {
+            "movement": "movement:ring_pullups",
+            "repVal": null,
+            "text": "Ring Pull-Ups (20s:10s)"
+          },
+          "alternativeOptions": [
+            {
+              "movement": "movement:ring_pullups",
+              "repVal": null,
+              "text": "Ring Pull-Ups (20s:10s)"
+            },
+            {
+              "movement": "movement:table_rows",
+              "repVal": null,
+              "text": "Table Inverted Rows (20s:10s)"
+            }
+          ],
           "scaleDown": {
             "movement": "movement:bar_inverted_rows",
             "repVal": null,
@@ -1646,10 +1741,25 @@
           "loadBadge": null,
           "prescriptionText": "Pull-Ups",
           "copyText": "8 Pull-Ups",
-          "isOptionalGear": false,
+          "isOptionalGear": true,
           "isMissingGear": false,
-          "alternative": null,
-          "alternativeOptions": [],
+          "alternative": {
+            "movement": "movement:ring_pullups",
+            "repVal": 7,
+            "text": "7 Ring Pull-Ups"
+          },
+          "alternativeOptions": [
+            {
+              "movement": "movement:ring_pullups",
+              "repVal": 7,
+              "text": "7 Ring Pull-Ups"
+            },
+            {
+              "movement": "movement:table_rows",
+              "repVal": 10,
+              "text": "10 Table Inverted Rows"
+            }
+          ],
           "scaleDown": {
             "movement": "movement:bar_inverted_rows",
             "repVal": 10,
@@ -2161,10 +2271,25 @@
           "loadBadge": null,
           "prescriptionText": "Pull-Ups",
           "copyText": "Minute 3: 10 Pull-Ups",
-          "isOptionalGear": false,
+          "isOptionalGear": true,
           "isMissingGear": false,
-          "alternative": null,
-          "alternativeOptions": [],
+          "alternative": {
+            "movement": "movement:ring_pullups",
+            "repVal": 8,
+            "text": "8 Ring Pull-Ups"
+          },
+          "alternativeOptions": [
+            {
+              "movement": "movement:ring_pullups",
+              "repVal": 8,
+              "text": "8 Ring Pull-Ups"
+            },
+            {
+              "movement": "movement:table_rows",
+              "repVal": 8,
+              "text": "8 Table Inverted Rows"
+            }
+          ],
           "scaleDown": {
             "movement": "movement:bar_inverted_rows",
             "repVal": 10,
@@ -2256,20 +2381,20 @@
           "isOptionalGear": true,
           "isMissingGear": false,
           "alternative": {
-            "movement": "movement:hanging_leg_raises",
+            "movement": "movement:ring_leg_raises",
             "repVal": 6,
-            "text": "6 Hanging Leg Raises"
+            "text": "6 Ring Hanging Leg Raises"
           },
           "alternativeOptions": [
-            {
-              "movement": "movement:hanging_leg_raises",
-              "repVal": 6,
-              "text": "6 Hanging Leg Raises"
-            },
             {
               "movement": "movement:ring_leg_raises",
               "repVal": 6,
               "text": "6 Ring Hanging Leg Raises"
+            },
+            {
+              "movement": "movement:hanging_leg_raises",
+              "repVal": 6,
+              "text": "6 Hanging Leg Raises"
             },
             {
               "movement": "movement:v_ups",
@@ -2507,10 +2632,25 @@
           "loadBadge": null,
           "prescriptionText": "Chin-Ups",
           "copyText": "45 Chin-Ups",
-          "isOptionalGear": false,
+          "isOptionalGear": true,
           "isMissingGear": false,
-          "alternative": null,
-          "alternativeOptions": [],
+          "alternative": {
+            "movement": "movement:ring_pullups",
+            "repVal": 35,
+            "text": "35 Ring Pull-Ups"
+          },
+          "alternativeOptions": [
+            {
+              "movement": "movement:ring_pullups",
+              "repVal": 35,
+              "text": "35 Ring Pull-Ups"
+            },
+            {
+              "movement": "movement:table_rows",
+              "repVal": 40,
+              "text": "40 Table Inverted Rows"
+            }
+          ],
           "scaleDown": {
             "movement": "movement:bar_inverted_rows",
             "repVal": 45,
@@ -2676,10 +2816,25 @@
           "loadBadge": null,
           "prescriptionText": "Chin-Ups (20s Work / 10s Rest)",
           "copyText": "Block 2 (4 Min): 8x (20s Max Chin-Ups / 10s Rest)",
-          "isOptionalGear": false,
+          "isOptionalGear": true,
           "isMissingGear": false,
-          "alternative": null,
-          "alternativeOptions": [],
+          "alternative": {
+            "movement": "movement:ring_pullups",
+            "repVal": null,
+            "text": "Ring Pull-Ups (20s:10s)"
+          },
+          "alternativeOptions": [
+            {
+              "movement": "movement:ring_pullups",
+              "repVal": null,
+              "text": "Ring Pull-Ups (20s:10s)"
+            },
+            {
+              "movement": "movement:table_rows",
+              "repVal": null,
+              "text": "Table Inverted Rows (20s:10s)"
+            }
+          ],
           "scaleDown": {
             "movement": "movement:bar_inverted_rows",
             "repVal": null,
@@ -3043,10 +3198,25 @@
           "loadBadge": null,
           "prescriptionText": "8x (20s Max Pull-Ups / 10s Rest)",
           "copyText": "8x (20s Max Pull-Ups / 10s Rest)",
-          "isOptionalGear": false,
+          "isOptionalGear": true,
           "isMissingGear": false,
-          "alternative": null,
-          "alternativeOptions": [],
+          "alternative": {
+            "movement": "movement:ring_pullups",
+            "repVal": null,
+            "text": "Ring Pull-Ups (20s:10s)"
+          },
+          "alternativeOptions": [
+            {
+              "movement": "movement:ring_pullups",
+              "repVal": null,
+              "text": "Ring Pull-Ups (20s:10s)"
+            },
+            {
+              "movement": "movement:table_rows",
+              "repVal": null,
+              "text": "Table Inverted Rows (20s:10s)"
+            }
+          ],
           "scaleDown": {
             "movement": "movement:bar_inverted_rows",
             "repVal": null,
@@ -3470,10 +3640,25 @@
           "loadBadge": null,
           "prescriptionText": "Unbroken Pull-Ups (Max Rep Set)",
           "copyText": "15 Unbroken Pull-Ups (Max Rep Set)",
-          "isOptionalGear": false,
+          "isOptionalGear": true,
           "isMissingGear": false,
-          "alternative": null,
-          "alternativeOptions": [],
+          "alternative": {
+            "movement": "movement:ring_pullups",
+            "repVal": 15,
+            "text": "15 Ring Pull-Ups"
+          },
+          "alternativeOptions": [
+            {
+              "movement": "movement:ring_pullups",
+              "repVal": 15,
+              "text": "15 Ring Pull-Ups"
+            },
+            {
+              "movement": "movement:table_rows",
+              "repVal": 15,
+              "text": "15 Table Inverted Rows"
+            }
+          ],
           "scaleDown": {
             "movement": "movement:bar_inverted_rows",
             "repVal": 15,
@@ -3555,10 +3740,25 @@
           "loadBadge": null,
           "prescriptionText": "Pull-Ups (+1 rep each minute)",
           "copyText": "Min N: N Pull-Ups (+1 rep each minute)",
-          "isOptionalGear": false,
+          "isOptionalGear": true,
           "isMissingGear": false,
-          "alternative": null,
-          "alternativeOptions": [],
+          "alternative": {
+            "movement": "movement:ring_pullups",
+            "repVal": "1, 2, 3, ...",
+            "text": "1, 2, 3, ... Ring Pull-Ups"
+          },
+          "alternativeOptions": [
+            {
+              "movement": "movement:ring_pullups",
+              "repVal": "1, 2, 3, ...",
+              "text": "1, 2, 3, ... Ring Pull-Ups"
+            },
+            {
+              "movement": "movement:table_rows",
+              "repVal": "1, 2, 3, ...",
+              "text": "1, 2, 3, ... Table Inverted Rows"
+            }
+          ],
           "scaleDown": {
             "movement": "movement:bar_inverted_rows",
             "repVal": "1, 2, 3, ...",
@@ -3595,10 +3795,25 @@
           "loadBadge": null,
           "prescriptionText": "Pull-Ups",
           "copyText": "5 Pull-Ups (Inside each minute)",
-          "isOptionalGear": false,
+          "isOptionalGear": true,
           "isMissingGear": false,
-          "alternative": null,
-          "alternativeOptions": [],
+          "alternative": {
+            "movement": "movement:ring_pullups",
+            "repVal": 5,
+            "text": "5 Ring Pull-Ups"
+          },
+          "alternativeOptions": [
+            {
+              "movement": "movement:ring_pullups",
+              "repVal": 5,
+              "text": "5 Ring Pull-Ups"
+            },
+            {
+              "movement": "movement:table_rows",
+              "repVal": 5,
+              "text": "5 Table Inverted Rows"
+            }
+          ],
           "scaleDown": {
             "movement": "movement:bar_inverted_rows",
             "repVal": 5,
@@ -3822,10 +4037,25 @@
           "loadBadge": null,
           "prescriptionText": "Pull-Ups",
           "copyText": "12 Pull-Ups",
-          "isOptionalGear": false,
+          "isOptionalGear": true,
           "isMissingGear": false,
-          "alternative": null,
-          "alternativeOptions": [],
+          "alternative": {
+            "movement": "movement:ring_pullups",
+            "repVal": 12,
+            "text": "12 Ring Pull-Ups"
+          },
+          "alternativeOptions": [
+            {
+              "movement": "movement:ring_pullups",
+              "repVal": 12,
+              "text": "12 Ring Pull-Ups"
+            },
+            {
+              "movement": "movement:table_rows",
+              "repVal": 12,
+              "text": "12 Table Inverted Rows"
+            }
+          ],
           "scaleDown": {
             "movement": "movement:bar_inverted_rows",
             "repVal": 12,
@@ -3894,10 +4124,25 @@
           "loadBadge": null,
           "prescriptionText": "Pull-Ups",
           "copyText": "100 Pull-Ups",
-          "isOptionalGear": false,
+          "isOptionalGear": true,
           "isMissingGear": false,
-          "alternative": null,
-          "alternativeOptions": [],
+          "alternative": {
+            "movement": "movement:ring_pullups",
+            "repVal": 100,
+            "text": "100 Ring Pull-Ups"
+          },
+          "alternativeOptions": [
+            {
+              "movement": "movement:ring_pullups",
+              "repVal": 100,
+              "text": "100 Ring Pull-Ups"
+            },
+            {
+              "movement": "movement:table_rows",
+              "repVal": 100,
+              "text": "100 Table Inverted Rows"
+            }
+          ],
           "scaleDown": {
             "movement": "movement:bar_inverted_rows",
             "repVal": 100,
@@ -4062,10 +4307,25 @@
           "loadBadge": null,
           "prescriptionText": "8x (20s Max Pull-Ups / 10s Rest)",
           "copyText": "8x (20s Max Pull-Ups / 10s Rest)",
-          "isOptionalGear": false,
+          "isOptionalGear": true,
           "isMissingGear": false,
-          "alternative": null,
-          "alternativeOptions": [],
+          "alternative": {
+            "movement": "movement:ring_pullups",
+            "repVal": null,
+            "text": "Ring Pull-Ups (20s:10s)"
+          },
+          "alternativeOptions": [
+            {
+              "movement": "movement:ring_pullups",
+              "repVal": null,
+              "text": "Ring Pull-Ups (20s:10s)"
+            },
+            {
+              "movement": "movement:table_rows",
+              "repVal": null,
+              "text": "Table Inverted Rows (20s:10s)"
+            }
+          ],
           "scaleDown": {
             "movement": "movement:bar_inverted_rows",
             "repVal": null,

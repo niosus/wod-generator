@@ -39,24 +39,21 @@ test('benchmark cards render their text as text and survive createIcons()', () =
   const card = list.querySelector(`[data-load-benchmark="${withAmp.id}"]`);
   assert.ok(card);
   const ampLabel = withAmp.items.find((it) => it.label.includes('&')).label;
-  assert.ok([...card.querySelectorAll('li')].some((li) => li.textContent === `• ${ampLabel}`));
-  assert.equal(card.querySelectorAll('svg.lucide-clock').length, 1);
-  assert.equal(card.querySelectorAll('svg.lucide-arrow-right').length, 1);
+  assert.ok([...card.querySelectorAll('li')].some((li) => li.textContent === ampLabel));
+  assert.equal(card.querySelectorAll('svg.lucide-chevron-right').length, 1);
   renderLucideIcons();
 
   benchmarks.renderBenchmarksModal('all', 'no benchmark has this text', everyone);
   assert.equal(list.querySelectorAll('[data-load-benchmark]').length, 0);
-  assert.match(list.textContent, /No classical benchmarks match your current filter\./);
+  assert.match(list.textContent, /No benchmarks match\./);
 
   benchmarks.renderBenchmarksModal('girls', '', everyone);
   const girls = CLASSICAL_BENCHMARKS.filter((b) => b.category.toLowerCase().includes('girl'));
   assert.equal(list.querySelectorAll('[data-load-benchmark]').length, girls.length);
 });
 
-test('demo connection rows re-render after createIcons() and switch Use/Inspect', () => {
+test('demo connection rows re-render after createIcons() and switch between Use and a chevron', () => {
   setBody(`
-    <div id="demoModalProgressionTitle"></div>
-    <div id="demoModalProgressionSubtitle"></div>
     <button id="demoToAllProgressionsBtn"></button>
     <div id="demoModalProgressionSteps"><!-- Populated dynamically by JS --></div>
   `);
@@ -69,8 +66,7 @@ test('demo connection rows re-render after createIcons() and switch Use/Inspect'
   assert.ok(withLinks, 'some movement has both harder and scale-down links');
   const data = {
     currentWod: null,
-    equipmentStates: {},
-    getBadgeMeta: () => ({ label: 'NORMAL', cls: 'x' })
+    equipmentStates: {}
   };
 
   demo.renderMovementProgressionInDemo(withLinks, null, data);
@@ -94,7 +90,7 @@ test('demo connection rows re-render after createIcons() and switch Use/Inspect'
   if (standalone) {
     demo.renderMovementProgressionInDemo(standalone, null, data);
     assert.equal(steps.querySelectorAll('[data-preview-ladder-mov]').length, 0);
-    assert.match(steps.textContent, /No direct vertical scale-downs/);
+    assert.match(steps.textContent, /No other versions/);
   }
 });
 

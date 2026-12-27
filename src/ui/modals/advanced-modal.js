@@ -7,17 +7,13 @@ import {
   openModalEl,
   registerEscapeClose
 } from './modal-base.js';
+import { segmentClass } from '../control-classes.js';
 
 let isOpen = false;
 let activeTab = 'equipment';
 
 export const isAdvancedModalOpen = () => isOpen;
 export const getActiveAdvTab = () => activeTab;
-
-const TAB_BASE_CLASS =
-  'adv-tab-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5';
-const TAB_ACTIVE_CLASS = 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white shadow-sm';
-const TAB_IDLE_CLASS = 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white';
 
 /**
  * @typedef {object} AdvancedModalContent
@@ -35,7 +31,7 @@ export function switchAdvancedTab(tabId, content) {
   activeTab = tabId;
   document.querySelectorAll('.adv-tab-btn').forEach((btn) => {
     const active = btn.dataset.advTab === tabId;
-    btn.className = `${TAB_BASE_CLASS} ${active ? TAB_ACTIVE_CLASS : TAB_IDLE_CLASS}`;
+    btn.className = `adv-tab-btn flex-1 sm:flex-none ${segmentClass(active)}`;
   });
 
   const eqPanel = document.getElementById('advTabEquipment');

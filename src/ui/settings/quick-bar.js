@@ -3,6 +3,7 @@
 // The buttons are static markup in index.html; this module only sets their
 // classes and labels.
 import { BiomechanicalStickAnimator, MOVEMENTS_DB } from '../../core/index.js';
+import { chipClass, pageToggleClass, segmentClass } from '../control-classes.js';
 import { lucide } from '../lucide-icons.js';
 
 let wodOutdated = false;
@@ -11,9 +12,6 @@ export const isWodOutdated = () => wodOutdated;
 export const setWodOutdated = (value) => {
   wodOutdated = value;
 };
-
-const QUICK_ACTIVE = 'bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950 shadow-sm';
-const QUICK_IDLE = 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white';
 
 /**
  * Show or clear the "settings changed" state on the workout card and the roll
@@ -25,33 +23,18 @@ const QUICK_IDLE = 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:ho
 export function markWodOutdated(isOutdated, { onOutdated } = {}) {
   wodOutdated = isOutdated;
   const card = document.getElementById('wodCardContainer');
-  const badge = document.getElementById('wodOutdatedBadge');
   const mainGenBtn = document.getElementById('generateWodBtn');
   const rerollBtn = document.getElementById('rerollWodBtn');
   const floatRerollBtn = document.getElementById('floatingRerollBtn');
-  const mainLabel = document.getElementById('generateWodBtnLabel');
   const rerollLabel = document.getElementById('rerollWodLabel');
   const floatRerollLabel = document.getElementById('floatingRerollLabel');
-  const mainSideDot = document.getElementById('generateWodSideDot');
-  const rerollSideDot = document.getElementById('rerollSideDot');
-  const floatSideDot = document.getElementById('floatingRerollSideDot');
-
-  const sideDots = [mainSideDot, rerollSideDot, floatSideDot].filter(Boolean);
   const actionButtons = [mainGenBtn, rerollBtn, floatRerollBtn].filter(Boolean);
 
   if (isOutdated) {
     if (onOutdated) onOutdated();
     if (card) card.classList.add('wod-outdated');
-    if (badge) {
-      badge.classList.remove('hidden');
-      badge.classList.add('flex');
-    }
-    if (mainLabel) mainLabel.textContent = 'Update & Roll';
     if (rerollLabel) rerollLabel.textContent = 'Update';
     if (floatRerollLabel) floatRerollLabel.textContent = 'Update';
-    sideDots.forEach((dot) => {
-      dot.classList.remove('hidden');
-    });
 
     actionButtons.forEach((btn) => {
       btn.classList.remove('btn-bump');
@@ -67,16 +50,8 @@ export function markWodOutdated(isOutdated, { onOutdated } = {}) {
     });
   } else {
     if (card) card.classList.remove('wod-outdated');
-    if (badge) {
-      badge.classList.add('hidden');
-      badge.classList.remove('flex');
-    }
-    if (mainLabel) mainLabel.textContent = 'Apply & Roll Workout';
-    if (rerollLabel) rerollLabel.textContent = 'Re-Roll';
-    if (floatRerollLabel) floatRerollLabel.textContent = 'Re-Roll';
-    sideDots.forEach((dot) => {
-      dot.classList.add('hidden');
-    });
+    if (rerollLabel) rerollLabel.textContent = 'Re-roll';
+    if (floatRerollLabel) floatRerollLabel.textContent = 'Re-roll';
     actionButtons.forEach((btn) => {
       btn.classList.remove('btn-bump');
     });
@@ -127,9 +102,8 @@ export function syncQuickBar(state) {
   // Quick Bar Preset buttons
   document.querySelectorAll('.quick-preset-btn').forEach((btn) => {
     const isMatch = btn.dataset.preset === activePreset;
-    btn.className = `quick-preset-btn flex-1 sm:flex-initial px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-semibold transition whitespace-nowrap text-center ${
-      isMatch ? QUICK_ACTIVE : QUICK_IDLE
-    }`;
+    btn.setAttribute('aria-pressed', String(isMatch));
+    btn.className = `quick-preset-btn flex-1 sm:flex-initial ${segmentClass(isMatch)}`;
   });
 
   const customPresetBadge = document.getElementById('customPresetBadge');
@@ -140,45 +114,29 @@ export function syncQuickBar(state) {
   // Advanced Modal Preset buttons
   document.querySelectorAll('.preset-btn').forEach((btn) => {
     const isMatch = btn.dataset.preset === activePreset;
-    btn.className = `preset-btn text-[11px] font-semibold px-2.5 py-1 rounded-lg border transition ${
-      isMatch
-        ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-volt dark:text-zinc-950 dark:border-volt'
-        : 'bg-zinc-100 dark:bg-zinc-800/80 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700'
-    }`;
+    btn.setAttribute('aria-pressed', String(isMatch));
+    btn.className = `preset-btn ${chipClass(isMatch)}`;
   });
 
   // Quick Bar Duration buttons
   document.querySelectorAll('.quick-duration-btn').forEach((btn) => {
     const isMatch = btn.dataset.duration === state.duration;
-    btn.className = `quick-duration-btn px-2 py-1 rounded-md text-[11px] font-mono font-semibold transition whitespace-nowrap ${
-      isMatch ? QUICK_ACTIVE : QUICK_IDLE
-    }`;
+    btn.setAttribute('aria-pressed', String(isMatch));
+    btn.className = `quick-duration-btn ${segmentClass(isMatch)}`;
   });
 
-  // Quick Bar Source Mode buttons (Mixed / Algorithmic / Classics)
+  // Quick Bar Source Mode buttons (Mixed / Generated / Benchmarks)
   document.querySelectorAll('.quick-mode-btn').forEach((btn) => {
     const isMatch = btn.dataset.mode === state.mode;
-    btn.className = `quick-mode-btn flex-1 sm:flex-initial px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-semibold transition whitespace-nowrap text-center ${
-      isMatch ? QUICK_ACTIVE : QUICK_IDLE
-    }`;
+    btn.setAttribute('aria-pressed', String(isMatch));
+    btn.className = `quick-mode-btn flex-1 sm:flex-initial ${segmentClass(isMatch)}`;
   });
 
   // Quick Bar Skill Toggle
   const skillBtn = document.getElementById('quickSkillToggleBtn');
-  const skillDot = document.getElementById('quickSkillDot');
-  const skillLabel = document.getElementById('quickSkillLabel');
-  if (skillBtn && skillDot && skillLabel) {
-    if (state.includeHardMovements) {
-      skillBtn.className =
-        'px-2 sm:px-2.5 py-1.5 rounded-lg border text-[11px] font-mono font-semibold transition whitespace-nowrap flex items-center gap-1.5 bg-zinc-950 text-white border-zinc-950 dark:bg-zinc-800 dark:text-volt dark:border-volt/50';
-      skillDot.className = 'w-1.5 h-1.5 rounded-full bg-volt';
-      skillLabel.textContent = 'Rx+';
-    } else {
-      skillBtn.className =
-        'px-2 sm:px-2.5 py-1.5 rounded-lg border text-[11px] font-mono font-semibold transition whitespace-nowrap flex items-center gap-1.5 bg-zinc-100 dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700';
-      skillDot.className = 'w-1.5 h-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500';
-      skillLabel.textContent = 'Standard';
-    }
+  if (skillBtn) {
+    skillBtn.setAttribute('aria-pressed', String(Boolean(state.includeHardMovements)));
+    skillBtn.className = pageToggleClass(state.includeHardMovements);
   }
 
   // Tune Button Overrides Badge
@@ -253,7 +211,7 @@ export function bindQuickBar({ ui, getState }) {
     });
   });
 
-  // Simple Mode Quick Bar: Workout Source Mode (Mixed / Algorithmic / Classics)
+  // Simple Mode Quick Bar: Workout Source Mode (Mixed / Generated / Benchmarks)
   document.querySelectorAll('.quick-mode-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const state = getState();

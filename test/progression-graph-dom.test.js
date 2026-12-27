@@ -42,10 +42,11 @@ function assertAccessibleNodes(container) {
   for (const el of all) {
     assert.equal(el.getAttribute('role'), 'button');
     assert.equal(el.getAttribute('tabindex'), '0');
-    const label = el.getAttribute('aria-label');
+    // The visible text must be part of the name, so the name comes from the content.
+    assert.equal(el.getAttribute('aria-label'), null);
     assert.ok(
-      label.startsWith(`${movName(el.dataset.graphNode)} (`),
-      `aria-label "${label}" starts with the movement name`
+      el.textContent.includes(movName(el.dataset.graphNode)),
+      `"${el.textContent}" includes the movement name`
     );
   }
 }
@@ -61,7 +62,7 @@ test('graph nodes are named keyboard buttons and the viewport has a name', () =>
   const labels = [];
   for (const tree of STACK_TREES) {
     view.switchTree(tree.id);
-    labels.push(...nodes(container).map((el) => el.getAttribute('aria-label')));
+    labels.push(...nodes(container).map((el) => el.textContent));
   }
   assert.ok(labels.some((l) => l.includes('scale-down (regression)')));
   assert.ok(labels.some((l) => l.includes('hard progression')));

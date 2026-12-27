@@ -46,7 +46,7 @@ test('sheet renders one row per available action, grouped, and re-renders in pla
     rows.map((r) => r.dataset.shareAction),
     SHARE_ACTIONS.map((a) => a.id)
   );
-  assert.equal(host.querySelectorAll('p').length, groups.length);
+  assert.equal(host.querySelectorAll('[role="group"][aria-label]').length, groups.length);
   assert.ok(
     rows.every((r) => r.dataset.state === 'idle' && r.getAttribute('aria-busy') === 'false')
   );
@@ -74,13 +74,7 @@ test('markup: one workout Share button, a labelled dialog sheet, no leftover Cop
     html,
     /<dialog id="shareModal" aria-labelledby="shareModalTitle"[^>]*class="app-modal /
   );
-  for (const id of [
-    'shareModalBody',
-    'shareModalCard',
-    'shareModalSubtitle',
-    'closeShareModalBtn',
-    'shareModalTitle'
-  ]) {
+  for (const id of ['shareModalBody', 'shareModalCard', 'closeShareModalBtn', 'shareModalTitle']) {
     assert.ok(html.includes(`id="${id}"`), `missing #${id}`);
   }
   assert.ok(!read('css/styles.css').includes('copyWodBtn'));
