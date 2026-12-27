@@ -7,6 +7,7 @@ import {
 } from '../data/index.js';
 import { AppState } from '../state/app-state.js';
 import { SelectionQueries } from '../state/selection-queries.js';
+import { REP_RULES, deathByStep, repsV2 } from './rep-rules.js';
 
 // Leg-dominant movements the naming rules count toward a "legs" theme.
 const LEG_DRIVE_MOVEMENT_IDS = new Set([
@@ -655,8 +656,10 @@ const WorkoutGenerator = {
   /**
    * Returns an ascending "Death By" EMOM rep/calorie progression string for a movement.
    */
-  getAscendingEmomScheme(mov, intensityLevel = 'standard') {
+  getAscendingEmomScheme(mov, intensityLevel = 'standard', repRules) {
     const tier = this.normalizeIntensity(intensityLevel);
+    const step = mov && repRules === REP_RULES ? deathByStep(mov, tier) : null;
+    if (step !== null) return `${step}, ${step * 2}, ${step * 3}, ...`;
     if (mov && mov.unit === 'cal') {
       if (tier === 'moderate') return '3, 4, 5, ...';
       if (tier === 'high') return '7, 8, 9, ...';
@@ -1011,8 +1014,17 @@ const WorkoutGenerator = {
    * 2) Workout format (EMOM vs AMRAP vs FOR_TIME)
    * 3) Workout duration (short, medium, long) & set count
    * 4) Muscular interference: reduces local rep load if multiple exercises share prime movers
+   *
+   * context.repRules picks the set of rules; see rep-rules.js.
    */
   calculateDynamicReps(mov, formatKey, context = {}) {
+    return context.repRules === REP_RULES
+      ? repsV2(this, mov, formatKey, context)
+      : this.repsV1(mov, formatKey, context);
+  },
+
+  /** The first set of rep rules. Old links depend on it: never change what it returns. */
+  repsV1(mov, formatKey, context = {}) {
     const duration = context.durationCategory || this.ctx.state.duration || 'medium';
     const intensityLevel = this.normalizeIntensity(context.intensity);
     const intensity = mov.intensity || 1.8;
@@ -1729,7 +1741,8 @@ const WorkoutGenerator = {
       capMinutes: wod.minutes,
       numStations: roundMovements.length,
       roundMovements,
-      rounds: wod.rounds
+      rounds: wod.rounds,
+      repRules: wod.repRules
     };
   },
 
@@ -1811,7 +1824,7 @@ const WorkoutGenerator = {
       wod.badgeFormat = `${scheme} FOR TIME`;
       wod.prescriptionHeader = `${scheme} Reps For Time:`;
     } else if (isAscendingEmom) {
-      const scheme = this.getAscendingEmomScheme(wod.items[0].movement, tier);
+      const scheme = this.getAscendingEmomScheme(wod.items[0].movement, tier, wod.repRules);
       wod.badgeFormat = `${wod.minutes} MIN DEATH BY`;
       wod.difficultyLabel = 'Ascending EMOM (Until Failure)';
       wod.prescriptionHeader = this.formatAscendingEmomHeader(scheme, wod.items[0].movement);
@@ -1834,7 +1847,7 @@ const WorkoutGenerator = {
       const customScheme = isCouplet
         ? this.getDescendingCoupletScheme(item.movement, tier, hasVeryHighSkill)
         : isAscendingEmom
-          ? this.getAscendingEmomScheme(item.movement, tier)
+          ? this.getAscendingEmomScheme(item.movement, tier, wod.repRules)
           : null;
       const built = this.buildItemPrescription(
         item.movement,
@@ -2266,7 +2279,8 @@ const WorkoutGenerator = {
     rounds = 0,
     intensity = 'standard',
     movements = [],
-    schemeOverride = null
+    schemeOverride = null,
+    repRules
   }) {
     const tier = this.normalizeIntensity(intensity);
     const patternList = movements.map((s) => PATTERNS[s.pattern]?.label || s.pattern);
@@ -2276,7 +2290,7 @@ const WorkoutGenerator = {
         movements.length === 1 &&
         (!rounds || (typeof schemeOverride === 'string' && schemeOverride.includes('...')));
       if (isAscending) {
-        const scheme = schemeOverride || this.getAscendingEmomScheme(movements[0], tier);
+        const scheme = schemeOverride || this.getAscendingEmomScheme(movements[0], tier, repRules);
         return {
           badgeFormat: `${minutes} MIN DEATH BY`,
           difficultyLabel: 'Ascending EMOM (Until Failure)',
@@ -2306,7 +2320,9 @@ const WorkoutGenerator = {
         difficultyLabel: `${movements.length}-Station Rotation (${rounds} Rounds)`,
         prescriptionHeader: `EMOM • Rotate 1 Movement/Min (${rounds} Rounds):`,
         stimulus:
-          'Target ~40–50 seconds of consistent work each minute, leaving 10–20 seconds to breathe and transition to the next station.',
+          repRules === REP_RULES
+            ? 'Light moves take 30-40 seconds. Hard ones finish sooner, so use the rest of the minute to breathe.'
+            : 'Target ~40–50 seconds of consistent work each minute, leaving 10–20 seconds to breathe and transition to the next station.',
         logic: `Alternates ${patternList.join(' → ')} across alternating minutes so local muscle groups recover while systemic heart rate stays high.`,
         standardRepScheme: null
       };

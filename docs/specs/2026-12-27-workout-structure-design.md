@@ -119,7 +119,9 @@ Moves fall into three classes, from numbers the data already has:
 - **Medium:** everything else.
 
 **EMOM.** A light move counted in reps gets at least 30 seconds of work, scaled by
-the chosen intensity and capped at 60 reps. Other moves keep today's reps. The advice
+the chosen intensity and capped at 60 reps. Calories drop to 10 (8 at
+lower, 12 at higher intensity), about 40 seconds: today's 14-15 would fill the whole
+minute. Other moves keep today's reps. The advice
 text no longer promises 40-50 seconds of work. Proposed: "Light moves take 30-40 seconds.
 Hard ones finish sooner, so use the rest of the minute to breathe."
 
