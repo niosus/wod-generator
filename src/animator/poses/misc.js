@@ -4,6 +4,7 @@
  * the kinematic math context, mutates `ctx.frame` and returns it.
  */
 import { L_TORSO, L_THIGH, L_SHIN, L_UPPER_ARM, L_FOREARM, L_NECK } from '../constants.js';
+import { repWithTurn, turnInPlace, turnStepLift } from './helpers.js';
 
 // ===========================================================================
 // 14. BURPEES, DEVIL PRESS, MAN MAKERS & ATHLETIC UP-DOWNS (NO PUSH-UP)
@@ -527,7 +528,7 @@ export function turkishGetup(ctx) {
     return { jx, jy, jz, ex: fx, ey: fy };
   };
 
-  const solveTguLeg = (hx, hy, ax, ay, upMag) => {
+  const solveTguLeg = (hx, hy, ax, ay, kneeSide) => {
     let dx = ax - hx,
       dy = ay - hy;
     let dist = Math.hypot(dx, dy);
@@ -545,13 +546,11 @@ export function turkishGetup(ctx) {
     const mx = hx + dx * 0.5,
       my = hy + dy * 0.5;
     const hMax = Math.sqrt(Math.max(0, L_THIGH * L_THIGH - dist * 0.5 * (dist * 0.5)));
-    let nx = -dy / dist,
-      ny = dx / dist;
-    if (ny > 0) {
-      nx = -nx;
-      ny = -ny;
-    }
-    let s = upMag * (hMax - 0.02);
+    // Always the same side of the hip-to-ankle line, so the knee can't flip over
+    // when the leg swings under the hip.
+    const nx = dy / dist,
+      ny = -dx / dist;
+    let s = kneeSide * (hMax - 0.02);
     let jx = mx + nx * s,
       jy = my + ny * s;
     if (jy > 164 && Math.abs(ny) > 0.05) {
@@ -564,6 +563,8 @@ export function turkishGetup(ctx) {
     return { jx, jy, jz, ex: hx + dx, ey: hy + dy };
   };
 
+  // fSole: sole angle of the working foot. bToe: angle between the other foot and its shin.
+  // footLen: visible length of both feet, shorter once the body faces the camera.
   const tguPts = [
     {
       hx: 100,
@@ -579,7 +580,10 @@ export function turkishGetup(ctx) {
       bAx: 156,
       bAy: 164,
       lUp: 0.05,
-      flat: 1.0
+      flat: 1.0,
+      fSole: -1.4,
+      bToe: -1.4,
+      footLen: 1
     },
     {
       hx: 100,
@@ -595,7 +599,10 @@ export function turkishGetup(ctx) {
       bAx: 156,
       bAy: 164,
       lUp: 0.05,
-      flat: 1.0
+      flat: 1.0,
+      fSole: -1.4,
+      bToe: -1.4,
+      footLen: 1
     },
     {
       hx: 98,
@@ -611,7 +618,10 @@ export function turkishGetup(ctx) {
       bAx: 154,
       bAy: 164,
       lUp: 0.12,
-      flat: 0.35
+      flat: 0.35,
+      fSole: -0.5,
+      bToe: -1.4,
+      footLen: 1
     },
     {
       hx: 96,
@@ -627,7 +637,10 @@ export function turkishGetup(ctx) {
       bAx: 150,
       bAy: 164,
       lUp: 0.25,
-      flat: 0
+      flat: 0,
+      fSole: 0,
+      bToe: -1.35,
+      footLen: 1
     },
     {
       hx: 96,
@@ -643,7 +656,10 @@ export function turkishGetup(ctx) {
       bAx: 148,
       bAy: 164,
       lUp: 0.25,
-      flat: 0
+      flat: 0,
+      fSole: 0,
+      bToe: -1.3,
+      footLen: 1
     },
     {
       hx: 98,
@@ -657,9 +673,12 @@ export function turkishGetup(ctx) {
       fAy: 165,
       rUp: 0.85,
       bAx: 142,
-      bAy: 156,
+      bAy: 154,
       lUp: 0.3,
-      flat: 0
+      flat: 0,
+      fSole: 0,
+      bToe: -1.1,
+      footLen: 1
     },
     {
       hx: 98,
@@ -673,9 +692,12 @@ export function turkishGetup(ctx) {
       fAy: 165,
       rUp: 0.85,
       bAx: 105,
-      bAy: 160,
+      bAy: 154,
       lUp: 0.4,
-      flat: 0
+      flat: 0,
+      fSole: 0,
+      bToe: -0.5,
+      footLen: 1
     },
     {
       hx: 98,
@@ -690,8 +712,11 @@ export function turkishGetup(ctx) {
       rUp: 0.85,
       bAx: 80,
       bAy: 163,
-      lUp: -0.4,
-      flat: 0
+      lUp: 0.4,
+      flat: 0,
+      fSole: 0,
+      bToe: -0.15,
+      footLen: 1
     },
     {
       hx: 98,
@@ -706,8 +731,11 @@ export function turkishGetup(ctx) {
       rUp: 0.85,
       bAx: 70,
       bAy: 164,
-      lUp: -0.78,
-      flat: 0
+      lUp: 0.78,
+      flat: 0,
+      fSole: 0,
+      bToe: 0,
+      footLen: 1
     },
     {
       hx: 100,
@@ -722,8 +750,11 @@ export function turkishGetup(ctx) {
       rUp: 0.82,
       bAx: 70,
       bAy: 164,
-      lUp: -0.78,
-      flat: 0
+      lUp: 0.78,
+      flat: 0,
+      fSole: 0,
+      bToe: 0,
+      footLen: 1
     },
     {
       hx: 102,
@@ -738,8 +769,11 @@ export function turkishGetup(ctx) {
       rUp: 0.55,
       bAx: 82,
       bAy: 158,
-      lUp: -0.05,
-      flat: 0
+      lUp: 0.05,
+      flat: 0,
+      fSole: 0,
+      bToe: 0.5,
+      footLen: 0.8
     },
     {
       hx: 100,
@@ -754,8 +788,11 @@ export function turkishGetup(ctx) {
       rUp: 0.1,
       bAx: 88,
       bAy: 166,
-      lUp: 0.1,
-      flat: 0
+      lUp: -0.1,
+      flat: 0,
+      fSole: 0,
+      bToe: 1.57,
+      footLen: 0.6
     },
     {
       hx: 100,
@@ -770,8 +807,11 @@ export function turkishGetup(ctx) {
       rUp: 0.1,
       bAx: 88,
       bAy: 166,
-      lUp: 0.1,
-      flat: 0
+      lUp: -0.1,
+      flat: 0,
+      fSole: 0,
+      bToe: 1.57,
+      footLen: 0.6
     },
     {
       hx: 102,
@@ -786,8 +826,11 @@ export function turkishGetup(ctx) {
       rUp: 0.55,
       bAx: 82,
       bAy: 158,
-      lUp: -0.05,
-      flat: 0
+      lUp: 0.05,
+      flat: 0,
+      fSole: 0,
+      bToe: 0.5,
+      footLen: 0.8
     },
     {
       hx: 100,
@@ -802,8 +845,11 @@ export function turkishGetup(ctx) {
       rUp: 0.82,
       bAx: 70,
       bAy: 164,
-      lUp: -0.78,
-      flat: 0
+      lUp: 0.78,
+      flat: 0,
+      fSole: 0,
+      bToe: 0,
+      footLen: 1
     },
     {
       hx: 98,
@@ -818,8 +864,11 @@ export function turkishGetup(ctx) {
       rUp: 0.85,
       bAx: 70,
       bAy: 164,
-      lUp: -0.78,
-      flat: 0
+      lUp: 0.78,
+      flat: 0,
+      fSole: 0,
+      bToe: 0,
+      footLen: 1
     },
     {
       hx: 98,
@@ -834,8 +883,11 @@ export function turkishGetup(ctx) {
       rUp: 0.85,
       bAx: 80,
       bAy: 163,
-      lUp: -0.4,
-      flat: 0
+      lUp: 0.4,
+      flat: 0,
+      fSole: 0,
+      bToe: -0.15,
+      footLen: 1
     },
     {
       hx: 98,
@@ -849,9 +901,12 @@ export function turkishGetup(ctx) {
       fAy: 165,
       rUp: 0.85,
       bAx: 105,
-      bAy: 160,
+      bAy: 154,
       lUp: 0.4,
-      flat: 0
+      flat: 0,
+      fSole: 0,
+      bToe: -0.5,
+      footLen: 1
     },
     {
       hx: 98,
@@ -865,9 +920,12 @@ export function turkishGetup(ctx) {
       fAy: 165,
       rUp: 0.85,
       bAx: 142,
-      bAy: 156,
+      bAy: 154,
       lUp: 0.3,
-      flat: 0
+      flat: 0,
+      fSole: 0,
+      bToe: -1.1,
+      footLen: 1
     },
     {
       hx: 96,
@@ -883,7 +941,10 @@ export function turkishGetup(ctx) {
       bAx: 148,
       bAy: 164,
       lUp: 0.25,
-      flat: 0
+      flat: 0,
+      fSole: 0,
+      bToe: -1.3,
+      footLen: 1
     },
     {
       hx: 96,
@@ -899,7 +960,10 @@ export function turkishGetup(ctx) {
       bAx: 150,
       bAy: 164,
       lUp: 0.25,
-      flat: 0
+      flat: 0,
+      fSole: 0,
+      bToe: -1.35,
+      footLen: 1
     },
     {
       hx: 98,
@@ -915,7 +979,10 @@ export function turkishGetup(ctx) {
       bAx: 154,
       bAy: 164,
       lUp: 0.12,
-      flat: 0.35
+      flat: 0.35,
+      fSole: -0.5,
+      bToe: -1.4,
+      footLen: 1
     },
     {
       hx: 100,
@@ -931,7 +998,10 @@ export function turkishGetup(ctx) {
       bAx: 156,
       bAy: 164,
       lUp: 0.05,
-      flat: 1.0
+      flat: 1.0,
+      fSole: -1.4,
+      bToe: -1.4,
+      footLen: 1
     },
     {
       hx: 100,
@@ -947,7 +1017,10 @@ export function turkishGetup(ctx) {
       bAx: 156,
       bAy: 164,
       lUp: 0.05,
-      flat: 1.0
+      flat: 1.0,
+      fSole: -1.4,
+      bToe: -1.4,
+      footLen: 1
     }
   ];
   const spTgu = this.sampleSpline(tguPts, uNorm);
@@ -1019,6 +1092,9 @@ export function turkishGetup(ctx) {
   const freeNameArm = wantLeft ? 'armL' : 'armR';
   const workNameArm = wantLeft ? 'armR' : 'armL';
 
+  const mirAngle = (a) => (wantLeft ? a : Math.PI - a);
+  const freeShin = Math.atan2(backLegRaw.ey - backLegRaw.jy, backLegRaw.ex - backLegRaw.jx);
+
   const workLegZ = st.rUp < 0.35 ? -1 : 1;
   addLimb(
     workNameArm,
@@ -1046,13 +1122,14 @@ export function turkishGetup(ctx) {
     '#bef264',
     '#94a3b8',
     5.8,
-    'foot_front',
-    1,
+    'foot',
+    st.footLen,
     null,
     0,
     frontLegRaw.jz,
     0,
-    workLegZ
+    workLegZ,
+    mirAngle(st.fSole)
   );
   addLimb(
     freeNameLeg,
@@ -1066,13 +1143,14 @@ export function turkishGetup(ctx) {
     '#bef264',
     '#94a3b8',
     5.6,
-    'foot_front',
-    1,
+    'foot',
+    st.footLen,
     null,
     0,
     backLegRaw.jz,
     0,
-    0
+    0,
+    mirAngle(freeShin + st.bToe)
   );
   addLimb(
     freeNameArm,
@@ -1203,6 +1281,10 @@ export function medBall(ctx) {
     return frame;
   }
 
+  // Drawn lower than the clean so the ball stays in view overhead.
+  const drop = 10;
+  frame.floorY = 170 + drop;
+
   // Med Ball Slam: fast bent-arm lift overhead -> explosive violent slam down with slightly bent anatomical elbows -> floor bounce & catch
   const slamPts = [
     { hx: 63, hy: 132, ay: 166, spine: -0.48, ua: 1.62, fa: 1.54 }, // 0: Floor pickup
@@ -1223,6 +1305,8 @@ export function medBall(ctx) {
     else if (tVal <= 0.44) sp = 0.4 + ((tVal - 0.34) / 0.1) * 0.2;
     else sp = 0.6 + ((tVal - 0.44) / 0.56) * 0.4;
     const s = this.sampleSpline(slamPts, sp);
+    s.hy += drop;
+    s.ay += drop;
     const t = this.torsoFromHip(s.hx, s.hy, s.spine, 1, 0.08);
     const a = this.solveFK(t.shoulderX, t.shoulderY, s.ua, s.fa, L_UPPER_ARM, L_FOREARM);
     return { st: s, torso: t, arm: a };
@@ -1230,7 +1314,7 @@ export function medBall(ctx) {
   const cur = evalSlamArm(normT);
   const { st, arm } = cur;
   frame.torso = cur.torso;
-  const curAnkleY = Math.min(ankleY, st.ay);
+  const curAnkleY = Math.min(ankleY + drop, st.ay);
   const legBack = this.solveIK(st.hx - 3, st.hy, ankleX - 3, curAnkleY, L_THIGH, L_SHIN, -1);
   const legFront = this.solveIK(st.hx, st.hy, ankleX, curAnkleY, L_THIGH, L_SHIN, -1);
   addLimb(
@@ -1292,7 +1376,7 @@ export function medBall(ctx) {
     const catX = cat.arm.ex + Math.cos(cat.st.fa) * 3;
     const catY = cat.arm.ey + Math.sin(cat.st.fa) * 3;
     const impX = this.lerp(relX, catX, 0.75);
-    const impY = 162;
+    const impY = 162 + drop;
     if (normT <= tImp) {
       const u = (normT - tRel) / (tImp - tRel);
       ballX = this.lerp(relX, impX, u);
@@ -1311,14 +1395,12 @@ export function medBall(ctx) {
 export function barFacingBurpee(ctx) {
   const { timestamp, frame, addLimb } = ctx;
   frame.floorY = 170;
-  frame.scale = 0.68;
+  frame.scale = 0.65;
   frame.originX = 100;
   frame.originY = 170;
   frame.props.push({ type: 'floor_barbell', x: 100, y: 160, r: 10 });
-  const cycleMs = 4700;
-  const uNorm = (((timestamp % cycleMs) + cycleMs) % cycleMs) / cycleMs;
-  const isRep2 = uNorm >= 0.5;
-  const u = isRep2 ? (uNorm - 0.5) / 0.5 : uNorm / 0.5;
+  const { isRep2, u, turn } = repWithTurn(timestamp, 2350);
+  const stepLift = turnStepLift(turn);
 
   let hx,
     hy,
@@ -1336,7 +1418,7 @@ export function barFacingBurpee(ctx) {
     spine = this.lerp(-1.55, -0.38, s);
     ax = 56;
     ay = 166;
-    wx = this.lerp(64, 60, s);
+    wx = this.lerp(62, 60, s);
     wy = this.lerp(146, 165, s);
   } else if (u < 0.255) {
     // Phase 2: Sprawl Feet Back into High Plank
@@ -1465,8 +1547,16 @@ export function barFacingBurpee(ctx) {
 
   const kneeBend = fd > 0 ? -1 : 1;
   const elbowBend = fd > 0 ? 1 : -1;
-  const legBack = this.solveIK(hx - 2 * fd, hy, ax - 2 * fd, ay, L_THIGH, L_SHIN, kneeBend);
-  const legFront = this.solveIK(hx, hy, ax, ay, L_THIGH, L_SHIN, kneeBend);
+  const legBack = this.solveIK(
+    hx - 2 * fd,
+    hy,
+    ax - 2 * fd,
+    ay - stepLift.back,
+    L_THIGH,
+    L_SHIN,
+    kneeBend
+  );
+  const legFront = this.solveIK(hx, hy, ax, ay - stepLift.front, L_THIGH, L_SHIN, kneeBend);
   const arm = this.solveIK(shoulderX, shoulderY, wx, wy, L_UPPER_ARM, L_FOREARM, elbowBend);
 
   addLimb(
@@ -1513,6 +1603,7 @@ export function barFacingBurpee(ctx) {
     5.4,
     'hand'
   );
+  turnInPlace(frame, ax, turn);
   return frame;
 }
 
@@ -1592,7 +1683,7 @@ export function wallWalk(ctx) {
     handFY = handBY = 166;
     footFX = footBX = 157;
     footFY = shoulderY + Math.sin(alpha) * bodyLen;
-    footBY = footFY - 2;
+    footBY = footFY;
   } else if (uNorm < 0.92) {
     // Phase 4: Real 10-step alternating descent back down the wall to plank
     const c = 1 - (uNorm - 0.55) / 0.37;

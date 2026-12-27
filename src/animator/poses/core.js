@@ -16,9 +16,9 @@ export function situp(ctx) {
 
   if (poseType === 'situp' || poseType === 'med_ball_situp') {
     const isMB = poseType === 'med_ball_situp';
-    const hipX = isMB ? 100 : 86,
+    const hipX = isMB ? 100 : 97,
       hipY = 160;
-    const ankleX = isMB ? 150 : 138,
+    const ankleX = isMB ? 150 : 149,
       ankleY = 164;
 
     const spineAngle = this.lerp(-2.98, -1.35, p);
@@ -115,7 +115,7 @@ export function situp(ctx) {
   } else if (poseType === 'hollow_hold' || poseType === 'hollow_rock') {
     const isRock = poseType === 'hollow_rock';
     const rock = isRock ? Math.sin(theta) * 0.2 : Math.sin(theta * 2) * 0.02;
-    const hipX = 96,
+    const hipX = isRock ? 99 : 96,
       hipY = 159 - (isRock ? Math.abs(Math.sin(theta)) * 2.5 : 0);
     const spineAngle = -2.84 + rock;
     frame.torso = this.torsoFromHip(hipX, hipY, spineAngle, 1, 0.22);
@@ -1233,7 +1233,8 @@ export function plank(ctx) {
     const midSX = (leftSX + rightSX) / 2;
     const midSY = (leftSY + rightSY) / 2;
 
-    const bodyAngle = 0.35;
+    // Shoulders, hips and ankles share one straight line
+    const bodyAngle = 0.3;
     const midHX = midSX + Math.cos(bodyAngle) * L_TORSO;
     const midHY = midSY + Math.sin(bodyAngle) * L_TORSO;
 
@@ -1247,10 +1248,13 @@ export function plank(ctx) {
     const topHandX = topElbowX,
       topHandY = topElbowY - L_FOREARM;
 
-    const footX = 158,
-      footY = 164;
-    const legB = this.solveIK(leftHX, leftHY, footX, footY, L_THIGH, L_SHIN, -1);
-    const legF = this.solveIK(rightHX, rightHY, footX - 2, footY - 4, L_THIGH, L_SHIN, -1);
+    // Straight legs reaching the deck, with the top foot stacked on the bottom one
+    const straightLeg = (hx, hy, footY) => {
+      const angle = Math.asin((footY - hy) / (L_THIGH + L_SHIN));
+      return this.solveFK(hx, hy, angle, angle, L_THIGH, L_SHIN);
+    };
+    const legB = straightLeg(leftHX, leftHY, 164);
+    const legF = straightLeg(rightHX, rightHY, 159);
 
     frame.frontTorso = {
       leftShoulderX: leftSX,

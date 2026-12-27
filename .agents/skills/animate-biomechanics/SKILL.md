@@ -28,7 +28,14 @@ Follow these physics, anatomy, rendering, and reviewer parity rules whenever bui
    - **Burpee Recovery:** Lower flat/near-flat on the deck, pause briefly if styled, then peel/lever the chest up first while hips stay low before popping the hips up onto toes and snapping feet forward—avoid stiff simultaneous push-up rises, and watch knee `solveIK` downward bends on sprawl/snap transitions (`dist` near `64px` prevents knees from dipping below `floorY`).
    - **Held Implements:** Lock prop angles to forearm/hand angles (`angle: fa` or `twist * ...`) so props rotate naturally with the grip instead of sliding across hands. Check elbow `bendSide` sign carefully when hands drive downward (`med_ball_slam`).
 
-4. **Front-View Z-Ordering (`src/animator/renderer.js`)**
+4. **Smooth, Readable Motion**
+   - Keep the last frame of a loop equal to the first. A figure that travels and comes back turns around with `repWithTurn` and `turnInPlace` (`poses/helpers.js`) instead of being mirrored in one frame.
+   - Use `sampleMotion` for movements that flow through several positions. Chained `smoothstep` segments stop at every key, which reads as floating.
+   - Shift weight before lifting it: on a step-up, the chest moves over the lead foot before the hips rise.
+   - Draw real feet (`foot` with a `soleAngle`) whenever the foot's direction matters. `foot_front` is only a dot.
+   - Keep the head, hands, feet and balls inside the 200px canvas at every moment of the loop.
+
+5. **Front-View Z-Ordering (`src/animator/renderer.js`)**
    - In `front` view (`renderFrame`), layer order is: `frontTorso` -> `backArms` -> `props` with `behindLegs: true` -> `frontLegs` -> `frontArms` -> `head`.
    - For seated front-view held implements (Russian twists with med ball, kettlebell, or dumbbell), set `midground: true, behindLegs: true` on the prop and place arms in `backArms` (`zOrder < 0`) so legs render in front of the implement and the implement renders in front of the hands holding it.
 
@@ -40,5 +47,5 @@ When presenting animations in chat for user review:
 2. Include **only remaining/unapproved movements** on follow-up rounds once earlier ones are marked good.
 3. Copy `constants.js`, `math.js`, `renderer.js`, and `computePose` logic verbatim from `src/animator/`.
 4. Run BOTH verification checks before replying:
-   - `npm test && npm run build` (`validate_kinematics.js`: `0` violations across 120 frames/pose).
+   - `npm test && npm run build` (`validate_kinematics.js`: `0` violations, including no jumps and nothing cut off).
    - A 500-frame Node parity sweep verifying `JSON.stringify(appFrame) === JSON.stringify(reviewerFrame)` (`mismatches = 0`) and finite canvas draw arguments for every movement in the reviewer.

@@ -4,6 +4,7 @@
  * the kinematic math context, mutates `ctx.frame` and returns it.
  */
 import { L_TORSO, L_THIGH, L_SHIN, L_UPPER_ARM, L_FOREARM } from '../constants.js';
+import { repWithTurn, sampleMotion, turnInPlace, turnStepLift } from './helpers.js';
 
 // ===========================================================================
 // 15. MOUNTAIN CLIMBERS (SIDE VIEW - RIGID 46px SPINE & REAR FOOT ON FLOOR)
@@ -106,107 +107,107 @@ export function mountainClimber(ctx) {
 // 16. BOX JUMPS & BOX STEP-UPS (SIDE VIEW)
 // ===========================================================================
 export function boxJump(ctx) {
-  const { poseType, timestamp, normT, frame, addLimb } = ctx;
-  frame.floorY = 170;
-  frame.props.push({ type: 'plyo_box', x: 118, y: 122, w: 52, h: 48 });
+  const { poseType, timestamp, frame, addLimb } = ctx;
+  // Poses below are written for a floor at 170; the scene is drawn lower so the
+  // head stays in view when standing on, or jumping off, the box.
+  const drop = 22;
+  frame.floorY = 170 + drop;
+  frame.props.push({ type: 'plyo_box', x: 118, y: 122 + drop, w: 52, h: 48 });
 
   if (poseType === 'box_step_up') {
-    const stepPeriod = 3800;
-    const norm = (((timestamp % stepPeriod) + stepPeriod) % stepPeriod) / stepPeriod;
-    const isRep2 = norm >= 0.5;
-    const u = isRep2 ? (norm - 0.5) / 0.5 : norm / 0.5;
+    // One rep: step up, stand, step down (the same path backwards), stand.
+    const UP_MS = 1560;
+    const TOP_MS = 200;
+    const DOWN_MS = 1350;
+    const FLOOR_MS = 100;
+    const repMs = UP_MS + TOP_MS + DOWN_MS + FLOOR_MS;
+    const cycleMs = repMs * 2;
+    const t = ((timestamp % cycleMs) + cycleMs) % cycleMs;
+    const isRep2 = t >= repMs;
+    const local = isRep2 ? t - repMs : t;
+    const sinceTop = local - UP_MS - TOP_MS;
+    const climb =
+      sinceTop <= 0 ? Math.min(local, UP_MS) : UP_MS * (1 - Math.min(1, sinceTop / DOWN_MS));
     frame.props.push({
       type: 'hud_badge',
       text: isRep2 ? 'LEFT LEAD' : 'RIGHT LEAD',
       second: isRep2
     });
 
-    let hx, hy, spine, bax, bay, fax, fay, ua, fa;
-    if (u < 0.25) {
-      // Phase 1: Step lead foot up onto box top (134, 118)
-      const t = this.smoothstep(u / 0.25);
-      hx = this.lerp(72, 80, t);
-      hy = this.lerp(104, 106, t);
-      spine = this.lerp(-1.52, -1.38, t);
-      if (!isRep2) {
-        bax = 70;
-        bay = 166;
-        fax = this.lerp(74, 134, t);
-        fay = this.lerp(166, 118, t) - 16 * Math.sin(t * Math.PI);
-      } else {
-        fax = 74;
-        fay = 166;
-        bax = this.lerp(70, 134, t);
-        bay = this.lerp(166, 118, t) - 16 * Math.sin(t * Math.PI);
-      }
-      ua = this.lerp(1.48, 1.25, t);
-      fa = this.lerp(1.3, 0.95, t);
-    } else if (u < 0.5) {
-      // Phase 2: Drive up through heel to full standing lockout on box
-      const t = this.smoothstep((u - 0.25) / 0.25);
-      hx = this.lerp(80, 134, t);
-      hy = this.lerp(106, 60, t);
-      spine = this.lerp(-1.38, -1.55, t);
-      if (!isRep2) {
-        fax = 134;
-        fay = 118;
-        bax = this.lerp(70, 128, t);
-        bay = this.lerp(166, 118, t) - 18 * Math.sin(t * Math.PI);
-      } else {
-        bax = 134;
-        bay = 118;
-        fax = this.lerp(74, 128, t);
-        fay = this.lerp(166, 118, t) - 18 * Math.sin(t * Math.PI);
-      }
-      ua = this.lerp(1.25, 1.48, t);
-      fa = this.lerp(0.95, 1.3, t);
-    } else if (u < 0.75) {
-      // Phase 3: Step trailing foot back down to floor
-      const t = this.smoothstep((u - 0.5) / 0.25);
-      hx = this.lerp(134, 80, t);
-      hy = this.lerp(60, 106, t);
-      spine = this.lerp(-1.55, -1.38, t);
-      if (!isRep2) {
-        fax = 134;
-        fay = 118;
-        bax = this.lerp(128, 70, t);
-        bay = this.lerp(118, 166, t) - 16 * Math.sin(t * Math.PI);
-      } else {
-        bax = 134;
-        bay = 118;
-        fax = this.lerp(128, 74, t);
-        fay = this.lerp(118, 166, t) - 16 * Math.sin(t * Math.PI);
-      }
-      ua = this.lerp(1.48, 1.25, t);
-      fa = this.lerp(1.3, 0.95, t);
-    } else {
-      // Phase 4: Return lead foot to floor
-      const t = this.smoothstep((u - 0.75) / 0.25);
-      hx = this.lerp(80, 72, t);
-      hy = this.lerp(106, 104, t);
-      spine = this.lerp(-1.38, -1.52, t);
-      if (!isRep2) {
-        bax = 70;
-        bay = 166;
-        fax = this.lerp(134, 74, t);
-        fay = this.lerp(118, 166, t) - 16 * Math.sin(t * Math.PI);
-      } else {
-        fax = 74;
-        fay = 166;
-        bax = this.lerp(134, 70, t);
-        bay = this.lerp(118, 166, t) - 16 * Math.sin(t * Math.PI);
-      }
-      ua = this.lerp(1.25, 1.48, t);
-      fa = this.lerp(0.95, 1.3, t);
-    }
+    const LOADED = 910;
+    const leadX = isRep2 ? 80 : 82;
+    const trailX = isRep2 ? 82 : 80;
 
+    // The body leans in until the chest is over the lead foot (t = LOADED) before the
+    // lead leg pushes the hips up.
+    const body = sampleMotion(
+      [
+        { t: 0, hx: 82, hy: 103.5, spine: -1.54, ua: 1.5, fa: 1.32 },
+        { t: 480, hx: 81, hy: 104.5, spine: -1.42, ua: 1.42, fa: 1.12 },
+        { t: LOADED, hx: 110, hy: 101, spine: -0.98, ua: 1.66, fa: 1.3 },
+        { t: 1110, hx: 120, hy: 82, spine: -1.06, ua: 1.5, fa: 1.0 },
+        { t: 1360, hx: 131, hy: 59, spine: -1.42, ua: 1.44, fa: 1.12 },
+        { t: UP_MS, hx: 133, hy: 54.5, spine: -1.54, ua: 1.5, fa: 1.32 }
+      ],
+      climb
+    );
+    const lead = sampleMotion(
+      [
+        { t: 0, x: leadX, y: 166, sole: 0 },
+        { t: 180, x: leadX + 1, y: 149, sole: 0.45 },
+        { t: 340, x: 102, y: 119, sole: 0.15 },
+        { t: 440, x: 121, y: 110, sole: 0 },
+        { t: 560, x: 134, y: 118, sole: 0 },
+        { t: UP_MS, x: 134, y: 118, sole: 0 }
+      ],
+      climb
+    );
+    // The heel peels up around planted toes, then the foot follows the body onto the box.
+    const HEEL_UP = 0.85;
+    let trail;
+    if (climb <= LOADED) {
+      const { sole } = sampleMotion(
+        [
+          { t: 0, sole: 0 },
+          { t: 520, sole: 0 },
+          { t: LOADED, sole: HEEL_UP, v: { sole: 0.0009 } }
+        ],
+        climb
+      );
+      trail = {
+        x: trailX + 10.5 * (1 - Math.cos(sole)),
+        y: 166 - 10.5 * Math.sin(sole),
+        sole
+      };
+    } else {
+      trail = sampleMotion(
+        [
+          {
+            t: LOADED,
+            x: trailX + 10.5 * (1 - Math.cos(HEEL_UP)),
+            y: 166 - 10.5 * Math.sin(HEEL_UP),
+            sole: HEEL_UP,
+            v: { x: 0.007, y: -0.0062, sole: 0.0009 }
+          },
+          { t: 1030, x: trailX + 7, y: 148, sole: 1.0 },
+          { t: 1190, x: trailX + 15, y: 124, sole: 0.95 },
+          { t: 1310, x: 110, y: 107, sole: 0.55 },
+          { t: 1430, x: 124, y: 109, sole: 0.12 },
+          { t: UP_MS, x: 129, y: 118, sole: 0 }
+        ],
+        climb
+      );
+    }
+    const front = isRep2 ? trail : lead;
+    const back = isRep2 ? lead : trail;
+
+    const { hx, spine, ua, fa } = body;
+    const hy = body.hy + drop;
     frame.torso = this.torsoFromHip(hx, hy, spine, 1, 0.08);
     const { shoulderX, shoulderY } = frame.torso;
 
-    const activeSurfaceYB = bax >= 116 ? 122 : 170;
-    const activeSurfaceYF = fax >= 116 ? 122 : 170;
-    const legBack = this.solveIK(hx - 2, hy, bax, bay, L_THIGH, L_SHIN, -1);
-    const legFront = this.solveIK(hx, hy, fax, fay, L_THIGH, L_SHIN, -1);
+    const legBack = this.solveIK(hx - 2, hy, back.x, back.y + drop, L_THIGH, L_SHIN, -1);
+    const legFront = this.solveIK(hx, hy, front.x, front.y + drop, L_THIGH, L_SHIN, -1);
     const arm = this.solveFK(shoulderX, shoulderY, ua, fa, L_UPPER_ARM, L_FOREARM);
 
     addLimb(
@@ -223,7 +224,12 @@ export function boxJump(ctx) {
       5.4,
       'foot',
       1,
-      activeSurfaceYB
+      null,
+      0,
+      0,
+      0,
+      0,
+      back.sole
     );
     addLimb(
       'legF',
@@ -239,7 +245,12 @@ export function boxJump(ctx) {
       6,
       'foot',
       1,
-      activeSurfaceYF
+      null,
+      0,
+      0,
+      0,
+      0,
+      front.sole
     );
     addLimb(
       'arm',
@@ -258,7 +269,23 @@ export function boxJump(ctx) {
     return frame;
   }
 
+  // Sole angle for a foot moving between floor and box: it eases from one surface
+  // to the other across the box edge instead of switching at a single x.
+  const soleOverBox = (leg) => {
+    const ay = leg.ey - drop;
+    const perp = Math.atan2(leg.ey - leg.jy, leg.ex - leg.jx) - Math.PI * 0.48;
+    const airOver = (surfaceY) => this.clamp((surfaceY - 4 - ay) / 10, 0, 1);
+    const onBox = this.smoothstep((leg.ex - 98) / 28);
+    return perp * this.lerp(airOver(170), airOver(122), onBox);
+  };
+
+  // The way up keeps its timing (phases below are fractions of 2400 ms); the jump down follows it.
+  const DOWN_AT = 1632;
+  const cycleMs = 3700;
+  const ms = ((timestamp % cycleMs) + cycleMs) % cycleMs;
+  const normT = ms / 2400;
   let hx, hy, spine, ax, ay, ua, fa;
+  let sole = null;
   if (normT < 0.16) {
     // Phase 1: Countermovement Crouch & Arm Backswing on Floor
     const u = this.smoothstep(normT / 0.16);
@@ -295,49 +322,98 @@ export function boxJump(ctx) {
     // Phase 4: Soft Catch on Box -> Stand Tall to Lockout on Box
     const u = this.smoothstep((normT - 0.5) / 0.18);
     hx = this.lerp(130, 140, u);
-    hy = this.lerp(84, 60, u);
+    hy = this.lerp(84, 55, u);
     spine = this.lerp(-1.24, -1.55, u);
     ax = 140;
     ay = 118;
     ua = this.lerp(0.35, 1.48, u);
     fa = this.lerp(-0.45, 1.32, u);
-  } else if (normT < 0.74) {
-    // Phase 5a: Countermovement dip on box to prepare for backward jump
-    const u = this.smoothstep((normT - 0.68) / 0.06);
-    hx = this.lerp(140, 138, u);
-    hy = this.lerp(60, 68, u);
-    spine = this.lerp(-1.55, -1.48, u);
-    ax = this.lerp(140, 138, u);
-    ay = 118;
-    ua = this.lerp(1.48, 1.75, u);
-    fa = this.lerp(1.32, 1.45, u);
-  } else if (normT < 0.88) {
-    // Phase 5b: Ballistic Jump Down off the box: pop UP & BACK off box edge into flight!
-    const t = (normT - 0.74) / 0.14;
-    hx = this.lerp(138, 74, t);
-    hy = 125.7 * t * t - 77.7 * t + 68;
-    ay = 125.7 * t * t - 77.7 * t + 118;
-    ax = this.lerp(138, 74, t);
-    spine = this.lerp(-1.48, -1.42, t);
-    ua = this.lerp(1.75, 1.25, t);
-    fa = this.lerp(1.45, 0.85, t);
   } else {
-    // Phase 6: Absorb Floor Landing with deep knee flexion & reset
-    const u = this.smoothstep((normT - 0.88) / 0.12);
-    hx = this.lerp(74, 72, u);
-    hy = this.lerp(106, 106, u) + 12 * Math.sin(u * Math.PI);
-    spine = this.lerp(-1.42, -1.48, u);
-    ax = 74;
-    ay = 166;
-    ua = this.lerp(1.25, 1.42, u);
-    fa = this.lerp(0.85, 1.12, u);
+    // Phase 5: Stand -> dip -> spring back off the box -> fall -> absorb -> stand up
+    const t = ms - DOWN_AT;
+    const TAKEOFF = 640;
+    const FLIGHT = 540;
+    const LAND = TAKEOFF + FLIGHT;
+    const GRAVITY = 0.000755; // px/ms2: real gravity at the figure's height
+    const RISE = 0.11; // px/ms the figure leaves the box with
+    const BACK = -0.1; // px/ms it travels away from the box
+    const landSpeed = GRAVITY * FLIGHT - RISE;
+    const fall = -RISE * FLIGHT + (GRAVITY * FLIGHT * FLIGHT) / 2;
+    const landX = 130 + BACK * FLIGHT;
+
+    const body = sampleMotion(
+      [
+        { t: 0, hx: 140, spine: -1.55, ua: 1.48, fa: 1.32 },
+        { t: 140, hx: 140, spine: -1.55, ua: 1.48, fa: 1.32 },
+        { t: 440, hx: 133, spine: -1.24, ua: 1.86, fa: 1.62 },
+        { t: TAKEOFF, hx: 130, spine: -1.4, ua: 1.35, fa: 0.85, v: { hx: BACK } },
+        { t: TAKEOFF + 300, hx: 130 + BACK * 300, spine: -1.36, ua: 0.8, fa: 0.3, v: { hx: BACK } },
+        { t: LAND, hx: landX, spine: -1.26, ua: 1.15, fa: 0.75, v: { hx: BACK } },
+        { t: LAND + 190, hx: landX - 9, spine: -0.98, ua: 1.36, fa: 1.0 },
+        { t: LAND + 700, hx: 72, spine: -1.48, ua: 1.42, fa: 1.12 },
+        { t: cycleMs - DOWN_AT, hx: 72, spine: -1.48, ua: 1.42, fa: 1.12 }
+      ],
+      t
+    );
+    ({ hx, spine, ua, fa } = body);
+
+    // Feet: heels peel up around planted toes, trail in the air, land toes first
+    const HEEL_UP = 0.42;
+    const TOES_FIRST = 0.14;
+    ({ sole } = sampleMotion(
+      [
+        { t: 0, sole: 0 },
+        { t: 460, sole: 0 },
+        { t: TAKEOFF, sole: HEEL_UP },
+        { t: TAKEOFF + 220, sole: 0.6 },
+        { t: LAND, sole: TOES_FIRST },
+        { t: LAND + 90, sole: 0 },
+        { t: cycleMs - DOWN_AT, sole: 0 }
+      ],
+      t
+    ));
+    const TAKEOFF_AX = 140 + 10.5 * (1 - Math.cos(HEEL_UP));
+    const TAKEOFF_AY = 118 - 10.5 * Math.sin(HEEL_UP);
+    const LAND_AY = 166 - 10.5 * Math.sin(TOES_FIRST);
+    if (t < TAKEOFF) {
+      hy = sampleMotion(
+        [
+          { t: 0, hy: 55 },
+          { t: 140, hy: 55 },
+          { t: 440, hy: 71 },
+          { t: TAKEOFF, hy: 57, v: { hy: -RISE } }
+        ],
+        t
+      ).hy;
+      ax = 140 + 10.5 * (1 - Math.cos(sole));
+      ay = 118 - 10.5 * Math.sin(sole);
+    } else if (t < LAND) {
+      const f = t - TAKEOFF;
+      const u = f / FLIGHT;
+      const drift = -RISE * f + (GRAVITY * f * f) / 2;
+      hy = 57 + drift;
+      ax = this.lerp(TAKEOFF_AX, 74, u);
+      ay = TAKEOFF_AY + drift * ((LAND_AY - TAKEOFF_AY) / fall) - 6 * Math.sin(u * Math.PI) ** 2;
+    } else {
+      hy = sampleMotion(
+        [
+          { t: LAND, hy: 57 + fall, v: { hy: landSpeed } },
+          { t: LAND + 190, hy: 133 },
+          { t: LAND + 700, hy: 106 },
+          { t: cycleMs - DOWN_AT, hy: 106 }
+        ],
+        t
+      ).hy;
+      ax = 74 + 10.5 * (Math.cos(TOES_FIRST) - Math.cos(sole));
+      ay = 166 - 10.5 * Math.sin(sole);
+    }
   }
 
+  hy += drop;
+  ay += drop;
   frame.torso = this.torsoFromHip(hx, hy, spine, 1, 0.08);
   const { shoulderX, shoulderY } = frame.torso;
 
-  // Surface under foot is box top (122) when over the box (x >= 116), else floor (170)
-  const activeSurfaceY = ax >= 116 ? 122 : 170;
   const legBack = this.solveIK(hx - 2, hy, ax - 2, ay, L_THIGH, L_SHIN, -1);
   const legFront = this.solveIK(hx, hy, ax, ay, L_THIGH, L_SHIN, -1);
   const arm = this.solveFK(shoulderX, shoulderY, ua, fa, L_UPPER_ARM, L_FOREARM);
@@ -356,7 +432,12 @@ export function boxJump(ctx) {
     5.4,
     'foot',
     1,
-    activeSurfaceY
+    null,
+    0,
+    0,
+    0,
+    0,
+    sole ?? soleOverBox(legBack)
   );
   addLimb(
     'legF',
@@ -372,7 +453,12 @@ export function boxJump(ctx) {
     6,
     'foot',
     1,
-    activeSurfaceY
+    null,
+    0,
+    0,
+    0,
+    0,
+    sole ?? soleOverBox(legFront)
   );
   addLimb(
     'arm',
@@ -973,10 +1059,8 @@ export function boxJumpOver(ctx) {
   const { timestamp, frame, addLimb } = ctx;
   frame.floorY = 170;
   frame.props.push({ type: 'plyo_box', x: 80, y: 130, w: 40, h: 40 });
-  const cycleMs = 4200;
-  const uNorm = (((timestamp % cycleMs) + cycleMs) % cycleMs) / cycleMs;
-  const isRep2 = uNorm >= 0.5;
-  const u = isRep2 ? (uNorm - 0.5) / 0.5 : uNorm / 0.5;
+  const { isRep2, u, turn } = repWithTurn(timestamp, 2100);
+  const stepLift = turnStepLift(turn);
 
   let hx, hy, spine, ax, ay, ua, fa;
   if (u < 0.12) {
@@ -1085,8 +1169,16 @@ export function boxJumpOver(ctx) {
 
   const surf = ax >= 78 && ax <= 122 ? 130 : 170;
   const kneeBend = fd > 0 ? -1 : 1;
-  const legBack = this.solveIK(hx - 2 * fd, hy, ax - 2 * fd, ay, L_THIGH, L_SHIN, kneeBend);
-  const legFront = this.solveIK(hx, hy, ax, ay, L_THIGH, L_SHIN, kneeBend);
+  const legBack = this.solveIK(
+    hx - 2 * fd,
+    hy,
+    ax - 2 * fd,
+    ay - stepLift.back,
+    L_THIGH,
+    L_SHIN,
+    kneeBend
+  );
+  const legFront = this.solveIK(hx, hy, ax, ay - stepLift.front, L_THIGH, L_SHIN, kneeBend);
   const arm = this.solveFK(shoulderX, shoulderY, ua, fa, L_UPPER_ARM, L_FOREARM);
 
   addLimb(
@@ -1135,6 +1227,7 @@ export function boxJumpOver(ctx) {
     5.2,
     'hand'
   );
+  turnInPlace(frame, ax, turn);
   return frame;
 }
 
@@ -1252,10 +1345,8 @@ export function broadJump(ctx) {
   const { timestamp, frame, addLimb } = ctx;
   frame.floorY = 170;
   frame.props.push({ type: 'jump_lines' });
-  const cycleMs = 3600;
-  const uNorm = (((timestamp % cycleMs) + cycleMs) % cycleMs) / cycleMs;
-  const isRep2 = uNorm >= 0.5;
-  const u = isRep2 ? (uNorm - 0.5) / 0.5 : uNorm / 0.5;
+  const { isRep2, u, turn } = repWithTurn(timestamp, 1800);
+  const stepLift = turnStepLift(turn);
 
   let hx, hy, spine, ax, ay, ua, fa;
   if (u < 0.14) {
@@ -1285,8 +1376,8 @@ export function broadJump(ctx) {
     spine = this.lerp(-1.14, -1.08, f);
     ax = this.lerp(54, 150, f);
     ay = this.lerp(158, 166, f) - 4 * 36 * f * (1 - f);
-    ua = this.lerp(0.02, 0.72, f);
-    fa = this.lerp(-0.35, 0.22, f);
+    ua = this.lerp(0.02, 1.06, f);
+    fa = this.lerp(-0.35, 0.64, f);
   } else if (u < 0.94) {
     const d = (u - 0.62) / 0.32;
     if (d < 0.3) {
@@ -1296,8 +1387,8 @@ export function broadJump(ctx) {
       spine = this.lerp(-1.08, -1.12, s);
       ax = 150;
       ay = 166;
-      ua = this.lerp(0.72, 0.85, s);
-      fa = this.lerp(0.22, 0.35, s);
+      ua = this.lerp(1.06, 1.12, s);
+      fa = this.lerp(0.64, 0.72, s);
     } else {
       const s = this.smoothstep((d - 0.3) / 0.7);
       hx = this.lerp(142, 150, s);
@@ -1305,8 +1396,8 @@ export function broadJump(ctx) {
       spine = this.lerp(-1.12, -1.52, s);
       ax = 150;
       ay = 166;
-      ua = this.lerp(0.85, 1.48, s);
-      fa = this.lerp(0.35, 1.32, s);
+      ua = this.lerp(1.12, 1.48, s);
+      fa = this.lerp(0.72, 1.32, s);
     }
   } else {
     hx = 150;
@@ -1329,8 +1420,16 @@ export function broadJump(ctx) {
   frame.torso = this.torsoFromHip(hx, hy, spine, fd, 0.06 * fd);
   const { shoulderX, shoulderY } = frame.torso;
   const kneeBend = fd > 0 ? -1 : 1;
-  const legBack = this.solveIK(hx - 2 * fd, hy, ax - 2 * fd, ay, L_THIGH, L_SHIN, kneeBend);
-  const legFront = this.solveIK(hx, hy, ax, ay, L_THIGH, L_SHIN, kneeBend);
+  const legBack = this.solveIK(
+    hx - 2 * fd,
+    hy,
+    ax - 2 * fd,
+    ay - stepLift.back,
+    L_THIGH,
+    L_SHIN,
+    kneeBend
+  );
+  const legFront = this.solveIK(hx, hy, ax, ay - stepLift.front, L_THIGH, L_SHIN, kneeBend);
   const arm = this.solveFK(shoulderX, shoulderY, ua, fa, L_UPPER_ARM, L_FOREARM);
   addLimb(
     'legB',
@@ -1376,6 +1475,7 @@ export function broadJump(ctx) {
     5.2,
     'hand'
   );
+  turnInPlace(frame, ax, turn);
   return frame;
 }
 

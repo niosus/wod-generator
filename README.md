@@ -164,7 +164,7 @@ Screenshot baselines are updated with `npm run test:e2e:update-screenshots` (Doc
 
 ### Kinematics audit
 
-`node validate_kinematics.js` (also the first step of `npm test`) samples every pose type across a 120-frame cycle and asserts rigid bone lengths, floor and plyo-box non-penetration, knee non-hyperextension and `C⁰` trajectory continuity. It prints the current movement, pose and frame counts.
+`node validate_kinematics.js` (also the first step of `npm test`) checks every pose type, on both sides, over its real loop length. It asserts rigid bone lengths, floor and plyo-box non-penetration and knee non-hyperextension on 120 frames, and follows every body part and held weight through the loop to make sure nothing jumps (more than 3px within 1ms) or leaves the canvas. It prints the current movement, pose and frame counts.
 
 ---
 

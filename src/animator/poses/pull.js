@@ -7,7 +7,7 @@ import { L_TORSO, L_THIGH, L_SHIN, L_UPPER_ARM, L_FOREARM } from '../constants.j
 
 // ===========================================================================
 // 1. BAR & RING PULLING / MUSCLE-UP EXERCISES
-//    - pullup_front: Front-view high bar (barY=16, floorY=192) so athlete starts
+//    - pullup_front: Front-view high bar (barY=24, floorY=196) so athlete starts
 //      in a full straight-arm, straight-leg dead hang well above the floor.
 //    - muscle_up_front & ring_muscle_up_front: Side-view with vertical camera
 //      tracking so athlete starts in a full dead hang above the floor, performs
@@ -17,14 +17,16 @@ import { L_TORSO, L_THIGH, L_SHIN, L_UPPER_ARM, L_FOREARM } from '../constants.j
 export function barPull(ctx) {
   const { poseType, p, frame, addLimb } = ctx;
   frame.view = 'front';
-  frame.floorY = 192;
   const isChestToBar = poseType === 'chest_to_bar_front';
   const isChinUp = poseType === 'chin_up_front';
   const isPassiveHang = poseType === 'bar_hang';
   const isActiveHang = poseType === 'active_bar_hang';
   const isBarHang = isPassiveHang || isActiveHang;
-  const barY = isChestToBar ? 38 : 16;
-  frame.props.push({ type: 'rig_uprights', barY, floorY: 192 });
+  // Pull-ups and chin-ups hang from a slightly lower bar so the head stays in view above it.
+  const drop = isBarHang || isChestToBar ? 0 : 8;
+  const barY = isChestToBar ? 38 : 16 + drop;
+  frame.floorY = drop ? 196 : 192;
+  frame.props.push({ type: 'rig_uprights', barY, floorY: frame.floorY });
 
   // Vertical range: pull/chin clears chin; chest-to-bar pulls sternum clearly to bar (shoulders high above bar)
   const shoulderY = isBarHang
@@ -33,7 +35,7 @@ export function barPull(ctx) {
       : 63
     : isChestToBar
       ? this.lerp(80, 24, p)
-      : this.lerp(62, 20, p);
+      : this.lerp(62, 20, p) + drop;
   const hipY = shoulderY + L_TORSO;
   const leftHipX = 91,
     rightHipX = 109;
@@ -105,8 +107,9 @@ export function barPull(ctx) {
     const leftElbowX = 90,
       rightElbowX = 110;
 
-    const elbowY = (shoulderY * shoulderY - 280) / (2 * (shoulderY - 16));
-    const remZ = 576 - Math.pow(16 - elbowY, 2);
+    const reach = shoulderY - barY;
+    const elbowY = barY + (reach * reach - 24) / (2 * reach);
+    const remZ = 576 - Math.pow(barY - elbowY, 2);
     const elbowZ = Math.sqrt(Math.max(0, remZ));
 
     addLimb(
@@ -248,7 +251,7 @@ export function barPull(ctx) {
     // - Scapular retraction & depression during pull (shoulders pack inward to 87 & 113)
     // - Natural overhand grip ~1.25x biacromial width (leftHandX=76, rightHandX=124, span=48px)
     // - Elbows drive down and laterally in the natural scapular plane, finishing beside the ribcage
-    // - Chin cleanly clears the bar (shoulderY=20, chin Y=15.8 < 16)
+    // - Chin cleanly clears the bar (shoulderY=28, chin Y=23.8 < 24)
     const leftShoulderX = this.lerp(85, 87, p);
     const rightShoulderX = this.lerp(115, 113, p);
     frame.frontTorso = {
@@ -298,7 +301,7 @@ export function barPull(ctx) {
   }
 
   // Core braced in athletic gymnastics hollow-body: zipped legs (footLX=98, footRX=102, toes pointed)
-  // 63.2px leg extension staying well above floorY=192 even at bottom of dead hang (footY=171.2 < 192)
+  // 63.2px leg extension staying well above the floor even at the bottom of the dead hang
   const targetFootY = hipY + 63.2;
   const legL = this.solveFrontLeg(leftHipX, hipY, 98, targetFootY, true);
   const legR = this.solveFrontLeg(rightHipX, hipY, 102, targetFootY, false);
