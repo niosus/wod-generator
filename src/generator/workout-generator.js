@@ -8,6 +8,13 @@ import {
 import { AppState } from '../state/app-state.js';
 import { SelectionQueries } from '../state/selection-queries.js';
 import { REP_RULES, deathByStep, repsV2 } from './rep-rules.js';
+import { bestOrder } from './set-score.js';
+
+// How many sets of moves a roll tries, and the score that is good enough to stop.
+const MAX_SETS = 12;
+const GOOD_SCORE = 1;
+// Share of rolls that may use any number of kinds of gear.
+const ANY_GEAR_CHANCE = 0.15;
 
 // Leg-dominant movements the naming rules count toward a "legs" theme.
 const LEG_DRIVE_MOVEMENT_IDS = new Set([
@@ -1297,13 +1304,36 @@ const WorkoutGenerator = {
   },
 
   /**
-   * Movement Selection:
+   * Movement Selection: picks one lead move, builds up to MAX_SETS sets around
+   * it, puts each in its best order and keeps the one that goes together best
+   * (set-score.js). The lead keeps rolls varied: every move gets its turn, also
+   * those that clash with many others.
+   *
+   * @param {object} [shape]
+   * @param {boolean} [shape.repeats=true] the moves are done again after the last one
+   * @param {boolean} [shape.chipper=false] one long pass through all the moves
+   */
+  selectBalancedMovements(pool, count, { repeats = true, chipper = false } = {}) {
+    const first = this.rollMoves(pool, count);
+    if (first.length < 2) return first;
+    const opts = { repeats, chipper, limitGear: this.ctx.rng() >= ANY_GEAR_CHANCE };
+    const lead = this.pickRandom(first);
+    let best = null;
+    for (let i = 0; i < MAX_SETS && !(best?.score < GOOD_SCORE); i++) {
+      const set = bestOrder(this.rollMoves(pool, count, lead), opts);
+      if (!best || set.score < best.score) best = set;
+    }
+    return best.moves;
+  },
+
+  /**
+   * One random set of moves, with `lead` first if given:
    * 1. Suppresses regression-only ladder steps (e.g., knee push-ups, box dips,
    *    ring/bar/table rows, sprawls, box step-ups) when higher movements on the
    *    same ladder are available, while preserving standalone movements.
    * 2. Selects balanced movement patterns across stations.
    */
-  selectBalancedMovements(pool, count) {
+  rollMoves(pool, count, lead = null) {
     if (pool.length === 0) return [];
 
     const sourcePool = this.getSelectionSourcePool(pool, count);
@@ -1331,8 +1361,10 @@ const WorkoutGenerator = {
       if (fam) usedFamilies.add(fam);
     };
 
+    if (lead) markSelected(lead);
     for (const pat of availablePatterns) {
       if (selected.length >= count) break;
+      if (pat === lead?.pattern) continue;
       const famFiltered = byPattern[pat].filter(isFreshChoice);
       const poseFiltered =
         famFiltered.length > 0
@@ -2553,7 +2585,10 @@ const WorkoutGenerator = {
             : pool.length >= 3
               ? 3
               : Math.min(2, pool.length);
-      const selected = this.selectBalancedMovements(pool, numMovements);
+      const selected = this.selectBalancedMovements(pool, numMovements, {
+        repeats: !is21_15_9 && !isChipper,
+        chipper: isChipper
+      });
       const usedIds = new Set(selected.map((m) => m.id));
       const capMinutes = dom.forTimeCap;
 
@@ -2663,7 +2698,7 @@ const WorkoutGenerator = {
         durationCategory
       );
       const numMovements = this.pickRandom(blockCounts);
-      const selected = this.selectBalancedMovements(pool, numMovements);
+      const selected = this.selectBalancedMovements(pool, numMovements, { repeats: false });
       const usedIds = new Set(selected.map((m) => m.id));
       const totalMinutes = numMovements * 4;
 
