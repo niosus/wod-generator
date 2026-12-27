@@ -1416,6 +1416,9 @@ const drawForegroundProp = (ctx, pr, frame, isLight) => {
       break;
     case 'hud_badge': {
       ctx.font = 'bold 10px "Fira Code", monospace';
+      // The text position below assumes these; the shared image draws its own text differently.
+      ctx.textBaseline = 'alphabetic';
+      ctx.textAlign = 'left';
       const w = ctx.measureText(pr.text).width + 10;
       ctx.fillStyle = resolveThemeColor(
         pr.second ? 'rgba(56, 189, 248, 0.18)' : 'rgba(190, 242, 100, 0.18)',

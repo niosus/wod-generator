@@ -1,7 +1,15 @@
-import { CLASSICAL_BENCHMARKS, EQUIPMENT_CATALOG, MOVEMENTS_DB, PATTERNS } from '../data/index.js';
+import { CLASSICAL_BENCHMARKS, EQUIPMENT_CATALOG, MOVEMENTS_DB } from '../data/index.js';
 import { BiomechanicalStickAnimator, renderFrame } from '../animator/index.js';
 import { AppState } from '../state/app-state.js';
 import { WorkoutGenerator } from '../generator/workout-generator.js';
+import {
+  benchmarkCategoryLabel,
+  plainPrescription,
+  rowReps,
+  sentenceCase,
+  unnamedGear,
+  withoutInterval
+} from '../ui/labels.js';
 
 const WOD_SHARE_FORMATS = ['AMRAP', 'EMOM', 'FOR_TIME', 'INTERVALS'];
 const WOD_SHARE_INTENSITIES = ['moderate', 'standard', 'high'];
@@ -346,6 +354,12 @@ const isBinaryWodVersion = (byte0) =>
 // movement sits at MOVEMENTS_DB index 96 or later.
 const CFG_V2_MOV_MAX = 96;
 const CFG_V3_MASK_MAX_BYTES = Math.ceil(V2_MAX_REGISTRY_SIZE / 8);
+
+// Brand band of the shared image. The bolt is the one in public/favicon.svg (24 by 24).
+const BRAND_BLUE = '#38bdf8';
+const BRAND_INK = '#09090b';
+const BRAND_BOLT =
+  'M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z';
 
 const WorkoutSharing = {
   PUBLIC_SHARE_BASE_URL: 'https://niosus.github.io/wod-generator/',
@@ -1510,27 +1524,35 @@ const WorkoutSharing = {
     return lines.slice(0, maxLines);
   },
 
-  drawPillBadge(ctx, { x, y, h = 28, padX = 12, text, font, bg, fg, border = null, radius = 8 }) {
-    ctx.save();
-    ctx.font = font;
-    const textW = ctx.measureText(text).width;
-    const w = Math.ceil(textW + padX * 2);
-    this.drawRoundedRect(ctx, x, y, w, h, radius);
-    ctx.fillStyle = bg;
-    ctx.fill();
-    if (border) {
-      ctx.strokeStyle = border;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    }
-    ctx.fillStyle = fg;
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = 'left';
-    ctx.fillText(text, x + padX, y + h / 2 + 0.5);
-    ctx.restore();
-    return w;
+  /** Width of the parts of one line, as `drawTextRun` draws them. */
+  textRunWidth(ctx, parts, gap = 20) {
+    return parts.reduce(
+      (sum, { text, font }) => {
+        ctx.font = font;
+        return sum + ctx.measureText(text).width;
+      },
+      gap * Math.max(0, parts.length - 1)
+    );
   },
 
+  /**
+   * Draw parts of one line left to right, `gap` px apart. The last part that
+   * fits is shortened, and the ones after it are left out.
+   */
+  drawTextRun(ctx, parts, x, y, maxWidth, gap = 20) {
+    const right = x + maxWidth;
+    for (const { text, font, fill } of parts) {
+      ctx.font = font;
+      ctx.fillStyle = fill;
+      const shown = this.truncateCanvasText(ctx, text, right - x);
+      ctx.fillText(shown, x, y);
+      if (shown !== text) return;
+      x += ctx.measureText(shown).width + gap;
+      if (x >= right) return;
+    }
+  },
+
+  /** The workout as a 1080px square, laid out like the workout card (see DESIGN.md). */
   renderWodCardCanvas(wod, shareUrl = '') {
     if (!wod || typeof document === 'undefined') return null;
     const SIZE = 1080;
@@ -1540,459 +1562,232 @@ const WorkoutSharing = {
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
 
-    const isLight =
-      typeof renderFrame?.isLightTheme === 'function' ? renderFrame.isLightTheme() : false;
-
-    const theme = isLight
+    const theme = renderFrame.isLightTheme()
       ? {
-          outerBg: '#f8fafc',
-          outerGrid: 'rgba(15, 23, 42, 0.035)',
-          cardBg: '#ffffff',
-          cardBorder: '#e4e4e7',
-          rowBg: '#fafafa',
-          rowBorder: '#e4e4e7',
-          thumbBg: '#f4f4f5',
-          thumbBorder: '#e4e4e7',
-          barBg: '#fafafa',
-          barBorder: '#e4e4e7',
-          primaryBg: '#09090b',
-          primaryFg: '#ffffff',
-          mutedPillBg: '#f4f4f5',
-          mutedPillFg: '#52525b',
-          mutedPillBorder: '#e4e4e7',
-          emomBg: 'rgba(14, 165, 233, 0.14)',
-          emomFg: '#0369a1',
-          emomBorder: 'rgba(14, 165, 233, 0.34)',
-          amberBorder: 'rgba(217, 119, 6, 0.55)',
-          amberText: '#b45309',
-          textPrimary: '#09090b',
-          textSecondary: '#27272a',
-          textMuted: '#64748b',
-          accent: '#0284c7',
-          divider: '#e4e4e7',
-          gradStart: '#18181b',
-          gradMid: '#0284c7',
-          gradEnd: '#18181b'
+          card: '#ffffff',
+          row: '#f4f4f5',
+          figure: '#ffffff',
+          figureRing: '#d4d4d8',
+          text: '#09090b',
+          accent: '#0369a1',
+          secondary: '#52525b'
         }
       : {
-          outerBg: '#09090b',
-          outerGrid: 'rgba(255, 255, 255, 0.03)',
-          cardBg: '#121215',
-          cardBorder: '#27272a',
-          rowBg: '#09090b',
-          rowBorder: '#27272a',
-          thumbBg: '#18181b',
-          thumbBorder: '#27272a',
-          barBg: '#09090b',
-          barBorder: '#27272a',
-          primaryBg: '#38bdf8',
-          primaryFg: '#09090b',
-          mutedPillBg: '#18181b',
-          mutedPillFg: '#a1a1aa',
-          mutedPillBorder: '#27272a',
-          emomBg: 'rgba(56, 189, 248, 0.16)',
-          emomFg: '#7dd3fc',
-          emomBorder: 'rgba(56, 189, 248, 0.35)',
-          amberBorder: 'rgba(245, 158, 11, 0.48)',
-          amberText: '#fbbf24',
-          textPrimary: '#fafafa',
-          textSecondary: '#d4d4d8',
-          textMuted: '#a1a1aa',
+          card: '#18181b',
+          row: 'rgba(39, 39, 42, 0.5)',
+          figure: '#09090b',
+          figureRing: '#3f3f46',
+          text: '#fafafa',
           accent: '#38bdf8',
-          divider: '#27272a',
-          gradStart: '#38bdf8',
-          gradMid: '#e4e4e7',
-          gradEnd: '#38bdf8'
+          secondary: '#a1a1aa'
         };
+    const font = (weight, size) =>
+      `${weight} ${size}px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
 
-    const wg = WorkoutGenerator;
-    const sansFamily = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-    const monoFamily = '"Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace';
+    const left = 64;
+    const width = SIZE - left * 2;
+    const right = left + width;
 
-    // 1. Outer frame (.bg-gym-grid) & card surface
-    ctx.fillStyle = theme.outerBg;
+    ctx.fillStyle = theme.card;
     ctx.fillRect(0, 0, SIZE, SIZE);
-    ctx.save();
-    ctx.strokeStyle = theme.outerGrid;
-    ctx.lineWidth = 1;
-    for (let gx = 0; gx <= SIZE; gx += 28) {
-      ctx.beginPath();
-      ctx.moveTo(gx, 0);
-      ctx.lineTo(gx, SIZE);
-      ctx.stroke();
-    }
-    for (let gy = 0; gy <= SIZE; gy += 28) {
-      ctx.beginPath();
-      ctx.moveTo(0, gy);
-      ctx.lineTo(SIZE, gy);
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    const cardX = 32;
-    const cardY = 32;
-    const cardW = SIZE - 64;
-    const cardH = SIZE - 64;
-    this.drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 32);
-    ctx.fillStyle = theme.cardBg;
-    ctx.fill();
-    ctx.strokeStyle = theme.cardBorder;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Top 6px accent bar clipped to card
-    ctx.save();
-    this.drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 32);
-    ctx.clip();
-    const grad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY);
-    grad.addColorStop(0, theme.gradStart);
-    grad.addColorStop(0.5, theme.gradMid);
-    grad.addColorStop(1, theme.gradEnd);
-    ctx.fillStyle = grad;
-    ctx.fillRect(cardX, cardY, cardW, 6);
-    ctx.restore();
-
-    // 2. Header section
-    const contentX = 68;
-    const contentW = SIZE - 136; // 944px
-    let badgeX = contentX;
-    const badgeY = 68;
-
-    if (wod.badgeFormat) {
-      badgeX +=
-        this.drawPillBadge(ctx, {
-          x: badgeX,
-          y: badgeY,
-          h: 32,
-          padX: 14,
-          text: String(wod.badgeFormat).toUpperCase(),
-          font: `800 14px ${monoFamily}`,
-          bg: theme.primaryBg,
-          fg: theme.primaryFg,
-          radius: 8
-        }) + 10;
-    }
-    if (wod.badgeType) {
-      this.drawPillBadge(ctx, {
-        x: badgeX,
-        y: badgeY,
-        h: 32,
-        padX: 14,
-        text: String(wod.badgeType).toUpperCase(),
-        font: `700 14px ${monoFamily}`,
-        bg: theme.mutedPillBg,
-        fg: theme.mutedPillFg,
-        border: theme.mutedPillBorder,
-        radius: 8
-      });
-    }
-
-    // Top-right WODROLL mark
-    ctx.save();
-    ctx.font = `800 15px ${monoFamily}`;
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'middle';
-    const brandText = 'WODROLL';
-    const brandW = ctx.measureText(brandText).width;
-    ctx.fillStyle = theme.textMuted;
-    ctx.fillText(brandText, contentX + contentW, badgeY + 16);
-    ctx.beginPath();
-    ctx.arc(contentX + contentW - brandW - 14, badgeY + 16, 4.5, 0, Math.PI * 2);
-    ctx.fillStyle = theme.accent;
-    ctx.fill();
-    ctx.restore();
-
-    // Title
-    const rawTitle = String(wod.title || 'WORKOUT');
-    let titleSize = 48;
-    ctx.save();
-    ctx.fillStyle = theme.textPrimary;
     ctx.textBaseline = 'top';
     ctx.textAlign = 'left';
-    while (titleSize > 32) {
-      ctx.font = `900 ${titleSize}px ${sansFamily}`;
-      if (ctx.measureText(rawTitle).width <= contentW) break;
-      titleSize -= 4;
+
+    // Title, shrunk to stay on one line
+    const title = String(wod.title || 'Workout');
+    let titleSize = 68;
+    ctx.font = font(900, titleSize);
+    while (titleSize > 44 && ctx.measureText(title).width > width) {
+      titleSize -= 2;
+      ctx.font = font(900, titleSize);
     }
-    const titleText = this.truncateCanvasText(ctx, rawTitle, contentW);
-    ctx.fillText(titleText, contentX, 118);
-    ctx.restore();
+    ctx.fillStyle = theme.text;
+    let y = 60;
+    ctx.fillText(this.truncateCanvasText(ctx, title, width), left, y);
+    y += titleSize + 12;
 
-    // 3. Prescription & Clock Bar
-    const barY = 204;
-    const barH = 58;
-    this.drawRoundedRect(ctx, contentX, barY, contentW, barH, 16);
-    ctx.fillStyle = theme.barBg;
-    ctx.fill();
-    ctx.strokeStyle = theme.barBorder;
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    const clockLabel =
-      wg && typeof wg.getClockBadgeLabel === 'function'
-        ? wg.getClockBadgeLabel(wod)
-        : wod.minutes
-          ? `${wod.minutes}:00`
-          : '';
-    let clockReserveW = 20;
-    if (clockLabel) {
-      ctx.save();
-      ctx.font = `800 18px ${monoFamily}`;
-      const clockTextW = ctx.measureText(clockLabel).width;
-      const clockPillW = Math.ceil(clockTextW + 52);
-      const clockPillX = contentX + contentW - clockPillW - 12;
-      const clockPillY = barY + 10;
-      const clockPillH = 38;
-      this.drawRoundedRect(ctx, clockPillX, clockPillY, clockPillW, clockPillH, 10);
-      ctx.fillStyle = theme.cardBg;
-      ctx.fill();
-      ctx.strokeStyle = theme.cardBorder;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      // Clock icon
-      const cx = clockPillX + 18;
-      const cy = clockPillY + clockPillH / 2;
-      ctx.strokeStyle = theme.textMuted;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 7.5, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - 4);
-      ctx.lineTo(cx, cy);
-      ctx.lineTo(cx + 3.2, cy + 1.8);
-      ctx.stroke();
-
-      ctx.fillStyle = theme.textPrimary;
-      ctx.textBaseline = 'middle';
-      ctx.textAlign = 'left';
-      ctx.fillText(clockLabel, clockPillX + 34, cy + 0.5);
-      ctx.restore();
-      clockReserveW = clockPillW + 32;
+    const category = benchmarkCategoryLabel(wod);
+    if (category) {
+      ctx.font = font(400, 28);
+      ctx.fillStyle = theme.secondary;
+      ctx.fillText(category, left, y);
+      y += 36;
     }
 
-    const headerText =
-      wg && typeof wg.formatBannerPrescriptionHeader === 'function'
-        ? wg.formatBannerPrescriptionHeader(wod.prescriptionHeader, wod.format)
-        : wod.prescriptionHeader || '';
-    ctx.save();
-    ctx.font = `700 21px ${sansFamily}`;
-    ctx.fillStyle = theme.textPrimary;
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = 'left';
-    const clippedHeader = this.truncateCanvasText(ctx, headerText, contentW - 24 - clockReserveW);
-    ctx.fillText(clippedHeader, contentX + 20, barY + barH / 2 + 0.5);
-    ctx.restore();
-
-    // 4. Exercises List
-    const items = Array.isArray(wod.items) ? wod.items : [];
-    const listTopY = 282;
-    const listMaxH = 598; // spans down to 880
-    if (items.length === 0) {
-      this.drawRoundedRect(ctx, contentX, listTopY, contentW, 140, 20);
-      ctx.fillStyle = theme.rowBg;
-      ctx.fill();
-      ctx.strokeStyle = theme.rowBorder;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      ctx.save();
-      ctx.font = `600 22px ${sansFamily}`;
-      ctx.fillStyle = theme.textMuted;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('No active movements selected.', contentX + contentW / 2, listTopY + 70);
-      ctx.restore();
-    } else {
-      const count = items.length;
-      const gap = count <= 3 ? 16 : count === 4 ? 12 : 8;
-      const rowH = Math.min(168, Math.floor((listMaxH - gap * (count - 1)) / count));
-      const compact = rowH < 96;
-      const thumbSize = Math.min(126, rowH - (compact ? 16 : 24));
-      const titleFontSize = count <= 3 ? 27 : count === 4 ? 23 : rowH >= 96 ? 21 : 19;
-
-      for (let i = 0; i < count; i++) {
-        const item = items[i];
-        const mov = item.movement || {};
-        const rowY = listTopY + i * (rowH + gap);
-        const hasSubHighlight = Boolean(item.isOptionalGear || item.isMissingGear);
-
-        this.drawRoundedRect(ctx, contentX, rowY, contentW, rowH, 20);
-        ctx.fillStyle = theme.rowBg;
-        ctx.fill();
-        ctx.strokeStyle = hasSubHighlight ? theme.amberBorder : theme.rowBorder;
-        ctx.lineWidth = 1.75;
-        ctx.stroke();
-
-        // Left 2D biomechanical stick-figure thumbnail
-        const thumbX = contentX + (compact ? 12 : 16);
-        const thumbY = rowY + Math.floor((rowH - thumbSize) / 2);
-        this.drawRoundedRect(ctx, thumbX, thumbY, thumbSize, thumbSize, compact ? 12 : 16);
-        ctx.fillStyle = theme.thumbBg;
-        ctx.fill();
-        ctx.strokeStyle = theme.thumbBorder;
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        if (BiomechanicalStickAnimator && mov.poseType) {
-          ctx.save();
-          this.drawRoundedRect(ctx, thumbX, thumbY, thumbSize, thumbSize, compact ? 12 : 16);
-          ctx.clip();
-          ctx.translate(thumbX, thumbY);
-          const poseScale = thumbSize / 200;
-          ctx.scale(poseScale, poseScale);
-          const frame = BiomechanicalStickAnimator.computePose(mov.poseType, 1200);
-          BiomechanicalStickAnimator.renderFrame(ctx, frame);
-          ctx.restore();
-        }
-
-        // Right text & badges column
-        const infoX = thumbX + thumbSize + (compact ? 16 : 22);
-        const infoW = contentX + contentW - infoX - 18;
-        const badgeH = compact ? 24 : 28;
-        const badgeFont = compact ? `800 12px ${monoFamily}` : `800 14px ${monoFamily}`;
-        const hasNote = !compact && Boolean(item.alternative || item.scaleDown);
-
-        const blockH = badgeH + (compact ? 8 : 10) + titleFontSize + (hasNote ? 28 : 0);
-        const blockTopY = rowY + Math.max(compact ? 10 : 14, Math.floor((rowH - blockH) / 2));
-
-        let bx = infoX;
-        if (item.emomMinuteBadge) {
-          bx +=
-            this.drawPillBadge(ctx, {
-              x: bx,
-              y: blockTopY,
-              h: badgeH,
-              padX: compact ? 8 : 11,
-              text: String(item.emomMinuteBadge),
-              font: badgeFont,
-              bg: theme.emomBg,
-              fg: theme.emomFg,
-              border: theme.emomBorder,
-              radius: 7
-            }) + 8;
-        }
-        if (item.repsDisplay) {
-          bx +=
-            this.drawPillBadge(ctx, {
-              x: bx,
-              y: blockTopY,
-              h: badgeH,
-              padX: compact ? 9 : 12,
-              text: String(item.repsDisplay),
-              font: badgeFont,
-              bg: theme.primaryBg,
-              fg: theme.primaryFg,
-              radius: 7
-            }) + 8;
-        }
-        if (item.loadBadge) {
-          bx +=
-            this.drawPillBadge(ctx, {
-              x: bx,
-              y: blockTopY,
-              h: badgeH,
-              padX: compact ? 8 : 11,
-              text: String(item.loadBadge),
-              font: badgeFont,
-              bg: theme.mutedPillBg,
-              fg: theme.textSecondary,
-              border: theme.mutedPillBorder,
-              radius: 7
-            }) + 8;
-        }
-
-        const patLabel = PATTERNS?.[mov.pattern]?.label;
-        if (patLabel && bx + 60 < infoX + infoW) {
-          ctx.save();
-          ctx.font = `600 ${compact ? 12 : 13}px ${monoFamily}`;
-          ctx.fillStyle = theme.textMuted;
-          ctx.textBaseline = 'middle';
-          ctx.textAlign = 'right';
-          ctx.fillText(patLabel, infoX + infoW, blockTopY + badgeH / 2 + 0.5);
-          ctx.restore();
-        }
-
-        // Exercise name
-        const titleY = blockTopY + badgeH + (compact ? 8 : 11);
-        ctx.save();
-        ctx.font = `800 ${titleFontSize}px ${sansFamily}`;
-        ctx.fillStyle = theme.textPrimary;
-        ctx.textBaseline = 'top';
-        ctx.textAlign = 'left';
-        const movName = this.truncateCanvasText(
-          ctx,
-          item.prescriptionText || mov.name || '',
-          infoW
-        );
-        ctx.fillText(movName, infoX, titleY);
-        ctx.restore();
-
-        // Optional alternative or scale-down line
-        if (hasNote) {
-          const noteY = titleY + titleFontSize + 9;
-          const isAlt = Boolean((item.isOptionalGear || item.isMissingGear) && item.alternative);
-          const notePrefix = isAlt ? 'OR SUB: ' : item.scaleDown ? 'SCALE: ' : 'OR SUB: ';
-          const noteText = isAlt
-            ? item.alternative.text
-            : item.scaleDown
-              ? item.scaleDown.text
-              : item.alternative.text;
-          ctx.save();
-          ctx.font = `600 15px ${sansFamily}`;
-          ctx.fillStyle = isAlt ? theme.amberText : theme.textMuted;
-          ctx.textBaseline = 'top';
-          ctx.textAlign = 'left';
-          ctx.fillText(
-            this.truncateCanvasText(ctx, `${notePrefix}${noteText}`, infoW),
-            infoX,
-            noteY
-          );
-          ctx.restore();
-        }
-      }
-    }
-
-    // 5. Footer Section
-    const footerTopY = 898;
-    ctx.strokeStyle = theme.divider;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(contentX, footerTopY);
-    ctx.lineTo(contentX + contentW, footerTopY);
-    ctx.stroke();
-
-    if (wod.stimulus) {
-      ctx.save();
-      ctx.font = `500 16px ${sansFamily}`;
-      ctx.fillStyle = theme.textMuted;
-      ctx.textBaseline = 'top';
-      ctx.textAlign = 'left';
-      const stimLines = this.wrapCanvasText(ctx, `Stimulus: ${wod.stimulus}`, contentW, 2);
-      stimLines.forEach((line, idx) => {
-        ctx.fillText(line, contentX, footerTopY + 14 + idx * 22);
-      });
-      ctx.restore();
-    }
-
-    const bottomY = 1004;
-    ctx.save();
-    ctx.textBaseline = 'middle';
-    ctx.font = `700 14px ${monoFamily}`;
-    ctx.fillStyle = theme.textMuted;
-    ctx.textAlign = 'left';
-    ctx.fillText('WODROLL • HIIT & FUNCTIONAL FITNESS', contentX, bottomY);
-
-    if (shareUrl) {
-      const displayUrl = String(shareUrl).replace(/^https?:\/\//i, '');
-      ctx.font = `700 14px ${monoFamily}`;
-      ctx.fillStyle = theme.textSecondary;
+    // Prescription, with the clock at the end of its first line
+    y += 18;
+    ctx.font = font(700, 32);
+    ctx.fillStyle = theme.text;
+    const clock = WorkoutGenerator.getClockBadgeLabel(wod);
+    const clockW = clock ? ctx.measureText(clock).width + 32 : 0;
+    if (clock) {
       ctx.textAlign = 'right';
-      ctx.fillText(this.truncateCanvasText(ctx, displayUrl, 480), contentX + contentW, bottomY);
+      ctx.fillStyle = theme.accent;
+      ctx.fillText(clock, right, y);
+      ctx.fillStyle = theme.text;
+      ctx.textAlign = 'left';
     }
+    const prescription = this.wrapCanvasText(ctx, plainPrescription(wod), width - clockW, 2);
+    for (const line of prescription) {
+      ctx.fillText(line, left, y);
+      y += 42;
+    }
+    if (!prescription.length) y += 42;
+
+    // Brand band, then the stimulus above it. The list gets the space that is left.
+    const bandH = 112;
+    const bandY = SIZE - bandH;
+    this.drawBrandBand(ctx, { x: left, y: bandY, w: width, h: bandH }, shareUrl, font);
+
+    ctx.fillStyle = theme.secondary;
+    ctx.font = font(400, 26);
+    const stimulus = this.wrapCanvasText(ctx, wod.stimulus, width, 3);
+    const stimulusY = bandY - 24 - stimulus.length * 36;
+    stimulus.forEach((line, i) => {
+      ctx.fillText(line, left, stimulusY + i * 36);
+    });
+
+    const listY = y + 20;
+    const listH = stimulusY - 28 - listY;
+    const items = Array.isArray(wod.items) ? wod.items : [];
+    if (items.length === 0) {
+      ctx.font = font(400, 28);
+      ctx.fillText('No movements are turned on.', left, listY);
+      return canvas;
+    }
+
+    const gap = items.length > 5 ? 10 : 16;
+    const rowH = Math.min(260, (listH - gap * (items.length - 1)) / items.length);
+    items.forEach((item, i) => {
+      this.drawWodCardRow(
+        ctx,
+        item,
+        { x: left, y: listY + i * (rowH + gap), w: width, h: rowH },
+        theme,
+        font
+      );
+    });
+    return canvas;
+  },
+
+  /** Full-width band with the app icon, its name and the link. `x` and `w` are the text margins. */
+  drawBrandBand(ctx, { x, y, w, h }, shareUrl, font) {
+    ctx.fillStyle = BRAND_BLUE;
+    ctx.fillRect(0, y, x * 2 + w, h);
+
+    const icon = 60;
+    const iconY = y + (h - icon) / 2;
+    this.drawRoundedRect(ctx, x, iconY, icon, icon, 15);
+    ctx.fillStyle = BRAND_INK;
+    ctx.fill();
+    ctx.save();
+    ctx.translate(x + icon * 0.22, iconY + icon * 0.22);
+    ctx.scale((icon * 0.56) / 24, (icon * 0.56) / 24);
+    ctx.fillStyle = BRAND_BLUE;
+    ctx.strokeStyle = BRAND_BLUE;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    const bolt = new Path2D(BRAND_BOLT);
+    ctx.fill(bolt);
+    ctx.stroke(bolt);
     ctx.restore();
 
-    return canvas;
+    ctx.save();
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = BRAND_INK;
+    ctx.font = font(900, 38);
+    const nameX = x + icon + 16;
+    ctx.fillText('WODROLL', nameX, y + h / 2);
+    if (shareUrl) {
+      const link = String(shareUrl).replace(/^https?:\/\//i, '');
+      const linkW = x + w - nameX - ctx.measureText('WODROLL').width - 28;
+      let linkSize = 26;
+      ctx.font = font(600, linkSize);
+      while (linkSize > 16 && ctx.measureText(link).width > linkW) {
+        linkSize -= 1;
+        ctx.font = font(600, linkSize);
+      }
+      ctx.textAlign = 'right';
+      ctx.fillText(this.truncateCanvasText(ctx, link, linkW), x + w, y + h / 2);
+    }
+    ctx.restore();
+  },
+
+  /**
+   * One movement as it is selected now: figure, then reps and load, name, and gear.
+   * Swaps and easier versions stay in the app; they never go on the image.
+   */
+  drawWodCardRow(ctx, item, { x, y, w, h }, theme, font) {
+    const mov = item.movement || {};
+    this.drawRoundedRect(ctx, x, y, w, h, 24);
+    ctx.fillStyle = theme.row;
+    ctx.fill();
+
+    // Low rows have no third line: the gear goes behind the load, or the name.
+    const threeLines = h >= 130;
+    const pad = h >= 140 ? 20 : 10;
+    const figure = Math.max(0, Math.min(180, h - pad * 2));
+    const figureX = x + pad;
+    const figureY = y + (h - figure) / 2;
+    this.drawRoundedRect(ctx, figureX, figureY, figure, figure, 18);
+    ctx.fillStyle = theme.figure;
+    ctx.fill();
+    if (mov.poseType) {
+      ctx.save();
+      ctx.clip();
+      ctx.translate(figureX, figureY);
+      ctx.scale(figure / 200, figure / 200);
+      const frame = BiomechanicalStickAnimator.computePose(mov.poseType, 1200);
+      BiomechanicalStickAnimator.renderFrame(ctx, frame);
+      ctx.restore();
+    }
+    this.drawRoundedRect(ctx, figureX, figureY, figure, figure, 18);
+    ctx.strokeStyle = theme.figureRing;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    const textX = figureX + figure + 24;
+    const textW = x + w - 24 - textX;
+    const name = withoutInterval(item.prescriptionText || mov.name);
+    // How much to do is in the accent color; when to do it and the name are not.
+    const amounts = [
+      { text: sentenceCase(item.emomMinuteBadge), fill: theme.text },
+      { text: rowReps(item.repsDisplay), fill: theme.accent },
+      { text: String(item.loadBadge ?? ''), fill: theme.accent }
+    ].filter((part) => part.text);
+    const title = [{ text: name, fill: theme.text }];
+    let mainSize = Math.min(44, Math.floor(h / (threeLines ? 4.2 : 2.8)));
+    const mainLine = (parts) => parts.map((part) => ({ ...part, font: font(700, mainSize) }));
+    while (
+      mainSize > 28 &&
+      Math.max(this.textRunWidth(ctx, mainLine(amounts)), this.textRunWidth(ctx, mainLine(title))) >
+        textW
+    ) {
+      mainSize -= 2;
+    }
+    const detailSize = Math.min(28, Math.max(22, mainSize - 6));
+    const details = [];
+    const gear = unnamedGear(mov, name);
+    if (gear) details.push({ text: gear, font: font(400, detailSize), fill: theme.secondary });
+    if (mov.difficulty === 'hard') {
+      details.push({ text: 'Rx+', font: font(600, detailSize), fill: theme.text });
+    }
+
+    const lines = [mainLine(amounts), mainLine(title)].filter((line) => line.length > 0);
+    if (threeLines) lines.push(details);
+    else lines[0].push(...details);
+    const shown = lines.filter((line) => line.length > 0);
+    const heights = shown.map((line) =>
+      Math.round((line[0].font === font(700, mainSize) ? mainSize : detailSize) * 1.28)
+    );
+    let lineY = y + (h - heights.reduce((sum, lineH) => sum + lineH, 0)) / 2;
+    ctx.save();
+    ctx.textBaseline = 'middle';
+    shown.forEach((line, i) => {
+      this.drawTextRun(ctx, line, textX, lineY + heights[i] / 2, textW);
+      lineY += heights[i];
+    });
+    ctx.restore();
   },
 
   async renderWodCardBlob(wod, shareUrl = '') {
@@ -2014,19 +1809,13 @@ const WorkoutSharing = {
     return `${wod.title} (${wod.badgeFormat}${clockLabel ? ' • ' + clockLabel : ''}) - ${wod.prescriptionHeader}`;
   },
 
-  /** Full plain-text workout. `shareUrl` is optional; omitted when empty. */
+  /** The selected movements as plain text, without swaps. `shareUrl` is omitted when empty. */
   buildWodText(wod, shareUrl = '') {
     const clockLabel = WorkoutGenerator.getClockBadgeLabel(wod);
     const parts = [
       `${wod.title} (${wod.badgeFormat}${clockLabel ? ' • ' + clockLabel : ''})`,
       WorkoutGenerator.formatBannerPrescriptionHeader(wod.prescriptionHeader, wod.format),
-      ...wod.items.map((i) => {
-        const subSuffix =
-          (i.isOptionalGear || i.isMissingGear) && i.alternative
-            ? ` [Or Sub: ${i.alternative.text}]`
-            : '';
-        return `- ${i.copyText || i.prescriptionText}${subSuffix}`;
-      }),
+      ...wod.items.map((i) => `- ${i.copyText || i.prescriptionText}`),
       `\nStimulus: ${wod.stimulus}`
     ];
     if (shareUrl) parts.push(`\nWorkout Link: ${shareUrl}`);

@@ -1,6 +1,8 @@
-// Display wording shared by the workout card and the benchmarks list. The
-// generator's own strings stay as they are: share links and snapshots store them.
-import { WorkoutGenerator } from '../core/index.js';
+// Display wording shared by the workout card, the benchmarks list and the shared image.
+// The generator's own strings stay as they are: share links and snapshots store them.
+// `src/sharing` imports this file, so it must not import `core/index.js`, which imports sharing.
+import { EQUIPMENT_CATALOG } from '../data/index.js';
+import { WorkoutGenerator } from '../generator/workout-generator.js';
 
 export const sentenceCase = (text) => {
   const str = String(text ?? '');
@@ -24,10 +26,12 @@ export const benchmarkCategoryLabel = (wod) => {
 
 /**
  * Movement text without its interval: the prescription above the list already says it.
- * "Pull-Ups (20s Work / 10s Rest)" -> "Pull-Ups", "Burpees (20s:10s)" -> "Burpees".
+ * "Pull-Ups (20s Work / 10s Rest)" -> "Pull-Ups", "Burpees (20s:10s)" -> "Burpees",
+ * "8x (20s Max Burpees / 10s Rest)" -> "Max Burpees".
  */
 export const withoutInterval = (text) =>
   String(text ?? '')
+    .replace(/^\d+x \(\d+s (.+) \/ \d+s Rest\)$/, '$1')
     .replace(/ \(\d+s Work \/ \d+s Rest\)/, '')
     .replace(/ \(\d+s:\d+s\)/, '')
     .replace(/\(\d+s:\d+s — /, '(');
@@ -37,3 +41,12 @@ export const rowReps = (repsDisplay) =>
   String(repsDisplay ?? '')
     .replace(/^\d+x \d+s:\d+s ?/, '')
     .replace(/^\(Alt L\/R\)$/, 'Alternate sides');
+
+/** The movement's gear, or '' when it needs none or the shown `name` already says it. */
+export function unnamedGear(mov, name = mov.name) {
+  if (!mov.equipment || mov.equipment === 'bodyweight') return '';
+  const gear = EQUIPMENT_CATALOG.find((e) => e.id === mov.equipment)?.name || '';
+  return name.toLowerCase().includes(gear.split(/[ /]/)[0].toLowerCase().replace(/s$/, ''))
+    ? ''
+    : gear;
+}
