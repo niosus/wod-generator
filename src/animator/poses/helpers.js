@@ -61,6 +61,7 @@ function makeAddLimb(frame) {
     };
     if (soleAngle !== null) limb.soleAngle = soleAngle;
     frame.limbs.push(limb);
+    return limb;
   };
 }
 

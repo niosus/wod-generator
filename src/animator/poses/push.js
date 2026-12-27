@@ -4,6 +4,90 @@
  * the kinematic math context, mutates `ctx.frame` and returns it.
  */
 import { L_THIGH, L_SHIN, L_UPPER_ARM, L_FOREARM } from '../constants.js';
+import { KinematicMath } from '../math.js';
+
+/**
+ * Draws straight legs pivoting on planted toes and returns the hip. `angle` is the slope
+ * of the legs from ankle to hip and `sole` that of the feet, square to the shins unless given.
+ */
+function addStraightLegs({ addLimb }, { toeX, toeY, angle, sole }) {
+  const soleAngle = sole ?? angle + Math.PI * 0.52;
+  const ankleX = toeX - Math.cos(soleAngle) * 10.5;
+  const ankleY = toeY - Math.sin(soleAngle) * 10.5;
+  const kneeX = ankleX + Math.cos(angle) * L_SHIN;
+  const kneeY = ankleY + Math.sin(angle) * L_SHIN;
+  const hipX = kneeX + Math.cos(angle) * L_THIGH;
+  const hipY = kneeY + Math.sin(angle) * L_THIGH;
+
+  const addLeg = (name, dx, color1, color2, width) =>
+    addLimb(
+      name,
+      'leg',
+      hipX + dx,
+      hipY,
+      kneeX + dx,
+      kneeY,
+      ankleX + dx,
+      ankleY,
+      color1,
+      color2,
+      width,
+      'foot',
+      1,
+      null,
+      0,
+      0,
+      0,
+      0,
+      soleAngle
+    );
+  addLeg('legB', -2, '#64748b', '#475569', 5.4);
+  addLeg('legF', 0, '#bef264', '#94a3b8', 6);
+  return { hipX, hipY };
+}
+
+/** Draws a body held in one straight line from ankles to shoulders. */
+function addStraightBody(math, ctx, { neck, ...legs }) {
+  const { hipX, hipY } = addStraightLegs(ctx, legs);
+  ctx.frame.torso = math.torsoFromHip(hipX, hipY, legs.angle, 1, neck);
+}
+
+/** Arm of a push-up: straight at the top, elbow bending back (and out by `flare`) below it. */
+function addPushupArm({ frame, addLimb }, handX, handY, flare) {
+  const { shoulderX, shoulderY } = frame.torso;
+  const arm = KinematicMath.solveIK3D(
+    shoulderX,
+    shoulderY,
+    0,
+    handX,
+    handY,
+    0,
+    L_UPPER_ARM,
+    L_FOREARM,
+    -1,
+    -0.25,
+    flare
+  );
+  addLimb(
+    'arm',
+    'arm',
+    shoulderX,
+    shoulderY,
+    arm.jx,
+    arm.jy,
+    arm.ex,
+    arm.ey,
+    '#38bdf8',
+    '#38bdf8',
+    5.5,
+    'hand',
+    1,
+    null,
+    0,
+    arm.jz,
+    0
+  );
+}
 
 // ===========================================================================
 // 2. PUSH-UPS, KNEE PUSH-UPS, HAND-RELEASE, DIAMOND, RING, PBAR & BOX PUSH-UPS
@@ -18,21 +102,19 @@ export function pushup(ctx) {
     frame.floorY = 166;
     const kneeX = 66,
       kneeY = 164;
-    const handX = 138,
+    const handX = 128,
       handY = 162;
-    const plankAngle = this.lerp(-0.46, -0.14, p);
+    // Arms straight at the top (shoulders one arm's length above the hands)
+    const plankAngle = this.lerp(-0.703, -0.12, p);
     const hipX = kneeX + Math.cos(plankAngle) * L_THIGH;
     const hipY = kneeY + Math.sin(plankAngle) * L_THIGH;
 
     frame.torso = this.torsoFromHip(hipX, hipY, plankAngle, 1, -0.05);
-    const { shoulderX, shoulderY } = frame.torso;
 
     // Feet/shins angled up into the air behind the planted knees (elevated ~20px off deck)
     const shinAngle = 3.82;
     const ankleX = kneeX + Math.cos(shinAngle) * L_SHIN;
     const ankleY = kneeY + Math.sin(shinAngle) * L_SHIN;
-
-    const arm = this.solveIK(shoulderX, shoulderY, handX, handY, L_UPPER_ARM, L_FOREARM, 1);
 
     addLimb(
       'legB',
@@ -64,20 +146,7 @@ export function pushup(ctx) {
       'foot',
       1
     );
-    addLimb(
-      'arm',
-      'arm',
-      shoulderX,
-      shoulderY,
-      arm.jx,
-      arm.jy,
-      arm.ex,
-      arm.ey,
-      '#38bdf8',
-      '#38bdf8',
-      5.5,
-      'hand'
-    );
+    addPushupArm(ctx, handX, handY, 0.8);
     return frame;
   }
 
@@ -154,16 +223,8 @@ export function pushup(ctx) {
 
   if (poseType === 'ring_fallout') {
     frame.floorY = 170;
-    const toeX = 34,
-      toeY = 166;
-    const bodyAngle = this.lerp(-0.8, -0.2, p);
-    const soleAngleApprox = bodyAngle + Math.PI * 0.52;
-    const ankleX = toeX - Math.cos(soleAngleApprox) * 10.5;
-    const ankleY = toeY - Math.sin(soleAngleApprox) * 10.5;
-    const hipX = ankleX + Math.cos(bodyAngle) * 63.0;
-    const hipY = ankleY + Math.sin(bodyAngle) * 63.0;
-
-    frame.torso = this.torsoFromHip(hipX, hipY, bodyAngle, 1, -0.04);
+    const angle = this.lerp(-0.8, -0.2, p);
+    addStraightBody(this, ctx, { toeX: 31, toeY: 166, angle, neck: -0.04 });
     const { shoulderX, shoulderY } = frame.torso;
 
     const armAngle = this.lerp(1.42, -0.22, p);
@@ -177,42 +238,6 @@ export function pushup(ctx) {
       cy: arm.ey,
       r: 7.5
     });
-
-    const legBack = this.solveLegToePivot(hipX - 2, hipY, toeX - 2, toeY, L_THIGH, L_SHIN, -1, 1);
-    const legFront = this.solveLegToePivot(hipX, hipY, toeX, toeY, L_THIGH, L_SHIN, -1, 1);
-
-    addLimb(
-      'legB',
-      'leg',
-      hipX - 2,
-      hipY,
-      legBack.jx,
-      legBack.jy,
-      legBack.ex,
-      legBack.ey,
-      '#64748b',
-      '#475569',
-      5.4,
-      'foot',
-      1,
-      200
-    );
-    addLimb(
-      'legF',
-      'leg',
-      hipX,
-      hipY,
-      legFront.jx,
-      legFront.jy,
-      legFront.ex,
-      legFront.ey,
-      '#bef264',
-      '#94a3b8',
-      6,
-      'foot',
-      1,
-      200
-    );
     addLimb(
       'arm',
       'arm',
@@ -230,81 +255,23 @@ export function pushup(ctx) {
     return frame;
   }
 
+  // Slope of the body with straight arms (p = 0) and at the bottom (p = 1)
   if (poseType === 'box_decline_pushup') {
     frame.floorY = 170;
     frame.props.push({ type: 'plyo_box', x: 24, y: 132, w: 36, h: 38 });
-    const toeX = 50,
-      toeY = 129;
-    const handX = 155,
-      handY = 166;
-    const plankAngle = this.lerp(0.0, 0.34, p);
-    const soleAngleApprox = plankAngle + Math.PI * 0.52;
-    const ankleX = toeX - Math.cos(soleAngleApprox) * 10.5;
-    const ankleY = toeY - Math.sin(soleAngleApprox) * 10.5;
-    const hipX = ankleX + Math.cos(plankAngle) * 63.2;
-    const hipY = ankleY + Math.sin(plankAngle) * 63.2;
-
-    frame.torso = this.torsoFromHip(hipX, hipY, plankAngle, 1, this.lerp(-0.06, -0.22, p));
-    const { shoulderX, shoulderY } = frame.torso;
-
-    const legBack = this.solveLegToePivot(hipX - 2, hipY, toeX - 2, toeY, L_THIGH, L_SHIN, -1, 1);
-    const legFront = this.solveLegToePivot(hipX, hipY, toeX, toeY, L_THIGH, L_SHIN, -1, 1);
-    const arm = this.solveIK(shoulderX, shoulderY, handX, handY, L_UPPER_ARM, L_FOREARM, 1);
-
-    addLimb(
-      'legB',
-      'leg',
-      hipX - 2,
-      hipY,
-      legBack.jx,
-      legBack.jy,
-      legBack.ex,
-      legBack.ey,
-      '#64748b',
-      '#475569',
-      5.4,
-      'foot',
-      1,
-      200
-    );
-    addLimb(
-      'legF',
-      'leg',
-      hipX,
-      hipY,
-      legFront.jx,
-      legFront.jy,
-      legFront.ex,
-      legFront.ey,
-      '#bef264',
-      '#94a3b8',
-      6,
-      'foot',
-      1,
-      200
-    );
-    addLimb(
-      'arm',
-      'arm',
-      shoulderX,
-      shoulderY,
-      arm.jx,
-      arm.jy,
-      arm.ex,
-      arm.ey,
-      '#38bdf8',
-      '#38bdf8',
-      5.5,
-      'hand'
-    );
+    addStraightBody(this, ctx, {
+      toeX: 50,
+      toeY: 129,
+      angle: this.lerp(-0.011, 0.27, p),
+      neck: this.lerp(-0.06, -0.22, p)
+    });
+    addPushupArm(ctx, 160, 166, 0.8);
     return frame;
   }
 
   if (poseType === 'ring_pushup' || poseType === 'pbar_pushup') {
     frame.floorY = 172;
-    const toeX = 32,
-      toeY = 169;
-    const handX = 134;
+    const handX = 123;
     const handY = 150;
     if (poseType === 'ring_pushup') {
       frame.props.push({ type: 'overhead_beam', x1: 60, y1: 12, x2: 180, y2: 12 });
@@ -317,68 +284,15 @@ export function pushup(ctx) {
         r: 7.5
       });
     } else {
-      frame.props.push({ type: 'parallel_bars', x1: 108, x2: 158, barY: 150, floorY: 172 });
+      frame.props.push({ type: 'parallel_bars', x1: 97, x2: 147, barY: handY, floorY: 172 });
     }
-    const plankAngle = this.lerp(-0.54, -0.11, p);
-    const soleAngleApprox = plankAngle + Math.PI * 0.52;
-    const ankleX = toeX - Math.cos(soleAngleApprox) * 10.5;
-    const ankleY = toeY - Math.sin(soleAngleApprox) * 10.5;
-    const hipX = ankleX + Math.cos(plankAngle) * 63.2;
-    const hipY = ankleY + Math.sin(plankAngle) * 63.2;
-
-    frame.torso = this.torsoFromHip(hipX, hipY, plankAngle, 1, -0.05);
-    const { shoulderX, shoulderY } = frame.torso;
-
-    const legBack = this.solveLegToePivot(hipX - 2, hipY, toeX - 2, toeY, L_THIGH, L_SHIN, -1, 1);
-    const legFront = this.solveLegToePivot(hipX, hipY, toeX, toeY, L_THIGH, L_SHIN, -1, 1);
-    const arm = this.solveIK(shoulderX, shoulderY, handX, handY, L_UPPER_ARM, L_FOREARM, 1);
-
-    addLimb(
-      'legB',
-      'leg',
-      hipX - 2,
-      hipY,
-      legBack.jx,
-      legBack.jy,
-      legBack.ex,
-      legBack.ey,
-      '#64748b',
-      '#475569',
-      5.4,
-      'foot',
-      1,
-      200
-    );
-    addLimb(
-      'legF',
-      'leg',
-      hipX,
-      hipY,
-      legFront.jx,
-      legFront.jy,
-      legFront.ex,
-      legFront.ey,
-      '#bef264',
-      '#94a3b8',
-      6,
-      'foot',
-      1,
-      200
-    );
-    addLimb(
-      'arm',
-      'arm',
-      shoulderX,
-      shoulderY,
-      arm.jx,
-      arm.jy,
-      arm.ex,
-      arm.ey,
-      '#38bdf8',
-      '#38bdf8',
-      5.5,
-      'hand'
-    );
+    addStraightBody(this, ctx, {
+      toeX: 32,
+      toeY: 169,
+      angle: this.lerp(-0.556, -0.19, p),
+      neck: -0.05
+    });
+    addPushupArm(ctx, handX, handY, 0.5);
     return frame;
   }
 
@@ -386,73 +300,14 @@ export function pushup(ctx) {
   if (isDiamond) {
     frame.props.push({ type: 'hud_badge', text: 'NARROW GRIP', second: false });
   }
-  const toeX = 36,
-    toeY = 165;
-  const handX = isDiamond ? 136 : 140,
-    handY = 164;
-
-  // Rigid plank pivots cleanly around stationary planted toes while heels/ankles rotate above the floor
-  const plankAngle = isDiamond ? this.lerp(-0.365, -0.02, p) : this.lerp(-0.34, -0.02, p);
-  const soleAngleApprox = plankAngle + Math.PI * 0.52;
-  const ankleX = toeX - Math.cos(soleAngleApprox) * 10.5;
-  const ankleY = toeY - Math.sin(soleAngleApprox) * 10.5;
-  const legLen = isDiamond ? 63.6 : 62.5;
-  const hipX = ankleX + Math.cos(plankAngle) * legLen;
-  const hipY = ankleY + Math.sin(plankAngle) * legLen;
-
-  frame.torso = this.torsoFromHip(hipX, hipY, plankAngle, 1, -0.05);
-  const { shoulderX, shoulderY } = frame.torso;
-
-  const legBack = this.solveLegToePivot(hipX - 2, hipY, toeX - 2, toeY, L_THIGH, L_SHIN, -1, 1);
-  const legFront = this.solveLegToePivot(hipX, hipY, toeX, toeY, L_THIGH, L_SHIN, -1, 1);
-  const arm = this.solveIK(shoulderX, shoulderY, handX, handY, L_UPPER_ARM, L_FOREARM, 1);
-
-  addLimb(
-    'legB',
-    'leg',
-    hipX - 2,
-    hipY,
-    legBack.jx,
-    legBack.jy,
-    legBack.ex,
-    legBack.ey,
-    '#64748b',
-    '#475569',
-    5.4,
-    'foot',
-    1,
-    200
-  );
-  addLimb(
-    'legF',
-    'leg',
-    hipX,
-    hipY,
-    legFront.jx,
-    legFront.jy,
-    legFront.ex,
-    legFront.ey,
-    '#bef264',
-    '#94a3b8',
-    6,
-    'foot',
-    1,
-    200
-  );
-  addLimb(
-    'arm',
-    'arm',
-    shoulderX,
-    shoulderY,
-    arm.jx,
-    arm.jy,
-    arm.ex,
-    arm.ey,
-    '#38bdf8',
-    '#38bdf8',
-    5.5,
-    'hand'
-  );
+  addStraightBody(this, ctx, {
+    toeX: 36,
+    toeY: 165,
+    angle: this.lerp(-0.366, -0.02, p),
+    neck: -0.05
+  });
+  // Elbows stay by the ribs with a narrow grip and flare out with a normal one
+  addPushupArm(ctx, 136, 164, isDiamond ? 0.2 : 0.8);
   return frame;
 }
 
@@ -460,148 +315,29 @@ export function pushup(ctx) {
 // 3. PIKE PUSH-UPS & BOX PIKE PUSH-UPS (SIDE VIEW - STEEP INVERTED-V TO TRIPOD)
 // ===========================================================================
 export function pikePushup(ctx) {
-  const { poseType, p, frame, addLimb } = ctx;
-  if (poseType === 'box_pike_pushup' || poseType === 'couch_pike_pushup') {
+  const { poseType, p, frame } = ctx;
+  const isRaised = poseType === 'box_pike_pushup' || poseType === 'couch_pike_pushup';
+  if (isRaised) {
     frame.floorY = 170;
     frame.props.push(
       poseType === 'couch_pike_pushup'
         ? { type: 'couch_edge', x: 24, y: 126, w: 40, h: 44 }
         : { type: 'plyo_box', x: 26, y: 126, w: 38, h: 44 }
     );
-    const toeX = 56,
-      toeY = 124;
-    const handX = 128,
-      handY = 166;
-    const legAngle = this.lerp(-0.62, -0.32, p);
-    const soleAngleApprox = legAngle + Math.PI * 0.52;
-    const ankleX = toeX - Math.cos(soleAngleApprox) * 10.5;
-    const ankleY = toeY - Math.sin(soleAngleApprox) * 10.5;
-    const hipX = ankleX + Math.cos(legAngle) * 63.2;
-    const hipY = ankleY + Math.sin(legAngle) * 63.2;
-
-    const spineAngle = this.lerp(1.18, 1.32, p);
-    const neckOffset = this.lerp(-0.06, -0.28, p);
-    frame.torso = this.torsoFromHip(hipX, hipY, spineAngle, 1, neckOffset);
-    const { shoulderX, shoulderY } = frame.torso;
-
-    const legBack = this.solveLegToePivot(hipX - 2, hipY, toeX - 2, toeY, L_THIGH, L_SHIN, -1, 1);
-    const legFront = this.solveLegToePivot(hipX, hipY, toeX, toeY, L_THIGH, L_SHIN, -1, 1);
-    const arm = this.solveIK(shoulderX, shoulderY, handX, handY, L_UPPER_ARM, L_FOREARM, 1);
-
-    addLimb(
-      'legB',
-      'leg',
-      hipX - 2,
-      hipY,
-      legBack.jx,
-      legBack.jy,
-      legBack.ex,
-      legBack.ey,
-      '#64748b',
-      '#475569',
-      5.4,
-      'foot',
-      1,
-      200
-    );
-    addLimb(
-      'legF',
-      'leg',
-      hipX,
-      hipY,
-      legFront.jx,
-      legFront.jy,
-      legFront.ex,
-      legFront.ey,
-      '#bef264',
-      '#94a3b8',
-      6,
-      'foot',
-      1,
-      200
-    );
-    addLimb(
-      'arm',
-      'arm',
-      shoulderX,
-      shoulderY,
-      arm.jx,
-      arm.jy,
-      arm.ex,
-      arm.ey,
-      '#38bdf8',
-      '#38bdf8',
-      5.5,
-      'hand'
-    );
-    return frame;
+  } else {
+    frame.floorY = 168;
   }
 
-  frame.floorY = 166;
-  const ankleX = 46;
-  const ankleY = 158;
-  const handX = 124;
-  const handY = 162;
-
-  const legAngle = this.lerp(-1.24, -0.92, p);
-  const hipX = ankleX + Math.cos(legAngle) * 62.5;
-  const hipY = ankleY + Math.sin(legAngle) * 62.5;
-
-  const spineAngle = this.lerp(0.64, 0.84, p);
-  const neckOffset = this.lerp(-0.08, -0.36, p);
-  frame.torso = this.torsoFromHip(hipX, hipY, spineAngle, 1, neckOffset);
-  const { shoulderX, shoulderY } = frame.torso;
-
-  const legBack = this.solveIK(hipX - 2, hipY, ankleX - 2, ankleY, L_THIGH, L_SHIN, -1);
-  const legFront = this.solveIK(hipX, hipY, ankleX, ankleY, L_THIGH, L_SHIN, -1);
-  const arm = this.solveIK(shoulderX, shoulderY, handX, handY, L_UPPER_ARM, L_FOREARM, 1);
-
-  addLimb(
-    'legB',
-    'leg',
-    hipX - 2,
-    hipY,
-    legBack.jx,
-    legBack.jy,
-    legBack.ex,
-    legBack.ey,
-    '#64748b',
-    '#475569',
-    5.4,
-    'foot',
-    1,
-    null
+  // Legs and arms are straight at the top; the hips only fold
+  const { hipX, hipY } = addStraightLegs(
+    ctx,
+    isRaised
+      ? { toeX: 56, toeY: 123, angle: this.lerp(-0.62, -0.32, p) }
+      : { toeX: 52, toeY: 165, angle: this.lerp(-1.2, -0.9, p), sole: 0.5 }
   );
-  addLimb(
-    'legF',
-    'leg',
-    hipX,
-    hipY,
-    legFront.jx,
-    legFront.jy,
-    legFront.ex,
-    legFront.ey,
-    '#bef264',
-    '#94a3b8',
-    6,
-    'foot',
-    1,
-    null
-  );
-  addLimb(
-    'arm',
-    'arm',
-    shoulderX,
-    shoulderY,
-    arm.jx,
-    arm.jy,
-    arm.ex,
-    arm.ey,
-    '#38bdf8',
-    '#38bdf8',
-    5.5,
-    'hand'
-  );
+  const spineAngle = isRaised ? this.lerp(1.1, 1.3, p) : this.lerp(0.42, 0.8, p);
+  frame.torso = this.torsoFromHip(hipX, hipY, spineAngle, 1, this.lerp(-0.08, -0.36, p));
+  addPushupArm(ctx, 128, isRaised ? 166 : 164, 0.8);
   return frame;
 }
 

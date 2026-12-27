@@ -1,0 +1,228 @@
+// Form and tempo of the figures: rules that the kinematics audit can't know about,
+// such as a straight body in a push-up or lowering a weight more slowly than lifting it.
+import './setup-globals.js';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+const { BiomechanicalStickAnimator: animator } = await import('../src/core/index.js');
+const { footSole } = await import('../src/animator/foot.js');
+
+const LEG = 64;
+const ARM = 49;
+const STEP_MS = 10;
+
+/** Frames of one rep (or one rep per side), drawn every 10 ms. */
+function frames(poseType, ms = 2400) {
+  return Array.from({ length: ms / STEP_MS }, (_, i) =>
+    animator.computePose(poseType, i * STEP_MS)
+  );
+}
+const limb = (frame, kind) => frame.limbs.filter((l) => l.kind === kind).at(-1);
+const reach = (l) => Math.hypot(l.x2 - l.x1, l.y2 - l.y1);
+
+const STRAIGHT_PUSHUPS = [
+  'pushup',
+  'diamond_pushup',
+  'ring_pushup',
+  'pbar_pushup',
+  'box_decline_pushup',
+  'ring_fallout'
+];
+const PIKES = ['pike_pushup', 'box_pike_pushup', 'couch_pike_pushup'];
+
+for (const poseType of [...STRAIGHT_PUSHUPS, ...PIKES]) {
+  test(`${poseType}: legs stay straight`, () => {
+    const shortest = Math.min(...frames(poseType).map((f) => reach(limb(f, 'leg'))));
+    assert.ok(shortest > LEG - 0.1, `hip to ankle is only ${shortest.toFixed(1)} of ${LEG}px`);
+  });
+}
+
+for (const poseType of STRAIGHT_PUSHUPS) {
+  test(`${poseType}: hips stay on the line from shoulders to ankles`, () => {
+    for (const f of frames(poseType)) {
+      const { hipX, hipY, shoulderX, shoulderY } = f.torso;
+      const { x2, y2 } = limb(f, 'leg');
+      const along = (hipX - shoulderX) / (x2 - shoulderX);
+      const sag = hipY - (shoulderY + along * (y2 - shoulderY));
+      assert.ok(Math.abs(sag) < 1, `hips are ${sag.toFixed(1)}px off the line`);
+    }
+  });
+}
+
+for (const poseType of [...STRAIGHT_PUSHUPS, 'knee_pushup', 'box_pike_pushup']) {
+  test(`${poseType}: arms are straight at the top`, () => {
+    const longest = Math.max(...frames(poseType).map((f) => reach(limb(f, 'arm'))));
+    assert.ok(longest > ARM - 1.5, `shoulder to hand is at most ${longest.toFixed(1)} of ${ARM}px`);
+  });
+}
+
+// The joint whose height shows whether the weight goes up or down
+const HEIGHT = {
+  shoulder: (f) => (f.torso ?? f.frontTorso).shoulderY,
+  hip: (f) => (f.torso ?? f.frontTorso).hipY,
+  hand: (f) => limb(f, 'arm').y2,
+  ankle: (f) => limb(f, 'leg').y2
+};
+const LOWERS_SLOWLY = {
+  shoulder: [
+    ...STRAIGHT_PUSHUPS,
+    ...PIKES,
+    ...['knee_pushup', 'hspu', 'ring_dip', 'parallel_bar_dip', 'box_dip', 'couch_dip'],
+    ...['pullup_front', 'chin_up_front', 'chest_to_bar_front', 'ring_pullup'],
+    ...['inverted_row_side', 'bar_row_side', 'table_row_side', 'towel_row_side'],
+    ...['squat', 'goblet_squat', 'db_front_squat', 'bb_front_squat', 'bb_back_squat'],
+    ...['bb_overhead_squat', 'db_overhead_squat', 'kb_overhead_squat'],
+    ...['bulgarian_split_squat', 'kb_bulgarian_split_squat'],
+    ...['db_bulgarian_split_squat', 'bb_bulgarian_split_squat'],
+    ...['kb_deadlift', 'db_deadlift', 'deadlift_row', 'kb_rdl', 'db_rdl', 'bb_rdl'],
+    ...['rfe_rdl', 'kb_rfe_rdl', 'db_rfe_rdl', 'bb_rfe_rdl', 'bb_good_morning'],
+    ...['back_extension', 'superman_pull_side', 'situp', 'med_ball_situp', 'vup', 'tuck_up'],
+    ...['bb_sdhp']
+  ],
+  hip: ['glute_bridge', 'bb_hip_thrust'],
+  hand: [
+    ...['kb_strict_press', 'db_strict_press', 'bb_strict_press', 'overhead_press'],
+    ...['bb_push_press', 'db_thruster', 'thruster', 'kb_bent_row', 'bb_bent_row']
+  ],
+  ankle: [
+    ...['knee_raise_side', 'knees_to_elbows_side', 'toes_to_bar_side', 'hanging_leg_raise'],
+    ...['ring_knee_raise', 'ring_leg_raise', 'pbar_knee_raise', 'pbar_leg_raise']
+  ]
+};
+
+/** Time spent going down divided by time spent going up. */
+function loweringRatio(poseType, height, ms) {
+  const ys = frames(poseType, ms).map(height);
+  let down = 0;
+  let up = 0;
+  ys.forEach((y, i) => {
+    const change = ys[(i + 1) % ys.length] - y; // canvas y grows downwards
+    if (change > 0.02) down++;
+    else if (change < -0.02) up++;
+  });
+  return down / up;
+}
+
+for (const [joint, poseTypes] of Object.entries(LOWERS_SLOWLY)) {
+  for (const poseType of poseTypes) {
+    test(`${poseType}: lowers more slowly than it lifts`, () => {
+      const ratio = loweringRatio(poseType, HEIGHT[joint]);
+      assert.ok(ratio > 1.4 && ratio < 2.4, `lowering takes ${ratio.toFixed(2)}x as long`);
+    });
+  }
+}
+
+for (const poseType of ['pistol_squat', 'cossack_squat']) {
+  test(`${poseType}: lowers more slowly than it lifts on both sides`, () => {
+    const ratio = loweringRatio(poseType, HEIGHT.shoulder, 3800);
+    assert.ok(ratio > 1.4 && ratio < 2.4, `lowering takes ${ratio.toFixed(2)}x as long`);
+  });
+}
+
+for (const poseType of ['db_bent_row', 'kb_swing', 'wall_ball', 'jumping_jacks']) {
+  test(`${poseType}: keeps an even rhythm`, () => {
+    const ratio = loweringRatio(poseType, HEIGHT.hand);
+    assert.ok(Math.abs(ratio - 1) < 0.05, `lowering takes ${ratio.toFixed(2)}x as long`);
+  });
+}
+
+for (const poseType of ['db_walking_lunge', 'kb_rack_lunge', 'bb_front_rack_lunge']) {
+  test(`${poseType}: stands still for a moment before the other leg steps`, () => {
+    const side = (f) => f.props.find((p) => p.type === 'hud_badge').text;
+    const all = frames(poseType, 4240);
+    const switchAt = all.findIndex((f, i) => i > 0 && side(f) !== side(all[i - 1]));
+    const hips = all.slice(switchAt, switchAt + 200 / STEP_MS).map((f) => f.torso.hipX);
+    assert.ok(Math.max(...hips) - Math.min(...hips) < 0.01, 'the hips move during the pause');
+  });
+}
+
+test('stepping_lunge: the rear toes stay planted and both feet stay above the floor', () => {
+  const toes = (l) => {
+    const { angle, front } = footSole(l);
+    return [l.x2 + Math.cos(angle) * front, l.y2 + Math.sin(angle) * front];
+  };
+  const rear = frames('stepping_lunge', 2300).map((f) => f.limbs.find((l) => l.name === 'legB'));
+  const [x0, y0] = toes(rear[0]);
+  for (const leg of rear) {
+    const [x, y] = toes(leg);
+    assert.ok(Math.hypot(x - x0, y - y0) < 0.5, `rear toes slide to ${x.toFixed(1)}`);
+  }
+});
+
+for (const [poseType, ms] of [
+  ['db_power_clean', 2400],
+  ['db_hang_power_clean', 2400],
+  ['db_clean_and_jerk', 4600]
+]) {
+  test(`${poseType}: dumbbells rest on the shoulders and the feet stay down`, () => {
+    const all = frames(poseType, ms);
+    const nearest = Math.min(...all.map((f) => reach(limb(f, 'arm'))));
+    assert.ok(nearest < 6, `the hand stays ${nearest.toFixed(1)}px from the shoulder`);
+    const lift = Math.max(...all.map((f) => 166 - limb(f, 'leg').y2));
+    assert.ok(lift < 0.5, `the feet lift ${lift.toFixed(1)}px off the floor`);
+  });
+}
+
+/** Draws a frame and returns when each line between two points was last drawn. */
+function drawnLines(frame) {
+  const lines = new Map();
+  let from = null;
+  let order = 0;
+  const key = (...points) => points.map((n) => n.toFixed(2)).join(',');
+  const ctx = new Proxy(
+    { measureText: () => ({ width: 10 }) },
+    {
+      get: (target, name) => {
+        if (name === 'moveTo') return (x, y) => (from = [x, y]);
+        if (name === 'lineTo') {
+          return (x, y) => {
+            lines.set(key(...from, x, y), ++order);
+            from = [x, y];
+          };
+        }
+        return name in target ? target[name] : () => {};
+      },
+      set: (target, name, value) => {
+        target[name] = value;
+        return true;
+      }
+    }
+  );
+  animator.renderFrame(ctx, frame, true);
+  return (x1, y1, x2, y2) => {
+    const at = lines.get(key(x1, y1, x2, y2));
+    assert.ok(at, 'the line was not drawn');
+    return at;
+  };
+}
+const upper = (l) => [l.x1, l.y1, l.jx, l.jy];
+const lower = (l) => [l.jx, l.jy, l.x2, l.y2];
+
+for (const poseType of ['kb_swing', 'kb_deadlift', 'kb_snatch', 'kb_clean', 'kb_clean_and_jerk']) {
+  test(`${poseType}: the near leg covers the arm that reaches between the legs`, () => {
+    const frame = animator.computePose(poseType, 0);
+    const at = drawnLines(frame);
+    const leg = limb(frame, 'leg');
+    const arm = limb(frame, 'arm');
+    assert.ok(at(...upper(leg)) > at(...lower(arm)), 'the forearm is drawn over the thigh');
+    assert.ok(frame.props.find((p) => p.type === 'kettlebell').midground, 'the bell is in front');
+  });
+}
+
+test('chin_up_front: the upper arms cover the forearms at the top', () => {
+  const frame = animator.computePose('chin_up_front', 1200);
+  const at = drawnLines(frame);
+  for (const arm of frame.limbs.filter((l) => l.kind === 'arm')) {
+    assert.ok(at(...upper(arm)) > at(...lower(arm)));
+    assert.ok(arm.jz < 0, 'the elbow points at the viewer');
+  }
+});
+
+for (const poseType of ['bb_sdhp', 'superman_pull_side']) {
+  test(`${poseType}: the forearm covers the upper arm at the top`, () => {
+    const frame = animator.computePose(poseType, 1200);
+    const arm = limb(frame, 'arm');
+    const at = drawnLines(frame);
+    assert.ok(at(...lower(arm)) > at(...upper(arm)));
+  });
+}

@@ -58,7 +58,7 @@ const resolveThemeColor = (color, isLight = isLightTheme()) => {
 };
 
 const drawLimb = (ctx, limb, isLight) => {
-  const { x1, y1, jx, jy, x2, y2, width, endType, name, jz = 0, z2 = 0 } = limb;
+  const { x1, y1, jx, jy, x2, y2, width, endType, name, jz = 0, z2 = 0, behindTorso } = limb;
   const isFar = Boolean(name && name.endsWith('B'));
   const cInk = isLight ? (isFar ? '#52525b' : '#09090b') : isFar ? '#a1a1aa' : '#fafafa';
   const cOutline = isLight ? '#ffffff' : '#09090b';
@@ -90,8 +90,8 @@ const drawLimb = (ctx, limb, isLight) => {
 
   ctx.lineCap = 'round';
 
-  if (endType === 'hand' && jz > z2) {
-    // Joint/elbow is closer to the camera than the fist: draw forearm + fist first, then upper arm + elbow on top
+  if (endType === 'hand' && (jz > z2 || behindTorso)) {
+    // The upper arm is closer to the camera than the fist: draw forearm + fist first, then upper arm on top
     ctx.strokeStyle = cOutline;
     ctx.lineWidth = width - 0.5 + 2.6;
     ctx.beginPath();
@@ -105,6 +105,8 @@ const drawLimb = (ctx, limb, isLight) => {
     ctx.lineTo(x2, y2);
     ctx.stroke();
     drawHand();
+    // Behind the torso the elbow points away from the camera, so the shoulder covers it
+    if (behindTorso) drawJoint();
 
     ctx.strokeStyle = cOutline;
     ctx.lineWidth = width + 2.6;
@@ -118,7 +120,7 @@ const drawLimb = (ctx, limb, isLight) => {
     ctx.moveTo(x1, y1);
     ctx.lineTo(jx, jy);
     ctx.stroke();
-    drawJoint();
+    if (!behindTorso) drawJoint();
     return;
   }
 
@@ -348,13 +350,6 @@ const drawMedBall = (ctx, pr, isLight) => {
   ctx.lineTo(pr.x + dx, pr.y + dy);
   ctx.stroke();
 };
-
-const isKettlebellMidground = (pr, frame) =>
-  Boolean(pr.midground) ||
-  frame.poseType === 'kb_deadlift' ||
-  (frame.poseType === 'kb_swing' && pr.y > 118) ||
-  (frame.poseType === 'kb_snatch' &&
-    (pr.y > 118 || frame.props.some((p) => p.type === 'hud_badge' && p.second)));
 
 const drawKettlebell = (ctx, pr, isLight) => {
   ctx.save();
@@ -1212,7 +1207,7 @@ const drawDumbbell = (ctx, pr, isLight, isFar) => {
   ctx.restore();
 };
 
-const drawMidgroundProp = (ctx, pr, frame, isLight) => {
+const drawMidgroundProp = (ctx, pr, isLight) => {
   switch (pr.type) {
     case 'bike_erg':
       drawBikeErg(ctx, pr, isLight);
@@ -1232,7 +1227,7 @@ const drawMidgroundProp = (ctx, pr, frame, isLight) => {
       }
       break;
     case 'kettlebell':
-      if (isKettlebellMidground(pr, frame)) {
+      if (pr.midground) {
         drawKettlebell(ctx, pr, isLight);
       }
       break;
@@ -1258,7 +1253,7 @@ const drawMidgroundProp = (ctx, pr, frame, isLight) => {
   }
 };
 
-const drawForegroundProp = (ctx, pr, frame, isLight) => {
+const drawForegroundProp = (ctx, pr, isLight) => {
   switch (pr.type) {
     case 'gym_ring':
       if (!pr.midground) {
@@ -1293,7 +1288,7 @@ const drawForegroundProp = (ctx, pr, frame, isLight) => {
       ctx.stroke();
       break;
     case 'kettlebell':
-      if (!isKettlebellMidground(pr, frame)) {
+      if (!pr.midground) {
         drawKettlebell(ctx, pr, isLight);
       }
       break;
@@ -1369,13 +1364,6 @@ const drawForegroundProp = (ctx, pr, frame, isLight) => {
       ctx.lineTo(pr.ballX + 6, pr.ballY);
       ctx.stroke();
       break;
-    case 'strike_ring':
-      ctx.strokeStyle = resolveThemeColor('#bef264', isLight);
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2);
-      ctx.stroke();
-      break;
     case 'jump_rope':
       drawJumpRope(ctx, pr, false, isLight);
       break;
@@ -1427,35 +1415,39 @@ function renderFrame(ctx, frame, isLightOverride = null) {
   }
 
   if (frame.view === 'front') {
+    for (const limb of frame.limbs) if (limb.behindTorso) drawLimb(ctx, limb, isLight);
     drawFrontTorso(ctx, frame.frontTorso, isLight, false);
-    for (const pr of frame.props) if (!pr.behindLegs) drawMidgroundProp(ctx, pr, frame, isLight);
+    for (const pr of frame.props) if (!pr.behindLegs) drawMidgroundProp(ctx, pr, isLight);
     const backArms = frame.limbs
       .filter((l) => l.name.startsWith('arm') && (l.zOrder ?? 0) < 0)
       .sort((a, b) => (a.zOrder ?? 0) - (b.zOrder ?? 0));
     for (const limb of backArms) drawLimb(ctx, limb, isLight);
-    for (const pr of frame.props) if (pr.behindLegs) drawMidgroundProp(ctx, pr, frame, isLight);
+    for (const pr of frame.props) if (pr.behindLegs) drawMidgroundProp(ctx, pr, isLight);
     const frontLegs = frame.limbs
       .filter((l) => !l.name.startsWith('arm'))
       .sort((a, b) => (a.zOrder ?? 0) - (b.zOrder ?? 0));
     for (const limb of frontLegs) drawLimb(ctx, limb, isLight);
     const frontArms = frame.limbs
-      .filter((l) => l.name.startsWith('arm') && (l.zOrder ?? 0) >= 0)
+      .filter((l) => l.name.startsWith('arm') && !l.behindTorso && (l.zOrder ?? 0) >= 0)
       .sort((a, b) => (a.zOrder ?? 0) - (b.zOrder ?? 0));
     for (const limb of frontArms) drawLimb(ctx, limb, isLight);
     drawHead(ctx, frame.frontTorso.headX, frame.frontTorso.headY, 9.8, isLight);
   } else {
     const isFar = (l) => l.name.endsWith('B') || (l.zOrder ?? 0) < 0;
     for (const limb of frame.limbs) if (isFar(limb)) drawLimb(ctx, limb, isLight);
-    for (const pr of frame.props) drawMidgroundProp(ctx, pr, frame, isLight);
+    for (const pr of frame.props) drawMidgroundProp(ctx, pr, isLight);
     drawSideTorso(ctx, frame.torso, isLight);
+    // Arms that reach between the legs: the near leg covers them
+    for (const limb of frame.limbs) if (limb.betweenLegs) drawLimb(ctx, limb, isLight);
     for (const limb of frame.limbs)
       if (!isFar(limb) && !limb.name.startsWith('arm')) drawLimb(ctx, limb, isLight);
     for (const pr of frame.props) if (pr.type === 'parallettes') drawParallettes(ctx, pr, isLight);
     for (const limb of frame.limbs)
-      if (!isFar(limb) && limb.name.startsWith('arm')) drawLimb(ctx, limb, isLight);
+      if (!isFar(limb) && !limb.betweenLegs && limb.name.startsWith('arm'))
+        drawLimb(ctx, limb, isLight);
   }
 
-  for (const pr of frame.props) drawForegroundProp(ctx, pr, frame, isLight);
+  for (const pr of frame.props) drawForegroundProp(ctx, pr, isLight);
   if (hasFade) {
     ctx.restore();
   }

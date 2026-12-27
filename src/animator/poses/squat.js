@@ -4,6 +4,7 @@
  * the kinematic math context, mutates `ctx.frame` and returns it.
  */
 import { L_TORSO, L_THIGH, L_SHIN, L_UPPER_ARM, L_FOREARM } from '../constants.js';
+import { sampleMotion } from './helpers.js';
 
 // ===========================================================================
 // 8. SQUAT FAMILY: AIR SQUAT, GOBLET, FRONT, BACK, OVERHEAD, PISTOL, JUMP SQUAT & WALL SIT
@@ -514,6 +515,70 @@ export function squat(ctx) {
   return frame;
 }
 
+/** One rep of the step-forward lunge, including a short stand before the next leg steps. */
+const STEP_LUNGE_MS = 2300;
+
+/**
+ * Step-forward lunge at `t` ms: the knee drives up as the weight falls forward, the heel
+ * lands first, the hips sink until the rear knee nears the floor, then the front leg
+ * pushes the body back and the foot returns.
+ */
+function steppingLunge(t) {
+  const hips = sampleMotion(
+    [
+      { t: 0, hx: 63, hy: 104, spine: -1.55 },
+      { t: 130, hx: 63, hy: 104, spine: -1.55 },
+      { t: 430, hx: 73, hy: 105, spine: -1.5 },
+      { t: 690, hx: 91, hy: 113, spine: -1.46 },
+      { t: 1200, hx: 101, hy: 133, spine: -1.52 },
+      { t: 1560, hx: 95, hy: 119, spine: -1.48 },
+      { t: 1800, hx: 80, hy: 107, spine: -1.5 },
+      { t: 2130, hx: 63, hy: 104, spine: -1.55 },
+      { t: STEP_LUNGE_MS, hx: 63, hy: 104, spine: -1.55 }
+    ],
+    t
+  );
+  const front = sampleMotion(
+    [
+      { t: 0, fax: 63, fay: 166, stepSole: 0 },
+      { t: 130, fax: 63, fay: 166, stepSole: 0 },
+      { t: 260, fax: 68, fay: 158, stepSole: 0.45 },
+      { t: 430, fax: 90, fay: 149, stepSole: 0.2 },
+      { t: 600, fax: 121, fay: 156, stepSole: -0.25 },
+      { t: 690, fax: 129, fay: 165, stepSole: -0.25 },
+      { t: 780, fax: 130, fay: 166, stepSole: 0 },
+      { t: 1500, fax: 130, fay: 166, stepSole: 0 },
+      { t: 1620, fax: 127, fay: 160, stepSole: 0.4 },
+      { t: 1800, fax: 105, fay: 154, stepSole: 0.3 },
+      { t: 2030, fax: 67, fay: 163, stepSole: 0.05 },
+      { t: 2130, fax: 63, fay: 166, stepSole: 0 },
+      { t: STEP_LUNGE_MS, fax: 63, fay: 166, stepSole: 0 }
+    ],
+    t
+  );
+  // The rear toes stay planted while the heel lifts and comes back down
+  const { rearSole } = sampleMotion(
+    [
+      { t: 0, rearSole: 0 },
+      { t: 300, rearSole: 0 },
+      { t: 690, rearSole: 0.6 },
+      { t: 1200, rearSole: 1.1 },
+      { t: 1560, rearSole: 0.75 },
+      { t: 2000, rearSole: 0 },
+      { t: STEP_LUNGE_MS, rearSole: 0 }
+    ],
+    t
+  );
+  return {
+    ...hips,
+    ...front,
+    rearSole,
+    rax: 72.5 - Math.cos(rearSole) * 10.5,
+    ray: 166 - Math.sin(rearSole) * 10.5,
+    toeLock: 0
+  };
+}
+
 // ===========================================================================
 // 10. LUNGES (STEP-FORWARD, STEP-BACK, BULGARIAN SPLIT SQUAT & JUMPING)
 // ===========================================================================
@@ -709,11 +774,12 @@ export function lunge(ctx) {
     poseType === 'kb_rack_lunge' ||
     poseType === 'bb_front_rack_lunge'
   ) {
-    const lungeCycleMs = 3800;
-    const fullNorm = (((timestamp % lungeCycleMs) + lungeCycleMs) % lungeCycleMs) / lungeCycleMs;
+    const isStepForward = poseType === 'stepping_lunge';
+    const lungeCycleMs = isStepForward ? STEP_LUNGE_MS * 2 : 3800;
+    const cycleT = ((timestamp % lungeCycleMs) + lungeCycleMs) % lungeCycleMs;
+    const fullNorm = cycleT / lungeCycleMs;
     const isSecondLeg = fullNorm >= 0.5;
     const repNorm = (fullNorm % 0.5) * 2;
-    const isStepBack = poseType === 'step_back_lunge';
     const isSmoothRack =
       poseType === 'db_walking_lunge' ||
       poseType === 'kb_rack_lunge' ||
@@ -730,60 +796,44 @@ export function lunge(ctx) {
         { hx: 82, hy: 106, spine: -1.53, fax: 96, fay: 158, rax: 74, ray: 166, toeLock: 0 }
       ];
       st = this.sampleSpline(rackPts, repNorm);
+    } else if (isStepForward) {
+      st = steppingLunge(cycleT % STEP_LUNGE_MS);
     } else {
-      const lungeKF = isStepBack
-        ? [
-            {
-              hx: 124,
-              hy: 104,
-              spine: -1.54,
-              fax: 126,
-              fay: 166,
-              rax: 124,
-              ray: 166,
-              toeLock: 0
-            },
-            {
-              hx: 112,
-              hy: 108,
-              spine: -1.52,
-              fax: 126,
-              fay: 166,
-              rax: 96,
-              ray: 152,
-              toeLock: 0.4
-            },
-            { hx: 101, hy: 114, spine: -1.5, fax: 126, fay: 166, rax: 74, ray: 158, toeLock: 1 },
-            { hx: 101, hy: 133, spine: -1.52, fax: 126, fay: 166, rax: 74, ray: 158, toeLock: 1 },
-            {
-              hx: 106,
-              hy: 112,
-              spine: -1.5,
-              fax: 126,
-              fay: 166,
-              rax: 84,
-              ray: 154,
-              toeLock: 0.3
-            },
-            { hx: 118, hy: 106, spine: -1.53, fax: 126, fay: 166, rax: 112, ray: 154, toeLock: 0 }
-          ]
-        : [
-            { hx: 75, hy: 104, spine: -1.54, fax: 76, fay: 166, rax: 74, ray: 166, toeLock: 0 },
-            {
-              hx: 86,
-              hy: 106,
-              spine: -1.52,
-              fax: 106,
-              fay: 146,
-              rax: 74,
-              ray: 158,
-              toeLock: 0.5
-            },
-            { hx: 98, hy: 112, spine: -1.5, fax: 128, fay: 166, rax: 74, ray: 158, toeLock: 1 },
-            { hx: 101, hy: 133, spine: -1.52, fax: 128, fay: 166, rax: 74, ray: 158, toeLock: 1 },
-            { hx: 96, hy: 112, spine: -1.5, fax: 128, fay: 166, rax: 74, ray: 160, toeLock: 0.8 },
-            { hx: 82, hy: 106, spine: -1.53, fax: 96, fay: 150, rax: 74, ray: 166, toeLock: 0 }
-          ];
+      const lungeKF = [
+        {
+          hx: 124,
+          hy: 104,
+          spine: -1.54,
+          fax: 126,
+          fay: 166,
+          rax: 124,
+          ray: 166,
+          toeLock: 0
+        },
+        {
+          hx: 112,
+          hy: 108,
+          spine: -1.52,
+          fax: 126,
+          fay: 166,
+          rax: 96,
+          ray: 152,
+          toeLock: 0.4
+        },
+        { hx: 101, hy: 114, spine: -1.5, fax: 126, fay: 166, rax: 74, ray: 158, toeLock: 1 },
+        { hx: 101, hy: 133, spine: -1.52, fax: 126, fay: 166, rax: 74, ray: 158, toeLock: 1 },
+        {
+          hx: 106,
+          hy: 112,
+          spine: -1.5,
+          fax: 126,
+          fay: 166,
+          rax: 84,
+          ray: 154,
+          toeLock: 0.3
+        },
+        { hx: 118, hy: 106, spine: -1.53, fax: 126, fay: 166, rax: 112, ray: 154, toeLock: 0 }
+      ];
       st = this.sampleKeyframes(lungeKF, repNorm);
     }
     frame.torso = this.torsoFromHip(st.hx, st.hy, st.spine, 1, 0);
@@ -862,70 +912,34 @@ export function lunge(ctx) {
     const rearSurf =
       st.toeLock > 0.05 ? this.lerp(frame.floorY, 200, Math.min(1, st.toeLock)) : null;
 
+    const addLeg = (name, leg, color1, color2, width, surfaceY, sole) =>
+      addLimb(
+        name,
+        'leg',
+        st.hx,
+        st.hy,
+        leg.jx,
+        leg.jy,
+        leg.ex,
+        leg.ey,
+        color1,
+        color2,
+        width,
+        'foot',
+        1,
+        surfaceY,
+        0,
+        0,
+        0,
+        0,
+        sole ?? null
+      );
     if (!isSecondLeg) {
-      addLimb(
-        'legB',
-        'leg',
-        st.hx,
-        st.hy,
-        anchorLeg.jx,
-        anchorLeg.jy,
-        anchorLeg.ex,
-        anchorLeg.ey,
-        '#38bdf8',
-        '#38bdf8',
-        5.5,
-        'foot',
-        1,
-        rearSurf
-      );
-      addLimb(
-        'legF',
-        'leg',
-        st.hx,
-        st.hy,
-        stepLeg.jx,
-        stepLeg.jy,
-        stepLeg.ex,
-        stepLeg.ey,
-        '#bef264',
-        '#94a3b8',
-        6,
-        'foot',
-        1
-      );
+      addLeg('legB', anchorLeg, '#38bdf8', '#38bdf8', 5.5, rearSurf, st.rearSole);
+      addLeg('legF', stepLeg, '#bef264', '#94a3b8', 6, null, st.stepSole);
     } else {
-      addLimb(
-        'legB',
-        'leg',
-        st.hx,
-        st.hy,
-        stepLeg.jx,
-        stepLeg.jy,
-        stepLeg.ex,
-        stepLeg.ey,
-        '#38bdf8',
-        '#38bdf8',
-        5.8,
-        'foot',
-        1
-      );
-      addLimb(
-        'legF',
-        'leg',
-        st.hx,
-        st.hy,
-        anchorLeg.jx,
-        anchorLeg.jy,
-        anchorLeg.ex,
-        anchorLeg.ey,
-        '#bef264',
-        '#94a3b8',
-        6,
-        'foot',
-        1,
-        rearSurf
-      );
+      addLeg('legB', stepLeg, '#38bdf8', '#38bdf8', 5.8, null, st.stepSole);
+      addLeg('legF', anchorLeg, '#bef264', '#94a3b8', 6, rearSurf, st.rearSole);
     }
 
     if (poseType === 'db_walking_lunge') {

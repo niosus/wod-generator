@@ -11,9 +11,10 @@ import { KinematicMath } from './math.js';
 import { createPoseContext } from './poses/helpers.js';
 import { POSES } from './poses/index.js';
 import { run } from './poses/locomotion.js';
+import { withTempo } from './tempo.js';
 
 function _computePose(poseType, timestamp, options = null) {
-  const ctx = createPoseContext(poseType, timestamp, options);
+  const ctx = createPoseContext(poseType, withTempo(poseType, timestamp), options);
 
   const handler = POSES.get(poseType);
   if (handler) {
