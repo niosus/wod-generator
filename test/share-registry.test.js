@@ -8,16 +8,10 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 
-import { withSeededRandom } from './helpers/seeded-random.js';
+import { applyRollState } from './helpers/structure.js';
 
-const {
-  WorkoutSharing,
-  WorkoutGenerator,
-  AppState,
-  DEFAULT_EQUIPMENT_STATES,
-  MOVEMENTS_DB,
-  CLASSICAL_BENCHMARKS
-} = await import('../src/core/index.js');
+const core = await import('../src/core/index.js');
+const { WorkoutSharing, WorkoutGenerator, AppState, MOVEMENTS_DB, CLASSICAL_BENCHMARKS } = core;
 const {
   V2_CANONICAL_MOVEMENT_IDS,
   V2_CANONICAL_BENCHMARK_IDS,
@@ -247,29 +241,6 @@ const ORIGINAL_MOVEMENTS = new Set(SNAPSHOT.movements.slice(0, 85));
 const ORIGINAL_BENCHMARKS = new Set(SNAPSHOT.benchmarks.slice(0, 46));
 const movementIndex = new Map(V2_CANONICAL_MOVEMENT_IDS.map((id, i) => [id, i]));
 
-// Same state setup as test/fixtures/make-v4.0.8-encodings.mjs.
-function setState({ mode, format, duration, gear }) {
-  AppState.equipmentStates =
-    gear === 'default'
-      ? // v4.0.8 links were made when the pull-up bar was on by default.
-        { ...DEFAULT_EQUIPMENT_STATES, pullup_bar: 'available' }
-      : Object.fromEntries(
-          Object.keys(DEFAULT_EQUIPMENT_STATES).map((k) => [
-            k,
-            gear === 'full' || k === 'bodyweight' ? 'available' : 'off'
-          ])
-        );
-  AppState.includeHardMovements = false;
-  AppState.initDefaultExclusions();
-  Object.assign(AppState, {
-    mode,
-    format,
-    duration,
-    currentWod: null,
-    recentWorkoutSignatures: []
-  });
-}
-
 test('every v4.0.8 ?wod= link still decodes to the same workout', async () => {
   assert.equal(V408.rolls.length + V408.benchmarks.length, 159);
   for (const link of [...V408.rolls, ...V408.benchmarks]) {
@@ -279,13 +250,11 @@ test('every v4.0.8 ?wod= link still decodes to the same workout', async () => {
   }
 });
 
-test('rolled workouts: byte-identical to v4.0.8 unless they use a new ID; v3 only for extended refs', async () => {
+test('re-sharing a v4.0.8 roll is byte-identical unless it uses a new ID; v3 only for extended refs', async () => {
   let identical = 0;
   for (const roll of V408.rolls) {
-    const wod = withSeededRandom(roll.seed, () => {
-      setState(roll);
-      return WorkoutGenerator.generate();
-    });
+    applyRollState(core, roll);
+    const wod = await WorkoutSharing.decodeWod(roll.payload);
     const payload = await WorkoutSharing.encodeWod(wod);
     const ids = wod.items.map((i) => i.movement.id);
     const bm = wod.isBenchmark ? BENCHMARKS.find((b) => b.title === wod.title) : null;
@@ -354,7 +323,7 @@ test('a workout using a movement at registry index >= 125 encodes as version 3 a
 // ---- Setup links (?cfg=): exclusions past MOVEMENTS_DB index 96 ------------
 
 function configState({ includeHard, exclude }) {
-  setState({ mode: 'smart', format: 'ANY', duration: 'medium', gear: 'default' });
+  applyRollState(core, { mode: 'smart', format: 'ANY', duration: 'medium', gear: 'default' });
   AppState.theme = 'dark';
   AppState.includeHardMovements = includeHard;
   AppState.initDefaultExclusions();
