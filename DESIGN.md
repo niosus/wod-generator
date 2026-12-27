@@ -1,0 +1,236 @@
+# WODROLL design
+
+Read this before changing any UI. It records which values to use and why.
+
+Rules marked **[HIG]** come from Apple's Human Interface Guidelines. Everything else is a project decision.
+
+The rules describe the target. Older screens don't meet all of them yet (see [Known gaps](#known-gaps)). Apply them to the UI you are changing, and leave the rest for its own change.
+
+## Context
+
+WODROLL generates functional fitness workouts and times them. It is a web app that also ships inside an iOS wrapper.
+
+People use it in a gym, often with the phone on the floor or a box, while out of breath and with sweaty hands. That leads to three priorities:
+
+1. The workout and the timer can be read at a glance, from further away than normal.
+2. Anything used during a workout is easy to hit.
+3. Setup stays out of the way once the workout is on screen.
+
+## Design system
+
+**Apple's Human Interface Guidelines for principles, Tailwind's default scale for values.**
+
+Apple's guidelines fit because the same UI runs as an iOS app. They set text, contrast, and touch sizes, but give no web breakpoints or spacing scale, so those come from Tailwind, which the project already uses.
+
+Don't use Material components, colors, elevation, or breakpoints. Don't imitate Liquid Glass with CSS blur.
+
+## Source of truth
+
+Values live in `tailwind.config.js`, Tailwind's defaults, and the CSS variables in `css/styles.css`. Use the classes named here. Don't use arbitrary values such as `text-[11px]` or `h-[30px]` when a class below fits.
+
+If no class fits, propose a new token in `tailwind.config.js` and add it here in the same change.
+
+## Layout
+
+One centered column. The workout card comes first, and setup comes below it.
+
+| Part                           | Value                                                                                      |
+| ------------------------------ | ------------------------------------------------------------------------------------------ |
+| Page container                 | `max-w-3xl mx-auto` (768px)                                                                |
+| Page margin                    | `px-4`, `sm:px-6`                                                                          |
+| Card padding                   | `p-4`, `sm:p-6`                                                                            |
+| Workout and timer side by side | From `lg`: container `max-w-6xl` (1152px), timer column 340px. From `xl`: 1164px and 376px |
+
+The header, main column, and footer share the same container and margin, so their edges line up.
+
+Keep content inside the safe areas, using the `env(safe-area-inset-*)` rules in `css/styles.css` **[HIG]**. A new fixed bar or full-screen dialog needs its own rule there.
+
+### Breakpoints
+
+Lay out for the space available, not for a device or orientation **[HIG]**. Write the phone layout first.
+
+| Condition               | What changes                                                               |
+| ----------------------- | -------------------------------------------------------------------------- |
+| Base, tested from 375px | One column. Header actions are icons. Card actions share the full width    |
+| `sm`, 640px             | Wider margins. Header actions gain text. Card actions sit beside the title |
+| `lg`, 1024px            | An open timer sits beside the workout and stays in view                    |
+| `xl`, 1280px            | Wider timer column. No other change                                        |
+| Height up to 540px      | Phone in landscape. Dialogs fill the height and drop secondary text        |
+
+Avoid adding new `md` rules. Features stay the same at every size; only their arrangement changes **[HIG]**.
+
+## Spacing
+
+| Class step | Size | Use                                                              |
+| ---------- | ---- | ---------------------------------------------------------------- |
+| `1`        | 4px  | Lines of text that belong together                               |
+| `1.5`      | 6px  | Between an icon and its label only                               |
+| `2`        | 8px  | Between controls in one group                                    |
+| `3`        | 12px | Inside a row, between thumbnail and text, and between rows       |
+| `4`        | 16px | Between groups in a card. Card padding and page margin on phones |
+| `6`        | 24px | Between sections. Card padding and page margin from `sm`         |
+| `8`        | 32px | Between unrelated areas of a page                                |
+
+The gap around a group is always larger than the gaps inside it. Separate things with space first, then a background tint, and a border only if both fail. Never put a bordered box inside another bordered box.
+
+## Type
+
+Inter for everything. Use `tabular-nums` for the clock and for any number that changes in place, so digits don't shift.
+
+Fira Code is only for literal machine text, such as a share link. It isn't for reps, loads, times, or labels.
+
+| Role                               | Classes                                          | Size       |
+| ---------------------------------- | ------------------------------------------------ | ---------- |
+| Clock, focus view                  | `text-7xl sm:text-8xl font-bold tabular-nums`    | 72px, 96px |
+| Clock, docked                      | `text-5xl font-bold tabular-nums`                | 48px       |
+| Workout title                      | `text-2xl sm:text-3xl font-black tracking-tight` | 24px, 30px |
+| Dialog title                       | `text-lg font-bold`                              | 18px       |
+| Movement, reps, load, prescription | `text-base font-bold`                            | 16px       |
+| Text fields                        | `text-base`                                      | 16px       |
+| Body text, buttons, setup options  | `text-sm`, with `font-semibold` on controls      | 14px       |
+| Secondary details                  | `text-xs`                                        | 12px       |
+
+- 12px is the smallest text. Apple's minimum on iOS is 11pt and its default is 17pt **[HIG]**.
+- Never put something people need mid-workout below 16px.
+- Text fields stay at 16px because iOS Safari zooms the page when a smaller field gets focus.
+- Use weights 400, 600, and 700. Keep 900 for the wordmark and the workout title.
+- Write labels in sentence case, without `uppercase` or `tracking-wider`.
+- Let text wrap instead of truncating it. The layout must still work with text enlarged to 200% **[HIG]**.
+
+## Color
+
+Neutrals are Tailwind's `zinc`. Every color needs both themes.
+
+| Role                          | Light                    | Dark                    |
+| ----------------------------- | ------------------------ | ----------------------- |
+| Page                          | `--bg-app`               | `--bg-app`              |
+| Card, dialog                  | `bg-white`               | `bg-zinc-900`           |
+| Tinted area, secondary button | `bg-zinc-100`            | `bg-zinc-800`           |
+| Border, when needed           | `border-zinc-200`        | `border-zinc-800`       |
+| Main text                     | `text-zinc-950`          | `text-zinc-50`          |
+| Secondary text                | `text-zinc-600`          | `text-zinc-400`         |
+| Primary button                | `bg-zinc-950 text-white` | `bg-volt text-zinc-950` |
+| Link, active movement         | `text-volt-700`          | `text-volt`             |
+
+Status colors have one meaning each:
+
+| Color   | Meaning                                                                 | Text classes                             |
+| ------- | ----------------------------------------------------------------------- | ---------------------------------------- |
+| Amber   | Timer rest and countdown                                                | `text-amber-800 dark:text-amber-300`     |
+| Rose    | Missing gear, errors, destructive actions, and the timer's last seconds | `text-rose-700 dark:text-rose-300`       |
+| Emerald | Timer finished                                                          | `text-emerald-700 dark:text-emerald-300` |
+
+- Text needs a contrast of at least 4.5:1, or 3:1 when it is bold or at least 18pt **[HIG]**. We use 4.5:1 for all text below 24px.
+- Don't use these for text: `volt-600` on white (4.10:1), `zinc-500` on `zinc-100` (4.40:1), or `zinc-500` on `zinc-900` (3.67:1).
+- Never rely on color alone. Pair it with a word or an icon **[HIG]**. The timer says "Rest" as well as turning amber.
+- No gradients, glows, or background patterns.
+
+## Shape
+
+| Class          | Size | Use                                                   |
+| -------------- | ---- | ----------------------------------------------------- |
+| `rounded-lg`   | 8px  | Buttons, fields, segmented controls and their options |
+| `rounded-xl`   | 12px | Movement rows, thumbnails, tinted areas inside a card |
+| `rounded-2xl`  | 16px | Cards and dialogs                                     |
+| `rounded-full` |      | Progress bars, switches, and dots only                |
+
+Only things that float have a shadow: dialogs, the toast, and the floating re-roll bar.
+
+## Components
+
+### Touch targets
+
+- Every control has a hit area of at least 44 by 44px on touch screens **[HIG]**.
+- A compact control may look smaller, down to 28px, if padding or a pseudo-element extends its hit area to 44px. Hit areas must not overlap.
+- Leave about 12px between controls that have a background, and more around those that don't **[HIG]**. The options in one segmented control may touch.
+
+### Controls
+
+| Control                                        | Height                                            |
+| ---------------------------------------------- | ------------------------------------------------- |
+| Primary button, timer controls, text fields    | `h-11` (44px)                                     |
+| Secondary and icon buttons, segmented controls | `h-11`, or `h-9` (36px) with an extended hit area |
+
+- Buttons that sit together have the same height. Show priority with style, not size **[HIG]**.
+- One filled primary button per view: re-roll on the workout, start or pause in the timer.
+- Each custom button has hover, pressed, and keyboard focus states. Use the global focus ring in `css/styles.css`.
+- An icon-only button needs an `aria-label`. Use Lucide icons through `icon()`, at `w-4 h-4`.
+
+### Movement row
+
+- The whole row opens the movement's details, with a chevron at the end.
+- The thumbnail is `w-14 h-14`, or `w-16 h-16` from `sm`. Text starts on the same line in every row, and actions below it align to that text.
+- Reps and load come first and are plain bold text, not badges.
+- Mark a row only when it needs attention, such as missing gear.
+
+### Dialogs
+
+| Content                       | Width                    |
+| ----------------------------- | ------------------------ |
+| Confirmation, share           | `max-w-sm`               |
+| Movement details, timer focus | `max-w-xl`               |
+| Setup, benchmarks             | `max-w-4xl`              |
+| Progressions graph            | `max-w-6xl xl:max-w-7xl` |
+
+Show one dialog at a time. To open another, close the first **[HIG]**. The timer reset confirmation is the only exception. Build dialogs on `src/ui/modals/modal-base.js`.
+
+### Motion
+
+Use motion to show what changed, not as decoration. Keep it under 350ms, and respect `prefers-reduced-motion` through the rules in `css/styles.css`.
+
+## Hierarchy
+
+| View             | Most important element                |
+| ---------------- | ------------------------------------- |
+| Workout          | The title, then the list of movements |
+| Timer            | The clock, then the current movement  |
+| Movement details | The animation                         |
+| Setup            | The options themselves                |
+| Benchmarks       | The list                              |
+| Progressions     | The graph                             |
+
+## Exceptions
+
+- **Stick figures:** canvas drawing in `src/animator/` has its own colors and geometry.
+- **Shared image:** the PNG card in `src/sharing/` is a fixed 1080 by 1080 image with its own sizes.
+- **Progressions graph:** labels may be 11px, because the graph can be zoomed.
+- **Wordmark:** "WODROLL" stays in capitals.
+
+## Checking a change
+
+1. Run `npm run dev` and look at the screen at 375 by 812 and 1440 by 900, in light and dark. If the timer or a dialog is affected, also check 1024px wide and 812 by 375.
+2. Check long workout names, missing gear, and a running timer if the change could affect them.
+3. Run `npm test`, `npm run lint`, and `npm run test:e2e`. The end-to-end tests include accessibility checks.
+4. If the change is meant to alter screenshots, update the baselines with `npm run test:e2e:update-screenshots` and review each one.
+
+## Known gaps
+
+Measured on v4.2.0 at 375px wide, with one Tabata workout on screen:
+
+- None of the visible controls was 44px tall. The tallest was 34px, and the smallest was 17px.
+- Most text was 11px or smaller.
+- Reps, times, and many labels use Fira Code, and many labels are in capitals.
+- Movement rows are bordered boxes inside a bordered card.
+- Amber also marks missing gear, and emerald marks swaps that need no gear.
+- Colors are written as `zinc` classes in most places, while `css/styles.css` defines a second, partly unused set of variables.
+
+Remove an item here once it is fixed.
+
+## Sources
+
+Read on 27 December 2026.
+
+Apple Human Interface Guidelines:
+
+- [Layout](https://developer.apple.com/design/human-interface-guidelines/layout)
+- [Typography](https://developer.apple.com/design/human-interface-guidelines/typography)
+- [Color](https://developer.apple.com/design/human-interface-guidelines/color)
+- [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)
+- [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
+- [Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets)
+
+Material 3, compared but not used:
+
+- [Canonical layouts](https://m3.material.io/foundations/layout/canonical-examples/overview)
+- [Breakpoints](https://m3.material.io/foundations/layout/breakpoints/overview)
+- [Spacing](https://m3.material.io/foundations/layout/grids-spacing/spacing)
