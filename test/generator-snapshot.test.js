@@ -38,6 +38,7 @@ function resetState({ mode, format, duration, gear = 'default', hard = false }) 
   AppState.duration = duration;
   AppState.currentWod = null;
   AppState.recentWorkoutSignatures = [];
+  AppState.recentNames = [];
 }
 
 // Replace embedded movement objects by their id so the snapshot stays small and
@@ -80,10 +81,12 @@ function roll(c, seed) {
   const rng = mulberry32(seed);
   const settings = settingsFor(c);
   let recentWorkouts = [];
+  let recentNames = [];
   let currentWod = null;
   const wods = [];
   for (let i = 0; i < (c.rolls ?? 1); i++) {
-    const wod = generateWorkout(settings, { rng, recentWorkouts, currentWod });
+    const wod = generateWorkout(settings, { rng, recentWorkouts, recentNames, currentWod });
+    if (wod.nameId !== undefined) recentNames = [...recentNames, wod.nameId];
     recentWorkouts = recordRecent(recentWorkouts, WorkoutGenerator.getWodSignature(wod));
     currentWod = wod;
     wods.push(serialize(wod));
@@ -112,7 +115,7 @@ function rollViaWrapper(c, seed) {
         AppState.currentWod = wod;
         // displayWod's record step.
         const sig = WorkoutGenerator.getWodSignature(wod);
-        if (sig && sig !== 'AMRAP:') AppState.addRecentWorkout(sig);
+        if (sig && sig !== 'AMRAP:') AppState.addRecentWorkout(sig, wod.nameId);
         assert.equal(writes.length - before, 1, 'one roll writes localStorage exactly once');
         wods.push(serialize(wod));
       }

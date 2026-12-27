@@ -2,7 +2,7 @@
   "smart/ANY/short/default": [
     {
       "isBenchmark": false,
-      "title": "COMMANDO PACE",
+      "title": "GROUND RULES",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "INTERVALS",
@@ -73,7 +73,8 @@
         }
       ],
       "stimulus": "Score is your lowest rep count across any of the 8 intervals. Pace intervals 1–3 at 85% so you don't crash on interval 6.",
-      "logic": "High-turnover intervals targeting Hinge / Core & Push & Squat / Lunge energy systems."
+      "logic": "High-turnover intervals targeting Hinge / Core & Push & Squat / Lunge energy systems.",
+      "nameId": 6
     }
   ],
   "smart/ANY/medium/default": [
@@ -168,7 +169,7 @@
   "smart/ANY/long/default": [
     {
       "isBenchmark": false,
-      "title": "HANGING CORE GRIND",
+      "title": "HINGE BENEFITS",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "FOR_TIME",
@@ -291,13 +292,14 @@
         }
       ],
       "stimulus": "Aim for consistent round splits within 10 seconds of each other. Smooth transitions beat early redlining.",
-      "logic": "Synergistic Hinge / Core + Push + Pull + Cardio / Erg sequence engineered for continuous multi-round output."
+      "logic": "Synergistic Hinge / Core + Push + Pull + Cardio / Erg sequence engineered for continuous multi-round output.",
+      "nameId": 211
     }
   ],
   "smart/AMRAP/short/default": [
     {
       "isBenchmark": false,
-      "title": "INVERTED HIGH CADENCE",
+      "title": "HEAD OVER HEELS",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "AMRAP",
@@ -347,7 +349,8 @@
         }
       ],
       "stimulus": "Find a sustainable pace from round 1 and aim for unbroken sets with minimal transition rest across the 10-minute window.",
-      "logic": "Pairs Push + Cardio / Erg to avoid local muscular bottlenecks across the 10-minute window."
+      "logic": "Pairs Push + Cardio / Erg to avoid local muscular bottlenecks across the 10-minute window.",
+      "nameId": 8
     }
   ],
   "smart/AMRAP/medium/default": [
@@ -447,7 +450,7 @@
   "smart/AMRAP/long/default": [
     {
       "isBenchmark": false,
-      "title": "HOOK & BELL",
+      "title": "CLEAN SLATE",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "AMRAP",
@@ -564,13 +567,14 @@
         }
       ],
       "stimulus": "Find a sustainable pace from round 1 and aim for unbroken sets with minimal transition rest across the 25-minute window.",
-      "logic": "Pairs Cardio / Erg + Pull + Squat / Lunge + Push to avoid local muscular bottlenecks across the 25-minute window."
+      "logic": "Pairs Cardio / Erg + Pull + Squat / Lunge + Push to avoid local muscular bottlenecks across the 25-minute window.",
+      "nameId": 195
     }
   ],
   "smart/EMOM/short/default": [
     {
       "isBenchmark": false,
-      "title": "NO IRON NEEDED",
+      "title": "NO HANG-UPS",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "EMOM",
@@ -631,13 +635,14 @@
         }
       ],
       "stimulus": "Light moves take 30-40 seconds. Hard ones finish sooner, so use the rest of the minute to breathe.",
-      "logic": "Alternates Pull → Squat / Lunge across alternating minutes so local muscle groups recover while systemic heart rate stays high."
+      "logic": "Alternates Pull → Squat / Lunge across alternating minutes so local muscle groups recover while systemic heart rate stays high.",
+      "nameId": 256
     }
   ],
   "smart/EMOM/medium/default": [
     {
       "isBenchmark": false,
-      "title": "FLOOR DROP TAX",
+      "title": "THE FLOOR CALLED",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "EMOM",
@@ -693,13 +698,14 @@
         }
       ],
       "stimulus": "Light moves take 30-40 seconds. Hard ones finish sooner, so use the rest of the minute to breathe.",
-      "logic": "Alternates Full Body / Plyo → Squat / Lunge across alternating minutes so local muscle groups recover while systemic heart rate stays high."
+      "logic": "Alternates Full Body / Plyo → Squat / Lunge across alternating minutes so local muscle groups recover while systemic heart rate stays high.",
+      "nameId": 146
     }
   ],
   "smart/EMOM/long/default": [
     {
       "isBenchmark": false,
-      "title": "SINGLE LEG & STATIC CORE",
+      "title": "HIGH PULL, LOW DRAMA",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "EMOM",
@@ -781,13 +787,14 @@
         }
       ],
       "stimulus": "Light moves take 30-40 seconds. Hard ones finish sooner, so use the rest of the minute to breathe.",
-      "logic": "Alternates Hinge / Core → Pull → Squat / Lunge across alternating minutes so local muscle groups recover while systemic heart rate stays high."
+      "logic": "Alternates Hinge / Core → Pull → Squat / Lunge across alternating minutes so local muscle groups recover while systemic heart rate stays high.",
+      "nameId": 382
     }
   ],
   "smart/FOR_TIME/short/default": [
     {
       "isBenchmark": false,
-      "title": "CLOSE GRIP TAX",
+      "title": "MIXED SIGNALS",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "FOR_TIME",
@@ -879,13 +886,14 @@
         }
       ],
       "stimulus": "Aim for consistent round splits within 10 seconds of each other. Smooth transitions beat early redlining.",
-      "logic": "Synergistic Pull + Push + Squat / Lunge sequence engineered for continuous multi-round output."
+      "logic": "Synergistic Pull + Push + Squat / Lunge sequence engineered for continuous multi-round output.",
+      "nameId": 329
     }
   ],
   "smart/FOR_TIME/medium/default": [
     {
       "isBenchmark": false,
-      "title": "BACK STEP & FAST FEET",
+      "title": "DIDDLY SQUAT",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "FOR_TIME",
@@ -957,13 +965,14 @@
         }
       ],
       "stimulus": "Aim for consistent round splits within 10 seconds of each other. Smooth transitions beat early redlining.",
-      "logic": "Synergistic Squat / Lunge + Push + Cardio / Erg sequence engineered for continuous multi-round output."
+      "logic": "Synergistic Squat / Lunge + Push + Cardio / Erg sequence engineered for continuous multi-round output.",
+      "nameId": 45
     }
   ],
   "smart/FOR_TIME/long/default": [
     {
       "isBenchmark": false,
-      "title": "SINGLE LEG PACE",
+      "title": "ALL IN A ROW",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "FOR_TIME",
@@ -1055,7 +1064,8 @@
         }
       ],
       "stimulus": "Aim for consistent round splits within 10 seconds of each other. Smooth transitions beat early redlining.",
-      "logic": "Synergistic Push + Squat / Lunge + Pull sequence engineered for continuous multi-round output."
+      "logic": "Synergistic Push + Squat / Lunge + Pull sequence engineered for continuous multi-round output.",
+      "nameId": 224
     }
   ],
   "smart/INTERVALS/short/default": [
@@ -1369,7 +1379,7 @@
   "algorithmic/ANY/short/default": [
     {
       "isBenchmark": false,
-      "title": "EXPLOSIVE & CAST IRON",
+      "title": "UNHINGED",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "EMOM",
@@ -1461,13 +1471,14 @@
         }
       ],
       "stimulus": "Light moves take 30-40 seconds. Hard ones finish sooner, so use the rest of the minute to breathe.",
-      "logic": "Alternates Hinge / Core → Cardio / Erg → Full Body / Plyo across alternating minutes so local muscle groups recover while systemic heart rate stays high."
+      "logic": "Alternates Hinge / Core → Cardio / Erg → Full Body / Plyo across alternating minutes so local muscle groups recover while systemic heart rate stays high.",
+      "nameId": 209
     }
   ],
   "algorithmic/ANY/medium/default": [
     {
       "isBenchmark": false,
-      "title": "DEEP DEFICIT TAX",
+      "title": "PRESS ANY KEY",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "INTERVALS",
@@ -1620,13 +1631,14 @@
         }
       ],
       "stimulus": "Score is your lowest rep count across any of the 8 intervals. Pace intervals 1–3 at 85% so you don't crash on interval 6.",
-      "logic": "High-turnover intervals targeting Squat / Lunge & Pull & Full Body / Plyo & Cardio / Erg & Push energy systems."
+      "logic": "High-turnover intervals targeting Squat / Lunge & Pull & Full Body / Plyo & Cardio / Erg & Push energy systems.",
+      "nameId": 219
     }
   ],
   "algorithmic/ANY/long/default": [
     {
       "isBenchmark": false,
-      "title": "CHALK TAX",
+      "title": "PUT THE KETTLE ON",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "AMRAP",
@@ -1722,13 +1734,14 @@
         }
       ],
       "stimulus": "Find a sustainable pace from round 1 and aim for unbroken sets with minimal transition rest across the 24-minute window.",
-      "logic": "Pairs Pull + Cardio / Erg + Full Body / Plyo to avoid local muscular bottlenecks across the 24-minute window."
+      "logic": "Pairs Pull + Cardio / Erg + Full Body / Plyo to avoid local muscular bottlenecks across the 24-minute window.",
+      "nameId": 166
     }
   ],
   "algorithmic/AMRAP/short/default": [
     {
       "isBenchmark": false,
-      "title": "EXPLOSIVE SPRINT",
+      "title": "SAVED BY THE BELL",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "AMRAP",
@@ -1819,13 +1832,14 @@
         }
       ],
       "stimulus": "Find a sustainable pace from round 1 and aim for unbroken sets with minimal transition rest across the 12-minute window.",
-      "logic": "Pairs Pull + Full Body / Plyo + Cardio / Erg to avoid local muscular bottlenecks across the 12-minute window."
+      "logic": "Pairs Pull + Full Body / Plyo + Cardio / Erg to avoid local muscular bottlenecks across the 12-minute window.",
+      "nameId": 165
     }
   ],
   "algorithmic/AMRAP/medium/default": [
     {
       "isBenchmark": false,
-      "title": "WHIPCORD LAP",
+      "title": "DROP IT LIKE A SQUAT",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "AMRAP",
@@ -1927,13 +1941,14 @@
         }
       ],
       "stimulus": "Find a sustainable pace from round 1 and aim for unbroken sets with minimal transition rest across the 14-minute window.",
-      "logic": "Pairs Hinge / Core + Full Body / Plyo + Cardio / Erg + Squat / Lunge to avoid local muscular bottlenecks across the 14-minute window."
+      "logic": "Pairs Hinge / Core + Full Body / Plyo + Cardio / Erg + Squat / Lunge to avoid local muscular bottlenecks across the 14-minute window.",
+      "nameId": 47
     }
   ],
   "algorithmic/AMRAP/long/default": [
     {
       "isBenchmark": false,
-      "title": "FAST FEET & BELL PULL",
+      "title": "DEADLINE EXTENDED",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "AMRAP",
@@ -2030,13 +2045,14 @@
         }
       ],
       "stimulus": "Find a sustainable pace from round 1 and aim for unbroken sets with minimal transition rest across the 24-minute window.",
-      "logic": "Pairs Squat / Lunge + Pull + Cardio / Erg + Hinge / Core to avoid local muscular bottlenecks across the 24-minute window."
+      "logic": "Pairs Squat / Lunge + Pull + Cardio / Erg + Hinge / Core to avoid local muscular bottlenecks across the 24-minute window.",
+      "nameId": 213
     }
   ],
   "algorithmic/EMOM/short/default": [
     {
       "isBenchmark": false,
-      "title": "DEAD HANG & STATIC CORE",
+      "title": "PULL THE OTHER ONE",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "EMOM",
@@ -2159,13 +2175,14 @@
         }
       ],
       "stimulus": "Light moves take 30-40 seconds. Hard ones finish sooner, so use the rest of the minute to breathe.",
-      "logic": "Alternates Hinge / Core → Cardio / Erg → Pull → Full Body / Plyo across alternating minutes so local muscle groups recover while systemic heart rate stays high."
+      "logic": "Alternates Hinge / Core → Cardio / Erg → Pull → Full Body / Plyo across alternating minutes so local muscle groups recover while systemic heart rate stays high.",
+      "nameId": 248
     }
   ],
   "algorithmic/EMOM/medium/default": [
     {
       "isBenchmark": false,
-      "title": "CAST IRON & PAVEMENT",
+      "title": "ALARM BELLS",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "EMOM",
@@ -2257,13 +2274,14 @@
         }
       ],
       "stimulus": "Light moves take 30-40 seconds. Hard ones finish sooner, so use the rest of the minute to breathe.",
-      "logic": "Alternates Full Body / Plyo → Cardio / Erg → Squat / Lunge across alternating minutes so local muscle groups recover while systemic heart rate stays high."
+      "logic": "Alternates Full Body / Plyo → Cardio / Erg → Squat / Lunge across alternating minutes so local muscle groups recover while systemic heart rate stays high.",
+      "nameId": 169
     }
   ],
   "algorithmic/EMOM/long/default": [
     {
       "isBenchmark": false,
-      "title": "FAST FEET TAX",
+      "title": "SAVED BY THE BELL",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "EMOM",
@@ -2376,13 +2394,14 @@
         }
       ],
       "stimulus": "Light moves take 30-40 seconds. Hard ones finish sooner, so use the rest of the minute to breathe.",
-      "logic": "Alternates Push → Cardio / Erg → Full Body / Plyo → Hinge / Core across alternating minutes so local muscle groups recover while systemic heart rate stays high."
+      "logic": "Alternates Push → Cardio / Erg → Full Body / Plyo → Hinge / Core across alternating minutes so local muscle groups recover while systemic heart rate stays high.",
+      "nameId": 165
     }
   ],
   "algorithmic/FOR_TIME/short/default": [
     {
       "isBenchmark": false,
-      "title": "LONG BOUND SPRINT",
+      "title": "PULLING RANK",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "FOR_TIME",
@@ -2453,13 +2472,14 @@
         }
       ],
       "stimulus": "Classic anaerobic threshold couplet. Push the opening set aggressively and fight through the fatigue on set 2.",
-      "logic": "Complementary Full Body / Plyo + Pull couplet eliminates muscular interference during high-speed cycling."
+      "logic": "Complementary Full Body / Plyo + Pull couplet eliminates muscular interference during high-speed cycling.",
+      "nameId": 249
     }
   ],
   "algorithmic/FOR_TIME/medium/default": [
     {
       "isBenchmark": false,
-      "title": "LATS GRIND",
+      "title": "BELLS AND PULLEYS",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "FOR_TIME",
@@ -2566,13 +2586,14 @@
         }
       ],
       "stimulus": "Aim for consistent round splits within 10 seconds of each other. Smooth transitions beat early redlining.",
-      "logic": "Synergistic Push + Pull + Cardio / Erg sequence engineered for continuous multi-round output."
+      "logic": "Synergistic Push + Pull + Cardio / Erg sequence engineered for continuous multi-round output.",
+      "nameId": 334
     }
   ],
   "algorithmic/FOR_TIME/long/default": [
     {
       "isBenchmark": false,
-      "title": "DEAD HANG GRIND",
+      "title": "PUT THE KETTLE ON",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "FOR_TIME",
@@ -2722,13 +2743,14 @@
         }
       ],
       "stimulus": "Break high-volume sets early (sets of 5–10 with quick 5-second rests) to protect grip and keep moving smoothly.",
-      "logic": "Sequential Squat / Lunge → Pull → Full Body / Plyo → Cardio / Erg → Push → Hinge / Core chipper spreads muscular fatigue across distinct movement patterns."
+      "logic": "Sequential Squat / Lunge → Pull → Full Body / Plyo → Cardio / Erg → Push → Hinge / Core chipper spreads muscular fatigue across distinct movement patterns.",
+      "nameId": 166
     }
   ],
   "algorithmic/INTERVALS/short/default": [
     {
       "isBenchmark": false,
-      "title": "BEAR CRAWL & LATS",
+      "title": "CHIN CHIN",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "INTERVALS",
@@ -2793,13 +2815,14 @@
         }
       ],
       "stimulus": "Score is your lowest rep count across any of the 8 intervals. Pace intervals 1–3 at 85% so you don't crash on interval 6.",
-      "logic": "High-turnover intervals targeting Pull & Full Body / Plyo energy systems."
+      "logic": "High-turnover intervals targeting Pull & Full Body / Plyo energy systems.",
+      "nameId": 390
     }
   ],
   "algorithmic/INTERVALS/medium/default": [
     {
       "isBenchmark": false,
-      "title": "DEEP LUNGE & COUCH PRESS",
+      "title": "FLIP THE SCRIPT",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "INTERVALS",
@@ -2901,13 +2924,14 @@
         }
       ],
       "stimulus": "Score is your lowest rep count across any of the 8 intervals. Pace intervals 1–3 at 85% so you don't crash on interval 6.",
-      "logic": "High-turnover intervals targeting Push & Full Body / Plyo & Pull & Squat / Lunge energy systems."
+      "logic": "High-turnover intervals targeting Push & Full Body / Plyo & Pull & Squat / Lunge energy systems.",
+      "nameId": 11
     }
   ],
   "algorithmic/INTERVALS/long/default": [
     {
       "isBenchmark": false,
-      "title": "CORE LINE & FAST FEET",
+      "title": "COME CLEAN",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "INTERVALS",
@@ -3081,7 +3105,8 @@
         }
       ],
       "stimulus": "Score is your lowest rep count across any of the 8 intervals. Pace intervals 1–3 at 85% so you don't crash on interval 6.",
-      "logic": "High-turnover intervals targeting Full Body / Plyo & Hinge / Core & Squat / Lunge & Cardio / Erg & Push & Pull energy systems."
+      "logic": "High-turnover intervals targeting Full Body / Plyo & Hinge / Core & Squat / Lunge & Cardio / Erg & Push & Pull energy systems.",
+      "nameId": 191
     }
   ],
   "benchmark/ANY/short/default": [
@@ -4504,7 +4529,7 @@
   "algorithmic/ANY/medium/bodyweight": [
     {
       "isBenchmark": false,
-      "title": "FAST FEET & DEEP LUNGE",
+      "title": "LUNGE MEETING",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "EMOM",
@@ -4555,13 +4580,14 @@
         }
       ],
       "stimulus": "Light moves take 30-40 seconds. Hard ones finish sooner, so use the rest of the minute to breathe.",
-      "logic": "Alternates Cardio / Erg → Squat / Lunge across alternating minutes so local muscle groups recover while systemic heart rate stays high."
+      "logic": "Alternates Cardio / Erg → Squat / Lunge across alternating minutes so local muscle groups recover while systemic heart rate stays high.",
+      "nameId": 56
     }
   ],
   "algorithmic/FOR_TIME/long/full/hard": [
     {
       "isBenchmark": false,
-      "title": "ONE LEG TAX",
+      "title": "SQUAT GOALS",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "FOR_TIME",
@@ -4638,13 +4664,14 @@
         }
       ],
       "stimulus": "Aim for consistent round splits within 10 seconds of each other. Smooth transitions beat early redlining.",
-      "logic": "Synergistic Hinge / Core + Push + Squat / Lunge sequence engineered for continuous multi-round output."
+      "logic": "Synergistic Hinge / Core + Push + Squat / Lunge sequence engineered for continuous multi-round output.",
+      "nameId": 46
     }
   ],
   "algorithmic/EMOM/short/full": [
     {
       "isBenchmark": false,
-      "title": "HEX HEAD & HAND RELEASE",
+      "title": "DRY CLEAN ONLY",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "EMOM",
@@ -4727,7 +4754,8 @@
         }
       ],
       "stimulus": "Light moves take 30-40 seconds. Hard ones finish sooner, so use the rest of the minute to breathe.",
-      "logic": "Alternates Full Body / Plyo → Hinge / Core → Push → Pull across alternating minutes so local muscle groups recover while systemic heart rate stays high."
+      "logic": "Alternates Full Body / Plyo → Hinge / Core → Push → Pull across alternating minutes so local muscle groups recover while systemic heart rate stays high.",
+      "nameId": 194
     }
   ],
   "smart/ANY/long/full/hard": [
@@ -4925,7 +4953,7 @@
   "smart/ANY/medium/default/x4": [
     {
       "isBenchmark": false,
-      "title": "NEVER DROP",
+      "title": "LUNGE MONEY",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "FOR_TIME",
@@ -5058,194 +5086,185 @@
         }
       ],
       "stimulus": "Aim for consistent round splits within 10 seconds of each other. Smooth transitions beat early redlining.",
-      "logic": "Synergistic Squat / Lunge + Pull + Hinge / Core + Cardio / Erg sequence engineered for continuous multi-round output."
+      "logic": "Synergistic Squat / Lunge + Pull + Hinge / Core + Cardio / Erg sequence engineered for continuous multi-round output.",
+      "nameId": 55
     },
     {
       "isBenchmark": false,
-      "title": "DEAD HANG SHIFT",
+      "title": "ROCK BOTTOM",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
-      "format": "EMOM",
+      "format": "INTERVALS",
       "minutes": 16,
       "durationCategory": "medium",
       "intensity": "standard",
-      "rounds": 4,
-      "badgeFormat": "16 MIN EMOM",
-      "difficultyLabel": "4-Station Rotation (4 Rounds)",
-      "prescriptionHeader": "EMOM • Rotate 1 Movement/Min (4 Rounds):",
+      "badgeFormat": "16 MIN TABATA",
+      "difficultyLabel": "20s Work / 10s Rest",
+      "prescriptionHeader": "Tabata • 20s Work / 10s Rest:",
       "items": [
         {
-          "movement": "movement:pullups",
-          "formatKey": "EMOM",
+          "movement": "movement:walking_lunges",
+          "formatKey": "INTERVALS",
           "stationIndex": 0,
           "customScheme": null,
-          "emomMinuteBadge": "MIN 1",
-          "repsDisplay": "10 reps",
+          "emomMinuteBadge": null,
+          "repsDisplay": "8x 20s:10s (Alt L/R)",
           "loadBadge": null,
-          "prescriptionText": "Pull-Ups",
-          "copyText": "Minute 1: 10 Pull-Ups",
-          "isOptionalGear": true,
-          "isMissingGear": false,
-          "alternative": {
-            "movement": "movement:ring_pullups",
-            "repVal": 8,
-            "text": "8 Ring Pull-Ups"
-          },
-          "alternativeOptions": [
-            {
-              "movement": "movement:ring_pullups",
-              "repVal": 8,
-              "text": "8 Ring Pull-Ups"
-            },
-            {
-              "movement": "movement:table_rows",
-              "repVal": 8,
-              "text": "8 Table Inverted Rows"
-            }
-          ],
-          "scaleDown": {
-            "movement": "movement:bar_inverted_rows",
-            "repVal": 10,
-            "note": "Bar / Ring Inverted Rows",
-            "text": "10 Bar Inverted Rows"
-          }
-        },
-        {
-          "movement": "movement:walking_lunges",
-          "formatKey": "EMOM",
-          "stationIndex": 1,
-          "customScheme": null,
-          "emomMinuteBadge": "MIN 2",
-          "repsDisplay": "20 reps (10 L/R)",
-          "loadBadge": null,
-          "prescriptionText": "Alternating Step-Forward Lunges",
-          "copyText": "Minute 2: 20 Alternating Step-Forward Lunges (10 L / 10 R)",
+          "prescriptionText": "Alternating Step-Forward Lunges (20s Work / 10s Rest)",
+          "copyText": "Block 1 (4 Min): 8x (20s Max Alternating Step-Forward Lunges — Alt L/R each rep / 10s Rest)",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:step_back_lunges",
-            "repVal": 20,
+            "repVal": null,
             "note": "Step-Back Lunges or Air Squats",
-            "text": "20 Alternating Step-Back Lunges (10 L / 10 R)"
+            "text": "Alternating Step-Back Lunges (20s:10s — Alt L/R each rep)"
           }
         },
         {
           "movement": "movement:hollow_rocks",
-          "formatKey": "EMOM",
-          "stationIndex": 2,
+          "formatKey": "INTERVALS",
+          "stationIndex": 1,
           "customScheme": null,
-          "emomMinuteBadge": "MIN 3",
-          "repsDisplay": "15 reps",
+          "emomMinuteBadge": null,
+          "repsDisplay": "8x 20s:10s",
           "loadBadge": null,
-          "prescriptionText": "Hollow Rocks",
-          "copyText": "Minute 3: 15 Hollow Rocks",
+          "prescriptionText": "Hollow Rocks (20s Work / 10s Rest)",
+          "copyText": "Block 2 (4 Min): 8x (20s Max Hollow Rocks / 10s Rest)",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:hollow_hold",
-            "repVal": 30,
+            "repVal": null,
             "note": "Hollow Body Hold or Tuck-Ups",
-            "text": "30s Hollow Body Hold"
+            "text": "Hollow Body Hold (20s:10s)"
           }
         },
         {
           "movement": "movement:pbar_support_hold",
-          "formatKey": "EMOM",
-          "stationIndex": 3,
+          "formatKey": "INTERVALS",
+          "stationIndex": 2,
           "customScheme": null,
-          "emomMinuteBadge": "MIN 4",
-          "repsDisplay": "30s",
+          "emomMinuteBadge": null,
+          "repsDisplay": "8x 20s:10s",
           "loadBadge": null,
-          "prescriptionText": "Parallel Bar Support Hold",
-          "copyText": "Minute 4: 30s Parallel Bar Support Hold",
+          "prescriptionText": "Parallel Bar Support Hold (20s Work / 10s Rest)",
+          "copyText": "Block 3 (4 Min): 8x (20s Max Parallel Bar Support Hold / 10s Rest)",
           "isOptionalGear": true,
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:ring_support_hold",
-            "repVal": 25,
-            "text": "25s Ring Support Hold"
+            "repVal": null,
+            "text": "Ring Support Hold (20s:10s)"
           },
           "alternativeOptions": [
             {
               "movement": "movement:ring_support_hold",
-              "repVal": 25,
-              "text": "25s Ring Support Hold"
+              "repVal": null,
+              "text": "Ring Support Hold (20s:10s)"
             },
             {
               "movement": "movement:straight_arm_plank",
-              "repVal": 40,
-              "text": "40s Straight-Arm Plank"
+              "repVal": null,
+              "text": "Straight-Arm Plank (20s:10s)"
+            }
+          ],
+          "scaleDown": null
+        },
+        {
+          "movement": "movement:bike_erg_meters",
+          "formatKey": "INTERVALS",
+          "stationIndex": 3,
+          "customScheme": null,
+          "emomMinuteBadge": null,
+          "repsDisplay": "8x 20s:10s",
+          "loadBadge": null,
+          "prescriptionText": "BikeErg (Meters) (20s Work / 10s Rest)",
+          "copyText": "Block 4 (4 Min): 8x (20s Max BikeErg (Meters) / 10s Rest)",
+          "isOptionalGear": true,
+          "isMissingGear": false,
+          "alternative": {
+            "movement": "movement:run",
+            "repVal": null,
+            "text": "Run (Outdoor / Treadmill) (20s:10s)"
+          },
+          "alternativeOptions": [
+            {
+              "movement": "movement:run",
+              "repVal": null,
+              "text": "Run (Outdoor / Treadmill) (20s:10s)"
+            },
+            {
+              "movement": "movement:mountain_climbers",
+              "repVal": null,
+              "text": "Mountain Climbers (20s:10s — Alt L/R each rep)"
             }
           ],
           "scaleDown": null
         }
       ],
-      "stimulus": "Light moves take 30-40 seconds. Hard ones finish sooner, so use the rest of the minute to breathe.",
-      "logic": "Alternates Pull → Squat / Lunge → Hinge / Core → Push across alternating minutes so local muscle groups recover while systemic heart rate stays high."
+      "stimulus": "Score is your lowest rep count across any of the 8 intervals. Pace intervals 1–3 at 85% so you don't crash on interval 6.",
+      "logic": "High-turnover intervals targeting Squat / Lunge & Hinge / Core & Push & Cardio / Erg energy systems.",
+      "nameId": 120
     },
     {
       "isBenchmark": false,
-      "title": "SINGLE LEG & PLANK PRESS",
+      "title": "FLOORED",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
-      "format": "AMRAP",
-      "minutes": 16,
+      "format": "INTERVALS",
+      "minutes": 20,
       "durationCategory": "medium",
       "intensity": "standard",
-      "badgeFormat": "16 MIN AMRAP",
-      "difficultyLabel": "Balanced 4-Movement Quartet",
-      "prescriptionHeader": "AMRAP • Max Rounds & Reps:",
+      "badgeFormat": "20 MIN TABATA",
+      "difficultyLabel": "20s Work / 10s Rest",
+      "prescriptionHeader": "Tabata • 20s Work / 10s Rest:",
       "items": [
         {
-          "movement": "movement:pbar_pushups",
-          "formatKey": "AMRAP",
-          "stationIndex": null,
+          "movement": "movement:bike_erg_cal",
+          "formatKey": "INTERVALS",
+          "stationIndex": 0,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "12 reps",
+          "repsDisplay": "8x 20s:10s",
           "loadBadge": null,
-          "prescriptionText": "Parallel Bar / Deficit Push-Ups",
-          "copyText": "12 Parallel Bar / Deficit Push-Ups",
+          "prescriptionText": "BikeErg (20s Work / 10s Rest)",
+          "copyText": "Block 1 (4 Min): 8x (20s Max BikeErg / 10s Rest)",
           "isOptionalGear": true,
           "isMissingGear": false,
           "alternative": {
-            "movement": "movement:ring_pushups",
-            "repVal": 6,
-            "text": "6 Ring Push-Ups"
+            "movement": "movement:run",
+            "repVal": null,
+            "text": "Run (Outdoor / Treadmill) (20s:10s)"
           },
           "alternativeOptions": [
             {
-              "movement": "movement:ring_pushups",
-              "repVal": 6,
-              "text": "6 Ring Push-Ups"
+              "movement": "movement:run",
+              "repVal": null,
+              "text": "Run (Outdoor / Treadmill) (20s:10s)"
             },
             {
-              "movement": "movement:pushups",
-              "repVal": 12,
-              "text": "12 Push-Ups"
+              "movement": "movement:mountain_climbers",
+              "repVal": null,
+              "text": "Mountain Climbers (20s:10s — Alt L/R each rep)"
             }
           ],
-          "scaleDown": {
-            "movement": "movement:pushups",
-            "repVal": 12,
-            "note": "Floor Push-Ups",
-            "text": "12 Push-Ups"
-          }
+          "scaleDown": null
         },
         {
           "movement": "movement:bear_crawls",
-          "formatKey": "AMRAP",
-          "stationIndex": null,
+          "formatKey": "INTERVALS",
+          "stationIndex": 1,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "35s",
+          "repsDisplay": "8x 20s:10s",
           "loadBadge": null,
-          "prescriptionText": "Bear Crawls",
-          "copyText": "35s Bear Crawls",
+          "prescriptionText": "Bear Crawls (20s Work / 10s Rest)",
+          "copyText": "Block 2 (4 Min): 8x (20s Max Bear Crawls / 10s Rest)",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
@@ -5253,64 +5272,81 @@
           "scaleDown": null
         },
         {
-          "movement": "movement:plank_up_downs",
-          "formatKey": "AMRAP",
-          "stationIndex": null,
+          "movement": "movement:situps",
+          "formatKey": "INTERVALS",
+          "stationIndex": 2,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "10 reps",
+          "repsDisplay": "8x 20s:10s",
           "loadBadge": null,
-          "prescriptionText": "Plank Up-Downs (Commandos)",
-          "copyText": "10 Plank Up-Downs (Commandos)",
+          "prescriptionText": "AbMat / Butterfly Sit-Ups (20s Work / 10s Rest)",
+          "copyText": "Block 3 (4 Min): 8x (20s Max AbMat / Butterfly Sit-Ups / 10s Rest)",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
-          "scaleDown": {
-            "movement": "movement:plank",
-            "repVal": 45,
-            "note": "Forearm Plank or Knee Plank",
-            "text": "45s Forearm Plank"
-          }
+          "scaleDown": null
         },
         {
           "movement": "movement:bulgarian_split_squats",
-          "formatKey": "AMRAP",
-          "stationIndex": null,
+          "formatKey": "INTERVALS",
+          "stationIndex": 3,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "8 reps (4 L/R)",
+          "repsDisplay": "8x 20s:10s (Alt L/R)",
           "loadBadge": null,
-          "prescriptionText": "Bulgarian Split Squats (Rear-Foot Elevated)",
-          "copyText": "8 Bulgarian Split Squats (Rear-Foot Elevated) (4 L / 4 R)",
+          "prescriptionText": "Bulgarian Split Squats (Rear-Foot Elevated) (20s Work / 10s Rest)",
+          "copyText": "Block 4 (4 Min): 8x (20s Max Bulgarian Split Squats (Rear-Foot Elevated) — Alt L/R each interval / 10s Rest)",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:cossack_squats",
-            "repVal": 8,
+            "repVal": null,
             "note": "Alternating Cossack Squats or Step-Back Lunges",
-            "text": "8 Alternating Cossack Squats (4 L / 4 R)"
+            "text": "Alternating Cossack Squats (20s:10s — Alt L/R each rep)"
+          }
+        },
+        {
+          "movement": "movement:couch_pike_pushups",
+          "formatKey": "INTERVALS",
+          "stationIndex": 4,
+          "customScheme": null,
+          "emomMinuteBadge": null,
+          "repsDisplay": "8x 20s:10s",
+          "loadBadge": null,
+          "prescriptionText": "Couch Pike Push-Ups (20s Work / 10s Rest)",
+          "copyText": "Block 5 (4 Min): 8x (20s Max Couch Pike Push-Ups / 10s Rest)",
+          "isOptionalGear": false,
+          "isMissingGear": false,
+          "alternative": null,
+          "alternativeOptions": [],
+          "scaleDown": {
+            "movement": "movement:pike_pushups",
+            "repVal": null,
+            "note": "Floor Pike Push-Ups",
+            "text": "Pike Push-Ups (20s:10s)"
           }
         }
       ],
-      "stimulus": "Find a sustainable pace from round 1 and aim for unbroken sets with minimal transition rest across the 16-minute window.",
-      "logic": "Pairs Push + Full Body / Plyo + Hinge / Core + Squat / Lunge to avoid local muscular bottlenecks across the 16-minute window."
+      "stimulus": "Score is your lowest rep count across any of the 8 intervals. Pace intervals 1–3 at 85% so you don't crash on interval 6.",
+      "logic": "High-turnover intervals targeting Cardio / Erg & Full Body / Plyo & Hinge / Core & Squat / Lunge & Push energy systems.",
+      "nameId": 7
     },
     {
       "isBenchmark": false,
-      "title": "HANGING CORE TAX",
+      "title": "RING RING, HELLO?",
       "badgeType": "ALGORITHMIC",
       "repRules": 2,
       "format": "FOR_TIME",
       "minutes": 16,
       "durationCategory": "medium",
       "intensity": "standard",
-      "rounds": 4,
-      "badgeFormat": "4 ROUNDS FOR TIME",
-      "difficultyLabel": "Balanced 4-Movement Metcon",
-      "prescriptionHeader": "4 Rounds For Time:",
+      "rounds": 1,
+      "badgeFormat": "CHIPPER FOR TIME",
+      "difficultyLabel": "5-Movement Chipper",
+      "prescriptionHeader": "For Time (Complete All Reps Before Moving On):",
       "items": [
         {
           "movement": "movement:jump_squats",
@@ -5318,57 +5354,31 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "15 reps",
+          "repsDisplay": "50 reps",
           "loadBadge": null,
           "prescriptionText": "Jump Squats",
-          "copyText": "15 Jump Squats",
+          "copyText": "50 Jump Squats",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:air_squats",
-            "repVal": 16,
+            "repVal": 50,
             "note": "Air Squats",
-            "text": "16 Air Squats"
+            "text": "50 Air Squats"
           }
         },
         {
-          "movement": "movement:kb_sdhp",
+          "movement": "movement:jumping_jacks",
           "formatKey": "FOR_TIME",
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "14 reps",
-          "loadBadge": "24/16 kg",
-          "prescriptionText": "Kettlebell Sumo Deadlift High Pull",
-          "copyText": "14 Kettlebell Sumo Deadlift High Pull (24/16 kg)",
-          "isOptionalGear": true,
-          "isMissingGear": false,
-          "alternative": {
-            "movement": "movement:table_rows",
-            "repVal": 10,
-            "text": "10 Table Inverted Rows"
-          },
-          "alternativeOptions": [
-            {
-              "movement": "movement:table_rows",
-              "repVal": 10,
-              "text": "10 Table Inverted Rows"
-            }
-          ],
-          "scaleDown": null
-        },
-        {
-          "movement": "movement:step_back_lunges",
-          "formatKey": "FOR_TIME",
-          "stationIndex": null,
-          "customScheme": null,
-          "emomMinuteBadge": null,
-          "repsDisplay": "16 reps (8 L/R)",
+          "repsDisplay": "120 reps",
           "loadBadge": null,
-          "prescriptionText": "Alternating Step-Back Lunges",
-          "copyText": "16 Alternating Step-Back Lunges (8 L / 8 R)",
+          "prescriptionText": "Jumping Jacks",
+          "copyText": "120 Jumping Jacks",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
@@ -5376,49 +5386,92 @@
           "scaleDown": null
         },
         {
-          "movement": "movement:ring_leg_raises",
+          "movement": "movement:ring_dips",
           "formatKey": "FOR_TIME",
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "10 reps",
+          "repsDisplay": "40 reps",
           "loadBadge": null,
-          "prescriptionText": "Ring Hanging Leg Raises",
-          "copyText": "10 Ring Hanging Leg Raises",
+          "prescriptionText": "Ring Dips",
+          "copyText": "40 Ring Dips",
           "isOptionalGear": true,
           "isMissingGear": false,
           "alternative": {
-            "movement": "movement:hanging_leg_raises",
-            "repVal": 8,
-            "text": "8 Hanging Leg Raises"
+            "movement": "movement:parallel_bar_dips",
+            "repVal": 40,
+            "text": "40 Parallel Bar Dips"
           },
           "alternativeOptions": [
             {
-              "movement": "movement:hanging_leg_raises",
-              "repVal": 8,
-              "text": "8 Hanging Leg Raises"
+              "movement": "movement:parallel_bar_dips",
+              "repVal": 40,
+              "text": "40 Parallel Bar Dips"
             },
             {
-              "movement": "movement:pbar_leg_raises",
-              "repVal": 10,
-              "text": "10 Parallel Bar Leg Raises"
-            },
-            {
-              "movement": "movement:v_ups",
-              "repVal": 12,
-              "text": "12 V-Ups"
+              "movement": "movement:pike_pushups",
+              "repVal": 40,
+              "text": "40 Pike Push-Ups"
             }
           ],
           "scaleDown": {
-            "movement": "movement:ring_knee_raises",
-            "repVal": 12,
-            "note": "Ring Hanging Knee Raises",
-            "text": "12 Ring Hanging Knee Raises"
+            "movement": "movement:couch_dips",
+            "repVal": 40,
+            "note": "Couch Tricep Dips",
+            "text": "40 Couch Tricep Dips"
           }
+        },
+        {
+          "movement": "movement:plank_up_downs",
+          "formatKey": "FOR_TIME",
+          "stationIndex": null,
+          "customScheme": null,
+          "emomMinuteBadge": null,
+          "repsDisplay": "35 reps",
+          "loadBadge": null,
+          "prescriptionText": "Plank Up-Downs (Commandos)",
+          "copyText": "35 Plank Up-Downs (Commandos)",
+          "isOptionalGear": false,
+          "isMissingGear": false,
+          "alternative": null,
+          "alternativeOptions": [],
+          "scaleDown": {
+            "movement": "movement:plank",
+            "repVal": 80,
+            "note": "Forearm Plank or Knee Plank",
+            "text": "80s Forearm Plank"
+          }
+        },
+        {
+          "movement": "movement:kb_rack_lunges",
+          "formatKey": "FOR_TIME",
+          "stationIndex": null,
+          "customScheme": null,
+          "emomMinuteBadge": null,
+          "repsDisplay": "40 reps (20 L/R)",
+          "loadBadge": "24/16 kg",
+          "prescriptionText": "Kettlebell Front-Rack Lunges",
+          "copyText": "40 Kettlebell Front-Rack Lunges (24/16 kg) (20 L / 20 R)",
+          "isOptionalGear": true,
+          "isMissingGear": false,
+          "alternative": {
+            "movement": "movement:walking_lunges",
+            "repVal": 46,
+            "text": "46 Alternating Step-Forward Lunges (23 L / 23 R)"
+          },
+          "alternativeOptions": [
+            {
+              "movement": "movement:walking_lunges",
+              "repVal": 46,
+              "text": "46 Alternating Step-Forward Lunges (23 L / 23 R)"
+            }
+          ],
+          "scaleDown": null
         }
       ],
-      "stimulus": "Aim for consistent round splits within 10 seconds of each other. Smooth transitions beat early redlining.",
-      "logic": "Synergistic Full Body / Plyo + Pull + Squat / Lunge + Hinge / Core sequence engineered for continuous multi-round output."
+      "stimulus": "Break high-volume sets early (sets of 5–10 with quick 5-second rests) to protect grip and keep moving smoothly.",
+      "logic": "Sequential Full Body / Plyo → Cardio / Erg → Push → Hinge / Core → Squat / Lunge chipper spreads muscular fatigue across distinct movement patterns.",
+      "nameId": 160
     }
   ],
   "benchmark/ANY/short/bodyweight/x4": [

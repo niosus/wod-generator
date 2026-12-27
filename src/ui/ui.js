@@ -383,7 +383,7 @@ const UI = {
     AppState.currentWod = wod;
     const sig = wod ? WorkoutGenerator.getWodSignature(wod) : null;
     // 'AMRAP:' is the empty "no movements enabled" placeholder, never recorded.
-    if (sig && sig !== 'AMRAP:') AppState.addRecentWorkout(sig);
+    if (sig && sig !== 'AMRAP:') AppState.addRecentWorkout(sig, wod.nameId);
     this.markWodOutdated(false);
 
     renderWorkoutCard(wod, { animate, playPreview });
@@ -419,7 +419,12 @@ const UI = {
     if (!wod || !wod.items || !wod.items[idx]) return;
 
     const sig = WorkoutGenerator.getWodSignature(wod);
-    if (sig) AppState.addRecentWorkout(sig);
+    if (sig) AppState.addRecentWorkout(sig, wod.nameId);
+    // A swap can rename the workout.
+    for (const id of ['wodTitle', 'timerFocusWodTitle']) {
+      const titleEl = document.getElementById(id);
+      if (titleEl && titleEl.textContent !== wod.title) titleEl.textContent = wod.title;
+    }
 
     updateWodRow(wod, idx, {
       onUpdated: () => {

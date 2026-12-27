@@ -4,6 +4,7 @@ import {
   MOVEMENTS_DB,
   DEFAULT_EQUIPMENT_STATES
 } from '../data/index.js';
+import { nameText } from '../generator/workout-names.js';
 import { SelectionQueries } from './selection-queries.js';
 
 const STORAGE_KEY = 'wodroll_local_prefs_v3';
@@ -16,6 +17,7 @@ const VALID_FORMATS = ['ANY', 'AMRAP', 'EMOM', 'FOR_TIME', 'INTERVALS'];
 const VALID_DURATIONS = ['short', 'medium', 'long'];
 const VALID_EQUIPMENT_STATES = ['available', 'optional', 'off'];
 const MAX_RECENT_WORKOUTS = 25;
+const MAX_RECENT_NAMES = 20;
 
 // Saved with the preferences. Version 2 made the pull-up bar optional in Minimal.
 const PRESET_VERSION = 2;
@@ -82,6 +84,11 @@ function sanitizePrefs(raw) {
       .filter((sig) => typeof sig === 'string' && sig.length > 0)
       .slice(-MAX_RECENT_WORKOUTS);
   }
+  if (Array.isArray(raw.recentNames)) {
+    clean.recentNames = raw.recentNames
+      .filter((n, i, all) => nameText(n) !== null && all.lastIndexOf(n) === i)
+      .slice(-MAX_RECENT_NAMES);
+  }
   return clean;
 }
 
@@ -98,6 +105,7 @@ const AppState = {
   duration: 'medium',
   currentWod: null,
   recentWorkoutSignatures: [],
+  recentNames: [], // numbers of the last names shown, oldest first
 
   initDefaultExclusions() {
     this.excludedMovements.clear();
@@ -171,6 +179,7 @@ const AppState = {
     if (prefs.recentWorkoutSignatures) {
       this.recentWorkoutSignatures = prefs.recentWorkoutSignatures;
     }
+    if (prefs.recentNames) this.recentNames = prefs.recentNames;
   },
 
   saveToStorage() {
@@ -184,7 +193,8 @@ const AppState = {
         mode: this.mode,
         format: this.format,
         duration: this.duration,
-        recentWorkoutSignatures: this.recentWorkoutSignatures
+        recentWorkoutSignatures: this.recentWorkoutSignatures,
+        recentNames: this.recentNames
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {}
@@ -263,8 +273,14 @@ const AppState = {
     this.addHardExclusions();
   },
 
-  addRecentWorkout(sig) {
+  /** Remember a workout that was shown, and its name if it has a number. */
+  addRecentWorkout(sig, nameId) {
     if (!sig) return;
+    if (nameId !== undefined) {
+      this.recentNames = [...this.recentNames.filter((n) => n !== nameId), nameId].slice(
+        -MAX_RECENT_NAMES
+      );
+    }
     this.recentWorkoutSignatures = this.recentWorkoutSignatures.filter((s) => s !== sig);
     this.recentWorkoutSignatures.push(sig);
     if (this.recentWorkoutSignatures.length > 25) {
