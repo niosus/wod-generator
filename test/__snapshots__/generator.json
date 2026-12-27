@@ -4589,9 +4589,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:knees_to_elbows",
-            "repVal": 11,
+            "repVal": 10,
             "note": "Knees-to-Elbows or Hanging Knee Raises",
-            "text": "11 Knees-to-Elbows"
+            "text": "10 Knees-to-Elbows"
           }
         },
         {
@@ -4610,9 +4610,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:box_dips",
-            "repVal": 17,
+            "repVal": 16,
             "note": "Box / Couch Tricep Dips",
-            "text": "17 Box Tricep Dips"
+            "text": "16 Box Tricep Dips"
           }
         },
         {

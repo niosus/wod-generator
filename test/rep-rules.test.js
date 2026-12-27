@@ -72,6 +72,22 @@ for (const [format, workout, moves, id, rules1, rules2] of CASES) {
   });
 }
 
+test('an easier option for a workout of only hard moves has a count', () => {
+  // The options are counted against the workout as it is, with no lighter move in it.
+  const moves = ['kb_rack_lunges', 'kb_clean_and_jerk', 'chin_ups', 'pike_pushups'];
+  assert.ok(moves.every((id) => moveClass(byId(id)) === 'hard'));
+  for (const id of ['pushups', 'table_rows', 'plank', 'run', 'air_squats']) {
+    for (const rounds of [2, 3, 4, 5]) {
+      const workout = { ...medium3, rounds };
+      const rules1 = reps(id, 'FOR_TIME', moves, workout);
+      const rules2 = reps(id, 'FOR_TIME', moves, workout, REP_RULES);
+      rules2.forEach((n, i) => {
+        assert.ok(n >= rules1[i] && n <= 2 * rules1[i] + 5, `${n} ${id}, was ${rules1[i]}`);
+      });
+    }
+  }
+});
+
 test('short For Time, AMRAP and Tabata count the same under both rules', () => {
   const moves = ['kb_swings', 'bb_thrusters', 'situps', 'plank', 'run', 'row_erg_cal'];
   const short = { durationCategory: 'short', totalMinutes: 11, capMinutes: 11, rounds: 4 };

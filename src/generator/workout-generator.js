@@ -1320,9 +1320,18 @@ const WorkoutGenerator = {
     if (first.length < 2) return first;
     const opts = { repeats, chipper, limitGear: this.ctx.rng() >= ANY_GEAR_CHANCE };
     const lead = this.pickRandom(first);
+    const tried = new Set();
     let best = null;
     for (let i = 0; i < MAX_SETS && !(best?.score < GOOD_SCORE); i++) {
-      const set = bestOrder(this.rollMoves(pool, count, lead), opts);
+      const moves = this.rollMoves(pool, count, lead);
+      const key = moves
+        .map((m) => m.id)
+        .sort()
+        .join();
+      // A small pool gives the same moves again, and they can't score any better.
+      if (tried.has(key)) continue;
+      tried.add(key);
+      const set = bestOrder(moves, opts);
       if (!best || set.score < best.score) best = set;
     }
     return best.moves;
@@ -1952,8 +1961,9 @@ const WorkoutGenerator = {
   },
 
   /**
-   * Counts the exact number of unique `count`-movement combinations
-   * reachable by `selectBalancedMovements(pool, count)`.
+   * Counts the unique `count`-movement combinations `rollMoves(pool, count)` can
+   * give. selectBalancedMovements keeps the best of several, so in a pool of a few
+   * moves the combinations that go together worst may in practice never come up.
    */
   countBalancedCombinations(pool, count) {
     const sourcePool = this.getSelectionSourcePool(pool, count);

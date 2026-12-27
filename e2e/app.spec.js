@@ -106,6 +106,7 @@ test('share round trip opens the same workout in a new page', async ({ page, con
   expect(reopened.title).toBe(original.title);
   expect(reopened.movementIds).toEqual(original.movementIds);
   expect(reopened.prescriptions).toEqual(original.prescriptions);
+  expect(reopened.reps).toEqual(original.reps);
 });
 
 test.describe('saved share links keep opening the same workout', () => {
@@ -131,7 +132,9 @@ test.describe('saved share links keep opening the same workout', () => {
         // Tabata rows leave their interval to the header, so look for it there.
         const interval = / \((\d+s Work \/ \d+s Rest)\)$/;
         const { prescriptions } = link.expected;
-        expect(await readWorkout(p)).toEqual({
+        // The saved prescriptions hold the reps.
+        const { reps: _reps, ...shown } = await readWorkout(p);
+        expect(shown).toEqual({
           ...link.expected,
           prescriptions: prescriptions.map((text) => text.replace(interval, ''))
         });

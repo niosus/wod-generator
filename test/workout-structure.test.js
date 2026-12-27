@@ -9,7 +9,7 @@ import { leadingNumber, moveShares, rollMany, setups } from './helpers/structure
 const core = await import('../src/core/index.js');
 const { WorkoutGenerator } = core;
 const { REP_RULES, moveClass } = await import('../src/generator/rep-rules.js');
-const { scoreSet } = await import('../src/generator/set-score.js');
+const { bestOrder, scoreSet } = await import('../src/generator/set-score.js');
 const baseline = JSON.parse(
   fs.readFileSync(new URL('./fixtures/structure-baseline.json', import.meta.url), 'utf8')
 );
@@ -30,6 +30,10 @@ for (const setup of Object.keys(setups(core))) {
 
     await t.test('every workout records its rep rules', () => {
       assert.ok(wods.every((w) => w.repRules === REP_RULES));
+    });
+
+    await t.test('no row, swap or easier option is without a number', () => {
+      for (const wod of wods) assert.doesNotMatch(JSON.stringify(wod), /NaN|undefined|Infinity/);
     });
 
     await t.test('neighbours clash in under 2%', () => {
@@ -112,3 +116,26 @@ for (const setup of Object.keys(setups(core))) {
     });
   });
 }
+
+test('six moves for six places are put in order once, not once per try', () => {
+  // All push moves, so no order is good enough to stop at.
+  const pool = core.MOVEMENTS_DB.filter((m) => m.pattern === 'PUSH' && m.difficulty === 'normal');
+  assert.ok(pool.length >= 6);
+  const count = (tries) => {
+    let reads = 0;
+    const moves = pool.slice(0, 6).map((mov) => {
+      const { muscleFocus } = mov;
+      return Object.defineProperty({ ...mov }, 'muscleFocus', {
+        get() {
+          reads++;
+          return muscleFocus;
+        }
+      });
+    });
+    tries(moves);
+    return reads;
+  };
+  const once = count((moves) => bestOrder(moves, { repeats: true, limitGear: true }));
+  const rolled = count((moves) => WorkoutGenerator.selectBalancedMovements(moves, 6));
+  assert.ok(rolled < once * 2, `${rolled} reads, one ordering takes about ${once}`);
+});

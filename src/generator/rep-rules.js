@@ -68,6 +68,9 @@ function volumeFactor(gen, mov, context) {
   const hardFactor = clamp(target / (hardSec + otherSec), 1, RAISE.hard.factor);
   if (isHard(mov)) return hardFactor;
   const limit = unitOf(mov) === 'm' ? RAISE.light.factor : RAISE[moveClass(mov)].factor;
+  // A swap for a workout of only hard moves is not in it itself, so nothing is left
+  // to share out.
+  if (otherSec === 0) return clamp(target / hardSec, 1, limit);
   return clamp((target - hardSec * hardFactor) / otherSec, 1, limit);
 }
 
