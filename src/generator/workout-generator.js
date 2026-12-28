@@ -1534,6 +1534,10 @@ const WorkoutGenerator = {
     }
 
     if (typeof customScheme === 'number') {
+      // Under rules 2 a number only comes from an earlier swap, so count afresh.
+      if (context.repRules === REP_RULES) {
+        return this.calculateDynamicReps(targetMov, formatKey, inPlace);
+      }
       // 1. Same units: retain scheme (with specific jump-rope scale adjustments)
       if (srcUnit === tgtUnit) {
         if (
@@ -2480,7 +2484,7 @@ const WorkoutGenerator = {
         prescriptionHeader: `EMOM • Rotate 1 Movement/Min (${rounds} Rounds):`,
         stimulus:
           repRules === REP_RULES
-            ? 'Light moves take 30-40 seconds. Hard ones finish sooner, so use the rest of the minute to breathe.'
+            ? 'Harder moves get fewer reps, so every minute leaves time to breathe before the next station.'
             : 'Target ~40–50 seconds of consistent work each minute, leaving 10–20 seconds to breathe and transition to the next station.',
         logic: `Alternates ${patternList.join(' → ')} across alternating minutes so local muscle groups recover while systemic heart rate stays high.`,
         standardRepScheme: null

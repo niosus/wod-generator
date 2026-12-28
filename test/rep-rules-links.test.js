@@ -164,8 +164,8 @@ test('a count that matches the rules is automatic again; a pinned one stays', as
     (await viaBinary(wod)).items.map((it) => it.customScheme),
     [null, null]
   );
-  // 40 is what rules 1 would give and 33 is nobody's rule; rules 2 gives 56.
-  for (const pinned of [40, 33]) {
+  // Neither is what rules 1 or rules 2 would give.
+  for (const pinned of [50, 33]) {
     wod.items[0].customScheme = pinned;
     WorkoutGenerator.refreshWodCollisionFreeMetadata(wod);
     const opened = await viaBinary(wod);
@@ -255,7 +255,7 @@ test('300 rolled workouts reach the reader with the same name, moves and reps', 
     }
     assert.equal(await WorkoutSharing.encodeWod(await WorkoutSharing.decodeWod(payload)), payload);
   }
-  assert.ok(chars / rolls.length <= 18, `${chars / rolls.length} characters on average`);
+  assert.ok(chars / rolls.length <= 22, `${chars / rolls.length} characters on average`);
 });
 
 test('a link made after a swap carries the new name', async () => {

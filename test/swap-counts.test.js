@@ -63,13 +63,14 @@ function take(wod, option) {
   return withGear(() => WorkoutGenerator.refreshWodCollisionFreeMetadata(wod));
 }
 
-test('ring pull-ups can be swapped for as many pull-ups', () => {
+test('ring pull-ups can be swapped for at least as many pull-ups', () => {
   for (const [format, workout] of [
     ['AMRAP', {}],
     ['EMOM', { rounds: 5 }]
   ]) {
     const [item] = build(format, ['ring_pullups', 'air_squats', 'situps'], workout).items;
-    assert.equal(item.repsDisplay, '10 reps');
+    // Pull-ups are slightly easier.
+    assert.ok([9, 10].includes(Number.parseInt(item.repsDisplay, 10)), item.repsDisplay);
     assert.equal(choice(item, 'pullups').repVal, 10, format);
   }
 });

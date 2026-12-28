@@ -28,11 +28,11 @@ function reps(id, format, moves, workout, repRules) {
 
 // Lower, standard and higher intensity.
 const CASES = [
-  ['EMOM', emom, ['high_knees', 'pushups'], 'high_knees', [30, 40, 50], [46, 56, 60]],
+  ['EMOM', emom, ['high_knees', 'pushups'], 'high_knees', [30, 40, 50], [30, 40, 50]],
   ['EMOM', emom, ['high_knees', 'pushups'], 'pushups', [12, 15, 18], [12, 15, 18]],
   ['EMOM', emom, ['air_squats', 'pushups'], 'air_squats', [16, 20, 25], [20, 25, 30]],
-  ['EMOM', emom, ['double_unders', 'pushups'], 'double_unders', [35, 45, 60], [45, 55, 60]],
-  ['EMOM', emom, ['single_unders', 'pushups'], 'single_unders', [60, 75, 95], [60, 75, 95]],
+  ['EMOM', emom, ['double_unders', 'pushups'], 'double_unders', [35, 45, 60], [35, 45, 55]],
+  ['EMOM', emom, ['single_unders', 'pushups'], 'single_unders', [60, 75, 95], [50, 60, 80]],
   ['EMOM', emom, ['row_erg_cal', 'pushups'], 'row_erg_cal', [12, 15, 18], [8, 10, 12]],
   ['EMOM', emom, ['bike_erg_cal', 'pushups'], 'bike_erg_cal', [12, 15, 18], [8, 10, 12]],
   [
@@ -41,7 +41,7 @@ const CASES = [
     ['kb_swings', 'bb_thrusters', 'situps'],
     'kb_swings',
     [16, 20, 25],
-    [20, 30, 35]
+    [20, 25, 30]
   ],
   [
     'FOR_TIME',
@@ -49,7 +49,7 @@ const CASES = [
     ['kb_swings', 'bb_thrusters', 'situps'],
     'bb_thrusters',
     [10, 12, 15],
-    [13, 15, 19]
+    [9, 11, 14]
   ],
   [
     'FOR_TIME',
@@ -57,12 +57,11 @@ const CASES = [
     ['kb_swings', 'bb_thrusters', 'situps'],
     'situps',
     [18, 22, 30],
-    [25, 30, 45]
+    [35, 40, 55]
   ],
-  ['FOR_TIME', longChipper, chipperMoves, 'burpees', [30, 35, 45], [30, 35, 50]],
-  // Already above the limit for a hard move today, so it stays.
-  ['FOR_TIME', longChipper, chipperMoves, 'pullups', [40, 50, 60], [40, 50, 60]],
-  ['FOR_TIME', longChipper, chipperMoves, 'run', [400, 600, 800], [400, 600, 800]]
+  ['FOR_TIME', longChipper, chipperMoves, 'burpees', [30, 35, 45], [20, 25, 40]],
+  ['FOR_TIME', longChipper, chipperMoves, 'pullups', [40, 50, 60], [35, 40, 50]],
+  ['FOR_TIME', longChipper, chipperMoves, 'run', [400, 600, 800], [400, 700, 900]]
 ];
 
 for (const [format, workout, moves, id, rules1, rules2] of CASES) {
@@ -82,14 +81,15 @@ test('an easier option for a workout of only hard moves has a count', () => {
       const rules1 = reps(id, 'FOR_TIME', moves, workout);
       const rules2 = reps(id, 'FOR_TIME', moves, workout, REP_RULES);
       rules2.forEach((n, i) => {
-        assert.ok(n >= rules1[i] && n <= 2 * rules1[i] + 5, `${n} ${id}, was ${rules1[i]}`);
+        const [min, max] = [0.7 * rules1[i], 2.5 * rules1[i] + 5];
+        assert.ok(n >= min && n <= max, `${n} ${id}, was ${rules1[i]}`);
       });
     }
   }
 });
 
-test('short For Time, AMRAP and Tabata count the same under both rules', () => {
-  const moves = ['kb_swings', 'bb_thrusters', 'situps', 'plank', 'run', 'row_erg_cal'];
+test('holds, metres and calories count the same under both rules when short or AMRAP', () => {
+  const moves = ['plank', 'run', 'row_erg_cal'];
   const short = { durationCategory: 'short', totalMinutes: 11, capMinutes: 11, rounds: 4 };
   const amrap = { durationCategory: 'long', totalMinutes: 25 };
   for (const id of moves) {
@@ -178,14 +178,14 @@ test('the advice on rotating EMOMs depends on the rules', () => {
     }).stimulus;
   assert.equal(
     advice(REP_RULES),
-    'Light moves take 30-40 seconds. Hard ones finish sooner, so use the rest of the minute to breathe.'
+    'Harder moves get fewer reps, so every minute leaves time to breathe before the next station.'
   );
   assert.match(advice(), /^Target ~40–50 seconds/);
 });
 
 test('a workout keeps its rules when its intensity changes', () => {
   const build = (repRules) => {
-    const movements = [byId('high_knees'), byId('pushups')];
+    const movements = [byId('burpees'), byId('air_squats')];
     const wod = {
       format: 'EMOM',
       minutes: 16,
@@ -197,8 +197,8 @@ test('a workout keeps its rules when its intensity changes', () => {
     };
     return WorkoutGenerator.rescaleWodIntensity(wod, 'high').items[0].repsDisplay;
   };
-  assert.match(build(REP_RULES), /^60 /);
-  assert.match(build(undefined), /^50 /);
+  assert.match(build(REP_RULES), /^11 /);
+  assert.match(build(undefined), /^14 /);
 });
 
 test('a Death By keeps its rules when its intensity changes', () => {

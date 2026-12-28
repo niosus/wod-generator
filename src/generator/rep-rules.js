@@ -3,7 +3,7 @@
 // generator's repsV1 counts, exactly as it did before: old links, saved timers
 // and the classic benchmarks rely on it, so never change what it returns.
 //
-// The functions take the generator (`gen`) for repsV1 and its rounding helpers.
+// The functions take the generator (`gen`) for repsV1 and its helpers.
 // Why each number is what it is: docs/specs/2026-12-27-workout-structure-design.md
 import { MOVEMENT_IDS } from '../data/index.js';
 
@@ -12,8 +12,18 @@ export const REP_RULES = 2;
 
 export const TIER_FACTOR = { moderate: 0.8, standard: 1, high: 1.25 };
 const EMOM_CALORIES = { moderate: 8, standard: 10, high: 12 };
-/** Seconds of work a light move gets in an EMOM minute. */
-const LIGHT_EMOM_SEC = 30;
+/**
+ * Reps of a move of intensity 1 (an air squat) in each format. They fall as the
+ * intensity rises: twice as hard gives 45% fewer.
+ */
+const REPS_AT_ONE = { EMOM: 25, AMRAP: 26, FOR_TIME: 30 };
+const INTENSITY_POWER = -0.87;
+/** Longest a set may take at standard intensity, for moves that are slow, not hard. */
+const MAX_SET_SEC = { EMOM: 35, AMRAP: 45, FOR_TIME: 45 };
+/** What each other move in the round that shares a muscle takes off. */
+const SHARED_MUSCLE = 0.3;
+const VERY_HARD = 5;
+const VERY_HARD_CHIPPER = { moderate: 15, standard: 20, high: 25 };
 /** Share of a For Time cap to fill with non-stop work. */
 const CAP_SHARE = 0.4;
 /** How far rules 2 may raise a count: by this factor, up to this many reps. */
@@ -42,10 +52,57 @@ export function moveClass(mov) {
   return intensity >= 2.4 ? 'hard' : 'medium';
 }
 
+/** Reps of a move before the workout's own length, difficulty and other moves count. */
+export function repsForIntensity(mov, formatKey) {
+  const format = formatKey in REPS_AT_ONE ? formatKey : 'AMRAP';
+  const reps = REPS_AT_ONE[format] * (mov.intensity || 1.8) ** INTENSITY_POWER;
+  return Math.min(reps, MAX_SET_SEC[format] / mov.repSec);
+}
+
+/** The nearest count people use: exact when low, then rounder. Even when sides alternate. */
+function niceReps(gen, mov, reps, min, max) {
+  const n = clamp(reps, min, max);
+  if (gen.isUnilateral(mov)) return Math.max(2, roundTo(n, n <= 30 ? 2 : 10));
+  if (n < 12.5) return Math.round(n);
+  if (n >= 20) return roundTo(n, 5);
+  return [12, 14, 15, 16, 18, 20].reduce((a, b) => (Math.abs(b - n) < Math.abs(a - n) ? b : a));
+}
+
+function sharedMuscleFactor(mov, moves = []) {
+  const muscles = mov.muscleFocus || [];
+  const sharing = moves.filter(
+    (m) => m.id !== mov.id && (m.muscleFocus || []).some((muscle) => muscles.includes(muscle))
+  );
+  return 1 / (1 + SHARED_MUSCLE * sharing.length);
+}
+
+/** One round's count: by intensity for reps; holds, metres and calories as in rules 1. */
+function baseCount(gen, mov, formatKey, context) {
+  if (unitOf(mov) !== 'reps') return gen.repsV1(mov, formatKey, context);
+  const tier = gen.normalizeIntensity(context.intensity);
+  const duration = context.durationCategory || 'medium';
+  const moves = context.roundMovements || [];
+  const reps =
+    repsForIntensity(mov, formatKey) * TIER_FACTOR[tier] * sharedMuscleFactor(mov, moves);
+
+  if (gen.isChipperContext(formatKey, context)) {
+    const isVeryHard = (mov.intensity || 1.8) >= VERY_HARD;
+    const max = isVeryHard ? VERY_HARD_CHIPPER[tier] : Math.min(100, RAISE[moveClass(mov)].reps);
+    return niceReps(gen, mov, reps * (duration === 'long' ? 3.2 : 2.6), 8, max);
+  }
+  const long = formatKey === 'EMOM' ? 0.95 : 0.9;
+  const inLength = reps * ({ short: 1.05, long }[duration] ?? 1);
+  if (gen.isEveryMinEmomContext(formatKey, context)) {
+    const share = (context.numStations || moves.length || 2) >= 3 ? 0.4 : 0.55;
+    return niceReps(gen, mov, inLength * share, 2, 20);
+  }
+  return niceReps(gen, mov, inLength, 3, 100);
+}
+
 /** Seconds of non-stop work in one round, at standard intensity. */
 function roundSeconds(gen, moves, context) {
   const standard = { ...context, intensity: 'standard' };
-  return moves.reduce((sum, m) => sum + gen.repsV1(m, 'FOR_TIME', standard) * m.repSec, 0);
+  return moves.reduce((sum, m) => sum + baseCount(gen, m, 'FOR_TIME', standard) * m.repSec, 0);
 }
 
 /**
@@ -74,16 +131,6 @@ function volumeFactor(gen, mov, context) {
   return clamp((target - hardSec * hardFactor) / otherSec, 1, limit);
 }
 
-function emomReps(gen, mov, context, base) {
-  if (gen.isEveryMinEmomContext('EMOM', context)) return base;
-  const tier = gen.normalizeIntensity(context.intensity);
-  if (unitOf(mov) === 'cal') return EMOM_CALORIES[tier];
-  if (unitOf(mov) !== 'reps' || moveClass(mov) !== 'light') return base;
-  const enough = (LIGHT_EMOM_SEC / mov.repSec) * TIER_FACTOR[tier];
-  const snapped = gen.snapToStandardReps(enough, 'reps', 3, 60);
-  return Math.max(base, gen.ensureEvenUnilateralValue(mov, snapped));
-}
-
 function forTimeReps(gen, mov, context, base) {
   const factor = volumeFactor(gen, mov, context);
   if (factor <= 1.05) return base;
@@ -92,22 +139,26 @@ function forTimeReps(gen, mov, context, base) {
   if (unitOf(mov) === 'sec') {
     return gen.ensureEvenUnilateralValue(mov, Math.min(MAX_HOLD_SEC, roundTo(raised, 5)));
   }
-  const rounded = raised >= 20 ? roundTo(raised, 5) : Math.round(raised);
-  const limit = Math.max(base, RAISE[moveClass(mov)].reps);
-  return gen.ensureEvenUnilateralValue(mov, Math.min(limit, rounded));
+  return niceReps(gen, mov, raised, 3, Math.max(base, RAISE[moveClass(mov)].reps));
 }
 
 /** Reps, metres, seconds or calories of one move under rules 2. */
 export function repsV2(gen, mov, formatKey, context = {}) {
-  const base = gen.repsV1(mov, formatKey, context);
-  if (formatKey === 'EMOM') return emomReps(gen, mov, context, base);
+  if (
+    unitOf(mov) === 'cal' &&
+    formatKey === 'EMOM' &&
+    !gen.isEveryMinEmomContext('EMOM', context)
+  ) {
+    return EMOM_CALORIES[gen.normalizeIntensity(context.intensity)];
+  }
+  const base = baseCount(gen, mov, formatKey, context);
   if (formatKey === 'FOR_TIME') return forTimeReps(gen, mov, context, base);
   return base;
 }
 
 /** Rounds that bring a round workout closest to CAP_SHARE of its cap. */
 export function roundsForCap(gen, moves, context) {
-  // Any count but 1, which means a chipper; repsV1 only asks which of the two it is.
+  // Any count but 1, which means a chipper; baseCount only asks which of the two it is.
   const round = roundSeconds(gen, moves, {
     ...context,
     rounds: MAX_ROUNDS,
