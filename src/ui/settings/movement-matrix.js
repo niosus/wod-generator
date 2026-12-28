@@ -56,10 +56,11 @@ const movementCard = (state, mov, availableIdSet) => {
   const isInPool = isIncluded && availableIdSet.has(mov.id);
   const eqName = gearNames(mov) || 'Bodyweight';
 
+  // The padding is not in rem: with large text the words need the room.
   return html`
               <div
                 data-mov-card=${mov.id}
-                class="relative group rounded-xl p-2 flex flex-col gap-2 surface-tap select-none"
+                class="relative group rounded-xl p-[8px] flex flex-col gap-2 surface-tap select-none"
               >
                 <div
                   class="w-full aspect-square rounded-lg bg-card overflow-hidden relative ${
@@ -88,7 +89,7 @@ const movementCard = (state, mov, availableIdSet) => {
                     ${mov.name}
                   </div>
                   <div class="flex flex-wrap gap-x-2 text-xs text-sub leading-snug">
-                    <span>${eqName}</span>
+                    <span class="min-w-0 break-words">${eqName}</span>
                     ${mov.load ? html`<span>${mov.load}</span>` : nothing}
                     ${mov.difficulty === 'hard' ? html`<span class="font-semibold ${isInPool ? 'text-ink' : ''}">Rx+</span>` : nothing}
                   </div>

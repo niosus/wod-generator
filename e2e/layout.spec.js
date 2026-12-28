@@ -1450,8 +1450,9 @@ test('from a phone to a wide screen Movements becomes the panel, with what is ov
     ...{ x: 340, y: 0, width: 752, height: WIDE.height }
   });
   await expect(sheet(page)).toBeHidden();
-  // Less by the height that the filters above the cards no longer need.
-  expect(await body.evaluate((el) => el.scrollTop)).toBeGreaterThan(300);
+  // Less by the height that the filters above the cards no longer need, which depends on
+  // the font. From its beginning the list would be at 0.
+  expect(await body.evaluate((el) => el.scrollTop)).toBeGreaterThan(200);
   await expect(page.locator('[data-demo-mov="pushups"]')).toBeFocused();
   expect(await panel(page).evaluate((el) => el.matches(':modal'))).toBe(false);
   expect(await isBehindInert(page)).toEqual([true, true]);
