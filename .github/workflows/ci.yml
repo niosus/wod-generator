@@ -2,9 +2,9 @@ name: Kinematics Audit & Badges
 
 on:
   push:
-    branches: [main, redesign]
+    branches: [main]
   pull_request:
-    branches: [main, redesign]
+    branches: [main]
   workflow_dispatch:
     inputs:
       update_screenshots:

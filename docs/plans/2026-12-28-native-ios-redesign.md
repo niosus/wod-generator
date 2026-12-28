@@ -12,10 +12,10 @@
 
 ## Global constraints
 
-- Branch `redesign` starts from `origin/main`. Each task is one PR into it. The branch goes to `main` once, as 5.0.0.
+- Each task is one PR, based on the PR of the task before it. The first is based on `main`. Together they are one stack without merge commits, linked with `gh stack link`. The whole stack goes to `main` at once, as 5.0.0.
 - Version: run `node .agents/skills/bump-version/scripts/bump_version.mjs major` in every PR. It is relative to `origin/main`, so the version stays 5.0.0.
 - No AI attribution in commits or PRs. Commit by path. Never commit `.claude/` or `.superpowers/`.
-- Before each PR: `npm test`, `npx biome ci docs src test e2e css package.json` and `npm run test:e2e` pass. Then run the dev server for the owner. Merge only after they have looked at it.
+- Before each PR: `npm test`, `npx biome ci .` and `npm run test:e2e` pass. Then run the dev server for the owner. Nothing is merged before the stack is complete.
 - When a task changes the look, update the baselines in the same PR with `npm run test:e2e:update-screenshots` and look at each changed image.
 - Wide starts at 1024px (`lg`). Setup column 340px. Workout at most 640px wide.
 - 44px targets, 12px smallest text, 16px for anything needed mid-workout, 4.5:1 text contrast, text at 200%, full keyboard use, 320px width, landscape, safe areas.
@@ -24,7 +24,7 @@
 - Motion: 200ms for small changes, 300 to 400ms for things that travel, curve `cubic-bezier(.32,.72,0,1)`, content moves at most 8px. An animation never blocks the next tap.
 - `UI` methods and `WodrollExtensions` hooks keep their names. Elements that keep their job keep their id.
 - UI code follows `src/ui/README.md`: lit templates, state passed in, no `textContent` on nodes lit owns.
-- `git merge origin/main` into `redesign` before each task.
+- When `main` moves, rebase the whole stack onto it.
 
 ## Review focus
 
@@ -61,7 +61,7 @@ Situations the spec implies that are easy to miss. Each has a test in the task n
 **Files:**
 
 - Create: `css/tokens.css`, `src/ui/motion.js`, `src/ui/shell/platform.js`, `test/helpers/app-dom.js`
-- Modify: `.github/workflows/ci.yml`, `css/styles.css`, `tailwind.config.js`, `index.html` (head script, `theme-color`), `package.json`
+- Modify: `css/styles.css`, `tailwind.config.js`, `index.html` (head script, `theme-color`), `package.json`
 - Test: `test/design-tokens.test.js`, `test/motion.test.js`, `test/ios-wrapper-contract.test.js`
 
 **Interfaces:**
@@ -75,7 +75,7 @@ Situations the spec implies that are easy to miss. Each has a test in the task n
   - `isNativeApp(): boolean`
   - `loadIndexHtml(): Window` sets `globalThis.window` and `document` from `index.html`, without running scripts.
 
-- [ ] **Step 1: Create the branch.** `git switch -c redesign origin/main && git push -u origin redesign`, then `git switch -c redesign-1-foundation claude/native-ios-redesign-53ae87`, which brings the design and this plan along. Ask the owner before the push.
+- [ ] **Step 1: Create the branch.** `git switch -c redesign-1-foundation claude/native-ios-redesign-53ae87`, which brings the design and this plan along.
 
 - [ ] **Step 2: Write the failing tests**
 
@@ -146,7 +146,7 @@ test('the iPhone app finds the places for its buttons', () => {
 
 - [ ] **Step 6: Switch the base.** Font stack `-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif`. Page `--page`, text `--ink`. `theme-color` `#f2f2f7` and `#000000`. Point the old `--bg-app`, `--bg-card`, `--border-subtle`, `--text-main` and `--text-muted` at the new variables so untouched screens fit in.
 
-- [ ] **Step 7:** In `ci.yml`, set both `branches` lists to `[main, redesign]`. Check that `publish-badges` still runs only on `main`.
+- [ ] **Step 7:** Leave `ci.yml` as it is. GitHub runs it for every PR of a stack that ends in `main`.
 
 - [ ] **Step 8: Run** the three tests. Expected: PASS. Then the full checks, version, screenshots and commit: `feat(ui): design tokens, system font and motion helpers (v5.0.0)`.
 
@@ -919,4 +919,4 @@ test('nothing travels with reduced motion', async ({ page }) => {
 
 - [ ] **Step 7: iPhone.** The owner goes through this in Safari: roll, setup, equipment, swap chain and undo, start, count rounds quickly, full screen up and down, lock and unlock the phone, light and dark, landscape. Fix what they find.
 
-- [ ] **Step 8: Release.** Merge `origin/main` into `redesign`, run all checks, and open the PR `redesign` to `main` as 5.0.0. The owner merges it, which deploys it.
+- [ ] **Step 8: Release.** Rebase the stack onto `origin/main` if it moved and run all checks. After the owner's yes, merge the whole stack as 5.0.0, which deploys it.

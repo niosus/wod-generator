@@ -204,8 +204,8 @@ Every action that changes what is on screen moves, briefly and in one style. Mov
 
 ## Release
 
-- Work happens in small PRs into a `redesign` branch, each run locally for the owner before merging. CI must also run on PRs into that branch.
-- The branch goes to `main` once, as 5.0.0.
+- Work happens in small PRs, one stack on top of `main`, each run locally for the owner. Nothing is merged before the stack is complete.
+- The whole stack goes to `main` at once, as 5.0.0.
 - Before that: tests and accessibility checks pass, new screenshots are reviewed, and the owner has tried it in Safari on an iPhone. The mockup was only tested in Chrome, so check blur, safe areas and dragging in Safari early.
 - The mockup file is deleted before the release **(call)**.
 
