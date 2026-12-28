@@ -71,7 +71,7 @@ Generate competition-grade HIIT and Functional Fitness workouts tailored to your
 
 ## 🎛️ Page Workflow at a Glance
 
-1. **Lead With the Workout:** Opening the app immediately generates a tailored WOD card with live 2D thumbnails, reps and loads, collapsible **Coach's notes**, and the questions **Too hard?** and **No kettlebell?** that open easier versions and swaps for other gear; tap a movement for its form demo and progressions.
+1. **Lead With the Workout:** Opening the app immediately generates a tailored WOD card with live 2D thumbnails, reps and loads, collapsible **Coach's notes**, and the questions **Too hard?** and **No kettlebell?** that open easier versions and swaps for other gear, with **Undo** to take a swap back; tap a movement for its form demo and progressions.
 2. **Set It Up and Roll Again:** Use **Setup** below the card to pick the gear (`Bodyweight` / `Minimal` / `Full gym`), the length (`10 min` / `15 min` / `25+ min`), the format, the kind of workout and hard movements, or open **Equipment** and **Movements** to choose from all 15 gear items and every movement.
 3. **Export Anywhere:** Tap **Share** to copy a compact `?wod=...` link, copy/save/share a **1080×1080 PNG card** or copy the workout as text, or bookmark/share your equipment setup with `?cfg=...`.
 

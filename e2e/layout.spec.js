@@ -1846,39 +1846,17 @@ test.describe('the row of Movements gets the focus back', () => {
   });
 });
 
-test('the focus ring of an intensity option is not cut off', async ({ page }) => {
-  await gotoApp(page);
-  const cut = await page.locator('#wodIntensityPanel').evaluate((panel) => {
-    return [...panel.querySelectorAll('.wod-intensity-choice-btn')].flatMap((button) => {
-      button.focus({ focusVisible: true });
-      // Measured after the focus, which can scroll.
-      const clip = panel.firstElementChild.getBoundingClientRect();
-      const { outlineWidth, outlineOffset } = getComputedStyle(button);
-      const ring = Number.parseFloat(outlineWidth) + Number.parseFloat(outlineOffset);
-      const rect = button.getBoundingClientRect();
-      const out = Math.max(
-        clip.left - (rect.left - ring),
-        clip.top - (rect.top - ring),
-        rect.right + ring - clip.right,
-        rect.bottom + ring - clip.bottom
-      );
-      return out > 0.5 ? [`${button.textContent.trim()}: ${out}px`] : [];
-    });
-  });
-  expect(cut).toEqual([]);
-});
-
 test('no question leaves its row, whatever gear it names', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await loaded(page);
   await MODALS.benchmarks.open(page);
   await page.locator('#benchmarksModal').getByText('Cindy').first().click();
   await expect(page.locator('dialog[open]')).toHaveCount(0);
-  // A swap, so that the row has other questions.
+  // A swap, so that the row has Undo too.
   const row = page.locator('[data-wod-row-index="0"]');
   await row.locator('[data-ask="scale"]').click();
   await row.locator('[data-scale-item-index]').click();
-  await expect(row.locator('[data-ask="gear"]')).toBeVisible();
+  await expect(row.locator('[data-undo-swap]')).toBeVisible();
 
   for (const width of [320, 375, 402]) {
     await page.setViewportSize({ width, height: 800 });
@@ -1900,6 +1878,28 @@ test('no question leaves its row, whatever gear it names', async ({ page }) => {
     }, names);
     expect(outside, `${width}px`).toEqual([]);
   }
+});
+
+test('the focus ring of an intensity option is not cut off', async ({ page }) => {
+  await gotoApp(page);
+  const cut = await page.locator('#wodIntensityPanel').evaluate((panel) => {
+    return [...panel.querySelectorAll('.wod-intensity-choice-btn')].flatMap((button) => {
+      button.focus({ focusVisible: true });
+      // Measured after the focus, which can scroll.
+      const clip = panel.firstElementChild.getBoundingClientRect();
+      const { outlineWidth, outlineOffset } = getComputedStyle(button);
+      const ring = Number.parseFloat(outlineWidth) + Number.parseFloat(outlineOffset);
+      const rect = button.getBoundingClientRect();
+      const out = Math.max(
+        clip.left - (rect.left - ring),
+        clip.top - (rect.top - ring),
+        rect.right + ring - clip.right,
+        rect.bottom + ring - clip.bottom
+      );
+      return out > 0.5 ? [`${button.textContent.trim()}: ${out}px`] : [];
+    });
+  });
+  expect(cut).toEqual([]);
 });
 
 test.describe('a workout of one movement', () => {

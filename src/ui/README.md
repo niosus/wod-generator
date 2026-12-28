@@ -135,13 +135,18 @@ display) is passed in as callbacks from the facade.
 
 ## The workout's rows
 
-`workout-row.js` has the templates of a row, its questions and its options.
+`workout-row.js` has the templates of a row, its questions, "Undo" and its options.
 `workout-card.js` draws them, keeps which question is open and moves what changed.
 
 `openRowQuestion(wod, idx, question)` opens "Too hard?" (`scale`) or "No kettlebell?"
 (`gear`) of one row and closes the one that was open; `null` closes it. `updateWodRow` draws
 the new movement at once and only then moves it into place, so the next tap always finds the
 finished row. Options that are still on their way out are `inert`.
+
+`swap-history.js` keeps the workout as it was before each swap. `workout-card.js` pushes to
+it before both kinds of swap (an option of a row, and one picked in the movement's details)
+and clears it when a new workout is drawn. "Undo", on the row changed last, takes one swap
+back in place and draws it through `updateWodRow`. The intensity picked last stays.
 
 The iPhone app puts its Log button before `#shareWodBtn`, so that button needs a parent with
 room for one more.

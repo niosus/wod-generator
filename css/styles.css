@@ -1177,6 +1177,11 @@ body {
     --ask-bg: var(--rose-bg);
   }
 
+  .wod-ask[data-tone="neutral"] {
+    --ask: var(--ink);
+    --ask-bg: var(--fill);
+  }
+
   .wod-ask[aria-expanded="true"] > span {
     box-shadow: inset 0 0 0 2px currentColor;
   }

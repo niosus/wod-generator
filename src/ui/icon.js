@@ -16,6 +16,7 @@ import {
   RefreshCw,
   Repeat,
   Share2,
+  Undo2,
   X
 } from 'lucide';
 import { escapeHtml } from './html.js';
@@ -38,6 +39,7 @@ const ICON_NODES = {
   'refresh-cw': RefreshCw,
   repeat: Repeat,
   'share-2': Share2,
+  'undo-2': Undo2,
   x: X
 };
 
