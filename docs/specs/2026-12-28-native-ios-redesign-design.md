@@ -1,6 +1,6 @@
 # Native iOS redesign
 
-Status: draft, waiting for approval. Written against v4.10.0.
+Status: approved on 2026-12-28. Written against v4.10.4.
 
 Mockup: [2026-12-28-native-ios-redesign-mockup/index.html](2026-12-28-native-ios-redesign-mockup/index.html). Open it in a browser and click through it. It settles how things look and move. This document settles behavior, and wins where the two disagree. The mockup is throwaway code, so don't copy from it.
 
