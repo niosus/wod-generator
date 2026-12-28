@@ -6,6 +6,7 @@ import {
   WorkoutSharing,
   WorkoutTimer
 } from '../core/index.js';
+import { titleCase } from './labels.js';
 import { lucide } from './lucide-icons.js';
 import {
   animateTextUpdate,
@@ -14,9 +15,6 @@ import {
   bindWorkoutCard,
   renderWodIntensityControl,
   renderWorkoutCard,
-  toggleWodAltBar,
-  toggleWodOptions,
-  toggleWodScaleBar,
   updateWodRow
 } from './workout-card.js';
 import * as modalBase from './modals/modal-base.js';
@@ -418,18 +416,6 @@ const UI = {
     }
   },
 
-  toggleWodAltBar(idx, dismissed) {
-    toggleWodAltBar(AppState.currentWod, idx, dismissed);
-  },
-
-  toggleWodScaleBar(idx, dismissed) {
-    toggleWodScaleBar(AppState.currentWod, idx, dismissed);
-  },
-
-  toggleWodOptions(hidden) {
-    toggleWodOptions(AppState.currentWod, hidden);
-  },
-
   updateWodRow(idx) {
     const wod = AppState.currentWod;
     if (!wod || !wod.items || !wod.items[idx]) return;
@@ -437,9 +423,10 @@ const UI = {
     const sig = WorkoutGenerator.getWodSignature(wod);
     if (sig) AppState.addRecentWorkout(sig, wod.nameId);
     // A swap can rename the workout.
+    const title = titleCase(wod.title);
     for (const id of ['wodTitle', 'timerFocusWodTitle', 'sharedWodTitleNotice']) {
       const titleEl = document.getElementById(id);
-      if (titleEl && titleEl.textContent !== wod.title) titleEl.textContent = wod.title;
+      if (titleEl && titleEl.textContent !== title) titleEl.textContent = title;
     }
 
     updateWodRow(wod, idx, {

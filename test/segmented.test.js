@@ -37,7 +37,7 @@ function draw(props = {}, { fresh = false } = {}) {
   root = host.querySelector('[data-segmented="test"]');
   // happy-dom lays nothing out: three columns, 100px each.
   root.querySelectorAll('button').forEach((b, i) => {
-    b.getBoundingClientRect = () => ({ left: i * 100, width: 100, right: i * 100 + 100 });
+    b.getBoundingClientRect = () => ({ left: i * 100, width: 100, right: i * 100 + 100, top: 0 });
   });
 }
 const button = (value) => root.querySelector(`[data-value="${value}"]`);
@@ -228,5 +228,29 @@ test('a mouse moving with no button held ends the drag without a click', () => {
   assert.equal(root.hasAttribute('data-dragging'), false);
   assert.equal(root.style.getPropertyValue('--drag'), '');
   pointer('up', button('c'), mouse);
+  assert.deepEqual(clicks, []);
+});
+
+test('with long words the control can put its options below each other', () => {
+  const words = (...labels) => labels.map((label) => ({ value: label, label }));
+  const long = (options) => {
+    draw({ options, value: options[0].value }, { fresh: true });
+    return root.dataset.long;
+  };
+  assert.equal(long(words('Bodyweight', 'Minimal', 'Full gym')), '3');
+  assert.equal(long(words('Cards', 'Intensity')), '2');
+  assert.equal(long(words('10 min', '15 min', '25+ min')), undefined);
+  assert.equal(long(words('Have', 'Opt', 'Off')), undefined);
+});
+
+test('options below each other are tapped, not dragged', () => {
+  draw({}, { fresh: true });
+  root.querySelectorAll('button').forEach((b, i) => {
+    b.getBoundingClientRect = () => ({ left: 0, width: 300, right: 300, top: i * 50, height: 50 });
+  });
+  pointer('down', button('a'), { x: 150 });
+  pointer('move', document.body, { x: 20 });
+  assert.equal(root.hasAttribute('data-dragging'), false);
+  pointer('up', document.body, { x: 20 });
   assert.deepEqual(clicks, []);
 });

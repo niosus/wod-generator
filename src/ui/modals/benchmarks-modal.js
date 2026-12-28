@@ -4,7 +4,7 @@ import { html, nothing, render } from 'lit-html';
 import { CLASSICAL_BENCHMARKS, MOVEMENTS_DB, WorkoutGenerator } from '../../core/index.js';
 import { chipClass } from '../control-classes.js';
 import { icon } from '../icon.js';
-import { plainPrescription } from '../labels.js';
+import { plainPrescription, titleCase } from '../labels.js';
 import {
   ESCAPE_PRIORITY,
   bindBackdropClose,
@@ -64,7 +64,7 @@ export function benchmarkCardTemplate(bm, eligible) {
     >
       <div class="min-w-0 flex-1 text-sm leading-snug text-sub">
         <div class="flex flex-wrap items-baseline gap-x-2">
-          <span class="text-[1.0625rem] font-semibold text-ink">${bm.title}</span>
+          <span class="text-[1.0625rem] font-semibold text-ink">${titleCase(bm.title)}</span>
           ${isRx ? html`<span class="font-semibold text-ink">Rx+</span>` : nothing}
           ${eligible ? nothing : html`<span class="font-semibold text-rose">Needs other gear</span>`}
         </div>

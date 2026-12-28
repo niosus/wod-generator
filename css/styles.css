@@ -140,7 +140,8 @@ body {
 }
 
 /* Segmented control (src/ui/segmented.js): equal columns, and a thumb placed
-   by --index, or by --drag while a finger or mouse moves it. */
+   by --index, or by --drag while a finger or mouse moves it. With large text the
+   options are below each other, see the end. */
 @layer components {
   .segmented {
     position: relative;
@@ -149,8 +150,11 @@ body {
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
     padding: 3px;
-    border-radius: 9999px;
+    /* Round ends for one line of text. */
+    border-radius: calc(1.125rem + 3px);
     background: var(--fill);
+    container: segmented / inline-size;
+    font-size: 0.875rem;
     touch-action: pan-y pinch-zoom;
     user-select: none;
     -webkit-user-select: none;
@@ -164,7 +168,7 @@ body {
     bottom: 3px;
     left: 3px;
     width: calc((100% - 6px) / var(--count));
-    border-radius: 9999px;
+    border-radius: 1.125rem;
     background: var(--seg);
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
     transform: translateX(calc(var(--drag, var(--index)) * 100%));
@@ -182,11 +186,11 @@ body {
     min-height: 2.25rem;
     /* Not in rem: with large text the words need the room. */
     padding: 0 4px;
-    border-radius: 9999px;
-    font-size: 0.875rem;
+    border-radius: 1.125rem;
+    font-size: inherit;
     font-weight: 600;
     line-height: 1.15;
-    /* With large text a long word breaks instead of covering its neighbour. */
+    /* Last resort: a long word breaks instead of covering its neighbour. */
     overflow-wrap: anywhere;
     color: var(--sub);
     transition: color var(--ms-quick) var(--ease);
@@ -254,6 +258,35 @@ body {
 
   .segmented[data-dragging] > .segmented-option[data-over][data-tone="off"] {
     color: var(--off-ink);
+  }
+
+  /* Three words as long as "Bodyweight" don't fit side by side here. So the options go
+     below each other, and the thumb moves down instead of sideways. */
+  @container segmented (width < calc(18em + 30px)) {
+    .segmented[data-long="3"] > .segmented-option {
+      grid-column: 1;
+    }
+
+    .segmented[data-long="3"] > .segmented-thumb {
+      bottom: auto;
+      width: calc(100% - 6px);
+      height: calc((100% - 6px) / 3);
+      transform: translateY(calc(var(--index) * 100%));
+    }
+  }
+
+  /* The same for two. */
+  @container segmented (width < calc(12em + 22px)) {
+    .segmented[data-long="2"] > .segmented-option {
+      grid-column: 1;
+    }
+
+    .segmented[data-long="2"] > .segmented-thumb {
+      bottom: auto;
+      width: calc(100% - 6px);
+      height: calc((100% - 6px) / 2);
+      transform: translateY(calc(var(--index) * 100%));
+    }
   }
 }
 
@@ -904,6 +937,432 @@ body {
   }
 }
 
+/* The workout (src/ui/workout-card.js, a row: src/ui/workout-row.js). */
+@layer components {
+  .wod-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 1rem;
+  }
+
+  .wod-head-text {
+    flex: 1 1 min-content;
+    min-width: 0;
+  }
+
+  /* With large text it stops growing before its words are wider than a phone. */
+  .wod-title {
+    font-size: min(2rem, 12vw);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    overflow-wrap: break-word;
+  }
+
+  .wod-prescription {
+    margin-top: 4px;
+    font-size: 1.0625rem;
+    line-height: 1.3;
+    color: var(--sub);
+  }
+
+  .wod-share {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+    background: var(--fill);
+  }
+
+  .wod-share > svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .wod-label {
+    margin: 0 16px;
+    padding: 1.25rem 0 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--sub);
+  }
+
+  .wod-rows-empty {
+    padding: 1.5rem 16px;
+    text-align: center;
+    color: var(--sub);
+  }
+
+  .wod-rows-empty > button {
+    font-weight: 600;
+    text-decoration: underline;
+    color: var(--ink);
+  }
+
+  .wod-row {
+    /* What a row is tinted with after its movement changed, and while it is the current one. */
+    --row-changed: color-mix(in srgb, var(--blue) 9%, transparent);
+    position: relative;
+    padding: 12px 12px 10px 14px;
+    transition:
+      opacity var(--ms-quick) var(--ease),
+      background-color var(--ms-quick) var(--ease);
+  }
+
+  .wod-row:has(> .wod-row-asks) {
+    padding-bottom: 6px;
+  }
+
+  .wod-row + .wod-row::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 14px;
+    left: 14px;
+    height: 1px;
+    background: var(--sep);
+  }
+
+  @media (hover: hover) {
+    .wod-row:has(> .wod-row-open:hover) {
+      background: color-mix(in srgb, var(--fill) 45%, transparent);
+    }
+  }
+
+  .wod-row:has(> .wod-row-open:active) {
+    background: var(--fill);
+  }
+
+  .wod-row-open {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px 12px;
+    width: 100%;
+    min-height: 56px;
+    padding-right: 30px;
+    text-align: left;
+  }
+
+  /* The card clips what is around its rows. */
+  .wod-row-open:focus-visible {
+    outline-offset: 2px;
+    border-radius: 14px;
+  }
+
+  .wod-figure {
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--page);
+  }
+
+  .wod-figure > canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .wod-row-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .wod-row-name {
+    display: block;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    overflow-wrap: break-word;
+  }
+
+  .wod-row-name > b {
+    font-weight: 800;
+    color: var(--tint);
+  }
+
+  /* 1rem, not less: people read it in the middle of a workout. */
+  .wod-row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 12px;
+    line-height: 1.35;
+    color: var(--sub);
+  }
+
+  .wod-row-meta > * {
+    margin-top: 2px;
+  }
+
+  .wod-row-meta > small {
+    font-size: 0.875rem;
+  }
+
+  .wod-row-key {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .wod-row-meta > .wod-row-missing {
+    font-weight: 600;
+    color: var(--rose);
+  }
+
+  .wod-row-chevron {
+    position: absolute;
+    top: calc(50% - 9px);
+    right: 0;
+    width: 18px;
+    height: 18px;
+    color: var(--faint);
+  }
+
+  .wod-row-asks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 6px;
+    margin-right: -8px;
+    padding-left: 68px;
+  }
+
+  /* 44px to hit, a pill of 32px to look at. */
+  .wod-ask {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    border-radius: 9999px;
+    transition: scale var(--ms-quick) var(--ease);
+  }
+
+  .wod-ask:active {
+    scale: 0.96;
+  }
+
+  .wod-ask > span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+    padding: 2px 10px 2px 8px;
+    border-radius: 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: left;
+    color: var(--ask);
+    background: var(--ask-bg);
+    transition: box-shadow var(--ms-quick) var(--ease);
+  }
+
+  .wod-ask[data-tone="green"] {
+    --ask: var(--green);
+    --ask-bg: var(--green-bg);
+  }
+
+  .wod-ask[data-tone="orange"] {
+    --ask: var(--orange);
+    --ask-bg: var(--orange-bg);
+  }
+
+  .wod-ask[data-tone="rose"] {
+    --ask: var(--rose);
+    --ask-bg: var(--rose-bg);
+  }
+
+  .wod-ask[aria-expanded="true"] > span {
+    box-shadow: inset 0 0 0 2px currentColor;
+  }
+
+  .wod-ask svg {
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+    stroke-width: 2.5;
+  }
+
+  .wod-options:not([hidden]) {
+    display: grid;
+    gap: 8px;
+    padding: 4px 0 8px;
+  }
+
+  /* The row closes over them. They take no room any more, so that its new height is known. */
+  .wod-options[inert] {
+    position: absolute;
+    right: 12px;
+    left: 14px;
+    opacity: 0;
+  }
+
+  .wod-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 64px;
+    padding: 8px 14px 8px 8px;
+    border-radius: 18px;
+    background: var(--page);
+    text-align: left;
+    transition:
+      scale var(--ms-quick) var(--ease),
+      background-color var(--ms-quick) var(--ease);
+  }
+
+  .dark .wod-option {
+    background: var(--fill);
+  }
+
+  .wod-option:active {
+    scale: 0.995;
+  }
+
+  @media (hover: hover) {
+    .wod-option:hover {
+      background: color-mix(in srgb, var(--faint) 12%, var(--page));
+    }
+  }
+
+  .wod-option > .wod-figure {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--card);
+  }
+
+  .wod-option-text {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.25;
+    overflow-wrap: break-word;
+  }
+
+  .wod-option-name {
+    display: block;
+    font-weight: 600;
+  }
+
+  .wod-option-gear {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.875rem;
+    color: var(--sub);
+  }
+
+  .wod-option-use {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--tint);
+  }
+
+  /* With large text the words go below the figure, where they have the whole width. */
+  #wodMovementsList {
+    container: wod-rows / inline-size;
+  }
+
+  @container wod-rows (width < 14rem) {
+    .wod-row-open,
+    .wod-option {
+      flex-wrap: wrap;
+    }
+
+    .wod-row-text,
+    .wod-option-text {
+      flex-basis: 100%;
+    }
+
+    .wod-row-asks {
+      padding-left: 0;
+    }
+
+    .wod-option-use {
+      display: none;
+    }
+  }
+
+  .wod-notes-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.5rem 16px;
+    font-size: 1.0625rem;
+    text-align: left;
+  }
+
+  .wod-notes-button:focus-visible {
+    outline-offset: -4px;
+    border-radius: var(--radius-card);
+  }
+
+  .wod-notes-button > svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    color: var(--faint);
+    transition: transform var(--ms-move) var(--ease);
+  }
+
+  .wod-notes-button[aria-expanded="true"] > svg {
+    transform: rotate(180deg);
+  }
+
+  .wod-notes {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--sub);
+  }
+
+  .wod-notes > * {
+    margin-inline: 16px;
+  }
+
+  .wod-notes > h2 {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .wod-notes > p {
+    padding-bottom: 1rem;
+  }
+
+  /* One child that unfolds and folds. */
+  .fold {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition:
+      grid-template-rows var(--ms-move) var(--ease),
+      opacity var(--ms-quick) var(--ease),
+      visibility var(--ms-move);
+  }
+
+  .fold > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .fold.is-collapsed,
+  [aria-expanded="false"] + .fold {
+    grid-template-rows: 0fr;
+    visibility: hidden;
+  }
+
+  .fold.is-collapsed {
+    opacity: 0;
+  }
+}
+
 /* Setup (src/ui/settings/setup-panel.js): two pages side by side in one viewport,
    and Roll under it. In a container with a height of its own the pages scroll,
    else the panel is as tall as the page it shows. */
@@ -1414,12 +1873,6 @@ summary,
     opacity 0.2s ease-out !important;
 }
 
-.wod-outdated {
-  border-style: dashed !important;
-  border-color: var(--border-strong) !important;
-  transition: border-color 0.3s ease;
-}
-
 .wod-outdated #wodTitleSection,
 .wod-outdated #shareWodBtn,
 .wod-outdated #wodCardBody {
@@ -1447,34 +1900,6 @@ summary,
 
 .btn-bump {
   animation: buttonBump 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-/* Smooth Collapse / Expand for Contextual Intensity Controls */
-.intensity-panel-collapse {
-  display: grid;
-  grid-template-rows: 1fr;
-  opacity: 1;
-  transform: translateY(0) scale(1);
-  transition:
-    grid-template-rows 0.34s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.24s ease,
-    transform 0.34s cubic-bezier(0.16, 1, 0.3, 1),
-    margin-top 0.34s cubic-bezier(0.16, 1, 0.3, 1),
-    margin-bottom 0.34s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.intensity-panel-collapse.is-collapsed {
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transform: translateY(-6px) scale(0.985);
-  margin-top: 0 !important;
-  margin-bottom: 0 !important;
-  pointer-events: none;
-}
-
-.intensity-panel-inner {
-  min-height: 0;
-  overflow: hidden;
 }
 
 /* Numbers that roll (src/ui/rolling-number.js). Digits are equally wide, also at
@@ -1633,13 +2058,8 @@ html.dark .timer-cue-pulse {
 }
 
 .wod-row-active {
-  border-color: #0284c7 !important;
-  background-color: rgba(2, 132, 199, 0.045) !important;
-}
-
-html.dark .wod-row-active {
-  border-color: #38bdf8 !important;
-  background-color: rgba(56, 189, 248, 0.065) !important;
+  --row-rest: var(--row-changed);
+  background-color: var(--row-rest);
 }
 
 .wod-row-dimmed {

@@ -184,43 +184,54 @@
       <div class="page-content">
         <span class="wordmark">WOD<b>ROLL</b></span>
         <div class="page-main">
-          <div data-shape="card" class="bg-card rounded-2xl p-4 sm:p-6">
-            <div class="flex items-start justify-between gap-3">
-              <div class="h-8 sm:h-9 w-48 sm:w-64 max-w-full rounded-lg wod-skeleton-bar"></div>
-              <div class="h-11 w-11 sm:w-24 rounded-lg wod-skeleton-bar"></div>
+          <div data-shape="card">
+            <div class="wod-head">
+              <div class="wod-head-text">
+                <div class="h-[2.125rem] w-56 max-w-full rounded-full wod-skeleton-bar"></div>
+                <div class="mt-2 h-[1.0625rem] w-64 max-w-full rounded-full wod-skeleton-bar"></div>
+              </div>
+              <div data-shape="share" class="wod-share"></div>
             </div>
-            <div class="mt-4 h-6 w-48 rounded-lg wod-skeleton-bar"></div>
-            <div class="mt-2 h-11 w-full rounded-lg wod-skeleton-bar"></div>
-            <div class="mt-4 space-y-3">
-          <div class="flex items-center gap-3 p-3 rounded-xl bg-zinc-100 dark:bg-zinc-800/50">
-            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl shrink-0 wod-skeleton-bar"></span>
-            <div class="flex-1 space-y-2">
-              <div class="h-4 w-20 rounded-lg wod-skeleton-bar"></div>
-              <div class="h-5 w-44 sm:w-56 max-w-full rounded-lg wod-skeleton-bar"></div>
+            <div data-shape="rows" class="surface-group">
+              <div class="wod-row">
+                <span class="wod-row-open">
+                  <span class="wod-figure"></span>
+                  <span class="wod-row-text space-y-2">
+                    <span class="block h-4 w-44 sm:w-56 max-w-full rounded-full wod-skeleton-bar"></span>
+                    <span class="block h-3.5 w-24 rounded-full wod-skeleton-bar"></span>
+                  </span>
+                </span>
+              </div>
+              <div class="wod-row">
+                <span class="wod-row-open">
+                  <span class="wod-figure"></span>
+                  <span class="wod-row-text space-y-2">
+                    <span class="block h-4 w-44 sm:w-56 max-w-full rounded-full wod-skeleton-bar"></span>
+                    <span class="block h-3.5 w-24 rounded-full wod-skeleton-bar"></span>
+                  </span>
+                </span>
+              </div>
+              <div class="wod-row">
+                <span class="wod-row-open">
+                  <span class="wod-figure"></span>
+                  <span class="wod-row-text space-y-2">
+                    <span class="block h-4 w-44 sm:w-56 max-w-full rounded-full wod-skeleton-bar"></span>
+                    <span class="block h-3.5 w-24 rounded-full wod-skeleton-bar"></span>
+                  </span>
+                </span>
+              </div>
+              <div class="wod-row">
+                <span class="wod-row-open">
+                  <span class="wod-figure"></span>
+                  <span class="wod-row-text space-y-2">
+                    <span class="block h-4 w-44 sm:w-56 max-w-full rounded-full wod-skeleton-bar"></span>
+                    <span class="block h-3.5 w-24 rounded-full wod-skeleton-bar"></span>
+                  </span>
+                </span>
+              </div>
             </div>
-          </div>
-          <div class="flex items-center gap-3 p-3 rounded-xl bg-zinc-100 dark:bg-zinc-800/50">
-            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl shrink-0 wod-skeleton-bar"></span>
-            <div class="flex-1 space-y-2">
-              <div class="h-4 w-20 rounded-lg wod-skeleton-bar"></div>
-              <div class="h-5 w-44 sm:w-56 max-w-full rounded-lg wod-skeleton-bar"></div>
-            </div>
-          </div>
-          <div class="flex items-center gap-3 p-3 rounded-xl bg-zinc-100 dark:bg-zinc-800/50">
-            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl shrink-0 wod-skeleton-bar"></span>
-            <div class="flex-1 space-y-2">
-              <div class="h-4 w-20 rounded-lg wod-skeleton-bar"></div>
-              <div class="h-5 w-44 sm:w-56 max-w-full rounded-lg wod-skeleton-bar"></div>
-            </div>
-          </div>
-          <div class="flex items-center gap-3 p-3 rounded-xl bg-zinc-100 dark:bg-zinc-800/50">
-            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl shrink-0 wod-skeleton-bar"></span>
-            <div class="flex-1 space-y-2">
-              <div class="h-4 w-20 rounded-lg wod-skeleton-bar"></div>
-              <div class="h-5 w-44 sm:w-56 max-w-full rounded-lg wod-skeleton-bar"></div>
-            </div>
-          </div>
-            </div>
+            <p class="wod-label">Intensity</p>
+            <div class="h-[2.625rem] rounded-full wod-skeleton-bar"></div>
           </div>
         </div>
       </div>
@@ -281,33 +292,27 @@
     <section id="heroWodSection" class="w-full relative">
       <!-- SHARED WORKOUT / CONFIG BANNER -->
       <div id="sharedWodNotice"
-        class="hidden mb-4 pl-4 pr-1 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm text-zinc-950 dark:text-zinc-50 flex items-center justify-between gap-3 transition-all">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="py-2">
-            Shared workout: <strong id="sharedWodTitleNotice"
-              class="text-zinc-950 dark:text-zinc-50 font-bold"></strong>
-          </span>
-        </div>
+        class="surface-group hidden mb-4 pl-4 pr-1 flex items-center justify-between gap-3 text-base text-sub">
+        <span class="min-w-0 py-2 break-words">
+          Shared workout: <strong id="sharedWodTitleNotice" class="font-semibold text-ink"></strong>
+        </span>
         <button id="dismissSharedNoticeBtn" type="button" aria-label="Dismiss" title="Dismiss"
-          class="w-11 h-11 rounded-lg text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 flex items-center justify-center transition shrink-0">
+          class="press w-11 h-11 rounded-full text-sub hover:text-ink flex items-center justify-center shrink-0">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <!-- ACTIVE WOD WHITEBOARD CARD -->
-      <div id="wodCardContainer"
-        class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-6 relative overflow-hidden transition-colors duration-200">
-        <!-- WOD Header -->
+      <!-- WORKOUT: title, movements, intensity and notes. src/ui/workout-card.js fills it. -->
+      <div id="wodCardContainer">
         <!-- With large text the buttons go below the title before a word of it breaks -->
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div id="wodTitleSection" class="min-w-0 grow basis-[min-content] transition-all duration-300">
-            <h1 id="wodTitle"
-              class="text-2xl sm:text-3xl font-black tracking-tight text-zinc-950 dark:text-zinc-50 break-words">
-            </h1>
-            <p id="wodBadgeType" class="hidden mt-1 text-sm text-zinc-600 dark:text-zinc-400"></p>
+        <div class="wod-head">
+          <div id="wodTitleSection" class="wod-head-text">
+            <h1 id="wodTitle" class="wod-title"></h1>
+            <p id="wodPrescriptionHeader" class="wod-prescription"></p>
           </div>
 
-          <!-- Action Buttons: Start (on a phone it is in the bottom bar) & Share (opens the share sheet) -->
+          <!-- Start is here on a wide screen, on a phone it is in the bottom bar. The iPhone app
+               adds its Log button before Share. -->
           <div class="flex items-center gap-2 shrink-0">
             <button id="wodStartBtn" type="button" data-start-timer
               class="max-lg:hidden press hover-layer disabled:opacity-40 min-h-11 px-4 rounded-full bg-fill text-base font-semibold text-ink tabular-nums flex items-center gap-1.5 whitespace-nowrap"
@@ -317,61 +322,39 @@
               <span data-cap-icon="pause" class="hidden"><i data-lucide="pause" class="w-4 h-4"></i></span>
               <span data-start-text>Start</span>
             </button>
-            <button id="shareWodBtn" type="button" aria-label="Share"
-              class="justify-center h-11 min-w-11 px-3 sm:px-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm font-semibold text-zinc-950 dark:text-zinc-50 flex items-center gap-1.5 transition whitespace-nowrap"
-              aria-haspopup="dialog" aria-controls="shareModal">
-              <i data-lucide="share-2" class="w-4 h-4 shrink-0"></i>
-              <span class="hidden sm:inline">Share</span>
+            <button id="shareWodBtn" type="button" aria-label="Share" title="Share"
+              class="wod-share press hover-layer" aria-haspopup="dialog" aria-controls="shareModal">
+              <i data-lucide="share-2"></i>
             </button>
           </div>
         </div>
 
-        <!-- Outdated-Muted Card Body Wrapper -->
-        <div id="wodCardBody" class="transition-opacity duration-300">
-          <!-- Workout Prescription + Intensity -->
-          <div class="mt-4 flex flex-col gap-2">
-            <p id="wodPrescriptionHeader"
-              class="text-base font-bold text-zinc-950 dark:text-zinc-50 leading-snug min-w-0">
-            </p>
+        <!-- Dimmed while the workout is out of date -->
+        <div id="wodCardBody">
+          <div id="wodMovementsList" class="surface-group"></div>
 
-            <!-- Post-Generation Workout Intensity Choice -->
-            <div id="wodIntensityPanel" class="intensity-panel-collapse">
-              <div class="intensity-panel-inner">
-                <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:w-max">
-                  <span class="text-sm font-semibold text-zinc-600 dark:text-zinc-400">Intensity</span>
-                  <!-- The segmented control is drawn by JS -->
-                  <div id="wodIntensityChoiceGrid" class="grow sm:grow-0"></div>
-                </div>
-              </div>
+          <!-- Not for benchmarks -->
+          <div id="wodIntensityPanel" class="fold">
+            <div>
+              <p class="wod-label" aria-hidden="true">Intensity</p>
+              <div id="wodIntensityChoiceGrid"></div>
             </div>
           </div>
 
-          <!-- Movements Prescription List (Primary Visual Focus) -->
-          <div id="wodMovementsList" class="mt-4 space-y-3">
-            <!-- Populated dynamically by JS -->
-          </div>
-
-          <!-- Coach's Notes Disclosure, and beside it the button that hides every easier version and swap -->
-          <div class="relative mt-4 -mb-2 has-[details[open]]:mb-0">
-            <details id="wodCoachNotesDetails" class="group">
-              <summary
-                class="w-fit flex items-center gap-1.5 cursor-pointer list-none select-none h-11 text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 transition">
-                <span>Coach's notes</span>
-                <i data-lucide="chevron-down"
-                  class="w-4 h-4 transition-transform duration-200 group-open:rotate-180 shrink-0"></i>
-              </summary>
-              <div class="space-y-4 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                <div>
-                  <h2 class="font-semibold text-zinc-950 dark:text-zinc-50">Stimulus</h2>
-                  <p id="wodStimulusText"></p>
-                </div>
-                <div>
-                  <h2 class="font-semibold text-zinc-950 dark:text-zinc-50">Programming</h2>
-                  <p id="wodLogicText"></p>
-                </div>
+          <div class="surface-group mt-4">
+            <button id="wodCoachNotesBtn" type="button" class="wod-notes-button surface-tap"
+              aria-expanded="false" aria-controls="wodCoachNotes">
+              Coach's notes
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div id="wodCoachNotes" class="fold">
+              <div class="wod-notes">
+                <h2>Stimulus</h2>
+                <p id="wodStimulusText"></p>
+                <h2>Programming</h2>
+                <p id="wodLogicText"></p>
               </div>
-            </details>
-            <div id="wodOptionsBar" class="absolute top-0 right-0"></div>
+            </div>
           </div>
         </div>
       </div>

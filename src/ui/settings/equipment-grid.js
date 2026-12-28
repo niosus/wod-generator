@@ -1,6 +1,7 @@
 // The list of gear on Setup's equipment page: a Have / Opt / Off switch for each.
 import { html } from 'lit-html';
 import { EQUIPMENT_CATALOG } from '../../core/index.js';
+import { shortGearName } from '../labels.js';
 import { segmented } from '../segmented.js';
 
 const STATE_OPTIONS = [
@@ -26,11 +27,9 @@ const stateOptions = (eqId) =>
     }
   }));
 
-// Room is short next to the switch, which has the full name for screen readers.
-const shortName = ({ id, name }) => (id === 'parallel_bars' ? 'Dip Bars' : name.split(' / ')[0]);
-
 /**
- * A row for each piece of gear.
+ * A row for each piece of gear. Room is short next to the switch, which has the full name
+ * for screen readers.
  * @param {Record<string, string>} equipmentStates id → available | optional | off
  */
 export const equipmentList = (equipmentStates) =>
@@ -38,7 +37,7 @@ export const equipmentList = (equipmentStates) =>
     const state = equipmentStates[eq.id] || 'off';
     return html`
       <div class="gear-row surface-row">
-        <span class="gear-name" data-state=${state} title=${eq.name}>${shortName(eq)}</span>
+        <span class="gear-name" data-state=${state} title=${eq.name}>${shortGearName(eq)}</span>
         ${segmented({
           name: `equipment-${eq.id}`,
           label: eq.name,
