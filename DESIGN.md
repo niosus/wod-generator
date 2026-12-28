@@ -177,7 +177,7 @@ Only things that float have a shadow: dialogs, the toast, and the floating re-ro
 
 - In Tune, the Movements tab switches between cards and this chart. The filters above work on both.
 - At the top, one line turns the intensity of a rep (log scale) into reps. Small grey dots show where each movement is.
-- There is one line, because a movement has one number of reps for all formats.
+- There is one line, because a movement has one number of reps for all formats. A movement set by hand sits off the line, and its name shows both counts.
 - Under the line, on the same scale, each movement type has a lane with a dot per movement. Dashed guides lead from the picked dot to its place on the line and to its reps.
 - Filled dots are in the user's workouts, hollow dots are not. Only the picked dot has a ring.
 - Dots are too small to hit, so a tap picks the nearest one within 24px. Its name shows above the chart, in place of a tooltip. Arrow keys move between dots.

@@ -62,15 +62,15 @@ test('every movement is on the line: equal intensity, equal height, and lower wh
   dots.sort((a, b) => a.mov.intensity - b.mov.intensity);
   dots.slice(1).forEach((dot, i) => {
     const easier = dots[i];
-    if (dot.mov.intensity === easier.mov.intensity) assert.equal(dot.lineY, easier.lineY);
-    else assert.ok(dot.lineY > easier.lineY, `${dot.mov.id} is not below ${easier.mov.id}`);
+    if (dot.mov.intensity === easier.mov.intensity) assert.equal(dot.repsY, easier.repsY);
+    else assert.ok(dot.repsY > easier.repsY, `${dot.mov.id} is not below ${easier.mov.id}`);
   });
 });
 
 test('a touch on the line picks a movement of that intensity', () => {
   const layout = layoutIntensityChart(MOVEMENTS_DB, 846);
-  for (const { mov, cx, lineY } of dotsOf(layout)) {
-    const picked = MOVEMENTS_DB.find((m) => m.id === nearestDot(layout, cx, lineY));
+  for (const { mov, cx, repsY } of dotsOf(layout)) {
+    const picked = MOVEMENTS_DB.find((m) => m.id === nearestDot(layout, cx, repsY));
     assert.equal(picked.intensity, mov.intensity, mov.id);
   }
 });

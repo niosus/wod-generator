@@ -56,6 +56,11 @@ for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
         await prepare(page);
         await openIntensityChart(page);
         await page.locator('[data-intensity-chart]').press('ArrowRight');
+        // Reps set by hand must not need new screenshots.
+        await page.addStyleTag({
+          content:
+            '[data-level], [data-picked-level], [data-guide], [data-reps] { visibility: hidden }'
+        });
         await page.waitForTimeout(600); // open transition
         await expect(page).toHaveScreenshot(
           `intensity-chart-${vpName}-${colorScheme}.png`,

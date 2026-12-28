@@ -139,6 +139,13 @@ npm run build     # production bundle into dist/
 npm run preview   # serve the built bundle locally
 ```
 
+### Adjust reps
+
+Every movement counted in reps gets one number of reps in a round from its intensity. To set one by
+hand, run `npm run dev` and open <http://localhost:5173/tools/reps.html>. The page shows how far each
+movement is from the line and saves to `src/data/rep-adjustments.js`. It is not part of the build, and
+the tests ignore the adjustments, so changing them needs no new snapshots.
+
 ### Lint
 
 [Biome](https://biomejs.dev) lints JS and CSS (`biome.jsonc`; the config comments say why each rule is off). `npm run format` rewrites files with Biome's formatter and safe fixes; CI runs `biome ci .`, which fails on any lint or formatting difference.

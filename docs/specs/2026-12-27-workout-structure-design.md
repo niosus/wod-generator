@@ -119,8 +119,9 @@ one curve for all moves:
 
 - Each move has this one number, the same in every format. An air squat has intensity 1,
   so it gets 26. Twice as hard gives 45% fewer reps.
-- Equal intensity gives equal reps, and a harder move never gets more. If a count looks
-  wrong, change the intensity, not the count.
+- Equal intensity gives equal reps, and a harder move never gets more.
+- A move can still be set by hand: `src/data/rep-adjustments.js` holds its reps in a round
+  in place of the line's. `/tools/reps.html` on the dev server edits that file.
 - An EMOM set takes at most 35 seconds at standard intensity, so that it leaves time to
   rest. That holds back slow moves such as Turkish get-ups. Other formats have no limit.
 - A chipper has one round, so each move gets the reps of about three.
