@@ -10,7 +10,7 @@ import {
   ProgressionEngine
 } from '../../core/index.js';
 import { icon } from '../icon.js';
-import { animateHeight, MS, play } from '../motion.js';
+import { animateHeight, MS, play, reducedMotion } from '../motion.js';
 import {
   ESCAPE_PRIORITY,
   bindBackdropClose,
@@ -197,7 +197,10 @@ export function openMovementDemoModal(movementId, options, data) {
   if (focusProgression) {
     requestAnimationFrame(() => {
       const section = document.getElementById('demoModalProgressionSection');
-      body.scrollTo({ top: section.offsetTop, behavior: 'smooth' });
+      body.scrollTo({
+        top: section.offsetTop,
+        behavior: reducedMotion() ? 'instant' : 'smooth'
+      });
     });
   }
   return true;

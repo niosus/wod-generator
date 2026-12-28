@@ -630,4 +630,124 @@ test('messages are centered at the bottom', async ({ page }) => {
     .toBe(PHONE.height - 12);
   const { x, width } = await toast.boundingBox();
   expect(Math.abs(x * 2 + width - PHONE.width)).toBeLessThanOrEqual(1);
+  // It lies over this button, which takes the tap all the same.
+  await page.locator('#generateWodBtn').click({ timeout: 1500 }); // the toast stays for 3.2s
+  await expect(page.locator('#advancedModal')).toBeHidden();
 });
+
+/** Nothing is open, on its way out, out of place or holding the page. */
+async function expectAllClosed(page) {
+  await expect
+    .poll(() =>
+      page.evaluate(() => ({
+        left: [...document.querySelectorAll('.app-modal')]
+          .filter(
+            (el) =>
+              el.open ||
+              el.inert ||
+              el.hasAttribute('popover') ||
+              !el.classList.contains('hidden') ||
+              el.firstElementChild.style.transform
+          )
+          .map((el) => el.id),
+        body: document.body.style.position
+      }))
+    )
+    .toEqual({ left: [], body: '' });
+}
+
+test('a sheet reopened in the middle of its close over another dialog is modal again', async ({
+  page
+}) => {
+  await page.setViewportSize(PHONE);
+  await gotoApp(page);
+  await MODALS.scale.open(page);
+  await restingBox(page, '#scaleModal');
+  const node = await page.locator('[data-graph-node]').first().boundingBox();
+  const tapNode = () => page.mouse.click(node.x + node.width / 2, node.y + node.height / 2);
+  await tapNode();
+  const rest = await restingBox(page, '#movementDemoModal');
+  const demo = page.locator('#movementDemoModal');
+
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(80);
+  expect(await demo.evaluate((el) => el.matches(':popover-open') && el.inert)).toBe(true);
+  await tapNode();
+  expect(await restingBox(page, '#movementDemoModal')).toEqual(rest);
+  await page.waitForTimeout(500); // past the end of the first close
+  expect(
+    await demo.evaluate((el) => ({
+      modal: el.matches(':modal'),
+      inert: el.inert,
+      popover: el.hasAttribute('popover'),
+      onTop: el.contains(document.elementFromPoint(195, 500))
+    }))
+  ).toEqual({ modal: true, inert: false, popover: false, onTop: true });
+
+  await page.keyboard.press('Escape');
+  await expect(demo).toBeHidden();
+  await expect(page.locator('#scaleModal')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expectAllClosed(page);
+});
+
+test('a sheet follows the window across 1024px while open, dragged or closing', async ({
+  page
+}) => {
+  const WIDE = { width: 1280, height: 800 };
+  await page.setViewportSize(PHONE);
+  await gotoApp(page);
+  const expectCentered = async () => {
+    const box = await restingBox(page, '#benchmarksModal');
+    const all = await page.locator('#benchmarksModal').boundingBox();
+    expect(Math.abs(box.x * 2 + box.width - all.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(box.y * 2 + box.height - all.height)).toBeLessThanOrEqual(1);
+  };
+
+  await MODALS.benchmarks.open(page);
+  const rest = await restingBox(page, '#benchmarksModal');
+  await page.setViewportSize(WIDE);
+  await expectCentered();
+  await page.setViewportSize(PHONE);
+  expect(await restingBox(page, '#benchmarksModal')).toEqual(rest);
+
+  await dragHeader(page, '#benchmarksModal', 60);
+  await page.setViewportSize(WIDE);
+  await page.mouse.up();
+  await expectCentered();
+  await page.keyboard.press('Escape');
+  await expectAllClosed(page);
+
+  await page.setViewportSize(PHONE);
+  await MODALS.benchmarks.open(page);
+  await restingBox(page, '#benchmarksModal');
+  await page.keyboard.press('Escape');
+  await page.setViewportSize(WIDE);
+  await expectAllClosed(page);
+});
+
+for (const reducedMotion of ['reduce', 'no-preference']) {
+  test(`Back from the graph scrolls the details, reduced motion: ${reducedMotion}`, async ({
+    page
+  }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.setViewportSize(PHONE);
+    await gotoApp(page);
+    await MODALS.demo.open(page);
+    await page.locator('#demoToAllProgressionsBtn').click();
+    await expect(page.locator('#scaleModal')).toBeVisible();
+    const body = page.locator('#movementDemoBody');
+    await body.evaluate((el) => {
+      window.scrollSteps = [];
+      el.addEventListener('scroll', () => {
+        if (el.scrollTop > 0) window.scrollSteps.push(el.scrollTop);
+      });
+    });
+    await page.locator('#scaleModalBackBtn').click();
+    await expect.poll(() => body.evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
+    await page.waitForTimeout(700);
+    const steps = await page.evaluate(() => new Set(window.scrollSteps).size);
+    if (reducedMotion === 'reduce') expect(steps).toBe(1);
+    else expect(steps).toBeGreaterThan(1);
+  });
+}

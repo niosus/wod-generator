@@ -43,7 +43,7 @@ dimmed backdrop; the card is its child. The Escape listener cancels the native
 close request, and a `cancel` or `close` from the browser goes through the same
 per-modal close.
 
-`data-surface` says what the card is (`css/styles.css`, "Surfaces"):
+`data-surface` says what the card is (`css/styles.css`, "Sheets and dialogs"):
 
 | Value    | Below 1024px                          | From 1024px     |
 | -------- | ------------------------------------- | --------------- |

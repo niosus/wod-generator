@@ -149,13 +149,20 @@ test('a toast shown over an open dialog is on top, and goes back to <body> after
   const toast = page.locator('#wodRollToast');
   await expect(toast).toBeVisible();
   expect(await toast.evaluate((t) => t.parentElement.id)).toBe('advancedModal');
-  // Topmost at its centre: nothing paints over it.
+  // Topmost at its centre: nothing paints over it. Taps go through it, so it has
+  // to take them for a moment to be found.
   expect(
     await toast.evaluate((t) => {
       const r = t.firstElementChild.getBoundingClientRect();
-      return t.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      const isHit = () =>
+        t.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      const takesTaps = isHit();
+      t.style.pointerEvents = 'auto';
+      const onTop = isHit();
+      t.style.pointerEvents = '';
+      return { takesTaps, onTop };
     })
-  ).toBe(true);
+  ).toEqual({ takesTaps: false, onTop: true });
   await page.keyboard.press('Escape');
   await expect(page.locator('#advancedModal')).toBeHidden();
   expect(await toast.evaluate((t) => t.parentElement === document.body)).toBe(true);

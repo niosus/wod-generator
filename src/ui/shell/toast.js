@@ -1,5 +1,5 @@
 // The toast at the bottom of the screen (#wodRollToast). Created on first use; the message is
-// always rendered as text.
+// always rendered as text. It has nothing to tap, so taps go to what is under it.
 import { html } from 'lit-html';
 import { hoistAboveModals } from '../modals/modal-base.js';
 import { renderOwned } from '../render-owned.js';
@@ -32,9 +32,9 @@ export function showToast(message, type = 'success') {
   hoistAboveModals(toastEl);
   renderOwned(toastTemplate(String(message), type === 'success'), toastEl);
   void toastEl.offsetWidth; // drawn unseen first, so it fades in, also when new or moved
-  toastEl.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+  toastEl.classList.remove('opacity-0', 'translate-y-2');
   clearTimeout(hideTimeout);
   hideTimeout = setTimeout(() => {
-    toastEl.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+    toastEl.classList.add('opacity-0', 'translate-y-2');
   }, 3200);
 }
