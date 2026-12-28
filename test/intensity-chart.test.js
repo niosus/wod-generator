@@ -22,7 +22,7 @@ test('every movement counted in reps has one dot, inside the chart and clear of 
     assert.deepEqual(dots.map((d) => d.mov.id).sort(), inReps.map((m) => m.id).sort());
     for (const [i, a] of dots.entries()) {
       assert.ok(a.cx > 5 && a.cx < width - 5, `${a.mov.id} at ${a.cx} of ${width}`);
-      assert.ok(a.cy > 40 && a.cy < layout.bottom, `${a.mov.id} at ${a.cy}`);
+      assert.ok(a.cy > 190 && a.cy < layout.bottom, `${a.mov.id} at ${a.cy}`);
       for (const b of dots.slice(i + 1)) {
         const apart = Math.hypot(a.cx - b.cx, a.cy - b.cy);
         assert.ok(apart > 9, `${a.mov.id} and ${b.mov.id}, ${apart} px apart at ${width}`);
@@ -55,4 +55,23 @@ test('arrow keys reach every movement', () => {
   }
   assert.equal(seen.size, dotsOf(layout).length);
   assert.equal(dotForKey(layout, start, 'ArrowLeft'), start, 'stops at the end');
+});
+
+test('every movement is on the line, except slow ones, which sit below it', () => {
+  const below = [];
+  for (const { mov, lineY } of dotsOf(layoutIntensityChart(MOVEMENTS_DB, 846))) {
+    const [onLine] = dotsOf(layoutIntensityChart([{ ...mov, repSec: 0.1 }], 846));
+    assert.ok(lineY >= onLine.lineY, `${mov.id} is above the line`);
+    if (lineY > onLine.lineY) below.push(mov.id);
+  }
+  const slow = ['db_turkish_getup', 'dead_bugs', 'kb_turkish_getup', 'shuttle_runs'];
+  assert.deepEqual(below.sort(), slow);
+});
+
+test('a touch on the line picks a movement of that intensity', () => {
+  const layout = layoutIntensityChart(MOVEMENTS_DB, 846);
+  for (const { mov, cx, lineY } of dotsOf(layout)) {
+    const picked = MOVEMENTS_DB.find((m) => m.id === nearestDot(layout, cx, lineY));
+    assert.equal(picked.intensity, mov.intensity, mov.id);
+  }
 });
