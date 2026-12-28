@@ -38,8 +38,16 @@ beforeEach(() => {
   document.body.replaceChildren(el);
 });
 
-const columns = () => calls.filter((c) => 'transform' in c.keyframes[0]);
+// The new digit is real text; the old one is drawn over it, only for the eyes.
+const arriving = () => calls.filter((c) => c.el.className === 'roll-new');
+const leaving = () => calls.filter((c) => c.el.className === 'roll-old');
 const widths = () => calls.filter((c) => 'width' in c.keyframes[0]);
+const cells = () => [...el.querySelectorAll('.roll-cell')];
+// happy-dom does not run animations: inline styles stand for where one is now.
+const at = (node, y, opacity) => {
+  Object.assign(node.style, { transform: `translateY(${y}px)`, opacity });
+  return { transform: `translateY(${y}px)`, opacity };
+};
 
 test('only the digits that change move', () => {
   assert.deepEqual(digitCells('12 per side', '13 per side'), [
@@ -69,8 +77,9 @@ test('the element says the new number at once and ends as plain text', async () 
   setRollingText(el, '12 per side', { animate: false });
   setRollingText(el, '13 per side');
   assert.equal(el.textContent, '13 per side');
-  assert.equal(columns().length, 1);
-  assert.equal(columns()[0].options.duration, MS.move);
+  assert.equal(arriving().length, 1);
+  assert.equal(leaving().length, 1);
+  assert.equal(arriving()[0].options.duration, MS.move);
   const [{ dataset }] = el.querySelectorAll('[data-from]');
   assert.equal(dataset.from, '2');
   await finishAnimations();
@@ -78,13 +87,86 @@ test('the element says the new number at once and ends as plain text', async () 
   assert.equal(el.textContent, '13 per side');
 });
 
-test('a higher number rolls up and a lower one down', () => {
+test('a higher number rolls up and a lower one down, the digits cross-fading', async () => {
   setRollingText(el, '12', { animate: false });
   setRollingText(el, '13');
-  assert.equal(columns()[0].keyframes[0].transform, 'translateY(100%)');
+  assert.deepEqual(leaving()[0].keyframes, [
+    { transform: 'none', opacity: '1' },
+    { transform: 'translateY(-90%)', opacity: '0' }
+  ]);
+  assert.deepEqual(arriving()[0].keyframes, [
+    { transform: 'translateY(90%)', opacity: '0' },
+    { transform: 'none', opacity: '1' }
+  ]);
+  // The old digit is not part of the text, also not for screen readers.
+  assert.equal(leaving()[0].el.textContent, '');
+  assert.equal(leaving()[0].el.getAttribute('aria-hidden'), 'true');
+  await finishAnimations();
   calls = [];
   setRollingText(el, '11');
-  assert.equal(columns()[0].keyframes[0].transform, 'translateY(-100%)');
+  assert.equal(leaving()[0].keyframes[1].transform, 'translateY(90%)');
+  assert.equal(arriving()[0].keyframes[0].transform, 'translateY(-90%)');
+});
+
+test('a digit that changes again continues from where it is', () => {
+  setRollingText(el, '12', { animate: false });
+  setRollingText(el, '13');
+  at(leaving()[0].el, -7, '0.2');
+  const here = at(arriving()[0].el, 3, '0.8');
+  calls = [];
+  setRollingText(el, '14');
+  assert.equal(leaving()[0].el.dataset.from, '3');
+  assert.deepEqual(leaving()[0].keyframes[0], here);
+  assert.equal(arriving()[0].el.textContent, '4');
+});
+
+test('a roll turned back brings both digits back from where they are', () => {
+  setRollingText(el, '12', { animate: false });
+  setRollingText(el, '13');
+  const two = at(leaving()[0].el, -7, '0.2');
+  const three = at(arriving()[0].el, 3, '0.8');
+  calls = [];
+  setRollingText(el, '12');
+  assert.deepEqual(arriving()[0].keyframes[0], two);
+  assert.deepEqual(leaving()[0].keyframes[0], three);
+});
+
+test('a digit still rolling carries on when another one changes', () => {
+  setRollingText(el, '12', { animate: false });
+  setRollingText(el, '13');
+  const two = at(leaving()[0].el, -7, '0.2');
+  const three = at(arriving()[0].el, 3, '0.8');
+  calls = [];
+  setRollingText(el, '23');
+  assert.equal(cells().length, 2);
+  const units = cells()[1];
+  const of = (list) => list.find((c) => units.contains(c.el));
+  assert.deepEqual(of(leaving()).keyframes[0], two);
+  assert.deepEqual(of(arriving()).keyframes[0], three);
+});
+
+test('a cell that is opening or closing carries on from its width', () => {
+  setRollingText(el, '9', { animate: false });
+  setRollingText(el, '10');
+  cells()[0].style.width = '4px';
+  calls = [];
+  setRollingText(el, '11');
+  assert.equal(widths()[0].el, cells()[0]);
+  assert.equal(widths()[0].keyframes[0].width, '4px');
+
+  setRollingText(el, '9', { animate: false });
+  setRollingText(el, '10', { animate: false });
+  setRollingText(el, '9');
+  cells()[0].style.width = '3px';
+  calls = [];
+  // The tens place is in neither number, but it is still closing.
+  setRollingText(el, '8');
+  assert.equal(el.textContent, '8');
+  assert.equal(cells().length, 2);
+  assert.deepEqual(
+    widths()[0].keyframes.map((k) => k.width),
+    ['3px', '0px']
+  );
 });
 
 test('an added or removed digit also opens or closes its cell', () => {
@@ -111,6 +193,14 @@ test('a change during a roll ends on the last value', async () => {
   await finishAnimations();
   assert.equal(el.textContent, '20');
   assert.equal(el.childNodes.length, 1);
+});
+
+test('the words next to a rolling digit stay one string', () => {
+  setRollingText(el, '12 per side', { animate: false });
+  setRollingText(el, '13 per side');
+  // WebKit sets several text nodes side by side up to a pixel off from one.
+  assert.equal(el.childNodes.length, 2);
+  assert.equal(el.lastChild.textContent, ' per side');
 });
 
 test('the same text again neither restarts nor cuts off a roll', () => {
