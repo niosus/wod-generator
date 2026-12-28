@@ -140,7 +140,7 @@ Moves fall into three classes, from numbers the data already has:
 - **Hard:** intensity 2.4 or more.
 - **Medium:** everything else.
 
-**EMOM.** Light moves get about 25 seconds of work and hard ones about 21. Calories drop to 10 (8 at
+**EMOM.** Light moves get about 27 seconds of work and hard ones about 21. Calories drop to 10 (8 at
 lower, 12 at higher intensity), about 40 seconds: today's 14-15 would fill the whole
 minute. The advice text no longer promises 40-50 seconds of work: "Harder moves get
 fewer reps, so every minute leaves time to breathe before the next station."
