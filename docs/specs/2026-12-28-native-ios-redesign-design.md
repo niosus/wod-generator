@@ -40,7 +40,7 @@ The page itself keeps scrolling, so today's scroll lock and scroll restoring sti
 
 ### Phone
 
-- **Top:** the wordmark, one glass capsule with the Benchmarks and Progressions icons, and a "…" button. The workout scrolls underneath.
+- **Top:** the wordmark, one glass capsule with the Benchmarks and Progressions icons, and a light/dark button (website only). The workout scrolls underneath.
 - **Workout:** see below.
 - **Bottom bar:** Setup (icon), Roll (the filled button), and a start pill with a play icon and the length, such as "16:00".
 - While the timer is open, the timer bar replaces the bottom bar.
@@ -48,12 +48,21 @@ The page itself keeps scrolling, so today's scroll lock and scroll restoring sti
 ### Wide
 
 - **Left column:** wordmark at the top, settings in the middle, Roll at the bottom. Only the settings scroll. Nothing overlaps them.
-- **Right:** Benchmarks and Progressions as named glass buttons, and "…". A Start button sits beside the workout's title.
+- **Right:** Benchmarks and Progressions as named glass buttons, then Sponsor and light/dark as icons (website only). A Start button sits beside the workout's title.
 - While the timer is open, its card sits between the title and the movements and stays in view while scrolling. Setup stays where it is.
 
-### "…" menu
+### Website and iPhone app
 
-Appearance (Automatic, Light, Dark), Copy setup link, Reset settings, Sponsor **(call: the two setup actions move here from Tune)**.
+The web code already knows when it runs inside the iPhone app. There is no "…" menu.
+
+|            | Website                                                                              | iPhone app                                         |
+| ---------- | ------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| Light/dark | A button in the top bar                                                              | An Appearance row in Setup: Automatic, Light, Dark |
+| Sponsor    | An icon in the wide top bar, and a row below the coach's notes on a phone **(call)** | Not shown: it will be a paid app                   |
+
+- The button switches between light and dark, as today. When the result is what the device uses anyway, the app follows the device again. This replaces today's separate Auto button **(call)**.
+- Copy setup link and Reset settings are the last rows in Setup **(call)**.
+- In the app, the light/dark button is hidden, not removed, because the app places its Logbook button next to it.
 
 The footer with the version, the About text and the GitHub link stays at the end of the page.
 
@@ -63,7 +72,7 @@ From top to bottom: shared-workout notice when there is one, title with a round 
 
 - The line under the title carries everything today's prescription and type lines say, such as "Tabata, 20s work / 10s rest" and "Girls benchmark".
 - Workout names are in title case. The wordmark stays in capitals.
-- Changing the intensity makes the changed reps bounce, as today.
+- Changing the intensity makes the changed reps bounce slightly.
 
 ### Movement row
 
@@ -93,11 +102,12 @@ The same settings appear in the left column and in the phone's Setup sheet.
 | Row with a menu           | Format: Any, AMRAP, EMOM, For time, Tabata                                                              |
 | Row with a menu           | Workouts: Mixed, Generated, Benchmarks                                                                  |
 | Switch                    | Hard movements (today's Rx+)                                                                            |
-| Row that slides to a list | Equipment (Have, Optional or Off for each), with a summary such as "7 optional"                         |
+| Row that slides to a list | Equipment (Have, Opt or Off for each), with a summary such as "7 optional"                              |
 | Row that opens a dialog   | Movements: everything in today's Movements tab, including filters, reps by hand and the intensity chart |
 
 - In every segmented control the selected part is a thumb that slides to the new choice. It follows a tap or a dragging finger.
-- In the equipment list, each segment is as wide as its word, so "Optional" always fits.
+- "Opt" is read out as "Optional" by screen readers. The summary keeps the full word.
+- Off has a dark thumb and greys the gear's name, so it reads as disabled. Red stays for gear a workout needs and you don't have **(call)**.
 - When the gear matches no preset, no Gear segment is selected. The Equipment row still shows the summary **(call)**.
 - The number of matching workouts, or the warning that none match, appears under the settings.
 - The Movements row shows how many movements were changed by hand, if any. With the other settings in view, this replaces the number on today's Tune button **(call)**.
@@ -144,7 +154,7 @@ Work, rest, countdown, last seconds and finished keep today's colors, each with 
 | Progressions                                   | Full screen  | Large dialog, as today |
 | Timer reset question                           | Small alert  | Small alert            |
 
-Their content and behavior don't change, only their look. Movement details still open on top of Movements and Progressions, so closing them returns to the same place **(call)**. Sheets close by dragging down, tapping outside, the close button or Escape. Messages that pop up sit above the bottom bar.
+Their content and behavior don't change, only their look. Movement details keep the figure, Form, Scaling, the Harder, Similar and Easier lists with their "Use" buttons, and the way to the progression graph. Movement details still open on top of Movements and Progressions, so closing them returns to the same place **(call)**. Sheets close by dragging down, tapping outside, the close button or Escape. Messages that pop up sit above the bottom bar.
 
 ## Look
 
@@ -158,25 +168,25 @@ The mockup holds the values. They become shared tokens for light and dark, not o
 
 ## Motion
 
-Every action that changes what is on screen moves, briefly and in one style. Movement shows where something came from or went. Nothing moves for decoration, apart from the figures.
+Every action that changes what is on screen moves, briefly and in one style. Movement shows where something came from or went. Nothing moves for decoration, apart from the figures. It should be felt more than noticed: short distances, almost no scaling, no bounce beyond the reps.
 
-| Action                       | What moves                                                                                                   |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Start on a phone             | The start pill grows into the timer bar while Setup and Roll fade away. End plays it backwards.              |
-| Start on a wide screen       | The timer card drops in under the title and the movements slide down to make room. Close plays it backwards. |
-| Full-screen timer            | Slides up from the bottom and follows the finger.                                                            |
-| Roll, or loading a benchmark | The Roll icon turns once, the old workout fades out, and the new rows rise in one after another.             |
-| Too hard?, No kettlebell?    | The row grows and the options drop in. Changing question changes the height smoothly.                        |
-| Swap and undo                | The new figure and name come in, the row changes height smoothly, and it lights up for a moment.             |
-| Segmented control, switch    | The thumb slides.                                                                                            |
-| Intensity                    | The changed reps bounce, as today.                                                                           |
-| Setup to Equipment and back  | The two pages slide sideways.                                                                                |
-| Sheets, dialogs, menus       | Sheets slide up and dialogs scale in. Menus grow from their button. All of them also animate on closing.     |
-| Coach's notes                | Unfold and fold.                                                                                             |
-| Pause, play, sound           | The icons change with a small pop.                                                                           |
-| Any press                    | The control shrinks slightly under the finger.                                                               |
+| Action                       | What moves                                                                                                      |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Start on a phone             | The start pill grows into the timer bar while Setup and Roll fade away. End plays it backwards.                 |
+| Start on a wide screen       | The timer card drops in under the title and the movements slide down to make room. Close plays it backwards.    |
+| Full-screen timer            | Slides up from the bottom and follows the finger.                                                               |
+| Roll, or loading a benchmark | The Roll icon makes a half turn, the old workout fades out, and the new rows fade in one shortly after another. |
+| Too hard?, No kettlebell?    | The row grows and the options drop in. Changing question changes the height smoothly.                           |
+| Swap and undo                | The new figure and name come in, the row changes height smoothly, and it is tinted lightly for a moment.        |
+| Segmented control, switch    | The thumb slides.                                                                                               |
+| Intensity                    | The changed reps bounce slightly, softer than today.                                                            |
+| Setup to Equipment and back  | The two pages slide sideways.                                                                                   |
+| Sheets, dialogs, menus       | Sheets slide up and dialogs scale in. Menus grow from their button. All of them also animate on closing.        |
+| Coach's notes                | Unfold and fold.                                                                                                |
+| Pause, play, sound           | The icons change with a small pop.                                                                              |
+| Any press                    | The control shrinks slightly under the finger.                                                                  |
 
-- About 0.2s for small changes, and 0.35 to 0.5s for things that travel, with the mockup's spring curve. These become shared tokens.
+- About 0.2s for small changes, and 0.3 to 0.4s for things that travel. Content moves by 8px at most, and scales by a few percent at most. Only sheets, sliding pages, the growing timer bar and rows making room travel further. All of it uses the mockup's curve. These become shared tokens.
 - An animation never blocks the next tap. A new action takes over from one that is still running.
 - The clock's digits change without animation.
 - With reduced motion, things change at once or fade.
