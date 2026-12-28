@@ -6,6 +6,7 @@ import {
   test,
   expect,
   atRest,
+  DEFAULT_SEED,
   gotoApp,
   MODALS,
   openSetup,
@@ -1899,4 +1900,24 @@ test('no question leaves its row, whatever gear it names', async ({ page }) => {
     }, names);
     expect(outside, `${width}px`).toEqual([]);
   }
+});
+
+test.describe('a workout of one movement', () => {
+  test.use({ seed: DEFAULT_SEED });
+
+  test('opening and closing Setup leaves its page where it was', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await loaded(page);
+    await expect(page.locator('#wodCardBody [data-wod-row-index]')).toHaveCount(1);
+    // A window so low that the page scrolls a little. First lower than the page, to measure it.
+    await page.setViewportSize({ width: PHONE.width, height: 300 });
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    await page.setViewportSize({ width: PHONE.width, height: height - 40 });
+    await page.evaluate(() => window.scrollTo(0, 30));
+    expect(await scrollY(page)).toBe(30);
+    await openSetup(page);
+    await page.keyboard.press('Escape');
+    await expect(sheet(page)).toBeHidden();
+    expect(await scrollY(page)).toBe(30);
+  });
 });
