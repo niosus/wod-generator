@@ -141,6 +141,27 @@ test.describe('with a finger', () => {
     await expect(setupChoice(page, 'gear', 'minimal')).toBeInViewport();
   });
 
+  test('turning with Setup open and the timer running keeps the timer running', async ({
+    page
+  }) => {
+    test.setTimeout(45_000);
+    await loaded(page);
+    await startBtn(page).click();
+    await page.locator('#wodTimerCompactCard [data-timer-action="toggle"]').click();
+    const phase = page.locator('#wodTimerCompactCard [data-timer-phase]');
+    await expect(phase).not.toHaveText(/get ready/i, { timeout: 10_000 });
+    await openSetup(page);
+    for (const size of [LOW, PHONE]) {
+      const left = await startBtn(page).textContent();
+      await page.setViewportSize(size);
+      await expect(page.locator('dialog[open]')).toHaveCount(0);
+      expect(await page.evaluate(() => document.body.style.position)).toBe('');
+      await expect(page.locator('#wodTimerSection')).toBeVisible();
+      await expect(startBtn(page)).not.toHaveText(left);
+      await expect(startBtn(page)).toHaveAccessibleName(/^Timer, \d+:\d\d left$/);
+    }
+  });
+
   test('a dialog leaves the column and the top buttons where they are', async ({ page }) => {
     await page.setViewportSize({ width: 1180, height: 600 });
     await loaded(page);
@@ -216,12 +237,15 @@ test('the iPhone app shows Appearance instead of the theme button and Sponsor', 
 test('the iPhone app has room for a third icon at the top', async ({ page }) => {
   await asNativeApp(page);
   await page.setViewportSize(SMALL);
-  await gotoApp(page);
+  await loaded(page);
   // As wodroll-app does it.
   await page.evaluate(() => {
     const button = document.createElement('button');
     button.id = 'logbookBtn';
     button.innerHTML = '<svg width="20" height="20"></svg>';
+    button.addEventListener('click', () => {
+      window.logbookTaps = (window.logbookTaps ?? 0) + 1;
+    });
     const themeContainer = document.getElementById('themeToggleBtn').parentElement;
     document.querySelector('#appHeader nav').insertBefore(button, themeContainer);
   });
@@ -233,6 +257,13 @@ test('the iPhone app has room for a third icon at the top', async ({ page }) => 
   expect(button.x).toBeGreaterThanOrEqual(capsule.x);
   expect(button.x + button.width).toBeLessThanOrEqual(capsule.x + capsule.width);
   expect(capsule.x + capsule.width).toBe(SMALL.width - 16);
+
+  // The header lets taps through to the workout, but not on this button.
+  for (const [i, size] of [SMALL, PHONE, WIDE].entries()) {
+    await page.setViewportSize(size);
+    await page.locator('#logbookBtn').click({ timeout: 3_000 });
+    expect(await page.evaluate(() => window.logbookTaps)).toBe(i + 1);
+  }
 });
 
 test('the bars and the column keep clear of the notch and the home indicator', async ({ page }) => {

@@ -14,6 +14,7 @@
 // dialog while one is open, so they stay on top and usable.
 import { BiomechanicalStickAnimator } from '../../core/index.js';
 import { MS, play, reducedMotion, stop } from '../motion.js';
+import { isWide } from '../wide-screen.js';
 
 let activeModalCount = 0;
 let lockedScrollY = 0;
@@ -178,7 +179,7 @@ export const SURFACE_MOTION = 'surface';
 
 /** Whether `modal` comes up from the bottom edge here, and so can be dragged down. */
 export function slidesUp(modal) {
-  return modal.dataset.surface !== 'dialog' && !window.matchMedia('(min-width: 1024px)').matches;
+  return modal.dataset.surface !== 'dialog' && !isWide();
 }
 
 /** Move the card in or out, and the dimming of the page (the dialog's background) with it. */

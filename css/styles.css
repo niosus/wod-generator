@@ -333,6 +333,7 @@ body {
     min-width: 46px;
     min-height: 48px;
     justify-content: center;
+    pointer-events: auto; /* also for the buttons that the iPhone app adds */
   }
 
   .page-actions > div {
@@ -386,9 +387,9 @@ body {
     height: 48px;
   }
 
-  /* A layer over the glass, which stays as it is. */
+  /* A layer over the background, which stays as it is. */
   @media (hover: hover) {
-    .float-button:hover {
+    :is(.float-button, .roll-button, .hover-layer):hover:not(:disabled) {
       background-image: linear-gradient(rgba(120, 120, 128, 0.12), rgba(120, 120, 128, 0.12));
     }
   }

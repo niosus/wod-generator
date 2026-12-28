@@ -133,10 +133,10 @@ lit would update a detached node.
 - `loading-placeholder.js`: the initial placeholder's minimum time and fade.
 - `page-frame.js`: moves the one `#setupPanel` between `#setupColumn` (from
   1024px) and `#setupSheet`, keeping its page, scroll position and focus. An open
-  sheet closes at once when the window gets wide (`closeModalAtOnce`). Movements
-  replaces the sheet: `leaveForMovements` closes it, and when the user closes
-  Movements `returnFromMovements` opens it where it was. It also writes the
-  bottom bar's height to `--bar-height`.
+  sheet closes at once when the window gets wide (`closeModalAtOnce`; the width
+  is in `wide-screen.js`). Movements replaces the sheet: `leaveForMovements`
+  closes it, and when the user closes Movements `returnFromMovements` opens it
+  where it was. It also writes the bottom bar's height to `--bar-height`.
 - `header.js`: the version badge, the light/dark button and `syncNativeStatusBar`.
   The button's result is saved as "follow the device" when the device shows the
   same (`nextTheme`).

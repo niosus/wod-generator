@@ -13,16 +13,12 @@ import {
 } from '../modals/modal-base.js';
 import { bindSheetDrag } from '../modals/sheet-drag.js';
 import { showSetupPage } from '../settings/setup-panel.js';
-
-const WIDE = '(min-width: 1024px)';
+import { isWide, wideScreen } from '../wide-screen.js';
 
 const byId = (id) => document.getElementById(id);
 const sheetParts = () => [byId('setupSheet'), byId('setupSheetCard')];
 const scrollers = () => [...byId('setupPanel').querySelectorAll('.setup-scroll')];
 const rootScroller = () => scrollers()[0];
-
-/** Whether Setup has a column of its own next to the workout. */
-export const isWide = () => window.matchMedia(WIDE).matches;
 
 /**
  * Put Setup into the column (wide) or the sheet (phone). An open sheet goes at once.
@@ -114,7 +110,7 @@ function watchBarHeight() {
  */
 export function bindPageFrame({ ui }) {
   placeSetupPanel(isWide());
-  window.matchMedia(WIDE).addEventListener('change', (e) => placeSetupPanel(e.matches));
+  wideScreen().addEventListener('change', (e) => placeSetupPanel(e.matches));
   watchBarHeight();
 
   const close = () => ui.closeSetup();
