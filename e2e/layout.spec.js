@@ -805,6 +805,12 @@ test('the loading page has the shapes of the loaded one', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await page.goto('', { waitUntil: 'commit' });
   await expect(page.locator('#appLoadingPlaceholder')).toBeVisible();
+  // Its inline styles show it before the stylesheet and the rest of the page are there.
+  await page.waitForFunction(
+    () =>
+      document.readyState !== 'loading' &&
+      [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet)
+  );
   const shapes = {};
   for (const [name, size] of Object.entries({ phone: PHONE, wide: WIDE })) {
     await page.setViewportSize(size);
