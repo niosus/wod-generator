@@ -860,7 +860,9 @@ test('the loading page has the shapes of the loaded one', async ({ page }) => {
     }
   };
   const place = async (selector) => {
-    const { x, y, width } = await page.locator(selector).first().boundingBox();
+    const element = page.locator(selector).first();
+    await expect(element).toBeVisible(); // Setup moves into its column just after the resizing
+    const { x, y, width } = await element.boundingBox();
     return [x, y, width].map(Math.round);
   };
   await page.setViewportSize(PHONE);
