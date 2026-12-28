@@ -112,6 +112,9 @@ export async function readWorkout(page) {
     ].map((b) => b.dataset.demoMov),
     prescriptions: [...document.querySelectorAll('#wodCardBody [data-wod-prescription-text]')].map(
       (e) => e.textContent.trim()
+    ),
+    reps: [...document.querySelectorAll('#wodCardBody [data-wod-row-index]')].map(
+      (row) => row.querySelector('[data-wod-reps-badge]')?.textContent.trim() ?? ''
     )
   }));
 }

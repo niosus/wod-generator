@@ -465,6 +465,38 @@ export function renderWorkoutCard(wod, { animate = true, playPreview = true } = 
   drawChoicePoses(listEl);
 }
 
+const PULSE_TARGETS = [
+  ['[data-wod-emom-badge]', 'rep-pulse'],
+  ['[data-wod-reps-badge]', 'rep-pulse'],
+  ['[data-wod-load-badge]', 'rep-pulse'],
+  ['[data-wod-prescription-text]', 'text-pulse'],
+  ['[data-wod-scale-text]', 'text-pulse']
+];
+
+/** Re-render every row and pulse the texts that changed, except in `quietRow`. */
+function refreshAllRows(listEl, quietRow = null) {
+  const before = [];
+  for (const [selector, animClass] of PULSE_TARGETS) {
+    listEl.querySelectorAll(`[data-wod-row-index] ${selector}`).forEach((el) => {
+      if (!quietRow?.contains(el)) before.push([el, el.textContent.trim(), animClass]);
+    });
+  }
+  const blocks = [...listEl.querySelectorAll(BLOCK_SELECTOR)];
+
+  list.wod.items.forEach((_, idx) => {
+    refreshRowTemplate(idx);
+  });
+  renderList(listEl);
+  for (const el of blocks) {
+    if (!el.isConnected) BiomechanicalStickAnimator.unregisterCanvasesIn(el);
+  }
+  drawChoicePoses(listEl);
+
+  for (const [el, text, animClass] of before) {
+    if (el.isConnected && el.textContent.trim() !== text) pulse(el, animClass);
+  }
+}
+
 /**
  * Re-scale the shown workout to another intensity tier and pulse what changed.
  * Returns true when the workout changed (so the caller refreshes the timer).
@@ -488,29 +520,7 @@ export function applyWodIntensity(wod, tier) {
 
   const listEl = getListEl();
   if (listEl && list.wod === wod) {
-    const pulseTargets = [
-      ['[data-wod-emom-badge]', 'rep-pulse'],
-      ['[data-wod-reps-badge]', 'rep-pulse'],
-      ['[data-wod-load-badge]', 'rep-pulse'],
-      ['[data-wod-prescription-text]', 'text-pulse'],
-      ['[data-wod-scale-text]', 'text-pulse']
-    ];
-    const before = [];
-    for (const [selector, animClass] of pulseTargets) {
-      listEl.querySelectorAll(`[data-wod-row-index] ${selector}`).forEach((el) => {
-        before.push([el, el.textContent.trim(), animClass]);
-      });
-    }
-
-    wod.items.forEach((_, idx) => {
-      refreshRowTemplate(idx);
-    });
-    renderList(listEl);
-    drawChoicePoses(listEl);
-
-    for (const [el, text, animClass] of before) {
-      if (el.isConnected && el.textContent.trim() !== text) pulse(el, animClass);
-    }
+    refreshAllRows(listEl);
   }
 
   renderWodIntensityControl(wod);
@@ -623,8 +633,8 @@ export function updateWodRow(wod, idx, { onUpdated } = {}) {
 
     BiomechanicalStickAnimator.unregisterCanvasesIn(rowEl);
     list.rowOpts[idx].animated = false;
-    refreshRowTemplate(idx);
-    renderList(listEl);
+    // The other rows too: a swap can change their reps and what they offer.
+    refreshAllRows(listEl, rowEl);
     rowEl.style.animation = 'none';
 
     const animatingElements = [];
@@ -672,7 +682,6 @@ export function updateWodRow(wod, idx, { onUpdated } = {}) {
         mode: 'preview'
       });
     }
-    drawChoicePoses(rowEl);
 
     onUpdated?.();
   }, 140);

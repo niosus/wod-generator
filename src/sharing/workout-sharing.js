@@ -2,6 +2,7 @@ import { CLASSICAL_BENCHMARKS, EQUIPMENT_CATALOG, MOVEMENTS_DB } from '../data/i
 import { BiomechanicalStickAnimator, renderFrame } from '../animator/index.js';
 import { AppState } from '../state/app-state.js';
 import { WorkoutGenerator } from '../generator/workout-generator.js';
+import { REP_RULES } from '../generator/rep-rules.js';
 import {
   benchmarkCategoryLabel,
   plainPrescription,
@@ -14,6 +15,12 @@ import {
 const WOD_SHARE_FORMATS = ['AMRAP', 'EMOM', 'FOR_TIME', 'INTERVALS'];
 const WOD_SHARE_INTENSITIES = ['moderate', 'standard', 'high'];
 const WOD_SHARE_DURATIONS = ['short', 'medium', 'long'];
+
+// Bits of the override byte in a binary ?wod= link. Builds that don't know a bit
+// ignore it, so whatever a new bit adds goes after everything already there.
+const OVERRIDE_SCHEMES = 1; // a rep count or scheme per row
+const OVERRIDE_TITLE = 2; // a title of its own
+const OVERRIDE_RULES_2 = 4; // made with rep rules 2 (src/generator/rep-rules.js); adds no bytes
 
 // Limits for free-text fields read from legacy (u./z.) share links.
 const SHARE_TEXT_MAX = 200;
@@ -97,6 +104,7 @@ function sanitizeLegacyShareData(data) {
     dc: WOD_SHARE_DURATIONS.includes(data.dc) ? data.dc : undefined,
     rn: shareNumber(data.rn),
     ic: data.ic ? 1 : 0,
+    rr: data.rr === REP_RULES ? REP_RULES : undefined,
     it: items
   };
 }
@@ -626,19 +634,24 @@ const WorkoutSharing = {
       roundMovements: movements,
       rounds: rounds || undefined
     };
+    const usesRules2 = wod.repRules === REP_RULES;
 
-    const itemIsCustom = items.map((it) => {
-      const actual = it.customScheme;
+    // A row's reps are written when they differ from what a build that only
+    // knows rules 1 would work out, so older versions show the right count too.
+    const schemes = items.map((it) => {
+      const actual = it.customScheme ?? null;
       if (isDescendingCouplet) {
         const expected = wg.getDescendingCoupletScheme(it.movement, intensity, hasVeryHighSkill);
-        return actual !== null && actual !== undefined && actual !== expected;
+        return actual === expected ? null : actual;
       }
-      if (actual === null || actual === undefined) return false;
-      const expected = wg.calculateDynamicReps(it.movement, format, context);
-      return actual !== expected;
+      const shown =
+        actual === null && usesRules2
+          ? wg.calculateDynamicReps(it.movement, format, { ...context, repRules: REP_RULES })
+          : actual;
+      return shown === wg.calculateDynamicReps(it.movement, format, context) ? null : shown;
     });
 
-    const hasCustomSchemes = itemIsCustom.some(Boolean);
+    const hasCustomSchemes = schemes.some((scheme) => scheme !== null);
     const hasOptionalMask = items.some((it) => Boolean(it.isOptionalGear));
     const expectedTitle = wg.generateName({
       format,
@@ -649,7 +662,7 @@ const WorkoutSharing = {
       rounds: rounds || undefined
     });
     const hasCustomTitle = Boolean(wod.title && wod.title !== expectedTitle);
-    const hasOverrides = hasCustomSchemes || hasCustomTitle;
+    const hasOverrides = hasCustomSchemes || hasCustomTitle || usesRules2;
 
     const byte1 =
       (durationIdx & 0b11) |
@@ -673,11 +686,14 @@ const WorkoutSharing = {
     }
 
     if (hasOverrides) {
-      out.push((hasCustomSchemes ? 1 : 0) | (hasCustomTitle ? 2 : 0));
+      out.push(
+        (hasCustomSchemes ? OVERRIDE_SCHEMES : 0) |
+          (hasCustomTitle ? OVERRIDE_TITLE : 0) |
+          (usesRules2 ? OVERRIDE_RULES_2 : 0)
+      );
       if (hasCustomSchemes) {
-        for (let i = 0; i < items.length; i++) {
-          const schemeToWrite = itemIsCustom[i] ? items[i].customScheme : null;
-          if (!this.writeCompactScheme(out, schemeToWrite)) return null;
+        for (const scheme of schemes) {
+          if (!this.writeCompactScheme(out, scheme)) return null;
         }
       }
       if (hasCustomTitle) {
@@ -768,15 +784,17 @@ const WorkoutSharing = {
     const optionalMask = hasOptionalMask && offset.pos < bytes.length ? bytes[offset.pos++] : 0;
     const customSchemes = new Array(numItems).fill(null);
     let customTitle = null;
+    let repRules;
 
     if (hasOverrides && offset.pos < bytes.length) {
       const overrideFlags = bytes[offset.pos++];
-      if (overrideFlags & 1) {
+      if (overrideFlags & OVERRIDE_RULES_2) repRules = REP_RULES;
+      if (overrideFlags & OVERRIDE_SCHEMES) {
         for (let i = 0; i < numItems; i++) {
           customSchemes[i] = this.readCompactScheme(bytes, offset);
         }
       }
-      if (overrideFlags & 2 && offset.pos < bytes.length) {
+      if (overrideFlags & OVERRIDE_TITLE && offset.pos < bytes.length) {
         const titleLen = bytes[offset.pos++];
         customTitle = new TextDecoder().decode(bytes.slice(offset.pos, offset.pos + titleLen));
         offset.pos += titleLen;
@@ -791,10 +809,22 @@ const WorkoutSharing = {
       capMinutes: minutes,
       numStations: movements.length,
       roundMovements: movements,
-      rounds: rounds || undefined
+      rounds: rounds || undefined,
+      repRules
     };
     const hasVeryHighSkill =
       isDescendingCouplet && movements.some((m) => (m.intensity || 1.8) >= 5.0);
+
+    if (repRules && !isDescendingCouplet) {
+      // A row without a written count has the rules 1 count. One that matches
+      // rules 2 is automatic again, so it follows later edits like the sender's.
+      movements.forEach((mov, i) => {
+        const shown =
+          customSchemes[i] ??
+          wg.calculateDynamicReps(mov, format, { ...context, repRules: undefined });
+        customSchemes[i] = shown === wg.calculateDynamicReps(mov, format, context) ? null : shown;
+      });
+    }
 
     const items = movements.map((mov, idx) => {
       const stationIndex = format === 'EMOM' || format === 'INTERVALS' ? idx : null;
@@ -840,7 +870,8 @@ const WorkoutSharing = {
       rounds,
       intensity,
       movements,
-      schemeOverride: coupletSchemeOverride
+      schemeOverride: coupletSchemeOverride,
+      repRules
     });
 
     const title =
@@ -863,6 +894,7 @@ const WorkoutSharing = {
       durationCategory,
       intensity,
       rounds: rounds || undefined,
+      ...(repRules ? { repRules } : {}),
       ...(isDescendingCouplet ? { isDescendingCouplet: true } : {}),
       badgeFormat: meta.badgeFormat,
       difficultyLabel: meta.difficultyLabel,
@@ -908,6 +940,7 @@ const WorkoutSharing = {
       dc: wod.durationCategory || undefined,
       rn: wod.rounds || undefined,
       ic: wod.isDescendingCouplet ? 1 : 0,
+      rr: wod.isBenchmark ? undefined : wod.repRules,
       it: (wod.items || []).map((i) => ({
         id: i.movement.id,
         fk: i.formatKey,
@@ -1043,6 +1076,7 @@ const WorkoutSharing = {
       intensity: data.in || 'standard',
       durationCategory: data.dc,
       rounds: data.rn,
+      ...(data.rr && !isBenchmark ? { repRules: data.rr } : {}),
       isDescendingCouplet: Boolean(
         data.ic ||
           (!data.ib &&
@@ -1060,7 +1094,8 @@ const WorkoutSharing = {
       capMinutes: restoredWod.minutes,
       numStations: items.length,
       roundMovements: items.map((it) => it.movement),
-      rounds: restoredWod.rounds
+      rounds: restoredWod.rounds,
+      repRules: restoredWod.repRules
     };
 
     // Attach alternatives or scale-downs if missing

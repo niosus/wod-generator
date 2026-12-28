@@ -7,6 +7,16 @@ import {
 } from '../data/index.js';
 import { AppState } from '../state/app-state.js';
 import { SelectionQueries } from '../state/selection-queries.js';
+import { REP_RULES, deathByStep, repsV2, roundsForCap } from './rep-rules.js';
+import { bestOrder } from './set-score.js';
+
+// How many sets of moves a roll tries, and the score that is good enough to stop.
+const MAX_SETS = 12;
+const GOOD_SCORE = 1;
+// Share of rolls that may use any number of kinds of gear.
+const ANY_GEAR_CHANCE = 0.15;
+// Moves in a chipper, if the pool has that many. A short workout is never one.
+const CHIPPER_MOVES = { medium: 5, long: 6 };
 
 // Leg-dominant movements the naming rules count toward a "legs" theme.
 const LEG_DRIVE_MOVEMENT_IDS = new Set([
@@ -655,8 +665,10 @@ const WorkoutGenerator = {
   /**
    * Returns an ascending "Death By" EMOM rep/calorie progression string for a movement.
    */
-  getAscendingEmomScheme(mov, intensityLevel = 'standard') {
+  getAscendingEmomScheme(mov, intensityLevel = 'standard', repRules) {
     const tier = this.normalizeIntensity(intensityLevel);
+    const step = mov && repRules === REP_RULES ? deathByStep(mov, tier) : null;
+    if (step !== null) return `${step}, ${step * 2}, ${step * 3}, ...`;
     if (mov && mov.unit === 'cal') {
       if (tier === 'moderate') return '3, 4, 5, ...';
       if (tier === 'high') return '7, 8, 9, ...';
@@ -1011,8 +1023,17 @@ const WorkoutGenerator = {
    * 2) Workout format (EMOM vs AMRAP vs FOR_TIME)
    * 3) Workout duration (short, medium, long) & set count
    * 4) Muscular interference: reduces local rep load if multiple exercises share prime movers
+   *
+   * context.repRules picks the set of rules; see rep-rules.js.
    */
   calculateDynamicReps(mov, formatKey, context = {}) {
+    return context.repRules === REP_RULES
+      ? repsV2(this, mov, formatKey, context)
+      : this.repsV1(mov, formatKey, context);
+  },
+
+  /** The first set of rep rules. Old links depend on it: never change what it returns. */
+  repsV1(mov, formatKey, context = {}) {
     const duration = context.durationCategory || this.ctx.state.duration || 'medium';
     const intensityLevel = this.normalizeIntensity(context.intensity);
     const intensity = mov.intensity || 1.8;
@@ -1285,13 +1306,45 @@ const WorkoutGenerator = {
   },
 
   /**
-   * Movement Selection:
+   * Movement Selection: picks one lead move, builds up to MAX_SETS sets around
+   * it, puts each in its best order and keeps the one that goes together best
+   * (set-score.js). The lead keeps rolls varied: every move gets its turn, also
+   * those that clash with many others.
+   *
+   * @param {object} [shape]
+   * @param {boolean} [shape.repeats=true] the moves are done again after the last one
+   * @param {boolean} [shape.chipper=false] one long pass through all the moves
+   */
+  selectBalancedMovements(pool, count, { repeats = true, chipper = false } = {}) {
+    const first = this.rollMoves(pool, count);
+    if (first.length < 2) return first;
+    const opts = { repeats, chipper, limitGear: this.ctx.rng() >= ANY_GEAR_CHANCE };
+    const lead = this.pickRandom(first);
+    const tried = new Set();
+    let best = null;
+    for (let i = 0; i < MAX_SETS && !(best?.score < GOOD_SCORE); i++) {
+      const moves = this.rollMoves(pool, count, lead);
+      const key = moves
+        .map((m) => m.id)
+        .sort()
+        .join();
+      // A small pool gives the same moves again, and they can't score any better.
+      if (tried.has(key)) continue;
+      tried.add(key);
+      const set = bestOrder(moves, opts);
+      if (!best || set.score < best.score) best = set;
+    }
+    return best.moves;
+  },
+
+  /**
+   * One random set of moves, with `lead` first if given:
    * 1. Suppresses regression-only ladder steps (e.g., knee push-ups, box dips,
    *    ring/bar/table rows, sprawls, box step-ups) when higher movements on the
    *    same ladder are available, while preserving standalone movements.
    * 2. Selects balanced movement patterns across stations.
    */
-  selectBalancedMovements(pool, count) {
+  rollMoves(pool, count, lead = null) {
     if (pool.length === 0) return [];
 
     const sourcePool = this.getSelectionSourcePool(pool, count);
@@ -1319,8 +1372,10 @@ const WorkoutGenerator = {
       if (fam) usedFamilies.add(fam);
     };
 
+    if (lead) markSelected(lead);
     for (const pat of availablePatterns) {
       if (selected.length >= count) break;
+      if (pat === lead?.pattern) continue;
       const famFiltered = byPattern[pat].filter(isFreshChoice);
       const poseFiltered =
         famFiltered.length > 0
@@ -1729,7 +1784,8 @@ const WorkoutGenerator = {
       capMinutes: wod.minutes,
       numStations: roundMovements.length,
       roundMovements,
-      rounds: wod.rounds
+      rounds: wod.rounds,
+      repRules: wod.repRules
     };
   },
 
@@ -1811,7 +1867,7 @@ const WorkoutGenerator = {
       wod.badgeFormat = `${scheme} FOR TIME`;
       wod.prescriptionHeader = `${scheme} Reps For Time:`;
     } else if (isAscendingEmom) {
-      const scheme = this.getAscendingEmomScheme(wod.items[0].movement, tier);
+      const scheme = this.getAscendingEmomScheme(wod.items[0].movement, tier, wod.repRules);
       wod.badgeFormat = `${wod.minutes} MIN DEATH BY`;
       wod.difficultyLabel = 'Ascending EMOM (Until Failure)';
       wod.prescriptionHeader = this.formatAscendingEmomHeader(scheme, wod.items[0].movement);
@@ -1834,7 +1890,7 @@ const WorkoutGenerator = {
       const customScheme = isCouplet
         ? this.getDescendingCoupletScheme(item.movement, tier, hasVeryHighSkill)
         : isAscendingEmom
-          ? this.getAscendingEmomScheme(item.movement, tier)
+          ? this.getAscendingEmomScheme(item.movement, tier, wod.repRules)
           : null;
       const built = this.buildItemPrescription(
         item.movement,
@@ -1905,8 +1961,9 @@ const WorkoutGenerator = {
   },
 
   /**
-   * Counts the exact number of unique `count`-movement combinations
-   * reachable by `selectBalancedMovements(pool, count)`.
+   * Counts the unique `count`-movement combinations `rollMoves(pool, count)` can
+   * give. selectBalancedMovements keeps the best of several, so in a pool of a few
+   * moves the combinations that go together worst may in practice never come up.
    */
   countBalancedCombinations(pool, count) {
     const sourcePool = this.getSelectionSourcePool(pool, count);
@@ -1946,6 +2003,12 @@ const WorkoutGenerator = {
     return dp[count];
   },
 
+  /** The moves a 21-15-9 picks from: no holds, unless that leaves fewer than two. */
+  getCoupletPool(pool) {
+    const withoutHolds = pool.filter((m) => m.unit !== 'sec');
+    return withoutHolds.length >= 2 ? withoutHolds : pool;
+  },
+
   _getAlgorithmicStationCounts(poolLength, formatKey, durationCategory) {
     if (poolLength <= 0) return [];
     if (formatKey === 'AMRAP') {
@@ -1964,8 +2027,10 @@ const WorkoutGenerator = {
       const sizes = new Set();
       if (durationCategory === 'short' && poolLength >= 2) sizes.add(2);
       sizes.add(poolLength >= 3 ? 3 : Math.min(2, poolLength));
-      if (durationCategory !== 'short' && poolLength >= 4) sizes.add(4);
-      if (durationCategory === 'long' && poolLength >= 5) sizes.add(5);
+      if (durationCategory !== 'short' && poolLength >= 4) {
+        sizes.add(4);
+        sizes.add(Math.min(poolLength, CHIPPER_MOVES[durationCategory]));
+      }
       return Array.from(sizes);
     }
     if (formatKey === 'INTERVALS') {
@@ -2044,7 +2109,9 @@ const WorkoutGenerator = {
           const targetPool =
             fmt === 'EMOM' && k === 1
               ? effectivePool.filter((m) => !m.unit || m.unit === 'reps' || m.unit === 'cal')
-              : effectivePool;
+              : fmt === 'FOR_TIME' && k === 2
+                ? this.getCoupletPool(effectivePool)
+                : effectivePool;
           if (targetPool.length > 0) {
             algoCount += this.countBalancedCombinations(targetPool, k);
           }
@@ -2266,7 +2333,8 @@ const WorkoutGenerator = {
     rounds = 0,
     intensity = 'standard',
     movements = [],
-    schemeOverride = null
+    schemeOverride = null,
+    repRules
   }) {
     const tier = this.normalizeIntensity(intensity);
     const patternList = movements.map((s) => PATTERNS[s.pattern]?.label || s.pattern);
@@ -2276,7 +2344,7 @@ const WorkoutGenerator = {
         movements.length === 1 &&
         (!rounds || (typeof schemeOverride === 'string' && schemeOverride.includes('...')));
       if (isAscending) {
-        const scheme = schemeOverride || this.getAscendingEmomScheme(movements[0], tier);
+        const scheme = schemeOverride || this.getAscendingEmomScheme(movements[0], tier, repRules);
         return {
           badgeFormat: `${minutes} MIN DEATH BY`,
           difficultyLabel: 'Ascending EMOM (Until Failure)',
@@ -2306,7 +2374,9 @@ const WorkoutGenerator = {
         difficultyLabel: `${movements.length}-Station Rotation (${rounds} Rounds)`,
         prescriptionHeader: `EMOM • Rotate 1 Movement/Min (${rounds} Rounds):`,
         stimulus:
-          'Target ~40–50 seconds of consistent work each minute, leaving 10–20 seconds to breathe and transition to the next station.',
+          repRules === REP_RULES
+            ? 'Light moves take 30-40 seconds. Hard ones finish sooner, so use the rest of the minute to breathe.'
+            : 'Target ~40–50 seconds of consistent work each minute, leaving 10–20 seconds to breathe and transition to the next station.',
         logic: `Alternates ${patternList.join(' → ')} across alternating minutes so local muscle groups recover while systemic heart rate stays high.`,
         standardRepScheme: null
       };
@@ -2396,9 +2466,9 @@ const WorkoutGenerator = {
     const initialIntensity = 'standard';
 
     const durationMap = {
-      short: { amrap: [8, 10, 12], emom: [9, 10, 12], forTimeCap: 11, rounds: 4 },
-      medium: { amrap: [14, 15, 16, 18], emom: [15, 16, 18, 20], forTimeCap: 16, rounds: 5 },
-      long: { amrap: [24, 25, 30], emom: [24, 28, 30], forTimeCap: 28, rounds: 6 }
+      short: { amrap: [8, 10, 12], emom: [9, 10, 12], forTimeCap: 11 },
+      medium: { amrap: [14, 15, 16, 18], emom: [15, 16, 18, 20], forTimeCap: 16 },
+      long: { amrap: [24, 25, 30], emom: [24, 28, 30], forTimeCap: 28 }
     };
     const dom = durationMap[durationCategory] || durationMap.medium;
 
@@ -2411,9 +2481,10 @@ const WorkoutGenerator = {
         const usedIds = new Set(selected.map((m) => m.id));
         const totalMinutes =
           durationCategory === 'short' ? 12 : durationCategory === 'long' ? 24 : 20;
-        const scheme = this.getAscendingEmomScheme(selected[0], initialIntensity);
+        const scheme = this.getAscendingEmomScheme(selected[0], initialIntensity, REP_RULES);
         const context = {
           durationCategory,
+          repRules: REP_RULES,
           intensity: initialIntensity,
           totalMinutes,
           numStations: 1,
@@ -2424,6 +2495,7 @@ const WorkoutGenerator = {
           this.buildItemPrescription(selected[0], 'EMOM', 0, scheme, usedIds, context)
         ];
         const meta = this.buildAlgorithmicWodMetadata({
+          repRules: REP_RULES,
           format: 'EMOM',
           minutes: totalMinutes,
           rounds: 0,
@@ -2442,6 +2514,7 @@ const WorkoutGenerator = {
             rounds: 0
           }),
           badgeType: 'ALGORITHMIC',
+          repRules: REP_RULES,
           format: 'EMOM',
           minutes: totalMinutes,
           durationCategory,
@@ -2468,6 +2541,7 @@ const WorkoutGenerator = {
 
       const context = {
         durationCategory,
+        repRules: REP_RULES,
         intensity: initialIntensity,
         totalMinutes,
         numStations,
@@ -2480,6 +2554,7 @@ const WorkoutGenerator = {
       );
 
       const meta = this.buildAlgorithmicWodMetadata({
+        repRules: REP_RULES,
         format: 'EMOM',
         minutes: totalMinutes,
         rounds,
@@ -2497,6 +2572,7 @@ const WorkoutGenerator = {
           rounds
         }),
         badgeType: 'ALGORITHMIC',
+        repRules: REP_RULES,
         format: 'EMOM',
         minutes: totalMinutes,
         durationCategory,
@@ -2529,15 +2605,17 @@ const WorkoutGenerator = {
       const numMovements = is21_15_9
         ? 2
         : isChipper
-          ? durationCategory === 'long' && pool.length >= 5
-            ? 5
-            : 4
+          ? Math.min(pool.length, CHIPPER_MOVES[durationCategory])
           : isQuartetRounds
             ? 4
             : pool.length >= 3
               ? 3
               : Math.min(2, pool.length);
-      const selected = this.selectBalancedMovements(pool, numMovements);
+      const movePool = is21_15_9 ? this.getCoupletPool(pool) : pool;
+      const selected = this.selectBalancedMovements(movePool, numMovements, {
+        repeats: !is21_15_9 && !isChipper,
+        chipper: isChipper
+      });
       const usedIds = new Set(selected.map((m) => m.id));
       const capMinutes = dom.forTimeCap;
 
@@ -2547,6 +2625,7 @@ const WorkoutGenerator = {
 
         const context = {
           durationCategory,
+          repRules: REP_RULES,
           intensity: initialIntensity,
           totalMinutes: capMinutes,
           capMinutes,
@@ -2560,6 +2639,7 @@ const WorkoutGenerator = {
         });
 
         const meta = this.buildAlgorithmicWodMetadata({
+          repRules: REP_RULES,
           format: 'FOR_TIME',
           isDescendingCouplet: true,
           minutes: capMinutes,
@@ -2577,6 +2657,7 @@ const WorkoutGenerator = {
             totalMinutes: capMinutes
           }),
           badgeType: 'ALGORITHMIC',
+          repRules: REP_RULES,
           format: 'FOR_TIME',
           minutes: capMinutes,
           durationCategory,
@@ -2590,9 +2671,16 @@ const WorkoutGenerator = {
           logic: meta.logic
         };
       } else {
-        const rounds = isChipper ? 1 : isQuartetRounds ? Math.max(3, dom.rounds - 1) : dom.rounds;
+        const rounds = isChipper
+          ? 1
+          : roundsForCap(this, selected, {
+              durationCategory,
+              totalMinutes: capMinutes,
+              capMinutes
+            });
         const context = {
           durationCategory,
+          repRules: REP_RULES,
           intensity: initialIntensity,
           totalMinutes: capMinutes,
           capMinutes,
@@ -2606,6 +2694,7 @@ const WorkoutGenerator = {
         );
 
         const meta = this.buildAlgorithmicWodMetadata({
+          repRules: REP_RULES,
           format: 'FOR_TIME',
           isDescendingCouplet: false,
           minutes: capMinutes,
@@ -2625,6 +2714,7 @@ const WorkoutGenerator = {
             rounds
           }),
           badgeType: 'ALGORITHMIC',
+          repRules: REP_RULES,
           format: 'FOR_TIME',
           minutes: capMinutes,
           durationCategory,
@@ -2647,12 +2737,13 @@ const WorkoutGenerator = {
         durationCategory
       );
       const numMovements = this.pickRandom(blockCounts);
-      const selected = this.selectBalancedMovements(pool, numMovements);
+      const selected = this.selectBalancedMovements(pool, numMovements, { repeats: false });
       const usedIds = new Set(selected.map((m) => m.id));
       const totalMinutes = numMovements * 4;
 
       const context = {
         durationCategory,
+        repRules: REP_RULES,
         intensity: initialIntensity,
         totalMinutes,
         numStations: selected.length,
@@ -2664,6 +2755,7 @@ const WorkoutGenerator = {
       );
 
       const meta = this.buildAlgorithmicWodMetadata({
+        repRules: REP_RULES,
         format: 'INTERVALS',
         minutes: totalMinutes,
         intensity: initialIntensity,
@@ -2679,6 +2771,7 @@ const WorkoutGenerator = {
           totalMinutes
         }),
         badgeType: 'ALGORITHMIC',
+        repRules: REP_RULES,
         format: 'INTERVALS',
         minutes: totalMinutes,
         durationCategory,
@@ -2701,6 +2794,7 @@ const WorkoutGenerator = {
 
     const context = {
       durationCategory,
+      repRules: REP_RULES,
       intensity: initialIntensity,
       totalMinutes,
       numStations: selected.length,
@@ -2712,6 +2806,7 @@ const WorkoutGenerator = {
     );
 
     const meta = this.buildAlgorithmicWodMetadata({
+      repRules: REP_RULES,
       format: 'AMRAP',
       minutes: totalMinutes,
       intensity: initialIntensity,
@@ -2727,6 +2822,7 @@ const WorkoutGenerator = {
         totalMinutes
       }),
       badgeType: 'ALGORITHMIC',
+      repRules: REP_RULES,
       format: 'AMRAP',
       minutes: totalMinutes,
       durationCategory,
