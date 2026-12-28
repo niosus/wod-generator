@@ -2,7 +2,7 @@
 // zoom buttons), the stack pills, the edge arrows and the movement cards.
 // Pure functions of the data passed in; graph-view.js decides when to draw.
 import { html, nothing, svg } from 'lit-html';
-import { EQUIPMENT_CATALOG } from '../../data/index.js';
+import { gearNames, gearOf } from '../../data/index.js';
 import { chipClass } from '../control-classes.js';
 import { icon } from '../icon.js';
 
@@ -11,8 +11,8 @@ import { icon } from '../icon.js';
 const FOCUS_RING =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-volt';
 
-const equipmentName = (mov) =>
-  EQUIPMENT_CATALOG.find((e) => e.id === mov.equipment)?.name || 'Bodyweight';
+const equipmentName = (mov) => gearNames(mov) || 'Bodyweight';
+const isGearOff = (mov, states) => gearOf(mov).some((id) => (states[id] || 'off') === 'off');
 
 /** What a node's badge means, in words, for its accessible name. */
 const RELATION_WORDS = {
@@ -152,15 +152,14 @@ function portalFooterTemplate(block, ctx) {
         `;
 }
 
-const gearOffTemplate = (eqState) =>
-  eqState === 'off'
+const gearOffTemplate = (mov, ctx) =>
+  isGearOff(mov, ctx.equipmentStates)
     ? html`<span class="text-[11px] text-zinc-600 dark:text-zinc-400 shrink-0">Off</span>`
     : nothing;
 
 function singleBlockTemplate(b, opacityCls, hasSearchHit, ctx) {
   const mov = b.movements[0];
   const eqName = equipmentName(mov);
-  const eqState = ctx.equipmentStates[mov.equipment] || 'off';
   const badge = ctx.badgeMeta(mov);
   const isSelected = mov.id === ctx.selectedId;
   const ringCls = isSelected
@@ -181,7 +180,7 @@ function singleBlockTemplate(b, opacityCls, hasSearchHit, ctx) {
           >
             <div class="flex items-center justify-between gap-1 shrink-0">
               ${badgeTemplate(badge)}
-              ${gearOffTemplate(eqState)}
+              ${gearOffTemplate(mov, ctx)}
             </div>
 
             <div class="flex items-center gap-2 min-w-0 my-auto">
@@ -229,7 +228,6 @@ function singlePortalOverlayTemplate(b, opacityCls, ctx) {
 
 function groupRowTemplate(mov, ctx) {
   const eqName = equipmentName(mov);
-  const eqState = ctx.equipmentStates[mov.equipment] || 'off';
   const isMovSel = mov.id === ctx.selectedId;
   const isMovHit = ctx.searchMatchMovIds.size > 0 && ctx.searchMatchMovIds.has(mov.id);
   const badge = ctx.badgeMeta(mov);
@@ -254,7 +252,7 @@ function groupRowTemplate(mov, ctx) {
               <div class="text-[11px] text-zinc-600 dark:text-zinc-400 truncate mt-0.5">${eqName}</div>
             </div>
             <div class="flex items-center gap-0.5 shrink-0">
-              ${gearOffTemplate(eqState)}
+              ${gearOffTemplate(mov, ctx)}
               ${badge.label === 'SCALE-DOWN' ? badgeTemplate(badge, 'Scale') : badgeTemplate(badge)}
             </div>
             ${relationTemplate(badge.label)}

@@ -6,6 +6,7 @@ import { keyed } from 'lit-html/directives/keyed.js';
 import {
   BiomechanicalStickAnimator,
   EQUIPMENT_CATALOG,
+  gearNames,
   MOVEMENTS_DB,
   WorkoutGenerator
 } from '../core/index.js';
@@ -33,7 +34,13 @@ const list = {
 let hasRenderedIntensityOnce = false;
 
 const getListEl = () => document.getElementById('wodMovementsList');
-const findEquipment = (id) => EQUIPMENT_CATALOG.find((e) => e.id === id);
+/** The gear a row's swaps are for: of a bench press, maybe only the bench. */
+const uncertainGearName = ({ movement, uncertainGear }) =>
+  uncertainGear?.length > 0
+    ? EQUIPMENT_CATALOG.filter((e) => uncertainGear.includes(e.id))
+        .map((e) => e.name)
+        .join(' or ')
+    : gearNames(movement);
 const getRowEl = (listEl, idx) =>
   listEl.querySelector(`[data-wod-row-index="${idx}"]`) || listEl.children[idx];
 
@@ -130,10 +137,7 @@ const CLOSE_CLASS =
 
 export function altChipsTemplate(item, index) {
   return altOptionsOf(item).map((opt) => {
-    const gear =
-      opt.movement.equipment === 'bodyweight'
-        ? 'No gear'
-        : findEquipment(opt.movement.equipment)?.name;
+    const gear = opt.movement.equipment === 'bodyweight' ? 'No gear' : gearNames(opt.movement);
     return html`
         <button
           type="button"
@@ -158,7 +162,7 @@ const RESTORE_CLASS =
 
 /** Markers after a movement's gear: missing gear, or a way back to closed blocks. */
 export function gearBadgeTemplate(item, index) {
-  const gearName = findEquipment(item.movement.equipment)?.name || 'this gear';
+  const gearName = uncertainGearName(item) || 'this gear';
   const altClosed = needsAlt(item) && item.altDismissed;
   return html`
         ${
@@ -227,12 +231,11 @@ function altSectionTemplate(item, index) {
   if (!needsAlt(item)) return nothing;
   if (item.altDismissed) return nothing;
   if (altOptionsOf(item).length === 0) return nothing;
-  const eqInfo = findEquipment(item.movement.equipment);
   return html`
       <div data-wod-alt-section class="min-w-0">
         ${blockHeaderTemplate(
           gearTone(item),
-          `No ${eqInfo ? eqInfo.name : 'gear'}?`,
+          `No ${uncertainGearName(item) || 'gear'}?`,
           html`<button
             type="button"
             data-dismiss-alt-index=${index}

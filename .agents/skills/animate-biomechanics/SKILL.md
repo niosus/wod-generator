@@ -34,7 +34,7 @@ Follow these physics, anatomy, rendering, and reviewer parity rules whenever bui
    - Shift weight before lifting it: on a step-up, the chest moves over the lead foot before the hips rise.
    - Draw real feet (`foot` with a `soleAngle`) whenever the foot's direction matters. `foot_front` is only a dot.
    - Keep the head, hands, feet and balls inside the 200px canvas at every moment of the loop.
-   - Strength movements lower more slowly than they lift. Draw both halves at the same speed in the handler and list the `poseType` in `src/animator/tempo.js`. Leave out swings, jumps, throws, holds and cardio.
+   - Strength movements lower more slowly than they lift. Draw both halves at the same speed in the handler and list the `poseType` in `src/animator/tempo.js`. A handler that times its own pauses, such as the bench press, sets the slower lowering itself. Leave out swings, jumps, throws, holds and cardio.
    - Hold plank and push-up bodies in one straight line. `solveLegToePivot` can leave the knees bent, so place the legs like `addStraightLegs` in `poses/push.js`.
 
 5. **Z-Ordering (`src/animator/renderer.js`)**

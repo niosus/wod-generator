@@ -29,7 +29,10 @@ const LEG_DRIVE_MOVEMENT_IDS = new Set([
   'kb_thrusters',
   'db_thrusters',
   'bb_thrusters',
-  'bb_squat_snatch'
+  'bb_squat_snatch',
+  'db_step_ups',
+  'shuttle_runs',
+  'burpee_box_jump_overs'
 ]);
 
 const MOVEMENT_NAME_TOKENS = {
@@ -198,7 +201,25 @@ const MOVEMENT_NAME_TOKENS = {
   kb_turkish_getup: ['CAST IRON', 'GET-UP', 'EYE ON BELL', 'OVERHEAD LOCK'],
   db_turkish_getup: ['HEX HEAD', 'GET-UP', 'VERTICAL ARM', 'FLOOR TO STAND'],
   med_ball_cleans: ['MEDICINE BALL', 'BALL CLEAN', 'FAST DROP', 'WALL BALL'],
-  med_ball_slams: ['MEDICINE BALL', 'BALL SLAM', 'OVERHEAD SPIKE', 'FLOOR IMPACT']
+  med_ball_slams: ['MEDICINE BALL', 'BALL SLAM', 'OVERHEAD SPIKE', 'FLOOR IMPACT'],
+  db_floor_press: ['HEX HEAD', 'FLOOR PRESS', 'DEAD STOP', 'IRON PAIR'],
+  bb_floor_press: ['IRON BAR', 'FLOOR PRESS', 'DEAD STOP', 'BARBELL'],
+  kb_floor_press: ['CAST IRON', 'FLOOR PRESS', 'ONE-ARM LOCKOUT', 'IRON BELL'],
+  lateral_lunges: ['LATERAL LUNGE', 'SIDE STEP', 'WIDE STANCE', 'SIT BACK'],
+  skater_hops: ['SKATER', 'SIDE BOUND', 'ONE-LEG LANDING', 'ICE RINK'],
+  shuttle_runs: ['SHUTTLE', 'TOUCH THE LINE', 'TEN METERS', 'FAST TURN'],
+  handstand_hold: ['HANDSTAND', 'INVERTED', 'WALL LINE', 'LOCKED ELBOWS'],
+  db_step_ups: ['HEX HEAD', 'STEP-UP', 'BOX TOP', 'LOADED STEP'],
+  burpee_box_jump_overs: ['PLYO BOX', 'DECK & JUMP', 'UP & OVER', 'REDLINE'],
+  dead_bugs: ['DEAD BUG', 'MIDLINE', 'SLOW REACH', 'FLAT BACK'],
+  single_leg_bridges: ['ONE-LEG BRIDGE', 'GLUTE LOCK', 'LEVEL HIPS', 'FLOOR BRIDGE'],
+  bb_bench_press: ['IRON BAR', 'BENCH PRESS', 'FLAT BENCH', 'BAR TO CHEST'],
+  db_bench_press: ['HEX HEAD', 'BENCH PRESS', 'FLAT BENCH', 'IRON PAIR'],
+  db_bench_row: ['HEX HEAD', 'BENCH ROW', 'ELBOW TO HIP', 'SINGLE DUMBBELL'],
+  incline_pushups: ['INCLINE', 'BENCH EDGE', 'CHEST TO BENCH', 'LONG PLANK'],
+  bench_decline_pushups: ['DECLINE', 'FEET UP', 'CHEST TO DECK', 'BENCH TOP'],
+  bench_dips: ['BENCH DIP', 'BENCH EDGE', 'ELBOW LOCK', 'STRAIGHT DOWN'],
+  bench_hip_thrusts: ['HIP THRUST', 'GLUTE LOCK', 'BENCH EDGE', 'HIPS LEVEL']
 };
 
 const FORMAT_NAME_SUFFIXES = {
@@ -805,6 +826,7 @@ const WorkoutGenerator = {
       parallel_bars: ['PARALLEL BARS', 'IRON FRAME'],
       plyo_box: ['PLYO BOX', 'TIMBER'],
       wall_ball: ['WALL TARGET', 'MEDICINE BALL'],
+      bench: ['FLAT BENCH', 'BENCH TOP'],
       jump_rope: ['WHIPCORD', 'SPEED ROPE'],
       row_erg: ['FLYWHEEL', 'DAMPER TEN'],
       bike_erg: ['AIR BIKE', 'HEADWIND'],
@@ -1660,8 +1682,9 @@ const WorkoutGenerator = {
     usedMovementIds = new Set(),
     context = {}
   ) {
-    const isOptionalGear = this.ctx.state.isEquipmentOptional(mov.equipment);
-    const isMissingGear = !this.ctx.state.isEquipmentUsable(mov.equipment);
+    const gearState = this.ctx.state.getMovementGearState(mov);
+    const isOptionalGear = gearState === 'optional';
+    const isMissingGear = gearState === 'off';
     const repVal =
       customScheme !== null && customScheme !== undefined
         ? customScheme
@@ -1832,6 +1855,7 @@ const WorkoutGenerator = {
       copyText,
       isOptionalGear,
       isMissingGear,
+      ...(mov.needs && { uncertainGear: this.ctx.state.getUncertainGear(mov) }),
       alternative: altPrescription,
       alternativeOptions: altOptions,
       scaleDown: scaleDownPrescription

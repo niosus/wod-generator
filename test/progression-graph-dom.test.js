@@ -121,3 +121,96 @@ test('Enter and Space on a node open it like a tap; other keys do nothing', () =
   assert.deepEqual(inspected, [first.dataset.graphNode, second.dataset.graphNode]);
   view.destroy();
 });
+
+// ---- What the graph links and where it puts it ------------------------------
+
+const move = (id) => MOVEMENTS_DB.find((m) => m.id === id);
+const WEIGHTS = ['barbell', 'dumbbell', 'kettlebell', 'wall_ball'];
+
+test('no arrow leads from a weighted move to one without weights', () => {
+  const { view } = mountGraph();
+  const links = [...view._adjScaleOut].map(([from, to]) => [move(from), move(to)]);
+  assert.ok(links.length > 50, `${links.length} links`);
+  for (const [from, to] of links) {
+    if (!from.load) continue;
+    assert.ok(WEIGHTS.includes(to.equipment), `${from.id} -> ${to.id}`);
+  }
+  view.destroy();
+});
+
+test('a weighted move without an arrow names its version without gear', () => {
+  const { view, container } = mountGraph();
+  container.querySelector('[data-stack-jump="squat"]').click();
+  const card = view._blockByMovId.get('bb_front_squats');
+  assert.deepEqual(
+    card.portals.map((p) => [p.targetId, p.kind]),
+    [['air_squats', 'alt']]
+  );
+  assert.match(container.textContent, /No gear: Air Squats/);
+  view.destroy();
+});
+
+test('different movements are not easier versions of each other', () => {
+  const none = [
+    ...['bb', 'db', 'kb'].flatMap((gear) => [`${gear}_push_jerk`, `${gear}_thrusters`]),
+    'db_renegade_row',
+    'back_extensions'
+  ];
+  for (const id of none) assert.equal(move(id).scaleDownId, undefined, id);
+});
+
+test("the overhead carry gets easier as a farmer's carry, the squat snatch as a power snatch", () => {
+  assert.equal(move('kb_overhead_carry').scaleDownId, 'kb_farmers_carry');
+  assert.equal(move('db_overhead_carry').scaleDownId, 'db_farmers_carry');
+  assert.equal(move('bb_squat_snatch').scaleDownId, 'bb_power_snatch');
+  assert.equal(move('bb_power_snatch').difficulty, 'hard');
+});
+
+test('cleans and jerks sit right above power cleans, bench hip thrusts left of the bridges', () => {
+  const { view } = mountGraph();
+  const at = (id) => {
+    const { treeId, col, row } = view._blockByMovId.get(id);
+    return [treeId, col, row];
+  };
+  const [tree, col, row] = at('bb_power_clean');
+  assert.deepEqual(at('bb_clean_and_jerk'), [tree, col, row - 1]);
+  assert.deepEqual(at('bench_hip_thrusts'), ['hinge', 0, 1]);
+  assert.deepEqual(at('single_leg_bridges'), ['hinge', 1, 1]);
+  view.destroy();
+});
+
+test('the squat tree reads down its columns, with a sideways arrow to air squats', () => {
+  const { view } = mountGraph();
+  const at = (id) => {
+    const { treeId, col, row } = view._blockByMovId.get(id);
+    return [treeId, col, row];
+  };
+  const [tree, col, row] = at('cossack_squats');
+  assert.deepEqual(at('lateral_lunges'), [tree, col, row + 1]);
+  assert.deepEqual(at('air_squats'), [tree, col - 1, row + 1]);
+  assert.deepEqual(at('wall_sit'), [tree, col - 2, row + 1]);
+
+  const from = view._blockByMovId.get('lateral_lunges');
+  const to = view._blockByMovId.get('air_squats');
+  const { d } = view
+    ._buildTreeEdgePaths(view._treeById.get(tree))
+    .find(({ edge }) => edge.source === from.id && edge.target === to.id);
+  const [x1, y1, x2, y2] = d.match(/-?[\d.]+/g).map(Number);
+  assert.match(d, /^M \S+ \S+ L \S+ \S+$/, 'one straight line');
+  assert.equal(y1, y2);
+  assert.equal(x1, from.x);
+  assert.ok(x2 >= to.x + to.w && x2 < x1, 'ends at the right side of air squats');
+  view.destroy();
+});
+
+test('kettlebell swings sit under the snatches, so no arrow crosses the cleans', () => {
+  const { view } = mountGraph();
+  const at = (id) => {
+    const { treeId, col, row } = view._blockByMovId.get(id);
+    return [treeId, col, row];
+  };
+  const [tree, col, row] = at('kb_snatch');
+  assert.deepEqual(at('kb_swings'), [tree, col, row + 1]);
+  assert.deepEqual(at('kb_sdhp'), [tree, col + 2, row + 1]);
+  view.destroy();
+});

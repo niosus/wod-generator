@@ -3,6 +3,8 @@
 // pool still gives a workout. Where they come from, and why the weights are
 // what they are: docs/specs/2026-12-27-workout-structure-design.md
 
+import { gearOf } from '../data/equipment.js';
+
 const BIG_MUSCLES = ['quads', 'posterior_chain', 'upper_push', 'upper_pull'];
 const NO_GEAR = new Set(['bodyweight', 'running_area']);
 const FREE_KINDS_OF_GEAR = 2;
@@ -63,7 +65,7 @@ export const SET_RULES = [
     id: 'kinds-of-gear',
     weight: 2,
     count: (moves, { limitGear }) => {
-      const kinds = new Set(moves.map((m) => m.equipment).filter((e) => !NO_GEAR.has(e)));
+      const kinds = new Set(moves.flatMap(gearOf).filter((e) => !NO_GEAR.has(e)));
       return limitGear ? beyond(kinds.size, FREE_KINDS_OF_GEAR) : 0;
     }
   },

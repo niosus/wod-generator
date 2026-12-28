@@ -282,7 +282,25 @@ const V2_CANONICAL_MOVEMENT_IDS = Object.freeze([
   'ski_erg_meters',
   'twists',
   'wall_sit',
-  'wall_walks'
+  'wall_walks',
+  'db_floor_press',
+  'bb_floor_press',
+  'kb_floor_press',
+  'lateral_lunges',
+  'skater_hops',
+  'shuttle_runs',
+  'handstand_hold',
+  'db_step_ups',
+  'burpee_box_jump_overs',
+  'dead_bugs',
+  'single_leg_bridges',
+  'bb_bench_press',
+  'db_bench_press',
+  'db_bench_row',
+  'incline_pushups',
+  'bench_decline_pushups',
+  'bench_dips',
+  'bench_hip_thrusts'
 ]);
 const V2_MOVEMENT_ID_TO_CODE = new Map(V2_CANONICAL_MOVEMENT_IDS.map((id, i) => [id, i]));
 

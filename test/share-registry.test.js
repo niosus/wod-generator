@@ -63,6 +63,15 @@ function decodedSummary(wod) {
   };
 }
 
+// Moves renamed since the fixtures were written: their links must show the new name.
+const RENAMED = {
+  'Kettlebell Cleans (From Floor / Swing)': 'Kettlebell Power Cleans (From Floor / Swing)'
+};
+const withNewNames = (summary) => ({
+  ...summary,
+  prescriptions: summary.prescriptions.map((name) => RENAMED[name] ?? name)
+});
+
 const wodVersion = (payload) => WorkoutSharing.fromBase64Url(payload)[0] & 7;
 
 // Walks the catalog references of a binary v2/v3 payload and returns their codes.
@@ -193,7 +202,7 @@ test('legacy hash- and literal-form links still decode to the same workout', asy
     assert.ok(codes.includes(link.form === 'hash' ? 126 : 127), `${link.name}: wrong fixture form`);
     const wod = await WorkoutSharing.decodeWod(link.payload);
     assert.ok(wod, `${link.name} no longer decodes`);
-    assert.deepEqual(decodedSummary(wod), link.expected, link.name);
+    assert.deepEqual(decodedSummary(wod), withNewNames(link.expected), link.name);
   }
 });
 
@@ -219,7 +228,10 @@ test('re-sharing a legacy link uses index codes, is shorter and opens the same w
       `${link.name}: re-encoded link still uses a hash or literal ref`
     );
     assert.ok(fresh.length < link.payload.length, `${link.name}: ${fresh} is not shorter`);
-    assert.deepEqual(decodedSummary(await WorkoutSharing.decodeWod(fresh)), link.expected);
+    assert.deepEqual(
+      decodedSummary(await WorkoutSharing.decodeWod(fresh)),
+      withNewNames(link.expected)
+    );
   }
 });
 
@@ -246,7 +258,7 @@ test('every v4.0.8 ?wod= link still decodes to the same workout', async () => {
   for (const link of [...V408.rolls, ...V408.benchmarks]) {
     const wod = await WorkoutSharing.decodeWod(link.payload);
     assert.ok(wod, `${link.payload} no longer decodes`);
-    assert.deepEqual(decodedSummary(wod), link.expected, link.payload);
+    assert.deepEqual(decodedSummary(wod), withNewNames(link.expected), link.payload);
   }
 });
 
@@ -278,7 +290,10 @@ test('re-sharing a v4.0.8 roll is byte-identical unless it uses a new ID; v3 onl
       );
       assert.ok(payload.length <= roll.payload.length, `seed ${roll.seed}: link got longer`);
     }
-    assert.deepEqual(decodedSummary(await WorkoutSharing.decodeWod(payload)), roll.expected);
+    assert.deepEqual(
+      decodedSummary(await WorkoutSharing.decodeWod(payload)),
+      withNewNames(roll.expected)
+    );
   }
   assert.ok(identical >= 30, `only ${identical} rolls used original IDs only`);
 });
@@ -331,23 +346,47 @@ function configState({ includeHard, exclude }) {
   return AppState;
 }
 
+/** Drops the moves added after v4.0.8, which its links can't mention. */
+const IDS_IN_V408 = new Set(V2_CANONICAL_MOVEMENT_IDS.slice(0, 160));
+const knownInV408 = (ids) => [...ids].filter((id) => IDS_IN_V408.has(id)).sort();
+/** Rx+ since the links were made: left out with the other hard moves, unless a link lists its own. */
+const HARD_SINCE_V408 = ['bb_power_snatch'];
+const withNewHardMoves = (ids, includesHard) =>
+  includesHard ? ids : [...ids, ...HARD_SINCE_V408].sort();
+
 test('v4.0.8 setup links decode identically and re-encode byte-identically unless v2 would drop exclusions', () => {
   assert.equal(V408.configs.length, 4);
   for (const c of V408.configs) {
     const decoded = WorkoutSharing.decodeConfig(c.payload);
-    assert.deepEqual([...decoded.excludedMovements].sort(), c.decodedExcludedMovements, c.name);
+    const includesHard = c.state.includeHardMovements;
+    const listsItsOwn = c.name.startsWith('custom');
+    assert.deepEqual(
+      knownInV408(decoded.excludedMovements),
+      withNewHardMoves(c.decodedExcludedMovements, includesHard || listsItsOwn),
+      c.name
+    );
+    // Later moves are only left out when they are hard and hard moves are off.
+    for (const id of decoded.excludedMovements) {
+      if (IDS_IN_V408.has(id)) continue;
+      assert.equal(c.state.includeHardMovements, false, `${c.name}: ${id}`);
+      assert.equal(MOVEMENTS_DB.find((m) => m.id === id).difficulty, 'hard', id);
+    }
     const state = configState({
       includeHard: c.state.includeHardMovements,
       exclude: c.state.excludedMovements
     });
-    assert.deepEqual([...state.excludedMovements].sort(), c.state.excludedMovements, c.name);
+    assert.deepEqual(
+      knownInV408(state.excludedMovements),
+      withNewHardMoves(c.state.excludedMovements, includesHard),
+      c.name
+    );
     const payload = WorkoutSharing.encodeConfig(state);
     const lossy = c.decodedExcludedMovements.length !== c.state.excludedMovements.length;
     if (lossy) {
       assert.equal(WorkoutSharing.fromBase64Url(payload)[0] & 7, 3, c.name);
       assert.deepEqual(
         [...WorkoutSharing.decodeConfig(payload).excludedMovements].sort(),
-        c.state.excludedMovements,
+        [...state.excludedMovements].sort(),
         c.name
       );
     } else {
@@ -361,7 +400,8 @@ test('v4.0.8 setup links decode identically and re-encode byte-identically unles
 
 test('setup link round-trips an exclusion of the last movement in the registry and in MOVEMENTS_DB', () => {
   let v3 = 0;
-  for (const id of [V2_CANONICAL_MOVEMENT_IDS.at(-1), MOVEMENTS_DB.at(-1).id]) {
+  const lastHard = MOVEMENTS_DB.findLast((m) => m.difficulty === 'hard').id;
+  for (const id of [V2_CANONICAL_MOVEMENT_IDS.at(-1), MOVEMENTS_DB.at(-1).id, lastHard]) {
     for (const includeHard of [false, true]) {
       const state = configState({ includeHard, exclude: [id] });
       const payload = WorkoutSharing.encodeConfig(state);
@@ -379,7 +419,7 @@ test('setup link round-trips an exclusion of the last movement in the registry a
       if (expectedVersion === 3) v3++;
     }
   }
-  assert.equal(v3, 3);
+  assert.equal(v3, 5); // all but the hard one with hard movements off
 });
 
 test('setup link without custom exclusions past index 96 stays version 2', () => {

@@ -3,12 +3,7 @@
 // cards with their stick-figure canvases.
 import { html, nothing } from 'lit-html';
 import { keyed } from 'lit-html/directives/keyed.js';
-import {
-  BiomechanicalStickAnimator,
-  EQUIPMENT_CATALOG,
-  MOVEMENTS_DB,
-  PATTERNS
-} from '../../core/index.js';
+import { BiomechanicalStickAnimator, gearNames, MOVEMENTS_DB, PATTERNS } from '../../core/index.js';
 import { chipClass } from '../control-classes.js';
 import { icon } from '../icon.js';
 import { renderOwned } from '../render-owned.js';
@@ -44,7 +39,7 @@ const matchesFilters = (state, m) => {
 const movementCard = (state, mov, availableIdSet) => {
   const isIncluded = !state.excludedMovements.has(mov.id);
   const isAvailableInPool = availableIdSet.has(mov.id);
-  const eqName = EQUIPMENT_CATALOG.find((e) => e.id === mov.equipment)?.name || 'Bodyweight';
+  const eqName = gearNames(mov) || 'Bodyweight';
 
   return html`
               <div

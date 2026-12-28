@@ -27,6 +27,10 @@
     "right": "bc3de3cb624ec46b771d72bc0240c191",
     "left": "bc3de3cb624ec46b771d72bc0240c191"
   },
+  "bb_bench_press": {
+    "right": "4d9b4e19f4910732cb3d3a2e251abc7a",
+    "left": "4d9b4e19f4910732cb3d3a2e251abc7a"
+  },
   "bb_bent_row": {
     "right": "943d311d547b64989dc03ff767bb6e61",
     "left": "943d311d547b64989dc03ff767bb6e61"
@@ -38,6 +42,10 @@
   "bb_clean_and_jerk": {
     "right": "f8a4e511109be470fc902484bc0f699a",
     "left": "f8a4e511109be470fc902484bc0f699a"
+  },
+  "bb_floor_press": {
+    "right": "d6ff8c3c78f9fcd120840ff419b92745",
+    "left": "d6ff8c3c78f9fcd120840ff419b92745"
   },
   "bb_front_rack_lunge": {
     "right": "0228d058450fb1fbb2e1290bcfd5f534",
@@ -95,6 +103,18 @@
     "right": "a6ca1087a38017c034e88d2a480e26f2",
     "left": "a6ca1087a38017c034e88d2a480e26f2"
   },
+  "bench_decline_pushup": {
+    "right": "37a53298bff75f506b34ef142e4f38f3",
+    "left": "37a53298bff75f506b34ef142e4f38f3"
+  },
+  "bench_dip": {
+    "right": "d1267e4285ab759fd36c8654740701d4",
+    "left": "d1267e4285ab759fd36c8654740701d4"
+  },
+  "bench_hip_thrust": {
+    "right": "9d4ce496900e38dd923d3bed83279899",
+    "left": "9d4ce496900e38dd923d3bed83279899"
+  },
   "bike_erg": {
     "right": "6ce119ac7d96ff963c4505f83319e2bf",
     "left": "6ce119ac7d96ff963c4505f83319e2bf"
@@ -135,6 +155,10 @@
     "right": "a0dcab447fd20d32518257e219a4c2cc",
     "left": "a0dcab447fd20d32518257e219a4c2cc"
   },
+  "burpee_box_jump_over": {
+    "right": "f87322d0417fce499980dd800ababb97",
+    "left": "f87322d0417fce499980dd800ababb97"
+  },
   "chest_to_bar_front": {
     "right": "19ffce17f1cbfc37618cc44be0595b9d",
     "left": "19ffce17f1cbfc37618cc44be0595b9d"
@@ -159,6 +183,14 @@
     "right": "80cbaa95d97b8607fb234ccc738c5bf9",
     "left": "80cbaa95d97b8607fb234ccc738c5bf9"
   },
+  "db_bench_press": {
+    "right": "441523a4d3486a206fcc5aa4712ee192",
+    "left": "441523a4d3486a206fcc5aa4712ee192"
+  },
+  "db_bench_row": {
+    "right": "81aafe3d74adb4c895d1057e1a93ed39",
+    "left": "936c4e59abe0319e739480b78e909810"
+  },
   "db_bent_row": {
     "right": "2c4f88c525a8942ca5cc5a60e0679e13",
     "left": "2c4f88c525a8942ca5cc5a60e0679e13"
@@ -178,6 +210,10 @@
   "db_farmers_carry": {
     "right": "505b3af1ae32b8c85884a6a61ba4faa3",
     "left": "505b3af1ae32b8c85884a6a61ba4faa3"
+  },
+  "db_floor_press": {
+    "right": "b9307653557e7050cc0706739ba1ff55",
+    "left": "b9307653557e7050cc0706739ba1ff55"
   },
   "db_front_squat": {
     "right": "72b5a8a2d19611b17523861f17374181",
@@ -219,6 +255,10 @@
     "right": "937718bc9d1792c6ba6662041c88b45e",
     "left": "937718bc9d1792c6ba6662041c88b45e"
   },
+  "db_step_up": {
+    "right": "604e2b00ec8ac2180e1ef0ea70b03295",
+    "left": "604e2b00ec8ac2180e1ef0ea70b03295"
+  },
   "db_strict_press": {
     "right": "f69d924fa0f9a602a9432defd2e83a69",
     "left": "f69d924fa0f9a602a9432defd2e83a69"
@@ -242,6 +282,10 @@
   "db_walking_lunge": {
     "right": "3cec7d52429ce355075fa7e920844d83",
     "left": "3cec7d52429ce355075fa7e920844d83"
+  },
+  "dead_bug": {
+    "right": "d93cf8bf74090fdcb312bd56e0fb89b8",
+    "left": "d93cf8bf74090fdcb312bd56e0fb89b8"
   },
   "deadlift_row": {
     "right": "63595fe2207137db2468de55d6e98c06",
@@ -271,6 +315,10 @@
     "right": "bfaedfc8415187ab5ce7d4d6130b360d",
     "left": "bfaedfc8415187ab5ce7d4d6130b360d"
   },
+  "handstand_hold": {
+    "right": "f4b25faa5f8574706dce9c3a65a9f356",
+    "left": "f4b25faa5f8574706dce9c3a65a9f356"
+  },
   "hang_power_clean": {
     "right": "81cbe5d48a7268575073ad1483fc85ef",
     "left": "81cbe5d48a7268575073ad1483fc85ef"
@@ -294,6 +342,10 @@
   "hspu": {
     "right": "e00f08e2035a764cfc42f09244066c17",
     "left": "e00f08e2035a764cfc42f09244066c17"
+  },
+  "incline_pushup": {
+    "right": "07626c63575942a79f4e682abf25d79b",
+    "left": "07626c63575942a79f4e682abf25d79b"
   },
   "inverted_row_side": {
     "right": "a586a6f8a64406d7788ca2bebcd52feb",
@@ -334,6 +386,10 @@
   "kb_farmers_carry": {
     "right": "1e2933ecb0b07f3fc478d59497b9e24f",
     "left": "1e2933ecb0b07f3fc478d59497b9e24f"
+  },
+  "kb_floor_press": {
+    "right": "409ed091ef1447d48f7c32d37e3577b0",
+    "left": "ac8e01b48e9745b7acc38223fc96a4c8"
   },
   "kb_hang_power_clean": {
     "right": "236e0148f296a4a21579421a9469ac1b",
@@ -414,6 +470,10 @@
   "knees_to_elbows_side": {
     "right": "8679312808ae299a5134cef5c2f279ab",
     "left": "8679312808ae299a5134cef5c2f279ab"
+  },
+  "lateral_lunge": {
+    "right": "5722c32ce56d7d9ed5007d613805c80d",
+    "left": "5722c32ce56d7d9ed5007d613805c80d"
   },
   "lsit": {
     "right": "4d0f04634892c92fb0420871501e7b27",
@@ -555,9 +615,17 @@
     "right": "5963b46ac6ad40069e905d40996090b8",
     "left": "5963b46ac6ad40069e905d40996090b8"
   },
+  "shuttle_run": {
+    "right": "8b52ebbb8c62adf0ddc4449492752f4c",
+    "left": "8b52ebbb8c62adf0ddc4449492752f4c"
+  },
   "side_plank": {
     "right": "7ac7bd0fe39054ab6116890e231c4b0c",
     "left": "907d297f52b2322b27ef84d167a84ebd"
+  },
+  "single_leg_bridge": {
+    "right": "63269228f2fcd5d88700dcc1793948a3",
+    "left": "16f9c5f62a1a984a40ad78376f96612c"
   },
   "single_unders": {
     "right": "49849f0506c55bd0058f40736d35438a",
@@ -566,6 +634,10 @@
   "situp": {
     "right": "ab27cd257e440100bc7dc165879cb1eb",
     "left": "ab27cd257e440100bc7dc165879cb1eb"
+  },
+  "skater_hop": {
+    "right": "f1061ad9ac3a58468656b018df6192db",
+    "left": "f1061ad9ac3a58468656b018df6192db"
   },
   "ski_erg": {
     "right": "38fc0666a84888d81223ef7a48787425",

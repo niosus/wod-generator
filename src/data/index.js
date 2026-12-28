@@ -1,4 +1,4 @@
-export { EQUIPMENT_CATALOG } from './equipment.js';
+export { EQUIPMENT_CATALOG, gearOf, gearNames } from './equipment.js';
 export { PATTERNS } from './patterns.js';
 export { MOVEMENTS_DB } from './movements.js';
 export { MOVEMENT_IDS } from './movement-ids.js';

@@ -113,6 +113,27 @@ for (const [joint, poseTypes] of Object.entries(LOWERS_SLOWLY)) {
   }
 }
 
+// [height, loop length in ms]
+const BENCH_AND_FLOOR_LOWER_SLOWLY = {
+  incline_pushup: ['shoulder', 2400],
+  bench_decline_pushup: ['shoulder', 2400],
+  bench_dip: ['shoulder', 2400],
+  bb_bench_press: ['hand', 2600],
+  db_bench_press: ['hand', 2600],
+  bb_floor_press: ['hand', 2600],
+  db_floor_press: ['hand', 2600],
+  kb_floor_press: ['hand', 2600],
+  db_bench_row: ['hand', 2200],
+  bench_hip_thrust: ['hip', 2400],
+  single_leg_bridge: ['hip', 2400]
+};
+for (const [poseType, [joint, ms]] of Object.entries(BENCH_AND_FLOOR_LOWER_SLOWLY)) {
+  test(`${poseType}: lowers more slowly than it lifts`, () => {
+    const ratio = loweringRatio(poseType, HEIGHT[joint], ms);
+    assert.ok(ratio > 1.4 && ratio < 2.4, `lowering takes ${ratio.toFixed(2)}x as long`);
+  });
+}
+
 for (const poseType of ['pistol_squat', 'cossack_squat']) {
   test(`${poseType}: lowers more slowly than it lifts on both sides`, () => {
     const ratio = loweringRatio(poseType, HEIGHT.shoulder, 3800);

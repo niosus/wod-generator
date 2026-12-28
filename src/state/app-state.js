@@ -19,8 +19,9 @@ const VALID_EQUIPMENT_STATES = ['available', 'optional', 'off'];
 const MAX_RECENT_WORKOUTS = 25;
 const MAX_RECENT_NAMES = 20;
 
-// Saved with the preferences. Version 2 made the pull-up bar optional in Minimal.
-const PRESET_VERSION = 2;
+// Saved with the preferences. Version 2 made the pull-up bar optional in Minimal;
+// version 3 added the bench to Full gym.
+const PRESET_VERSION = 3;
 
 /** True for equipment saved as the Minimal preset before version 2. */
 const isOldMinimal = (states) =>
@@ -28,6 +29,10 @@ const isOldMinimal = (states) =>
     const expected = id === 'pullup_bar' ? 'available' : EQUIPMENT_PRESETS.minimal[id] || 'off';
     return (states[id] || 'off') === expected;
   });
+
+/** True for equipment saved as the Full gym preset before version 3. */
+const isOldFullGym = (states) =>
+  EQUIPMENT_CATALOG.every(({ id }) => id === 'bench' || states[id] === 'available');
 
 const isPlainObject = (value) =>
   value !== null && typeof value === 'object' && !Array.isArray(value) && !(value instanceof Set);
@@ -93,7 +98,7 @@ function sanitizePrefs(raw) {
 }
 
 const AppState = {
-  // 14-item 3-state equipment map: 'available' | 'optional' | 'off'
+  // 3-state equipment map: 'available' | 'optional' | 'off'
   equipmentStates: { ...DEFAULT_EQUIPMENT_STATES },
   includeHardMovements: false,
   excludedMovements: new Set(),
@@ -161,8 +166,12 @@ const AppState = {
         );
         this.equipmentStates.running_area = hadOtherGear ? 'optional' : 'off';
       }
-      if (parsed.presetVersion !== PRESET_VERSION && isOldMinimal(this.equipmentStates)) {
+      const savedVersion = Number(parsed.presetVersion) || 1;
+      if (savedVersion < 2 && isOldMinimal(this.equipmentStates)) {
         this.equipmentStates.pullup_bar = 'optional';
+      }
+      if (savedVersion < 3 && isOldFullGym(this.equipmentStates)) {
+        this.equipmentStates.bench = 'available';
       }
     }
     if ('includeHardMovements' in prefs) {

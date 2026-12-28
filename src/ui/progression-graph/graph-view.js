@@ -2,7 +2,7 @@
 // to other trees. Rendered with lit-html (templates.js); see ../README.md.
 import { keyed } from 'lit-html/directives/keyed.js';
 import { render } from 'lit-html';
-import { MOVEMENTS_DB, EQUIPMENT_CATALOG, PATTERNS, ProgressionEngine } from '../../data/index.js';
+import { MOVEMENTS_DB, gearNames, PATTERNS, ProgressionEngine } from '../../data/index.js';
 import { BiomechanicalStickAnimator } from '../../animator/index.js';
 import { renderOwned } from '../render-owned.js';
 import {
@@ -27,6 +27,19 @@ const isFocusVisible = (el) => {
   } catch {
     return false;
   }
+};
+
+const WEIGHTS = new Set(['kettlebell', 'dumbbell', 'barbell', 'wall_ball']);
+
+/**
+ * The easier move the graph draws an arrow to. A weighted move scales down by weight, so its
+ * easier version without weights is left out: the pill on its card names it instead.
+ */
+const easierInGraph = (mov, movById) => {
+  const easier = movById.get(mov.scaleDownId);
+  if (!easier) return null;
+  const dropsTheWeight = Boolean(mov.load) && !WEIGHTS.has(easier.equipment);
+  return dropsTheWeight ? null : easier.id;
 };
 
 class ProgressionGraphView {
@@ -256,9 +269,10 @@ class ProgressionGraphView {
 
     // Movement-level adjacency
     MOVEMENTS_DB.forEach((mov) => {
-      if (!mov.scaleDownId || !this._movById.has(mov.scaleDownId)) return;
-      this._adjScaleOut.set(mov.id, mov.scaleDownId);
-      this._adjScaleIn.get(mov.scaleDownId).push(mov.id);
+      const easierId = easierInGraph(mov, this._movById);
+      if (!easierId) return;
+      this._adjScaleOut.set(mov.id, easierId);
+      this._adjScaleIn.get(easierId).push(mov.id);
     });
     (ProgressionEngine.getPeerGroups() || []).forEach((group) => {
       const ids = group.movementIds.filter((id) => this._movById.has(id));
@@ -301,13 +315,14 @@ class ProgressionGraphView {
       const portals = [];
       const seen = new Set();
       movs.forEach((m) => {
-        if (!m.scaleDownId) return;
-        const targetTrees = movTreeSetMap.get(m.scaleDownId);
+        const easierId = this._adjScaleOut.get(m.id);
+        if (!easierId) return;
+        const targetTrees = movTreeSetMap.get(easierId);
         if (!targetTrees || targetTrees.has(treeId)) return;
-        const targetTree = movPrimaryTreeMap.get(m.scaleDownId);
-        if (targetTree && !seen.has(m.scaleDownId)) {
-          seen.add(m.scaleDownId);
-          const targetMov = this._movById.get(m.scaleDownId);
+        const targetTree = movPrimaryTreeMap.get(easierId);
+        if (targetTree && !seen.has(easierId)) {
+          seen.add(easierId);
+          const targetMov = this._movById.get(easierId);
           if (targetMov) {
             portals.push({
               targetId: targetMov.id,
@@ -320,8 +335,8 @@ class ProgressionGraphView {
       });
 
       const allRequireGear = movs.length > 0 && movs.every((m) => m.equipment !== 'bodyweight');
-      const hasIntraBwScaleDown = movs.some(
-        (m) => m.scaleDownId && treeMovTargetHasBw.get(`${treeId}:${m.scaleDownId}`)
+      const hasIntraBwScaleDown = movs.some((m) =>
+        treeMovTargetHasBw.get(`${treeId}:${this._adjScaleOut.get(m.id)}`)
       );
       if (portals.length === 0 && allRequireGear && !hasIntraBwScaleDown) {
         let bwAlt = null;
@@ -480,8 +495,9 @@ class ProgressionGraphView {
       const treeEdges = [];
       treeBlocks.forEach((srcBlock) => {
         srcBlock.movements.forEach((mov) => {
-          if (!mov.scaleDownId) return;
-          const tgtBlock = this._blockByTreeAndMov.get(`${treeDef.id}:${mov.scaleDownId}`);
+          const easierId = this._adjScaleOut.get(mov.id);
+          if (!easierId) return;
+          const tgtBlock = this._blockByTreeAndMov.get(`${treeDef.id}:${easierId}`);
           if (!tgtBlock || srcBlock.id === tgtBlock.id) return;
           const key = `${srcBlock.id}->${tgtBlock.id}`;
           if (edgeKeys.has(key)) return;
@@ -515,9 +531,7 @@ class ProgressionGraphView {
     if (!q) return;
 
     MOVEMENTS_DB.forEach((mov) => {
-      const eqName = (
-        EQUIPMENT_CATALOG.find((e) => e.id === mov.equipment)?.name || 'Bodyweight'
-      ).toLowerCase();
+      const eqName = (gearNames(mov) || 'Bodyweight').toLowerCase();
       const patLabel = (PATTERNS[mov.pattern]?.label || mov.pattern).toLowerCase();
       const block = this._blockByMovId.get(mov.id);
       if (
@@ -660,6 +674,19 @@ class ProgressionGraphView {
             d: this._roundedPolyPath([
               { x: startX, y: startY },
               { x: endX, y: endY }
+            ])
+          };
+        }
+
+        // Neighbors in a row: straight across the gap between them.
+        if (a.row === b.row && Math.abs(a.col - b.col) === 1) {
+          const y = a.y + Math.min(a.h, b.h) / 2;
+          const toLeft = b.col < a.col;
+          return {
+            edge,
+            d: this._roundedPolyPath([
+              { x: toLeft ? a.x : a.x + a.w, y },
+              { x: toLeft ? b.x + b.w + 4 : b.x - 4, y }
             ])
           };
         }

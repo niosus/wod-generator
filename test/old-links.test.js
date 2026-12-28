@@ -15,6 +15,7 @@ const { oldLinks } = readJson('./fixtures/structure-baseline.json');
 test('old links show the same reps as in v4.3.1, also after an edit', async () => {
   assert.equal(oldLinks.length, 108);
   let schemes = 0;
+  let newlySwappable = 0;
   for (const [i, roll] of rolls.entries()) {
     const now = await editsOfLink(core, roll);
     const old = oldLinks[i];
@@ -25,7 +26,14 @@ test('old links show the same reps as in v4.3.1, also after an edit', async () =
       assert.match(now.swapped[0], /\.\.\.|\d[ms]? - \d/);
       now.swapped[0] = old.swapped[0];
     }
+    // v4.3.1 had no swap or easier version for some moves that have one now. The
+    // workout itself must still open the same.
+    if (old.swapped === null && now.swapped !== null) {
+      newlySwappable++;
+      now.swapped = null;
+    }
     assert.deepEqual(now, old, roll.payload);
   }
   assert.ok(schemes < 10, `${schemes} differ`);
+  assert.equal(newlySwappable, 5);
 });
