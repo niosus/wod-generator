@@ -2870,7 +2870,7 @@ const MOVEMENTS_DB = [
     reps: { emom: 6, amrap: 6, forTime: 8 },
     scaleNote: 'Lighter Dumbbells',
     fallbackCandidates: ['man_makers', 'db_thrusters', 'burpees', 'athletic_up_downs'],
-    cues: 'Burpee with hands on dumbbell handles and chest to deck. Jump feet wide, swing dumbbells between legs, and violently snatch dumbbells overhead in one unbroken arc.',
+    cues: 'Burpee with hands on dumbbell handles and chest to deck. Jump feet wide, swing dumbbells between legs and up to the shoulders, then dip and press them overhead.',
     scaling: 'Use lighter dumbbells.'
   },
   {

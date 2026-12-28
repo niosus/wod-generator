@@ -4,7 +4,146 @@
  * the kinematic math context, mutates `ctx.frame` and returns it.
  */
 import { L_TORSO, L_THIGH, L_SHIN, L_UPPER_ARM, L_FOREARM, L_NECK } from '../constants.js';
-import { repWithTurn, turnInPlace, turnStepLift } from './helpers.js';
+import { sampleMotion, repWithTurn, turnInPlace, turnStepLift } from './helpers.js';
+
+// Devil press and man maker: hips, feet and hands each run on their own keys. One part starts
+// while another is still finishing, so the body never stops between two phases.
+const PASS_HIPS = { hx: 96, hy: 107, spine: -1.42, v: { hx: -0.008, hy: 0.05, spine: 0.0018 } };
+const PASS_HANDS = { x: 124, y: 94, v: { x: 0.02, y: 0.16 } };
+const STAND = { hx: 96, hy: 104, spine: -1.55 };
+const ON_FLOOR = { x: 136, y: 164 };
+const FEET = { ax: 96, ay: 166 };
+const FEET_BACK = { ax: 35, ay: 164 };
+const PLANK = { hx: 92, hy: 138, spine: -0.42 };
+const HIPS_TO_PLANK = [
+  { t: 0, ...PASS_HIPS },
+  { t: 440, hx: 86, hy: 135, spine: -0.38 },
+  { t: 600, hx: 89, hy: 133.5, spine: -0.38 },
+  { t: 760, ...PLANK },
+  // Chest all the way down between the dumbbells
+  { t: 1200, hx: 90, hy: 158.5, spine: -0.03 },
+  { t: 1640, ...PLANK }
+];
+const FEET_TO_PLANK = [
+  { t: 0, ...FEET },
+  { t: 400, ...FEET },
+  { t: 570, ax: 66, ay: 157 },
+  { t: 740, ...FEET_BACK },
+  { t: 1200, ax: 28, ay: 164 },
+  { t: 1640, ...FEET_BACK }
+];
+
+// Feet jump in, then the dumbbells swing back between the legs to load the hips
+const HIKE_MS = 660;
+const HIKE = { x: 88, y: 144 };
+const hipsHike = (t) => [
+  { t: t + 220, hx: 90, hy: 130, spine: -0.3 },
+  { t: t + 420, hx: 84, hy: 133, spine: -0.38 },
+  { t: t + HIKE_MS, hx: 78, hy: 128, spine: -0.42 }
+];
+const feetHike = (t) => [
+  { t: t + 220, ax: 66, ay: 152 },
+  { t: t + 410, ...FEET }
+];
+// From here the arms move around the shoulder: the hips throw the dumbbells, the arms follow
+const HIKE_ARM = { angle: 2.315, len: 47.25 };
+// Dumbbells at the shoulders, as in the thruster
+const RACK_ARM = { angle: -0.675, len: 12.8 };
+const OVERHEAD_ARM = { angle: -1.3846, len: 48.85 };
+const OVERHEAD = { x: 106, y: 10 };
+const LOWERING = { x: 113, y: 46 };
+
+const DEVIL_PRESS_MS = 4100;
+const DEVIL_PRESS = {
+  hips: [
+    ...HIPS_TO_PLANK,
+    ...hipsHike(1640),
+    { t: 2530, hx: 97, hy: 103, spine: -1.58 },
+    // Knees give as the dumbbells land on the shoulders, then drive them up into the press
+    { t: 2850, hx: 90, hy: 114, spine: -1.46 },
+    { t: 3090, hx: 97, hy: 103, spine: -1.58 },
+    { t: 3280, ...STAND },
+    { t: 3760, ...STAND },
+    { t: DEVIL_PRESS_MS, ...PASS_HIPS }
+  ],
+  feet: [...FEET_TO_PLANK, ...feetHike(1640), { t: DEVIL_PRESS_MS, ...FEET }],
+  hands: [
+    { t: 0, ...PASS_HANDS },
+    { t: 440, ...ON_FLOOR },
+    { t: 2030, ...ON_FLOOR },
+    { t: 1640 + HIKE_MS, ...HIKE },
+    { t: 3270, ...OVERHEAD },
+    { t: 3390, ...OVERHEAD },
+    { t: 3790, ...LOWERING },
+    { t: DEVIL_PRESS_MS, ...PASS_HANDS }
+  ],
+  swing: [
+    { t: 1640 + HIKE_MS, ...HIKE_ARM },
+    { t: 2480, angle: 1.3, len: 47 },
+    { t: 2620, angle: 0.5, len: 33 },
+    { t: 2770, ...RACK_ARM },
+    { t: 2960, ...RACK_ARM },
+    { t: 3110, angle: -1.08, len: 34 },
+    { t: 3270, ...OVERHEAD_ARM }
+  ]
+};
+
+const MAN_MAKER_MS = 5500;
+const MAN_MAKER = {
+  hips: [
+    ...HIPS_TO_PLANK,
+    { t: 2920, ...PLANK },
+    ...hipsHike(2920),
+    // Hips snap open, then drop under the dumbbells and drive straight up again
+    { t: 3810, hx: 95, hy: 106, spine: -1.5 },
+    { t: 4110, hx: 72, hy: 139, spine: -1.24 },
+    { t: 4390, hx: 96.5, hy: 103, spine: -1.57 },
+    { t: 4600, ...STAND },
+    { t: 5160, ...STAND },
+    { t: 5500, ...PASS_HIPS }
+  ],
+  feet: [...FEET_TO_PLANK, { t: 2920, ...FEET_BACK }, ...feetHike(2920), { t: 5500, ...FEET }],
+  // The two arms take turns rowing; everything else they do together
+  near: [
+    { t: 1620, ...ON_FLOOR },
+    { t: 1960, x: 102, y: 124 },
+    { t: 2320, ...ON_FLOOR }
+  ],
+  far: [
+    { t: 2240, ...ON_FLOOR },
+    { t: 2580, x: 102, y: 124 },
+    { t: 2940, ...ON_FLOOR }
+  ],
+  hands: [
+    { t: 0, ...PASS_HANDS },
+    { t: 440, ...ON_FLOOR },
+    { t: 3310, ...ON_FLOOR },
+    { t: 2920 + HIKE_MS, ...HIKE },
+    { t: 4560, ...OVERHEAD },
+    { t: 4700, ...OVERHEAD },
+    { t: 5120, ...LOWERING },
+    { t: 5500, ...PASS_HANDS }
+  ],
+  swing: [
+    { t: 2920 + HIKE_MS, ...HIKE_ARM },
+    { t: 3760, angle: 1.3, len: 47 },
+    { t: 3910, angle: 0.5, len: 33 },
+    { t: 4070, ...RACK_ARM },
+    // The dumbbells ride up on the shoulders until the legs have done their work
+    { t: 4240, ...RACK_ARM },
+    { t: 4400, angle: -1.08, len: 34 },
+    { t: 4560, ...OVERHEAD_ARM }
+  ]
+};
+
+const bodyAt = (move, t) => ({ ...sampleMotion(move.hips, t), ...sampleMotion(move.feet, t) });
+const handAt = (move, t, shoulderX, shoulderY) => {
+  const { swing, hands } = move;
+  if (t < swing[0].t || t > swing[swing.length - 1].t) return sampleMotion(hands, t);
+  const { angle, len } = sampleMotion(swing, t);
+  return { x: shoulderX + Math.cos(angle) * len, y: shoulderY + Math.sin(angle) * len };
+};
+const loopTime = (timestamp, period) => ((timestamp % period) + period) % period;
 
 // ===========================================================================
 // 14. BURPEES, DEVIL PRESS, MAN MAKERS & ATHLETIC UP-DOWNS (NO PUSH-UP)
@@ -14,178 +153,35 @@ export function burpee(ctx) {
   const { poseType, timestamp, frame, addLimb } = ctx;
   frame.floorY = 170;
 
+  // A dumbbell turns with the hand, but lies flat while it is planted on the floor
+  const dumbbellAngle = (arm) => {
+    const offFloor = this.smoothstep(this.clamp((162 - arm.ey) / 26, 0, 1));
+    return offFloor * (Math.atan2(arm.ey - arm.jy, arm.ex - arm.jx) - Math.PI / 2);
+  };
+
   if (poseType === 'man_maker') {
-    const mmPeriod = 4600;
-    const mmNorm = (((timestamp % mmPeriod) + mmPeriod) % mmPeriod) / mmPeriod;
-    let hx, hy, spine, ax, ay, bwx, bwy, fwx, fwy;
-
-    if (mmNorm < 0.09) {
-      // Phase 1: Squat-Hinge & Plant DBs Firmly on Floor
-      const su = this.smoothstep(mmNorm / 0.09);
-      hx = this.lerp(96, 86, su);
-      hy = this.lerp(104, 136, su);
-      spine = this.lerp(-1.55, -0.38, su);
-      ax = 96;
-      ay = 166;
-      bwx = this.lerp(104, 136, su);
-      bwy = this.lerp(98, 164, su);
-      fwx = this.lerp(106, 136, su);
-      fwy = this.lerp(98, 164, su);
-    } else if (mmNorm < 0.18) {
-      // Phase 2: Explosive Sprawl Feet Back into Rigid High Plank (DBs planted)
-      const u = (mmNorm - 0.09) / 0.09;
-      const su = this.smoothstep(u);
-      hx = this.lerp(86, 92, su);
-      hy = this.lerp(136, 138, su) - 2 * Math.sin(u * Math.PI);
-      spine = this.lerp(-0.38, -0.42, su);
-      ax = this.lerp(96, 35, su);
-      ay = this.lerp(166, 164, su) - 5 * Math.sin(u * Math.PI);
-      bwx = 136;
-      bwy = 164;
-      fwx = 136;
-      fwy = 164;
-    } else if (mmNorm < 0.25) {
-      // Phase 3a: Lower Chest to Deck Push-Up
-      const su = this.smoothstep((mmNorm - 0.18) / 0.07);
-      hx = this.lerp(92, 91, su);
-      hy = this.lerp(138, 154, su);
-      spine = this.lerp(-0.42, -0.2, su);
-      ax = this.lerp(35, 31, su);
-      ay = 164;
-      bwx = 136;
-      bwy = 164;
-      fwx = 136;
-      fwy = 164;
-    } else if (mmNorm < 0.31) {
-      // Phase 3b: Crisp Press Up to High Plank
-      const su = this.smoothstep((mmNorm - 0.25) / 0.06);
-      hx = this.lerp(91, 92, su);
-      hy = this.lerp(154, 138, su);
-      spine = this.lerp(-0.2, -0.42, su);
-      ax = this.lerp(31, 35, su);
-      ay = 164;
-      bwx = 136;
-      bwy = 164;
-      fwx = 136;
-      fwy = 164;
-    } else if (mmNorm < 0.44) {
-      // Phase 4: Renegade Row 1 (Near arm rows DB tight to ribs, far arm holds plank)
-      const u = (mmNorm - 0.31) / 0.13;
-      const pull = u < 0.52 ? this.smoothstep(u / 0.52) : 1 - this.smoothstep((u - 0.52) / 0.48);
-      hx = 92;
-      hy = 138;
-      spine = -0.42;
-      ax = 35;
-      ay = 164;
-      bwx = 136;
-      bwy = 164;
-      fwx = this.lerp(136, 102, pull);
-      fwy = this.lerp(164, 124, pull);
-    } else if (mmNorm < 0.57) {
-      // Phase 5: Renegade Row 2 (Far arm rows DB tight to ribs, near arm holds plank)
-      const u = (mmNorm - 0.44) / 0.13;
-      const pull = u < 0.52 ? this.smoothstep(u / 0.52) : 1 - this.smoothstep((u - 0.52) / 0.48);
-      hx = 92;
-      hy = 138;
-      spine = -0.42;
-      ax = 35;
-      ay = 164;
-      bwx = this.lerp(136, 102, pull);
-      bwy = this.lerp(164, 124, pull);
-      fwx = 136;
-      fwy = 164;
-    } else if (mmNorm < 0.67) {
-      // Phase 6: Core Hip Pike & Snap Feet Forward into Deep Squat (DBs stay planted on floor!)
-      const u = (mmNorm - 0.57) / 0.1;
-      const su = this.smoothstep(u);
-      hx = this.lerp(92, 84, su) + 2 * Math.sin(u * Math.PI);
-      hy = this.lerp(138, 136, su) - 7 * Math.sin(u * Math.PI);
-      spine = this.lerp(-0.42, -0.38, su) + 0.12 * Math.sin(u * Math.PI);
-      ax = this.lerp(35, 96, su);
-      ay = this.lerp(164, 166, su) - 13 * Math.sin(u * Math.PI);
-      bwx = 136;
-      bwy = 164;
-      fwx = 136;
-      fwy = 164;
-    } else if (mmNorm < 0.77) {
-      // Phase 7: Explosive DB Squat Clean (hip pull -> rapid drop & rack at shoulders)
-      const u = (mmNorm - 0.67) / 0.1;
-      if (u < 0.45) {
-        const su = this.smoothstep(u / 0.45);
-        hx = this.lerp(84, 87, su);
-        hy = this.lerp(136, 122, su);
-        spine = this.lerp(-0.38, -0.95, su);
-        bwx = this.lerp(136, 118, su);
-        bwy = this.lerp(164, 112, su);
-        fwx = this.lerp(136, 120, su);
-        fwy = this.lerp(164, 112, su);
-      } else {
-        const su = this.smoothstep((u - 0.45) / 0.55);
-        hx = this.lerp(87, 72, su);
-        hy = this.lerp(122, 139, su);
-        spine = this.lerp(-0.95, -1.24, su);
-        bwx = this.lerp(118, 104, su);
-        bwy = this.lerp(112, 74, su);
-        fwx = this.lerp(120, 106, su);
-        fwy = this.lerp(112, 74, su);
-      }
-      ax = 96;
-      ay = 166;
-    } else if (mmNorm < 0.88) {
-      // Phase 8: Explosive Thruster Drive to Overhead Lockout
-      const su = this.smoothstep((mmNorm - 0.77) / 0.11);
-      const pressT = Math.pow(su, 1.35);
-      hx = this.lerp(72, 96, su);
-      hy = this.lerp(139, 104, su);
-      spine = this.lerp(-1.24, -1.55, su);
-      ax = 96;
-      ay = 166;
-      bwx = 104;
-      bwy = this.lerp(74, 12, pressT);
-      fwx = 106;
-      fwy = this.lerp(74, 12, pressT);
-    } else if (mmNorm < 0.91) {
-      // Brief overhead lockout hold
-      hx = 96;
-      hy = 104;
-      spine = -1.55;
-      ax = 96;
-      ay = 166;
-      bwx = 104;
-      bwy = 12;
-      fwx = 106;
-      fwy = 12;
-    } else {
-      // Phase 9: Smooth Uninterrupted Eccentric Return Overhead -> Hips
-      const su = this.smoothstep((mmNorm - 0.91) / 0.09);
-      const arcOut = 18 * Math.sin(su * Math.PI);
-      hx = 96;
-      hy = 104;
-      spine = -1.55;
-      ax = 96;
-      ay = 166;
-      bwx = 104 + arcOut;
-      bwy = this.lerp(12, 98, su);
-      fwx = 106 + arcOut;
-      fwy = this.lerp(12, 98, su);
-    }
-
-    const st = { hx, hy, spine, ax, ay, bwx, bwy, fwx, fwy };
+    const t = loopTime(timestamp, MAN_MAKER_MS);
+    const st = bodyAt(MAN_MAKER, t);
     frame.torso = this.torsoFromHip(st.hx, st.hy, st.spine, 1, 0);
     const { shoulderX, shoulderY } = frame.torso;
+    const rowing = t > 1620 && t < 2940;
+    const near = rowing
+      ? sampleMotion(MAN_MAKER.near, t)
+      : handAt(MAN_MAKER, t, shoulderX, shoulderY);
+    const far = rowing ? sampleMotion(MAN_MAKER.far, t) : near;
 
     const legBack = this.solveIK(st.hx - 2, st.hy, st.ax - 3, st.ay, L_THIGH, L_SHIN, -1);
     const legFront = this.solveIK(st.hx, st.hy, st.ax, st.ay, L_THIGH, L_SHIN, -1);
     const armBack = this.solveIK(
       shoulderX - 2,
       shoulderY,
-      st.bwx,
-      st.bwy,
+      far.x - 2,
+      far.y,
       L_UPPER_ARM,
       L_FOREARM,
       1
     );
-    const armFront = this.solveIK(shoulderX, shoulderY, st.fwx, st.fwy, L_UPPER_ARM, L_FOREARM, 1);
+    const armFront = this.solveIK(shoulderX, shoulderY, near.x, near.y, L_UPPER_ARM, L_FOREARM, 1);
 
     addLimb(
       'armB',
@@ -201,7 +197,12 @@ export function burpee(ctx) {
       5,
       'hand'
     );
-    frame.props.push({ type: 'dumbbell_far', x: armBack.ex, y: armBack.ey });
+    frame.props.push({
+      type: 'dumbbell_far',
+      x: armBack.ex,
+      y: armBack.ey,
+      angle: dumbbellAngle(armBack)
+    });
     addLimb(
       'legB',
       'leg',
@@ -246,7 +247,12 @@ export function burpee(ctx) {
       5.5,
       'hand'
     );
-    frame.props.push({ type: 'dumbbell_near', x: armFront.ex, y: armFront.ey });
+    frame.props.push({
+      type: 'dumbbell_near',
+      x: armFront.ex,
+      y: armFront.ey,
+      angle: dumbbellAngle(armFront)
+    });
     return frame;
   }
 
@@ -384,45 +390,30 @@ export function burpee(ctx) {
     }
     st = { hx, hy, spine, ax, ay, wx, wy };
   } else {
-    const KF = isDevilPress
-      ? [
-          // 0: Stand Tall / overhead DB lockout finish
-          { hx: 96, hy: 104, spine: -1.55, ax: 98, ay: 166, wx: 104, wy: 98 },
-          // 1: Deep Squat-Hinge & Plant Hands Flat on DBs
-          { hx: 86, hy: 136, spine: -0.38, ax: 96, ay: 166, wx: 136, wy: 164 },
-          // 2: Sprawl Feet Back into True Rigid High Plank
-          { hx: 92, hy: 138, spine: -0.42, ax: 35, ay: 164, wx: 136, wy: 164 },
-          // 3: Chest & Thighs Touch Deck
-          { hx: 91, hy: 154, spine: -0.2, ax: 31, ay: 164, wx: 136, wy: 164 },
-          // 4: Press up to High Plank (DBs planted on floor)
-          { hx: 92, hy: 138, spine: -0.42, ax: 35, ay: 164, wx: 136, wy: 164 },
-          // 5: Core Hip Pike & Snap: feet hop forward while DBs stay planted on floor!
-          { hx: 88, hy: 130, spine: -0.28, ax: 68, ay: 152, wx: 136, wy: 164 },
-          // 6: Feet Land Flat Outside DBs in Deep Squat (DBs still planted on floor!)
-          { hx: 84, hy: 136, spine: -0.38, ax: 96, ay: 166, wx: 136, wy: 164 },
-          // 7: Hip Drive & Swing DBs Forward Through Power Zone
-          { hx: 90, hy: 114, spine: -1.15, ax: 98, ay: 166, wx: 134, wy: 84 },
-          // 8: DB Snatch to Overhead Lockout
-          { hx: 96, hy: 104, spine: -1.55, ax: 98, ay: 166, wx: 106, wy: 10 },
-          // 9: Lower DBs Smoothly Forward-Down
-          { hx: 96, hy: 106, spine: -1.48, ax: 98, ay: 166, wx: 122, wy: 78 }
-        ]
-      : [
-          // ATHLETIC UP-DOWN:
-          // 0: Stand Tall
-          { hx: 96, hy: 104, spine: -1.55, ax: 98, ay: 166, wx: 104, wy: 98 },
-          // 1: Deep Squat-Hinge & Plant Hands Flat on Floor at (136, 164)
-          { hx: 86, hy: 136, spine: -0.38, ax: 96, ay: 166, wx: 136, wy: 164 },
-          // 2: Kick Feet Back into Rigid Straight-Arm High Plank
-          { hx: 92, hy: 138, spine: -0.42, ax: 35, ay: 164, wx: 136, wy: 164 },
-          // 3: Hold Crisp High Plank Lockout (no push-up, zero hip sag)
-          { hx: 92, hy: 138, spine: -0.42, ax: 35, ay: 164, wx: 136, wy: 164 },
-          // 4: Elastic Hip-Pike Hop — Snap Feet Forward Under Hips while Hands Push Off Floor
-          { hx: 86, hy: 128, spine: -0.45, ax: 94, ay: 164, wx: 136, wy: 162 },
-          // 5: Stand Tall & Finish Rep
-          { hx: 94, hy: 110, spine: -1.46, ax: 98, ay: 166, wx: 112, wy: 96 }
-        ];
-    st = this.sampleKeyframes(KF, bNorm);
+    const KF = [
+      // ATHLETIC UP-DOWN:
+      // 0: Stand Tall
+      { hx: 96, hy: 104, spine: -1.55, ax: 98, ay: 166, wx: 104, wy: 98 },
+      // 1: Deep Squat-Hinge & Plant Hands Flat on Floor at (136, 164)
+      { hx: 86, hy: 136, spine: -0.38, ax: 96, ay: 166, wx: 136, wy: 164 },
+      // 2: Kick Feet Back into Rigid Straight-Arm High Plank
+      { hx: 92, hy: 138, spine: -0.42, ax: 35, ay: 164, wx: 136, wy: 164 },
+      // 3: Hold Crisp High Plank Lockout (no push-up, zero hip sag)
+      { hx: 92, hy: 138, spine: -0.42, ax: 35, ay: 164, wx: 136, wy: 164 },
+      // 4: Elastic Hip-Pike Hop — Snap Feet Forward Under Hips while Hands Push Off Floor
+      { hx: 86, hy: 128, spine: -0.45, ax: 94, ay: 164, wx: 136, wy: 162 },
+      // 5: Stand Tall & Finish Rep
+      { hx: 94, hy: 110, spine: -1.46, ax: 98, ay: 166, wx: 112, wy: 96 }
+    ];
+    if (isDevilPress) {
+      const t = loopTime(timestamp, DEVIL_PRESS_MS);
+      st = bodyAt(DEVIL_PRESS, t);
+      const torso = this.torsoFromHip(st.hx, st.hy, st.spine, 1, 0);
+      const { x: wx, y: wy } = handAt(DEVIL_PRESS, t, torso.shoulderX, torso.shoulderY);
+      Object.assign(st, { wx, wy });
+    } else {
+      st = this.sampleKeyframes(KF, bNorm);
+    }
   }
 
   frame.torso = this.torsoFromHip(st.hx, st.hy, st.spine, 1, 0);
@@ -478,7 +469,7 @@ export function burpee(ctx) {
   );
 
   if (isDevilPress) {
-    frame.props.push({ type: 'dumbbell_near', x: arm.ex, y: arm.ey });
+    frame.props.push({ type: 'dumbbell_near', x: arm.ex, y: arm.ey, angle: dumbbellAngle(arm) });
   }
   return frame;
 }

@@ -919,7 +919,7 @@ export function swingHingeRow(ctx) {
       if (isLow) workLimb.betweenLegs = true;
       frame.props.push(
         isDB
-          ? { type: 'dumbbell_near', x: workArm.ex, y: workArm.ey }
+          ? { type: 'dumbbell_near', x: workArm.ex, y: workArm.ey, angle: fa - startArm }
           : {
               type: 'kettlebell',
               x: workArm.ex + Math.cos(bellAngle) * bellDist,
@@ -947,7 +947,7 @@ export function swingHingeRow(ctx) {
       );
       frame.props.push(
         isDB
-          ? { type: 'dumbbell_far', x: workArm.ex, y: workArm.ey }
+          ? { type: 'dumbbell_far', x: workArm.ex, y: workArm.ey, angle: fa - startArm }
           : {
               type: 'kettlebell',
               x: workArm.ex + Math.cos(bellAngle) * bellDist,

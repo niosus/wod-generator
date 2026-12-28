@@ -164,6 +164,89 @@ for (const [poseType, ms] of [
   });
 }
 
+const DUMBBELL_LOOPS = { db_snatch: 3600, devil_press: 4100, man_maker: 5500 };
+const nearDumbbell = (f) => f.props.find((p) => p.type === 'dumbbell_near');
+const handSpeed = (all, i) => {
+  const [a, b] = [nearDumbbell(all[i]), nearDumbbell(all[i + 1])];
+  return Math.hypot(b.x - a.x, b.y - a.y) / STEP_MS;
+};
+
+for (const [poseType, ms] of Object.entries(DUMBBELL_LOOPS)) {
+  test(`${poseType}: the dumbbells turn with the hand and lie flat on the floor`, () => {
+    for (const f of frames(poseType, ms)) {
+      for (const type of ['dumbbell_near', 'dumbbell_far']) {
+        const bell = f.props.find((p) => p.type === type);
+        if (!bell) continue;
+        const arm = f.limbs
+          .filter((l) => l.kind === 'arm')
+          .sort(
+            (a, b) =>
+              Math.hypot(a.x2 - bell.x, a.y2 - bell.y) - Math.hypot(b.x2 - bell.x, b.y2 - bell.y)
+          )[0];
+        // Both ends look the same, so half a turn makes no difference
+        const tilt = Math.atan2(arm.y2 - arm.jy, arm.x2 - arm.jx) - (bell.angle ?? 0);
+        const height = f.floorY - bell.y;
+        if (poseType !== 'db_snatch' && height < 6.5) assert.ok(Math.abs(bell.angle) < 0.01);
+        if (height > 35) assert.ok(Math.abs(Math.cos(tilt)) < 0.15, `off by ${Math.cos(tilt)}`);
+      }
+    }
+  });
+}
+
+for (const poseType of ['devil_press', 'man_maker']) {
+  const ms = DUMBBELL_LOOPS[poseType];
+
+  test(`${poseType}: one loop is one rep, without a jump at the end`, () => {
+    const start = animator.computePose(poseType, 0);
+    const end = animator.computePose(poseType, ms - 0.01);
+    assert.ok(Math.abs(start.torso.hipY - end.torso.hipY) < 0.01);
+    assert.ok(Math.abs(nearDumbbell(start).y - nearDumbbell(end).y) < 0.01);
+  });
+
+  test(`${poseType}: the push-up goes as deep as a hand-release push-up`, () => {
+    const lowest = (type, time) =>
+      Math.max(...frames(type, time).map((f) => f.torso.shoulderY - f.floorY));
+    const gap = lowest('hand_release_pushup') - lowest(poseType, ms);
+    assert.ok(gap < 1, `the shoulders stop ${gap.toFixed(1)}px higher`);
+  });
+
+  test(`${poseType}: the dumbbells swing back between the legs before they go up`, () => {
+    const behind = frames(poseType, ms).some((f) => {
+      const { x, y } = nearDumbbell(f);
+      return limb(f, 'leg').x2 > 95 && x < limb(f, 'leg').x2 - 5 && y > f.torso.hipY;
+    });
+    assert.ok(behind);
+  });
+
+  test(`${poseType}: the dumbbells rest on the shoulders before the press`, () => {
+    const all = frames(poseType, ms);
+    const racked = all.map((f) => f.torso.shoulderY < 110 && reach(limb(f, 'arm')) < 14);
+    const first = racked.indexOf(true);
+    const last = racked.lastIndexOf(true);
+    assert.ok(first > 0 && (last - first) * STEP_MS >= 180, 'there is no rack position');
+    const hips = all.slice(first, last).map((f) => f.torso.hipY);
+    assert.ok(Math.max(...hips) - hips.at(-1) > 1, 'the legs do not start the press');
+    const top = all.findIndex((f, i) => i > last && nearDumbbell(f).y < 11);
+    assert.ok(top > last, 'the dumbbells do not go overhead after the rack');
+  });
+
+  test(`${poseType}: the body only stands still overhead`, () => {
+    const all = frames(poseType, ms);
+    let still = 0;
+    for (let i = 0; i < all.length - 1; i++) {
+      const [a, b] = [all[i].torso, all[i + 1].torso];
+      const body = Math.hypot(b.shoulderX - a.shoulderX, b.shoulderY - a.shoulderY) / STEP_MS;
+      const feet = Math.abs(limb(all[i + 1], 'leg').x2 - limb(all[i], 'leg').x2) / STEP_MS;
+      const far = all[i].props.find((p) => p.type === 'dumbbell_far');
+      const farNext = all[i + 1].props.find((p) => p.type === 'dumbbell_far');
+      const farHand = far ? Math.hypot(farNext.x - far.x, farNext.y - far.y) / STEP_MS : 0;
+      const quiet = Math.max(body, feet, farHand, handSpeed(all, i)) < 0.02;
+      still = quiet && nearDumbbell(all[i]).y > 15 ? still + STEP_MS : 0;
+      assert.ok(still <= 60, `stands still at ${i * STEP_MS} ms`);
+    }
+  });
+}
+
 /** Draws a frame and returns when each line (x1, y1, x2, y2) or circle (x, y, r) was last drawn. */
 function drawnLines(frame) {
   const lines = new Map();
