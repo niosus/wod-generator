@@ -355,6 +355,8 @@ test('workouts plan the time a man maker takes in the animation', () => {
 const HOLDS = {
   bar_hang: ['armL', 'armR'],
   active_bar_hang: ['armL', 'armR'],
+  plank: ['armB', 'armF', 'legB', 'legF'],
+  straight_arm_plank: ['armB', 'armF', 'legB', 'legF'],
   knee_plank: ['armB', 'armF', 'legB', 'legF'],
   side_plank: ['armF', 'legB', 'legF']
 };
@@ -377,5 +379,15 @@ for (const [poseType, supports] of Object.entries(HOLDS)) {
     }
     const [start, end] = [0, HOLD_MS].map((ms) => animator.computePose(poseType, ms));
     assert.deepEqual(end, start, 'the loop closes');
+  });
+}
+
+for (const poseType of ['bar_hang', 'active_bar_hang', 'straight_arm_plank']) {
+  test(`${poseType}: the elbows stay straight`, () => {
+    for (const f of frames(poseType, HOLD_MS)) {
+      for (const arm of f.limbs.filter((l) => l.kind === 'arm')) {
+        assert.ok(reach(arm) > ARM - 0.1, `${arm.name} reaches only ${reach(arm).toFixed(1)}px`);
+      }
+    }
   });
 }

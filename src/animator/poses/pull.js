@@ -29,17 +29,22 @@ export function barPull(ctx) {
   frame.floorY = drop ? 196 : 192;
   frame.props.push({ type: 'rig_uprights', barY, floorY: frame.floorY });
 
+  // Bar hangs: straight arms from a grip just outside the shoulders. A passive hang sways a
+  // little from the grip. In an active hang the shoulder blades keep pulling the body up
+  // between the arms.
+  const sway = isPassiveHang ? 0.022 * breathWave(timestamp) : 0;
+  const pullUp = isActiveHang ? 1.1 * breathWave(timestamp) : 0;
+  const L_ARM = L_UPPER_ARM + L_FOREARM;
+  const gripX = isActiveHang ? 26 : 22; // from the middle of the bar
+  const shoulderX = isActiveHang ? 14 : 16;
+  const armSplay = Math.asin((gripX - shoulderX) / L_ARM);
   // Vertical range: pull/chin clears chin; chest-to-bar pulls sternum clearly to bar (shoulders high above bar)
   const shoulderY = isBarHang
-    ? isActiveHang
-      ? 59 + 1.1 * breathWave(timestamp) // the shoulder blades keep pulling the body up
-      : 63
+    ? barY + L_ARM * Math.cos(armSplay)
     : isChestToBar
       ? this.lerp(80, 24, p)
       : this.lerp(62, 20, p) + drop;
-  const hipY = shoulderY + L_TORSO;
-  // A passive hang sways a little, all in one piece around the grip.
-  const sway = isPassiveHang ? 0.022 * breathWave(timestamp) : 0;
+  const hipY = shoulderY + L_TORSO - pullUp;
   const swing = (x, y) => [
     100 + (x - 100) * Math.cos(sway) - (y - barY) * Math.sin(sway),
     barY + (x - 100) * Math.sin(sway) + (y - barY) * Math.cos(sway)
@@ -48,14 +53,19 @@ export function barPull(ctx) {
   const [rightHipX, rightHipY] = swing(109, hipY);
 
   if (isBarHang) {
-    const [leftShoulderX, leftShoulderY] = swing(isActiveHang ? 86 : 84, shoulderY);
-    const [rightShoulderX, rightShoulderY] = swing(isActiveHang ? 114 : 116, shoulderY);
-    const [headX, headY] = swing(100, shoulderY - (isActiveHang ? 15 : 11));
+    const straightArm = (handX, angle) => {
+      const down = Math.PI / 2 + angle + sway;
+      const { jx, jy, ex, ey } = this.solveFK(handX, barY, down, down, L_FOREARM, L_UPPER_ARM);
+      return { shoulderX: ex, shoulderY: ey, jx, jy, ex: handX, ey: barY };
+    };
+    const armL = straightArm(100 - gripX, -armSplay);
+    const armR = straightArm(100 + gripX, armSplay);
+    const [headX, headY] = swing(100, shoulderY - (isActiveHang ? 17 : 11) - pullUp);
     frame.frontTorso = {
-      leftShoulderX,
-      leftShoulderY,
-      rightShoulderX,
-      rightShoulderY,
+      leftShoulderX: armL.shoulderX,
+      leftShoulderY: armL.shoulderY,
+      rightShoulderX: armR.shoulderX,
+      rightShoulderY: armR.shoulderY,
       leftHipX,
       leftHipY,
       rightHipX,
@@ -63,39 +73,25 @@ export function barPull(ctx) {
       headX,
       headY
     };
-    const leftHandX = isActiveHang ? 72 : 78;
-    const rightHandX = isActiveHang ? 128 : 122;
-    const handY = barY;
-    const armL = this.solveFrontArm(leftShoulderX, leftShoulderY, leftHandX, handY, true);
-    const armR = this.solveFrontArm(rightShoulderX, rightShoulderY, rightHandX, handY, false);
-    addLimb(
-      'armL',
-      'arm',
-      leftShoulderX,
-      leftShoulderY,
-      armL.jx,
-      armL.jy,
-      armL.ex,
-      armL.ey,
-      '#38bdf8',
-      '#38bdf8',
-      5,
-      'hand'
-    );
-    addLimb(
-      'armR',
-      'arm',
-      rightShoulderX,
-      rightShoulderY,
-      armR.jx,
-      armR.jy,
-      armR.ex,
-      armR.ey,
-      '#38bdf8',
-      '#38bdf8',
-      5,
-      'hand'
-    );
+    for (const [name, a] of [
+      ['armL', armL],
+      ['armR', armR]
+    ]) {
+      addLimb(
+        name,
+        'arm',
+        a.shoulderX,
+        a.shoulderY,
+        a.jx,
+        a.jy,
+        a.ex,
+        a.ey,
+        '#38bdf8',
+        '#38bdf8',
+        5,
+        'hand'
+      );
+    }
   } else if (isChinUp) {
     // Chin-ups: narrow underhand grip, elbows track directly in front of the ribcage staying ~20cm (20px) apart
     const leftShoulderX = 85,

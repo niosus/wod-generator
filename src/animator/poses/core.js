@@ -626,6 +626,24 @@ export function situp(ctx) {
 // ===========================================================================
 // CORE ISOMETRICS: FOREARM PLANK, STRAIGHT-ARM PLANK, KNEE PLANK, SIDE PLANK & L-SIT
 // ===========================================================================
+
+/**
+ * Torso of a plank on the toes. Hands (or elbows) and toes stay on the floor; from a
+ * straight line the hips rise a little with each breath and the shoulders follow them.
+ */
+function breathingPlank(kin, timestamp, o) {
+  const hipX = o.supportX - Math.cos(o.spineAngle) * L_TORSO;
+  const hipY = o.supportY - o.armLength - Math.sin(o.spineAngle) * L_TORSO;
+  const rest = kin.solveLegToePivot(hipX, hipY, o.toeX, o.toeY, L_THIGH, L_SHIN, -1, 1);
+  const lift = -0.016 * (1 + breathWave(timestamp));
+  const dx = hipX - rest.ex;
+  const dy = hipY - rest.ey;
+  const x = rest.ex + dx * Math.cos(lift) - dy * Math.sin(lift);
+  const y = rest.ey + dx * Math.sin(lift) + dy * Math.cos(lift);
+  const { jx, jy } = kin.solveIK(x, y, o.supportX, o.supportY, L_TORSO, o.armLength, -1);
+  return kin.torsoFromHip(x, y, Math.atan2(jy - y, jx - x), 1, 0);
+}
+
 export function plank(ctx) {
   const { poseType, timestamp, theta, wantLeft, frame, addLimb } = ctx;
   frame.floorY = 168;
@@ -970,16 +988,19 @@ export function plank(ctx) {
   }
 
   if (poseType === 'plank') {
-    const plankAngle = -0.14;
-    const shoulderX = 142,
-      shoulderY = 139 + breath * 0.5;
-    const hipX = shoulderX - Math.cos(plankAngle) * L_TORSO;
-    const hipY = shoulderY - Math.sin(plankAngle) * L_TORSO;
-
-    frame.torso = this.torsoFromHip(hipX, hipY, plankAngle, 1, 0);
-
     const toeX = 31.2,
       toeY = 165;
+    const elbowX = 142,
+      elbowY = 164;
+    frame.torso = breathingPlank(this, timestamp, {
+      spineAngle: -0.14,
+      supportX: elbowX,
+      supportY: elbowY,
+      armLength: L_UPPER_ARM,
+      toeX,
+      toeY
+    });
+    const { hipX, hipY, shoulderX, shoulderY } = frame.torso;
     const legBack = this.solveLegToePivot(hipX - 2, hipY, toeX - 2, toeY, L_THIGH, L_SHIN, -1, 1);
     const legFront = this.solveLegToePivot(hipX, hipY, toeX, toeY, L_THIGH, L_SHIN, -1, 1);
     addLimb(
@@ -1016,8 +1037,6 @@ export function plank(ctx) {
     );
 
     // Grounded forearms parallel to mat (exact segment lengths)
-    const elbowX = shoulderX,
-      elbowY = shoulderY + L_UPPER_ARM;
     const handX = elbowX + L_FOREARM,
       handY = elbowY;
     addLimb(
@@ -1137,16 +1156,19 @@ export function plank(ctx) {
   }
 
   if (poseType === 'straight_arm_plank') {
-    const plankAngle = -0.35;
-    const shoulderX = 140,
-      shoulderY = 117 + breath * 0.4;
-    const hipX = shoulderX - Math.cos(plankAngle) * L_TORSO;
-    const hipY = shoulderY - Math.sin(plankAngle) * L_TORSO;
-
-    frame.torso = this.torsoFromHip(hipX, hipY, plankAngle, 1, 0);
-
     const toeX = 36.2,
       toeY = 165;
+    const handX = 140,
+      handY = 166;
+    frame.torso = breathingPlank(this, timestamp, {
+      spineAngle: -0.35,
+      supportX: handX,
+      supportY: handY,
+      armLength: L_UPPER_ARM + L_FOREARM,
+      toeX,
+      toeY
+    });
+    const { hipX, hipY, shoulderX, shoulderY } = frame.torso;
     const legBack = this.solveLegToePivot(hipX - 2, hipY, toeX - 2, toeY, L_THIGH, L_SHIN, -1, 1);
     const legFront = this.solveLegToePivot(hipX, hipY, toeX, toeY, L_THIGH, L_SHIN, -1, 1);
     addLimb(
@@ -1183,10 +1205,8 @@ export function plank(ctx) {
     );
 
     // Straight locked arms down to deck (exact segment lengths)
-    const elbowX = shoulderX,
-      elbowY = shoulderY + L_UPPER_ARM;
-    const handX = elbowX,
-      handY = elbowY + L_FOREARM;
+    const elbowX = this.lerp(shoulderX, handX, L_UPPER_ARM / (L_UPPER_ARM + L_FOREARM)),
+      elbowY = this.lerp(shoulderY, handY, L_UPPER_ARM / (L_UPPER_ARM + L_FOREARM));
     addLimb(
       'armB',
       'arm',

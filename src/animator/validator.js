@@ -133,6 +133,12 @@ function checkInView(compute, cycleMs) {
   );
 }
 
+/**
+ * How far the shoulders may slide along the ribs. With straight arms, an active hang can
+ * only lift the body by pulling the shoulder blades down.
+ */
+const SHOULDER_SLIDE_PX = { active_bar_hang: 1.1 };
+
 function validatePose(poseType, numSteps = 120, cycleMs = null) {
   const poseCompute =
     this && typeof this.computePose === 'function'
@@ -143,7 +149,7 @@ function validatePose(poseType, numSteps = 120, cycleMs = null) {
     const compute = (ms) => poseCompute(poseType, ms, { side });
     const period = cycleMs || findCycleMs(compute);
     const found = [
-      ...checkSkeleton(compute, numSteps, period),
+      ...checkSkeleton(compute, numSteps, period, SHOULDER_SLIDE_PX[poseType]),
       ...checkSmoothness(compute, period),
       ...checkInView(compute, period)
     ];
@@ -157,7 +163,7 @@ function validatePose(poseType, numSteps = 120, cycleMs = null) {
 }
 
 /** Bone lengths, floor and box contact, knee direction, on `numSteps` frames of the cycle. */
-function checkSkeleton(compute, numSteps, cycleMs) {
+function checkSkeleton(compute, numSteps, cycleMs, shoulderSlide = 0) {
   const violations = [];
   for (let i = 0; i < numSteps; i++) {
     const f = compute((i / numSteps) * cycleMs);
@@ -193,7 +199,7 @@ function checkSkeleton(compute, numSteps, cycleMs) {
           (f.frontTorso.rightHipY ?? f.frontTorso.hipY)) /
         2;
       const torsoH = Math.hypot(midHX - midSX, midHY - midSY);
-      if (Math.abs(torsoH - L_TORSO) > 0.05)
+      if (Math.abs(torsoH - L_TORSO) > 0.05 + shoulderSlide)
         violations.push(`frame ${i}: front torso ${torsoH.toFixed(2)}px != ${L_TORSO}px`);
     }
 
