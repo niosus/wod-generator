@@ -188,6 +188,7 @@ Every action that changes what is on screen moves, briefly and in one style. Mov
 
 - About 0.2s for small changes, and 0.3 to 0.4s for things that travel. Content moves by 8px at most, and scales by a few percent at most. Only sheets, sliding pages, the growing timer bar and rows making room travel further. All of it uses the mockup's curve. These become shared tokens.
 - When a swap changes the reps of other rows, those numbers roll too.
+- The text next to a rolling number, such as "per side" or the movement's name, stays still. Digits have equal widths at all times, not only while rolling. When a digit is added or removed, the text slides by that one digit's width.
 - Screen readers get the new number at once, never the digits in between.
 - An animation never blocks the next tap. A new action takes over from one that is still running.
 - The clock's digits change without animation.
