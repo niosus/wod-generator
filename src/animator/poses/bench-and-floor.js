@@ -15,7 +15,7 @@ function floorPress(ctx) {
   frame.floorY = 168;
   const u = cyc(timestamp, 2600);
   // Lower under control, short pause with the upper arms on the floor, drive up, lock out.
-  const up = u < 0.42 ? 1 - seg(u, 0.04, 0.42) : seg(u, 0.52, 0.84);
+  const up = u < 0.58 ? 1 - seg(u, 0.03, 0.55) : seg(u, 0.61, 0.93);
   const hipX = 110;
   const hipY = 160;
   frame.torso = torsoFromHip(hipX, hipY, PI + 0.02, 1, 0.03);
@@ -115,7 +115,7 @@ function singleLegBridge(ctx) {
   const { timestamp, frame, addLimb, wantLeft } = ctx;
   frame.floorY = 168;
   const u = cyc(timestamp, 2400);
-  const p = u < 0.36 ? seg(u, 0.02, 0.36) : 1 - seg(u, 0.5, 0.94); // brief squeeze at the top
+  const p = u < 0.38 ? seg(u, 0.02, 0.36) : 1 - seg(u, 0.44, 0.98); // brief squeeze at the top
   frame.torso = torsoFromShoulder(42, 157, lerp(3.2, 2.66, p), 1, lerp(0.02, 0.5, p));
   const { hipX, hipY, shoulderX: sx, shoulderY: sy } = frame.torso;
   const work = (x) => solveIK(x, hipY, x === hipX ? 126 : 124, 164, L_THIGH, L_SHIN, -1);
@@ -170,7 +170,7 @@ function benchPress(ctx) {
   addBench(frame, 36, 84);
   const u = cyc(timestamp, 2600);
   // Lower to the chest, light touch, drive up, lock out.
-  const up = u < 0.42 ? 1 - seg(u, 0.06, 0.42) : seg(u, 0.47, 0.8);
+  const up = u < 0.58 ? 1 - seg(u, 0.04, 0.56) : seg(u, 0.6, 0.92);
   const hipX = 112;
   const hipY = 135.5;
   frame.torso = torsoFromHip(hipX, hipY, PI + 0.01, 1, 0.02);
@@ -210,7 +210,7 @@ function benchRow(ctx) {
   const { timestamp, frame, addLimb, wantLeft } = ctx;
   addBench(frame, 42, 104);
   const u = cyc(timestamp, 2200);
-  const pull = u < 0.38 ? seg(u, 0.04, 0.38) : 1 - seg(u, 0.48, 0.92);
+  const pull = u < 0.38 ? seg(u, 0.02, 0.36) : 1 - seg(u, 0.41, 0.99);
   const hipX = 84;
   const hipY = 104;
   frame.torso = torsoFromHip(hipX, hipY, -0.335 - 0.02 * pull, 1, 0.1);
@@ -307,7 +307,7 @@ function benchHipThrust(ctx) {
   const { timestamp, frame, addLimb } = ctx;
   addBench(frame, 20, 46);
   const u = cyc(timestamp, 2400);
-  const p = u < 0.38 ? seg(u, 0.02, 0.38) : 1 - seg(u, 0.52, 0.94); // brief squeeze at the top
+  const p = u < 0.38 ? seg(u, 0.02, 0.36) : 1 - seg(u, 0.44, 0.98); // brief squeeze at the top
   // Upper back pivots on the bench edge; chin stays tucked.
   frame.torso = torsoFromShoulder(58, 134.5, PI + lerp(0.56, 0.0, p), 1, lerp(0.12, 0.5, p));
   const { hipX, hipY, shoulderX: sx, shoulderY: sy } = frame.torso;
