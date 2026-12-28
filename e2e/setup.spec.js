@@ -14,6 +14,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('a menu opens at its row and stays inside the window', async ({ page }) => {
+  // While it fades out, the placeholder takes the click, and Playwright scrolls the page to try again.
+  await expect(page.locator('#appLoadingPlaceholder')).toHaveCount(0);
   for (const viewport of [PHONE, { width: 320, height: 568 }, { width: 1440, height: 900 }]) {
     await page.setViewportSize(viewport);
     // The row at the bottom edge leaves room only above it.
