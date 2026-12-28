@@ -5,6 +5,7 @@
  */
 import { L_TORSO, L_THIGH, L_SHIN, L_UPPER_ARM, L_FOREARM, L_NECK } from '../constants.js';
 import { KinematicMath } from '../math.js';
+import { breathWave } from './limbs.js';
 
 // ===========================================================================
 // 11. ABMAT SIT-UPS, MED BALL SIT-UPS, V-UPS, TUCK-UPS, TWISTS,
@@ -1054,14 +1055,19 @@ export function plank(ctx) {
     const kneeX = 66,
       kneeY = 164;
     const plankAngle = -0.326;
-    const hipX = kneeX + Math.cos(plankAngle) * L_THIGH;
-    const hipY = kneeY + Math.sin(plankAngle) * L_THIGH;
+    // Knees and elbows stay on the floor. The hips rise a little with each breath,
+    // from a straight line, and the shoulders follow them.
+    const elbowX = kneeX + Math.cos(plankAngle) * (L_THIGH + L_TORSO),
+      elbowY = kneeY + Math.sin(plankAngle) * (L_THIGH + L_TORSO) + L_UPPER_ARM;
+    const thighAngle = plankAngle - 0.03 * (1 + breathWave(timestamp));
+    const hipX = kneeX + Math.cos(thighAngle) * L_THIGH;
+    const hipY = kneeY + Math.sin(thighAngle) * L_THIGH;
+    const shoulder = this.solveIK(hipX, hipY, elbowX, elbowY, L_TORSO, L_UPPER_ARM, -1);
+    const spineAngle = Math.atan2(shoulder.jy - hipY, shoulder.jx - hipX);
 
-    frame.torso = this.torsoFromHip(hipX, hipY, plankAngle, 1, 0);
+    frame.torso = this.torsoFromHip(hipX, hipY, spineAngle, 1, 0);
     const { shoulderX, shoulderY } = frame.torso;
 
-    const elbowX = shoulderX,
-      elbowY = shoulderY + L_UPPER_ARM;
     const handX = elbowX + L_FOREARM,
       handY = elbowY;
 
@@ -1233,8 +1239,9 @@ export function plank(ctx) {
     const midSX = (leftSX + rightSX) / 2;
     const midSY = (leftSY + rightSY) / 2;
 
-    // Shoulders, hips and ankles share one straight line
-    const bodyAngle = 0.3;
+    // Shoulders, hips and ankles share one straight line; the hips rise and sink with the breath
+    const breathing = breathWave(timestamp);
+    const bodyAngle = 0.3 + 0.024 * breathing;
     const midHX = midSX + Math.cos(bodyAngle) * L_TORSO;
     const midHY = midSY + Math.sin(bodyAngle) * L_TORSO;
 
@@ -1243,10 +1250,8 @@ export function plank(ctx) {
     const rightHX = midHX + 3,
       rightHY = midHY - 7;
 
-    const topElbowX = rightSX,
-      topElbowY = rightSY - L_UPPER_ARM;
-    const topHandX = topElbowX,
-      topHandY = topElbowY - L_FOREARM;
+    const topArmAngle = -Math.PI / 2 + 0.025 * breathing;
+    const topArm = this.solveFK(rightSX, rightSY, topArmAngle, topArmAngle, L_UPPER_ARM, L_FOREARM);
 
     // Straight legs reaching the deck, with the top foot stacked on the bottom one
     const straightLeg = (hx, hy, footY) => {
@@ -1319,10 +1324,10 @@ export function plank(ctx) {
       'arm',
       rightSX,
       rightSY,
-      topElbowX,
-      topElbowY,
-      topHandX,
-      topHandY,
+      topArm.jx,
+      topArm.jy,
+      topArm.ex,
+      topArm.ey,
       '#38bdf8',
       '#38bdf8',
       isSecondSide ? 5.0 : 5.2,

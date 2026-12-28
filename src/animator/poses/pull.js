@@ -4,6 +4,7 @@
  * the kinematic math context, mutates `ctx.frame` and returns it.
  */
 import { L_TORSO, L_THIGH, L_SHIN, L_UPPER_ARM, L_FOREARM } from '../constants.js';
+import { breathWave } from './limbs.js';
 
 // ===========================================================================
 // 1. BAR & RING PULLING / MUSCLE-UP EXERCISES
@@ -15,7 +16,7 @@ import { L_TORSO, L_THIGH, L_SHIN, L_UPPER_ARM, L_FOREARM } from '../constants.j
 //      over the bar/rings with elbows bending strictly backward (never crossing!).
 // ===========================================================================
 export function barPull(ctx) {
-  const { poseType, p, frame, addLimb } = ctx;
+  const { poseType, timestamp, p, frame, addLimb } = ctx;
   frame.view = 'front';
   const isChestToBar = poseType === 'chest_to_bar_front';
   const isChinUp = poseType === 'chin_up_front';
@@ -31,38 +32,47 @@ export function barPull(ctx) {
   // Vertical range: pull/chin clears chin; chest-to-bar pulls sternum clearly to bar (shoulders high above bar)
   const shoulderY = isBarHang
     ? isActiveHang
-      ? 59
+      ? 59 + 1.1 * breathWave(timestamp) // the shoulder blades keep pulling the body up
       : 63
     : isChestToBar
       ? this.lerp(80, 24, p)
       : this.lerp(62, 20, p) + drop;
   const hipY = shoulderY + L_TORSO;
-  const leftHipX = 91,
-    rightHipX = 109;
+  // A passive hang sways a little, all in one piece around the grip.
+  const sway = isPassiveHang ? 0.022 * breathWave(timestamp) : 0;
+  const swing = (x, y) => [
+    100 + (x - 100) * Math.cos(sway) - (y - barY) * Math.sin(sway),
+    barY + (x - 100) * Math.sin(sway) + (y - barY) * Math.cos(sway)
+  ];
+  const [leftHipX, leftHipY] = swing(91, hipY);
+  const [rightHipX, rightHipY] = swing(109, hipY);
 
   if (isBarHang) {
-    const leftShoulderX = isActiveHang ? 86 : 84;
-    const rightShoulderX = isActiveHang ? 114 : 116;
+    const [leftShoulderX, leftShoulderY] = swing(isActiveHang ? 86 : 84, shoulderY);
+    const [rightShoulderX, rightShoulderY] = swing(isActiveHang ? 114 : 116, shoulderY);
+    const [headX, headY] = swing(100, shoulderY - (isActiveHang ? 15 : 11));
     frame.frontTorso = {
       leftShoulderX,
+      leftShoulderY,
       rightShoulderX,
-      shoulderY,
+      rightShoulderY,
       leftHipX,
+      leftHipY,
       rightHipX,
-      hipY,
-      headX: 100,
-      headY: isActiveHang ? shoulderY - 15 : shoulderY - 11
+      rightHipY,
+      headX,
+      headY
     };
     const leftHandX = isActiveHang ? 72 : 78;
     const rightHandX = isActiveHang ? 128 : 122;
     const handY = barY;
-    const armL = this.solveFrontArm(leftShoulderX, shoulderY, leftHandX, handY, true);
-    const armR = this.solveFrontArm(rightShoulderX, shoulderY, rightHandX, handY, false);
+    const armL = this.solveFrontArm(leftShoulderX, leftShoulderY, leftHandX, handY, true);
+    const armR = this.solveFrontArm(rightShoulderX, rightShoulderY, rightHandX, handY, false);
     addLimb(
       'armL',
       'arm',
       leftShoulderX,
-      shoulderY,
+      leftShoulderY,
       armL.jx,
       armL.jy,
       armL.ex,
@@ -76,7 +86,7 @@ export function barPull(ctx) {
       'armR',
       'arm',
       rightShoulderX,
-      shoulderY,
+      rightShoulderY,
       armR.jx,
       armR.jy,
       armR.ex,
@@ -306,13 +316,13 @@ export function barPull(ctx) {
   // Core braced in athletic gymnastics hollow-body: zipped legs (footLX=98, footRX=102, toes pointed)
   // 63.2px leg extension staying well above the floor even at the bottom of the dead hang
   const targetFootY = hipY + 63.2;
-  const legL = this.solveFrontLeg(leftHipX, hipY, 98, targetFootY, true);
-  const legR = this.solveFrontLeg(rightHipX, hipY, 102, targetFootY, false);
+  const legL = this.solveFrontLeg(leftHipX, leftHipY, ...swing(98, targetFootY), true);
+  const legR = this.solveFrontLeg(rightHipX, rightHipY, ...swing(102, targetFootY), false);
   addLimb(
     'legL',
     'leg',
     leftHipX,
-    hipY,
+    leftHipY,
     legL.jx,
     legL.jy,
     legL.ex,
@@ -326,7 +336,7 @@ export function barPull(ctx) {
     'legR',
     'leg',
     rightHipX,
-    hipY,
+    rightHipY,
     legR.jx,
     legR.jy,
     legR.ex,

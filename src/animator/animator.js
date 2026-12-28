@@ -33,8 +33,6 @@ const SIDE_SWITCHABLE_POSES = new Set([
   'db_bench_row'
 ]);
 
-const STATIC_POSE_TYPES = new Set(['bar_hang', 'active_bar_hang', 'knee_plank', 'side_plank']);
-
 const BiomechanicalStickAnimator = {
   // Segment Invariants
   L_TORSO,
@@ -214,7 +212,6 @@ const BiomechanicalStickAnimator = {
 
   _isCanvasAnimating(meta) {
     if (meta.fadeStart !== null) return true;
-    if (STATIC_POSE_TYPES.has(meta.poseType)) return false;
     if (meta.isHovered) return true;
     if (meta.isPaused) return false;
     if (meta.mode === 'continuous') return true;
