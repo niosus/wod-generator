@@ -372,6 +372,8 @@ export function updateWodRow(wod, idx, { onUpdated } = {}) {
   }
   const asks = rowEl.querySelector('.wod-row-asks');
   if (asks) play(asks, [{ opacity: 0 }, { opacity: 1 }], { key: 'asks' });
+  // Else a second change starts from the faded tint.
+  stop(rowEl, 'changed');
   play(
     rowEl,
     [

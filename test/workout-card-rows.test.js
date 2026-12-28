@@ -295,3 +295,17 @@ test('after a swap the page is not pulled back once the user has moved it', asyn
     assert.equal(await swapAndCount(event), 0, event);
   }
 });
+
+test('a second swap of a row is tinted from the start', () => {
+  const tints = [];
+  const animate = mock.method(window.Element.prototype, 'animate', function (frames) {
+    if (this.matches('.wod-row') && frames[0].backgroundColor !== undefined) {
+      tints.push(frames[0].backgroundColor);
+    }
+    return { finished: new Promise(() => {}), cancel: () => {} };
+  });
+  swap(0);
+  swap(0);
+  animate.mock.restore();
+  assert.deepEqual(tints, ['var(--row-changed)', 'var(--row-changed)']);
+});
