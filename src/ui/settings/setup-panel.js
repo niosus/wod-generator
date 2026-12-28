@@ -222,7 +222,7 @@ export function renderSetupPanel(state, { outdated }) {
     html`
       <div class="setup-viewport">${rootPage(state)}${equipmentPage(state)}</div>
       <div class="setup-footer">
-        <button type="button" id="generateWodBtn" class="setup-roll press">
+        <button type="button" id="generateWodBtn" class="roll-button press">
           ${icon('refresh-cw')}<span data-roll-label .textContent=${rollLabel(outdated)}></span>
         </button>
       </div>
@@ -287,8 +287,8 @@ let wodOutdated = false;
 export const isWodOutdated = () => wodOutdated;
 
 /**
- * Show or clear the "settings changed" state on the workout card and the roll
- * buttons. The timer-reset guard runs in the facade before this is called.
+ * Show or clear the "settings changed" state on the workout card, the roll buttons and
+ * the start buttons. The timer-reset guard runs in the facade before this is called.
  * @param {boolean} isOutdated
  * @param {object} [hooks]
  * @param {() => void} [hooks.onOutdated] runs first when the workout goes out of date
@@ -297,6 +297,9 @@ export function markWodOutdated(isOutdated, { onOutdated } = {}) {
   wodOutdated = isOutdated;
   if (isOutdated && onOutdated) onOutdated();
   document.getElementById('wodCardContainer')?.classList.toggle('wod-outdated', isOutdated);
+
+  for (const button of document.querySelectorAll('[data-start-timer]'))
+    button.disabled = isOutdated;
 
   for (const label of document.querySelectorAll('[data-roll-label]')) {
     label.textContent = rollLabel(isOutdated);

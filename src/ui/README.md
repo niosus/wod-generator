@@ -98,7 +98,7 @@ or a resize. That tap still does what it was meant for.
 
 `settings/setup-panel.js` draws every setting into `#setupPanel`: the first page
 and the equipment list that slides over it (`showSetupPage`). It doesn't know
-where the panel is, so the panel can be moved without changing it. It also keeps
+where the panel is: `shell/page-frame.js` moves it. It also keeps
 whether the workout on screen is out of date. Every `[data-roll-label]` then says
 "Update" instead of "Roll". The rest of `settings/`:
 
@@ -107,7 +107,8 @@ whether the workout on screen is out of date. Every `[data-roll-label]` then say
 - `movement-matrix.js`: the filters, movement cards and intensity chart of the
   Movements dialog (`modals/advanced-modal.js`).
 
-`UI.openSetup(page)` and `UI.closeSetup()` go to the panel and back. Lit draws the
+`UI.openSetup(page)` and `UI.closeSetup()` go to the panel and back. A new workout
+(`UI.displayWod`) closes the sheet. On a wide screen the panel stays as it is. Lit draws the
 panel again on each change, so what other code sets on it (`inert`,
 `aria-expanded`, the text of `#setupPoolText`) is not bound in the template.
 
@@ -130,7 +131,15 @@ lit would update a detached node.
 `shell/` holds the page-level pieces:
 
 - `loading-placeholder.js`: the initial placeholder's minimum time and fade.
-- `header.js`: the version badge, the theme toggle and `syncNativeStatusBar`.
+- `page-frame.js`: moves the one `#setupPanel` between `#setupColumn` (from
+  1024px) and `#setupSheet`, keeping its page, scroll position and focus. An open
+  sheet closes at once when the window gets wide (`closeModalAtOnce`). Movements
+  replaces the sheet: `leaveForMovements` closes it, and when the user closes
+  Movements `returnFromMovements` opens it where it was. It also writes the
+  bottom bar's height to `--bar-height`.
+- `header.js`: the version badge, the light/dark button and `syncNativeStatusBar`.
+  The button's result is saved as "follow the device" when the device shows the
+  same (`nextTheme`).
   In the iOS app, `syncNativeStatusBar` calls
   `Capacitor.Plugins.SystemBars.setStyle({ style: 'DARK' | 'LIGHT' })`.
 - `url-notices.js`: clearing `cfg` and shared-workout parts from the URL, and
@@ -145,7 +154,8 @@ lit would update a detached node.
 
 ## Timer, actions and extensions
 
-- `timer/timer-dock.js`: the timer dock, its focus-modal content and its cue
+- `timer/timer-dock.js`: the two start buttons (`#wodTimeCapBadge` in the bottom
+  bar, `#wodStartBtn` beside the title), the timer dock, its focus-modal content and its cue
   effects, plus `bindTimerDock`. The functions were moved from `ui.js` as they
   were. Those that need the facade take `ui` first and call back through it,
   and the timer's render keys (`_lastFocusKey`, …) stay on `UI`.

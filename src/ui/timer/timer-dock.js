@@ -4,12 +4,7 @@
 
 import { html } from 'lit-html';
 import { keyed } from 'lit-html/directives/keyed.js';
-import {
-  AppState,
-  BiomechanicalStickAnimator,
-  WorkoutGenerator,
-  WorkoutTimer
-} from '../../core/index.js';
+import { AppState, BiomechanicalStickAnimator, WorkoutTimer } from '../../core/index.js';
 import * as timerFocusModal from '../modals/timer-focus-modal.js';
 import { reducedMotion } from '../motion.js';
 import { renderOwned } from '../render-owned.js';
@@ -89,40 +84,16 @@ export function openWorkoutTimer(ui) {
 
   ui._isTimerOpen = true;
   const timerSection = document.getElementById('wodTimerSection');
-  const grid = document.getElementById('wodWorkspaceGrid');
-  const main = document.getElementById('appMain');
-  const headerInner = document.getElementById('headerInner');
-  const footer = document.getElementById('appFooter');
-  const badge = document.getElementById('wodTimeCapBadge');
 
   ui._clearTimerExitStyles(timerSection);
 
   ui._animateWorkspaceFlip(() => {
-    [main, headerInner, footer].forEach((el) => {
-      if (!el) return;
-      el.classList.remove('max-w-3xl');
-      el.classList.add('max-w-3xl', 'lg:max-w-6xl', 'xl:max-w-[1164px]');
-    });
-
-    if (grid) {
-      grid.classList.add(
-        'lg:grid-cols-[minmax(0,1fr)_340px]',
-        'xl:grid-cols-[minmax(0,1fr)_376px]',
-        'lg:gap-6',
-        'lg:items-start'
-      );
-    }
-
     if (timerSection) {
       timerSection.classList.remove('hidden', 'timer-dock-enter');
       void timerSection.offsetWidth;
       timerSection.classList.add('timer-dock-enter');
     }
   });
-
-  if (badge) {
-    badge.setAttribute('aria-expanded', 'true');
-  }
 
   if (timerSection) timerSection._lastSnapKey = null;
   ui._lastTimeCapKey = null;
@@ -144,11 +115,6 @@ export function closeWorkoutTimer(ui) {
   if (timerSection) timerSection._lastSnapKey = null;
   ui._lastTimeCapKey = null;
   ui._lastTimerHighlightKey = null;
-  const grid = document.getElementById('wodWorkspaceGrid');
-  const main = document.getElementById('appMain');
-  const headerInner = document.getElementById('headerInner');
-  const footer = document.getElementById('appFooter');
-  const badge = document.getElementById('wodTimeCapBadge');
 
   const timerRect =
     timerSection && !timerSection.classList.contains('hidden')
@@ -158,30 +124,16 @@ export function closeWorkoutTimer(ui) {
   ui._clearTimerExitStyles(timerSection);
 
   if (timerSection && timerRect && timerRect.width > 0) {
-    timerSection.classList.remove('timer-dock-enter');
-    timerSection.style.position = 'fixed';
-    timerSection.style.top = `${timerRect.top}px`;
-    timerSection.style.left = `${timerRect.left}px`;
-    timerSection.style.width = `${timerRect.width}px`;
-    timerSection.style.zIndex = '15';
-    timerSection.style.pointerEvents = 'none';
-  }
-
-  ui._animateWorkspaceFlip(() => {
-    if (grid) {
-      grid.classList.remove(
-        'lg:grid-cols-[minmax(0,1fr)_340px]',
-        'xl:grid-cols-[minmax(0,1fr)_376px]',
-        'lg:gap-6',
-        'lg:items-start'
-      );
-    }
-    [main, headerInner, footer].forEach((el) => {
-      if (!el) return;
-      el.classList.remove('lg:max-w-6xl', 'xl:max-w-[1164px]');
-      el.classList.add('max-w-3xl');
+    ui._animateWorkspaceFlip(() => {
+      timerSection.classList.remove('timer-dock-enter');
+      timerSection.style.position = 'fixed';
+      timerSection.style.top = `${timerRect.top}px`;
+      timerSection.style.left = `${timerRect.left}px`;
+      timerSection.style.width = `${timerRect.width}px`;
+      timerSection.style.zIndex = '15';
+      timerSection.style.pointerEvents = 'none';
     });
-  });
+  }
 
   if (timerSection) {
     if (timerRect && timerRect.width > 0) {
@@ -199,18 +151,8 @@ export function closeWorkoutTimer(ui) {
     }
   }
 
-  if (badge) {
-    badge.setAttribute('aria-expanded', 'false');
-  }
-
   ui.syncTimerRowHighlights(null);
-  if (AppState.currentWod) {
-    const timeCapTextEl = document.getElementById('wodTimeCapText');
-    if (timeCapTextEl) {
-      timeCapTextEl.textContent = WorkoutGenerator.getClockBadgeLabel(AppState.currentWod);
-    }
-  }
-  ui._updateTimeCapBadgeState(false, 'idle');
+  ui._updateTimeCapBadgeState(false, WorkoutTimer.getSnapshot());
 }
 
 // The focus view duplicates the inline timer cards. While it is open they show
@@ -292,48 +234,45 @@ export function setIconState(root, selector, activeKey) {
   });
 }
 
-const TIME_CAP_BASE =
-  'inline-flex items-center gap-1.5 text-sm font-semibold tabular-nums h-11 px-4 rounded-lg whitespace-nowrap shrink-0 transition cursor-pointer';
+const clockText = (seconds) => WorkoutTimer.formatClock(seconds).replace(/^0/, '');
 
-export function updateTimeCapBadgeState(ui, isOpen, status, liveClockText = null) {
-  const badge = document.getElementById('wodTimeCapBadge');
-  const textEl = document.getElementById('wodTimeCapText');
-  if (!badge) return;
-
-  const nextText =
-    isOpen && status !== 'idle' && liveClockText
-      ? liveClockText
-      : AppState.currentWod
-        ? WorkoutGenerator.getClockBadgeLabel(AppState.currentWod)
-        : '';
-  const stateKey = `${isOpen}:${status}:${nextText}`;
+/**
+ * Draw the start buttons: #wodTimeCapBadge in the phone's bottom bar and #wodStartBtn
+ * beside the title on a wide screen. They show the time left once the timer is started,
+ * also while it is closed.
+ * @param {object} ui the UI facade
+ * @param {boolean} isOpen whether the timer is open
+ * @param {object | null} snap from WorkoutTimer
+ */
+export function updateTimeCapBadgeState(ui, isOpen, snap) {
+  const wod = AppState.currentWod;
+  const length = wod?.items?.length ? `${wod.minutes}:00` : '';
+  const isRunning = snap?.status === 'running' || snap?.status === 'countdown';
+  const hasStarted = isRunning || snap?.status === 'paused';
+  const left = hasStarted ? clockText(snap.totalSec - snap.elapsedSec) : '';
+  const stateKey = [isOpen, isRunning, left, length, wod?.format].join(':');
   if (ui._lastTimeCapKey === stateKey) return;
   ui._lastTimeCapKey = stateKey;
 
-  const isRunning = status === 'running' || status === 'countdown';
-  if (isOpen) {
-    ui._setClass(
-      badge,
-      `${TIME_CAP_BASE} text-zinc-950 dark:text-zinc-50 bg-zinc-200 dark:bg-zinc-700`
-    );
-    ui._setIconState(badge, '[data-cap-icon]', isRunning ? 'pause' : 'timer');
-  } else {
-    ui._setClass(
-      badge,
-      `${TIME_CAP_BASE} text-zinc-950 dark:text-zinc-50 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700`
-    );
-    ui._setIconState(badge, '[data-cap-icon]', 'play');
-  }
-
-  if (textEl && AppState.currentWod) {
-    ui._setText(textEl, nextText);
+  const label = hasStarted
+    ? `${isRunning ? 'Timer' : 'Continue timer'}, ${left} left`
+    : `Start timer, ${length}${wod?.format === 'FOR_TIME' ? ' cap' : ''}`;
+  for (const [id, idleText] of [
+    ['wodTimeCapBadge', length],
+    ['wodStartBtn', 'Start']
+  ]) {
+    const button = document.getElementById(id);
+    button.classList.toggle('hidden', !length);
+    button.setAttribute('aria-label', label);
+    button.setAttribute('aria-expanded', String(isOpen));
+    ui._setText(button.querySelector('[data-start-text]'), left || idleText);
+    ui._setIconState(button, '[data-cap-icon]', !isOpen ? 'play' : isRunning ? 'pause' : 'timer');
   }
 }
 
 export function renderTimerSnapshot(ui, snap) {
+  ui._updateTimeCapBadgeState(ui._isTimerOpen, snap);
   if (!snap) return;
-
-  ui._updateTimeCapBadgeState(ui._isTimerOpen, snap.status, snap.primaryDisplay);
   if (!ui._isTimerOpen && !ui._isTimerFocusOpen) return;
 
   const roots = [
@@ -784,16 +723,15 @@ export function handleTimerCue(ui, cue, snap) {
 }
 
 /**
- * Wire the time-cap badge (opens the timer), the timer controls in the dock
+ * Wire the start buttons (they open the timer), the timer controls in the dock
  * and in the focus modal.
  * @param {object} deps
  * @param {object} deps.ui the UI facade
  */
 export function bindTimerDock({ ui }) {
   // Workout Timer Entry & Delegated Controls
-  const timeCapBadge = document.getElementById('wodTimeCapBadge');
-  if (timeCapBadge) {
-    timeCapBadge.addEventListener('click', () => ui.toggleWorkoutTimer());
+  for (const id of ['wodTimeCapBadge', 'wodStartBtn']) {
+    document.getElementById(id).addEventListener('click', () => ui.toggleWorkoutTimer());
   }
 
   const handleTimerContainerClick = (e) => {

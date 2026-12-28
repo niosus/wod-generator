@@ -13,7 +13,7 @@
 // dialogs: they fade by CSS classes, and are hoisted into the top-most open
 // dialog while one is open, so they stay on top and usable.
 import { BiomechanicalStickAnimator } from '../../core/index.js';
-import { MS, play, reducedMotion } from '../motion.js';
+import { MS, play, reducedMotion, stop } from '../motion.js';
 
 let activeModalCount = 0;
 let lockedScrollY = 0;
@@ -271,6 +271,21 @@ function finishClosing(modal, onAfterClose) {
   if (onAfterClose) onAfterClose();
 }
 
+/**
+ * Close a sheet or dialog without moving it out, also while it still moves. For when
+ * the page around it changes, so that nothing of it is left behind.
+ */
+export function closeModalAtOnce(modal, card) {
+  if (modal.classList.contains('hidden')) return;
+  stepAside(modal);
+  releasePage(modal);
+  stop(card, SURFACE_MOTION);
+  stop(modal, SURFACE_MOTION);
+  card.style.transform = '';
+  endStepAside(modal);
+  finishClosing(modal);
+}
+
 function closeSurface(modal, card, onAfterClose) {
   const closing = {};
   modal._isClosing = closing;
@@ -329,7 +344,8 @@ export const ESCAPE_PRIORITY = {
   scale: 30,
   benchmarks: 40,
   share: 45,
-  advanced: 50
+  advanced: 50,
+  setup: 60
 };
 
 const escapeEntries = [];

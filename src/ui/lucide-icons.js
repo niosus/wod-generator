@@ -20,13 +20,13 @@ import {
   Repeat,
   RotateCcw,
   Share2,
+  SlidersHorizontal,
   Sun,
   Timer,
   Trophy,
   Volume2,
   VolumeX,
   X,
-  Zap,
   createIcons
 } from 'lucide';
 
@@ -52,13 +52,13 @@ const WODROLL_ICONS = {
   Repeat,
   RotateCcw,
   Share2,
+  SlidersHorizontal,
   Sun,
   Timer,
   Trophy,
   Volume2,
   VolumeX,
-  X,
-  Zap
+  X
 };
 
 export function renderLucideIcons() {

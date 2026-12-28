@@ -1,6 +1,6 @@
-// Header chrome: the app version badge and the theme toggle (Auto / Light /
-// Dark, with a reset-to-Auto button). The inline script in index.html applies
-// the theme before first paint; this module keeps it in sync afterwards.
+// The version badge and the button that switches between light and dark. The inline
+// script in index.html applies the theme before first paint; this module keeps it in
+// sync afterwards.
 import { lucide } from '../lucide-icons.js';
 
 let headerResizeObserver = null;
@@ -29,10 +29,15 @@ const prefersDark = () =>
 export const isDarkTheme = (theme) => theme === 'dark' || (theme === 'system' && prefersDark());
 
 /**
- * The theme the toggle switches to: the opposite of what is shown now.
- * @param {string} theme
+ * The theme the button switches to: the opposite of what is shown now. When the device
+ * shows that anyway, the app follows the device again.
+ * @param {'system' | 'light' | 'dark'} theme
+ * @returns {'system' | 'light' | 'dark'}
  */
-export const nextTheme = (theme) => (isDarkTheme(theme) ? 'light' : 'dark');
+export function nextTheme(theme) {
+  const next = isDarkTheme(theme) ? 'light' : 'dark';
+  return isDarkTheme(next) === isDarkTheme('system') ? 'system' : next;
+}
 
 /**
  * Call `onChange` when the system colour scheme changes.
@@ -50,7 +55,7 @@ export function watchSystemTheme(onChange) {
 }
 
 /**
- * Apply `theme` to <html> and the toggle's icon, label, tooltip and Auto button.
+ * Apply `theme` to <html> and to the button's icon and name.
  * @param {string} theme system | light | dark
  * @returns {boolean} whether the page is now dark
  */
@@ -61,29 +66,11 @@ export function renderTheme(theme) {
     document.documentElement.classList.toggle('dark', isDark);
   }
 
-  const btn = document.getElementById('themeToggleBtn');
-  const iconEl = document.getElementById('themeToggleIcon');
-  const labelEl = document.getElementById('themeToggleLabel');
-  const autoBtn = document.getElementById('themeAutoResetBtn');
-
-  if (iconEl) iconEl.setAttribute('data-lucide', isDark ? 'moon' : 'sun');
-
-  if (theme === 'system') {
-    if (labelEl) labelEl.textContent = 'Auto';
-    if (btn) btn.title = isDark ? 'Switch to light theme' : 'Switch to dark theme';
-    if (autoBtn) {
-      autoBtn.classList.add('hidden');
-      autoBtn.classList.remove('inline-flex');
-    }
-  } else {
-    if (labelEl) labelEl.textContent = isDark ? 'Dark' : 'Light';
-    if (btn) btn.title = isDark ? 'Switch to light theme' : 'Switch to dark theme';
-    if (autoBtn) {
-      autoBtn.classList.remove('hidden');
-      autoBtn.classList.add('inline-flex');
-    }
-  }
-
+  const label = isDark ? 'Switch to light theme' : 'Switch to dark theme';
+  const button = document.getElementById('themeToggleBtn');
+  button?.setAttribute('aria-label', label);
+  button?.setAttribute('title', label);
+  document.getElementById('themeToggleIcon')?.setAttribute('data-lucide', isDark ? 'moon' : 'sun');
   lucide.createIcons();
   return isDark;
 }
@@ -105,7 +92,7 @@ export function syncNativeStatusBar(isDark) {
 }
 
 /**
- * Wire the theme toggle and the reset-to-Auto button.
+ * Wire the button that switches between light and dark.
  * @param {object} deps
  * @param {object} deps.ui the UI facade
  */
@@ -113,10 +100,6 @@ export function bindHeader({ ui }) {
   const themeBtn = document.getElementById('themeToggleBtn');
   if (themeBtn) {
     themeBtn.addEventListener('click', () => ui.cycleTheme());
-  }
-  const themeAutoBtn = document.getElementById('themeAutoResetBtn');
-  if (themeAutoBtn) {
-    themeAutoBtn.addEventListener('click', () => ui.resetThemeToAuto());
   }
 }
 

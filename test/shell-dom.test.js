@@ -1,5 +1,5 @@
 // App shell in a real DOM (happy-dom): the toast shows its message as text and
-// re-renders, the theme toggle reflects the theme, and the timer-reset guard
+// re-renders, the theme button switches and names the theme, and the timer-reset guard
 // asks once and keeps the timer on Escape.
 import './setup-globals.js';
 import { test } from 'node:test';
@@ -14,6 +14,7 @@ globalThis.HTMLDialogElement = window.HTMLDialogElement;
 
 const { showToast } = await import('../src/ui/shell/toast.js');
 const header = await import('../src/ui/shell/header.js');
+const { nextTheme } = header;
 const guard = await import('../src/ui/shell/timer-reset-guard.js');
 
 test('toast shows its message as text, not markup, and re-renders', () => {
@@ -33,20 +34,34 @@ test('toast shows its message as text, not markup, and re-renders', () => {
   assert.equal(toast.classList.contains('opacity-0'), false);
 });
 
-test('theme toggle shows the chosen theme and the Auto reset button', () => {
+/** The color scheme the device is set to. */
+const setDevice = (scheme) => {
+  window.matchMedia = (query) => ({ matches: query === `(prefers-color-scheme: ${scheme})` });
+};
+
+test('the theme button follows the device again when the result is the same', () => {
+  setDevice('light');
+  assert.equal(nextTheme('system'), 'dark');
+  assert.equal(nextTheme('dark'), 'system');
+  setDevice('dark');
+  assert.equal(nextTheme('system'), 'light');
+  assert.equal(nextTheme('light'), 'system');
+});
+
+test('the theme button says and shows what it does', () => {
+  setDevice('light');
   document.body.innerHTML = `
-    <button id="themeToggleBtn"><i id="themeToggleIcon" data-lucide="sun"></i><span id="themeToggleLabel"></span></button>
-    <button id="themeAutoResetBtn" class="hidden"></button>`;
+    <button id="themeToggleBtn"><i id="themeToggleIcon" data-lucide="sun"></i></button>`;
+  const button = document.getElementById('themeToggleBtn');
   assert.equal(header.renderTheme('dark'), true);
   assert.equal(document.documentElement.classList.contains('dark'), true);
-  assert.equal(document.getElementById('themeToggleLabel').textContent, 'Dark');
-  assert.equal(document.getElementById('themeAutoResetBtn').classList.contains('hidden'), false);
-  assert.equal(header.nextTheme('dark'), 'light');
+  assert.equal(button.getAttribute('aria-label'), 'Switch to light theme');
+  assert.ok(button.querySelector('[data-lucide="moon"]'));
 
-  assert.equal(header.renderTheme('light'), false);
+  assert.equal(header.renderTheme('system'), false);
   assert.equal(document.documentElement.classList.contains('dark'), false);
-  assert.equal(document.getElementById('themeToggleLabel').textContent, 'Light');
-  assert.equal(header.nextTheme('light'), 'dark');
+  assert.equal(button.getAttribute('aria-label'), 'Switch to dark theme');
+  assert.ok(button.querySelector('[data-lucide="sun"]'));
 });
 
 test('settings guard asks once for a burst, and Escape keeps the timer', async () => {
