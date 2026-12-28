@@ -1349,6 +1349,15 @@ summary,
     transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
+
+  /* The rule above lets every property change a moment late. Where a sheet goes is
+     measured from its height, which has to be right at once. */
+  .app-modal[data-surface],
+  .app-modal[data-surface] > .surface,
+  .app-modal[data-surface] > .surface::after,
+  .app-modal[data-surface] > .surface > .surface-handle::before {
+    transition-property: none !important;
+  }
 }
 
 /* Open and close animations of the full-screen timer and the iPhone app's own

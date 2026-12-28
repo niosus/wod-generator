@@ -56,7 +56,6 @@ function holdPageScroll() {
   // A phone moves the page to show a text field above its keyboard.
   if (touchPage && document.activeElement?.matches('input, textarea')) return;
   putPageBack();
-  markWindowTop(); // in a window of another size the page may be too short for that
 }
 
 function putPageBack() {
@@ -97,7 +96,6 @@ export function lockBodyScroll({ pin = true } = {}) {
     // back, so leave the page's styles alone and stop the scrolling itself.
     document.addEventListener('wheel', blockPageWheel, { passive: false });
     window.addEventListener('scroll', holdPageScroll);
-    window.addEventListener('resize', holdPageScroll);
     window.visualViewport?.addEventListener('resize', holdPageScroll); // the keyboard has gone
     // What gets the focus in a sheet is not under the page's bars.
     root.style.scrollPadding = '0';
@@ -112,7 +110,6 @@ export function unlockBodyScroll() {
   const { body, documentElement: root } = document;
   document.removeEventListener('wheel', blockPageWheel);
   window.removeEventListener('scroll', holdPageScroll);
-  window.removeEventListener('resize', holdPageScroll);
   window.visualViewport?.removeEventListener('resize', holdPageScroll);
   root.style.overflow = '';
   root.style.scrollPadding = '';

@@ -1524,7 +1524,7 @@ test('from a wide screen to a phone Movements becomes a single sheet that leads 
   await expect.poll(() => scrollY(page)).toBeGreaterThan(80);
 });
 
-test('Movements is in the window again when the page was too short on the wide screen', async ({
+test('Movements stays in the window when the page is too short there to stay scrolled', async ({
   page
 }) => {
   await page.setViewportSize({ width: 393, height: 500 });
@@ -1532,11 +1532,19 @@ test('Movements is in the window again when the page was too short on the wide s
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   const scrolled = await scrollY(page);
   await MODALS.advanced.open(page);
-  const before = await placeOf(page, MOVEMENTS);
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await expect.poll(() => scrollY(page)).toBeLessThan(scrolled);
-  await page.setViewportSize({ width: 393, height: 500 });
-  await expect.poll(async () => (await placeOf(page, MOVEMENTS)).y).toBeCloseTo(before.y - 10, 0);
+  await placeOf(page, MOVEMENTS);
+  for (const size of [
+    { width: 1280, height: 900 },
+    { width: 900, height: 1000 },
+    { width: 393, height: 500 }
+  ]) {
+    await page.setViewportSize(size);
+    // A sheet is part of the page and keeps it long enough, the panel does not.
+    if (size.width >= 1024) await expect.poll(() => scrollY(page)).toBeLessThan(scrolled);
+    const { y } = await placeOf(page, MOVEMENTS);
+    expect(y).toBeGreaterThanOrEqual(0);
+    expect(y).toBeLessThan(100);
+  }
 });
 
 test('the window crosses 1024px while Movements or Setup still moves', async ({ page }) => {
@@ -1571,18 +1579,19 @@ test.describe('reduced motion', () => {
     await page.setViewportSize(PHONE);
     await loaded(page);
     await page.locator('#openSetupBtn').click();
-    const places = await page.evaluate(() => {
+    // Right after the tap, and in each frame after it.
+    const places = await page.evaluate(async () => {
       const box = (id) => document.getElementById(id).getBoundingClientRect();
       document.getElementById('openAdvancedModalBtn').click();
-      return new Promise((resolve) => {
-        setTimeout(() => {
-          const [upper, lower] = [box('advancedModalCard'), box('setupSheetCard')];
-          resolve([upper.top - lower.top, upper.width - lower.width]);
-        }, 80);
-      });
+      const seen = [];
+      for (let frame = 0; frame < 6; frame++) {
+        const [upper, lower] = [box('advancedModalCard'), box('setupSheetCard')];
+        seen.push([Math.round(upper.top - lower.top), Math.round(upper.width - lower.width)]);
+        await new Promise(requestAnimationFrame);
+      }
+      return seen;
     });
-    expect(places[0]).toBeCloseTo(10, 0);
-    expect(places[1]).toBeCloseTo(32, 0);
+    expect(places).toEqual(Array(6).fill([10, 32]));
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
     await expect(sheet(page)).toBeHidden({ timeout: 150 });
