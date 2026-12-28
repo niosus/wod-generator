@@ -734,6 +734,12 @@ body {
       html:not(.native-app, .recoloring) .page-edge {
         display: block;
       }
+
+      /* On its way out a surface is a popover (modal-base.js). Without its strips Safari
+         brightens the area behind its status bar together with the page. */
+      .app-modal[popover] .page-edge {
+        display: none;
+      }
     }
 
     .app-modal[data-surface="full"] {
