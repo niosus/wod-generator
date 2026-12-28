@@ -1,0 +1,103 @@
+/* Colors, radii, glass and motion values for light and dark. Tailwind reads the
+   colors as classes (tailwind.config.js); test/design-tokens.test.js checks
+   their contrast. The curve and durations are also in src/ui/motion.js. */
+:root {
+  --page: #f2f2f7;
+  --card: #fff;
+  --fill: #e9e9ee;
+  --seg: #fff;
+  --sheet: #f2f2f7;
+  --ink: #000;
+  --sub: #5f5f65;
+  /* Icons and lines only, never text. */
+  --faint: #8e8e93;
+  --line: rgba(60, 60, 67, 0.16);
+  --sep: rgba(60, 60, 67, 0.18);
+  --tint: #0369a1;
+  --blue: #0284c7;
+  --primary: #09090b;
+  --on-primary: #fff;
+  --orange: #9a3412;
+  --orange-bg: #ffe8d2;
+  --green: #065f46;
+  --green-bg: #d8f3e6;
+  --rose: #9f1239;
+  --rose-bg: #ffe4e6;
+  --off: #48484a;
+  --off-ink: #fff;
+  --optional: #fdba74;
+
+  /* Text on glass is always --ink. */
+  --glass: rgba(255, 255, 255, 0.66);
+  --glass-edge: rgba(255, 255, 255, 0.95);
+  --glass-low: rgba(255, 255, 255, 0.35);
+  --glass-ring: rgba(0, 0, 0, 0.07);
+  --shade: rgba(0, 0, 0, 0.28);
+
+  --radius-card: 24px;
+  --radius-sheet: 44px;
+  --radius-dialog: 32px;
+
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --ms-quick: 200ms;
+  --ms-move: 340ms;
+  --ms-sheet: 400ms;
+}
+
+.dark {
+  --page: #000;
+  --card: #1c1c1e;
+  --fill: #2c2c2e;
+  --seg: #636366;
+  --sheet: #141416;
+  --ink: #fff;
+  --sub: #a1a1a8;
+  --faint: #7c7c82;
+  --line: rgba(120, 120, 128, 0.32);
+  --sep: rgba(140, 140, 150, 0.3);
+  --tint: #38bdf8;
+  --blue: #38bdf8;
+  --primary: #38bdf8;
+  --on-primary: #09090b;
+  --orange: #fdba74;
+  --orange-bg: #4a2410;
+  --green: #6ee7b7;
+  --green-bg: #0b3b2e;
+  --rose: #fda4af;
+  --rose-bg: #4c1020;
+  --off: #000;
+  --off-ink: #c7c7cc;
+
+  --glass: rgba(44, 44, 46, 0.66);
+  --glass-edge: rgba(255, 255, 255, 0.34);
+  --glass-low: rgba(255, 255, 255, 0.1);
+  --glass-ring: rgba(255, 255, 255, 0.08);
+  --shade: rgba(0, 0, 0, 0.55);
+}
+
+/* Frosted glass, only for things that float over the workout. */
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    inset 0 -1px 0 var(--glass-low),
+    inset 0 0 0 0.5px var(--glass-ring),
+    0 8px 28px rgba(0, 0, 0, 0.16),
+    0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: var(--card);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
