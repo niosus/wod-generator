@@ -79,7 +79,8 @@ ignores one as large as the window, such as the dialog. So there are 8px strips,
 dimmed page (a tap on them counts as one on the backdrop); and in the card of `full`, in
 its color. Safari takes their color once, as soon as they are there. So they don't fade
 in, and when light or dark changes they are taken out for a moment (`.recoloring`,
-`shell/header.js`). The iPhone app doesn't need them.
+`shell/header.js`). They leave as soon as the surface starts to close, while it is a
+`popover`: Safari then brightens that area together with the page. The iPhone app doesn't need them.
 
 `openModalEl` still takes elements without `data-surface`: the full-screen timer
 and the iOS wrapper's plain divs. They fade by CSS classes and close after the
