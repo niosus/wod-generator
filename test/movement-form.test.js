@@ -4,7 +4,7 @@ import './setup-globals.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-const { BiomechanicalStickAnimator: animator } = await import('../src/core/index.js');
+const { BiomechanicalStickAnimator: animator, MOVEMENTS_DB } = await import('../src/core/index.js');
 const { footSole } = await import('../src/animator/foot.js');
 
 const LEG = 64;
@@ -344,4 +344,9 @@ test('kb_sdhp: the bell covers the legs, and the hands cover the bell and the he
     assert.ok(Math.min(...arms) > at(x, y, r), 'the bell is drawn over a forearm');
     assert.ok(Math.min(...arms) > at(headX, headY, 9.8), 'the head is drawn over a forearm');
   }
+});
+
+test('workouts plan the time a man maker takes in the animation', () => {
+  const { repSec, poseType } = MOVEMENTS_DB.find((m) => m.id === 'man_makers');
+  assert.equal(repSec * 1000, DUMBBELL_LOOPS[poseType]);
 });
