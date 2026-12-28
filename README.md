@@ -141,10 +141,33 @@ npm run preview   # serve the built bundle locally
 
 ### Adjust reps
 
-Every movement counted in reps gets one number of reps in a round from its intensity. To set one by
-hand, run `npm run dev` and open <http://localhost:5173/tools/reps.html>. The page shows how far each
-movement is from the line and saves to `src/data/rep-adjustments.js`. It is not part of the build, and
-the tests ignore the adjustments, so changing them needs no new snapshots.
+A movement counted in reps gets its reps in a round from its intensity: 26 at intensity 1, and fewer
+the harder it is. That is the blue line in the chart. When a number feels wrong in training, set it by
+hand:
+
+1. Start the dev server with `npm run dev`.
+2. Open <http://localhost:5173/tools/reps.html>. If Vite prints another port, use that one.
+3. Click a dot in the chart, or find the movement in the list.
+4. Type its reps, a whole number from 1 to 100, and press Enter. The page saves right away and the dot
+   moves off the line.
+5. Reload the app to roll workouts with the new number.
+6. Commit `src/data/rep-adjustments.js` and open a pull request. Until that is merged, only you see the
+   change.
+
+To undo one, press **Reset** or type the number in the "Line" column. Tick **Off the line** to list only
+the movements set by hand.
+
+Good to know:
+
+- The number counts in every format. A workout still changes it for its length, its difficulty and
+  shared muscles, and an EMOM set takes at most about 35 seconds. So 10 on this page can be 8 or 12 on
+  a card.
+- Don't change a movement's `intensity` for this. The generator also uses it to choose and combine
+  movements, and some old shared links count with it.
+- Movements counted in seconds, metres or calories aren't on the page.
+- Shared links keep the reps they were made with, and classic benchmarks keep theirs.
+- The tests ignore the adjustments, so new numbers need no new snapshots or screenshots.
+- The page only works on the dev server and isn't part of the published app.
 
 ### Lint
 
