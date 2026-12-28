@@ -8,7 +8,8 @@ import { loadIndexHtml } from './helpers/app-dom.js';
 const window = loadIndexHtml();
 globalThis.HTMLDialogElement = window.HTMLDialogElement;
 for (const dialog of document.querySelectorAll('dialog')) {
-  dialog.showModal = () => dialog.setAttribute('open', '');
+  dialog.show = () => dialog.setAttribute('open', '');
+  dialog.showModal = () => dialog.setAttribute('open', 'modal');
   dialog.close = () => dialog.removeAttribute('open');
 }
 
@@ -19,7 +20,12 @@ window.matchMedia = (query) => ({
 });
 
 const { AppState } = await import('../src/core/index.js');
-const { getActiveModalCount, isModalShown } = await import('../src/ui/modals/modal-base.js');
+const { getActiveModalCount, isModalShown, reshapeModals } = await import(
+  '../src/ui/modals/modal-base.js'
+);
+const { closeAdvancedModal, openAdvancedModal } = await import(
+  '../src/ui/modals/advanced-modal.js'
+);
 const { renderSetupPanel } = await import('../src/ui/settings/setup-panel.js');
 const frame = await import('../src/ui/shell/page-frame.js');
 
@@ -32,6 +38,7 @@ const rootScroll = () => panel.querySelector('[data-setup-page="root"] .setup-sc
 const turn = (isWide) => {
   wide = isWide;
   frame.placeSetupPanel(isWide);
+  reshapeModals();
 };
 
 beforeEach(() => {
@@ -74,29 +81,64 @@ test('going wide while the sheet moves out leaves nothing of it', () => {
   assert.equal(getActiveModalCount(), 0);
 });
 
-test('Movements takes the place of the sheet and gives it back at the same place', () => {
+// ---------------------------------------------------------------------------
+// Movements: a sheet over Setup, or a panel beside it
+// ---------------------------------------------------------------------------
+
+const movements = byId('advancedModal');
+const isInert = () => ['appMain', 'appHeader'].map((id) => Boolean(byId(id).closest('[inert]')));
+const row = () => byId('openAdvancedModalBtn');
+const nothing = () => {};
+
+test('on a phone Movements opens over the sheet, which stays open and steps back', () => {
   frame.openSetup();
-  rootScroll().scrollTop = 40;
-  frame.leaveForMovements();
-  assert.equal(isModalShown(sheet), false);
-  rootScroll().scrollTop = 0; // as when it is not drawn
-  frame.returnFromMovements();
+  openAdvancedModal(nothing);
   assert.ok(isModalShown(sheet));
-  assert.equal(rootScroll().scrollTop, 40);
-  assert.equal(document.activeElement.dataset.setupRow, 'movements');
-  assert.equal(getActiveModalCount(), 1);
+  assert.equal(movements.getAttribute('open'), 'modal');
+  assert.ok(movements.hasAttribute('data-stacked'));
+  assert.ok(byId('setupSheetCard').hasAttribute('data-back'));
+  assert.equal(row().hasAttribute('aria-expanded'), false);
+  assert.equal(getActiveModalCount(), 2);
+
+  closeAdvancedModal(nothing);
+  frame.focusMovementsRow();
+  assert.ok(isModalShown(sheet));
+  assert.equal(byId('setupSheetCard').hasAttribute('data-back'), false);
+  assert.equal(document.activeElement, row());
   frame.closeSetup();
+  assert.equal(getActiveModalCount(), 0);
 });
 
-test('Movements opened from elsewhere, or closed on a wide screen, opens no sheet', () => {
-  frame.leaveForMovements();
-  frame.returnFromMovements();
-  assert.equal(isModalShown(sheet), false);
-
-  frame.openSetup();
-  frame.leaveForMovements();
+test('on a wide screen Movements is not modal, and only the page behind is inert', () => {
   turn(true);
-  frame.returnFromMovements();
+  openAdvancedModal(nothing);
+  assert.equal(movements.getAttribute('open'), '');
+  assert.deepEqual(isInert(), [true, true]);
+  assert.equal(byId('setupColumn').inert, false);
+  assert.equal(row().getAttribute('aria-expanded'), 'true');
+  closeAdvancedModal(nothing);
+  assert.deepEqual(isInert(), [false, false]);
+  assert.equal(row().getAttribute('aria-expanded'), 'false');
+  assert.equal(getActiveModalCount(), 0);
+});
+
+test('Movements stays open across the two layouts, and the Setup sheet does not', () => {
+  frame.openSetup();
+  openAdvancedModal(nothing);
+  turn(true);
   assert.equal(isModalShown(sheet), false);
-  assert.equal(document.activeElement.dataset.setupRow, 'movements');
+  assert.equal(movements.getAttribute('open'), '');
+  assert.equal(movements.hasAttribute('data-stacked'), false);
+  assert.equal(byId('setupSheetCard').hasAttribute('data-back'), false);
+  assert.deepEqual(isInert(), [true, true]);
+  assert.equal(getActiveModalCount(), 1);
+
+  turn(false);
+  assert.equal(movements.getAttribute('open'), 'modal');
+  assert.equal(movements.hasAttribute('data-stacked'), false);
+  assert.deepEqual(isInert(), [false, false]);
+  assert.equal(getActiveModalCount(), 1);
+  closeAdvancedModal(nothing);
+  assert.equal(isModalShown(sheet), false);
+  assert.equal(getActiveModalCount(), 0);
 });

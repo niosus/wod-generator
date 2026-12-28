@@ -1,6 +1,7 @@
 // Drag a sheet down by its header to close it. The Close button does the same.
 import { play, stop } from '../motion.js';
 import { isModalShown, slidesUp, SURFACE_MOTION } from './modal-base.js';
+import { pullForward } from './sheet-stack.js';
 
 /** Movement in px before a press becomes a drag. */
 const DRAG_START = 6;
@@ -44,6 +45,11 @@ export function bindSheetDrag({ modal, card, handle, close }) {
     let dy = 0;
     let recent = [];
 
+    // A sheet goes on below the window; only what is seen of it counts.
+    const seenHeight = () => {
+      const hidden = card.getBoundingClientRect().bottom - dy - window.innerHeight;
+      return card.offsetHeight - Math.max(0, hidden);
+    };
     const follow = (event) => {
       if (origin === null) {
         const moved = event.clientY - down.clientY;
@@ -53,6 +59,7 @@ export function bindSheetDrag({ modal, card, handle, close }) {
       }
       dy = Math.max(0, event.clientY - origin);
       card.style.transform = `translateY(${dy}px)`;
+      pullForward(modal, dy / seenHeight(), { still: true });
       recent = recent.filter(({ time }) => event.timeStamp - time <= SPEED_WINDOW);
       recent.push({ y: event.clientY, time: event.timeStamp });
     };
@@ -64,8 +71,9 @@ export function bindSheetDrag({ modal, card, handle, close }) {
       end();
       const from = card.style.transform;
       card.style.transform = '';
-      if (from && isModalShown(modal))
-        play(card, [{ transform: from }, { transform: 'none' }], { key: SURFACE_MOTION });
+      if (!from || !isModalShown(modal)) return;
+      play(card, [{ transform: from }, { transform: 'none' }], { key: SURFACE_MOTION });
+      pullForward(modal, 0, { still: false });
     };
 
     const move = (event) => {
@@ -83,10 +91,7 @@ export function bindSheetDrag({ modal, card, handle, close }) {
       end();
       if (origin === null || !isModalShown(modal)) return;
       follow(event);
-      // A sheet goes on below the window; only what is seen of it counts.
-      const hidden = card.getBoundingClientRect().bottom - dy - window.innerHeight;
-      const height = card.offsetHeight - Math.max(0, hidden);
-      if (shouldDismiss({ dy, height, velocity: velocity() })) close();
+      if (shouldDismiss({ dy, height: seenHeight(), velocity: velocity() })) close();
       else putBack();
     };
     const cancel = (event) => {

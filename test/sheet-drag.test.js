@@ -10,6 +10,7 @@ let wide = false;
 window.matchMedia = (query) => ({ matches: wide && query.includes('min-width') });
 
 const { bindSheetDrag, shouldDismiss } = await import('../src/ui/modals/sheet-drag.js');
+const { arrangeSheets } = await import('../src/ui/modals/sheet-stack.js');
 
 let modal;
 let card;
@@ -142,4 +143,30 @@ test('a drag ends when the sheet is closed another way or the mouse was let go e
   pointer('pointermove', handle, 300, { pointerType: 'mouse', buttons: 0 });
   assert.equal(card.style.transform, '');
   assert.equal(closed, 0);
+});
+
+test('the sheet below comes forward with the finger, and goes back when it is let go', () => {
+  const lower = document.createElement('dialog');
+  lower.dataset.surface = 'sheet';
+  lower.innerHTML = '<div class="surface"></div>';
+  const [lowerCard] = lower.children;
+  card.className = 'surface';
+  document.body.prepend(lower);
+  arrangeSheets([lower, modal]);
+  const back = () => Number(lowerCard.style.getPropertyValue('--back'));
+  assert.equal(back(), 1);
+  // Half of it is seen.
+  card.getBoundingClientRect = () => ({
+    bottom: window.innerHeight + 300 + (parseFloat(card.style.transform.slice(11)) || 0)
+  });
+
+  drag(handle, { to: 156, stepMs: 100, end: null });
+  assert.ok(back() > 0.4 && back() < 0.6);
+  assert.ok(lowerCard.hasAttribute('data-still'), 'it is there at once');
+  pointer('pointercancel', handle, 156);
+  assert.equal(back(), 1);
+  assert.equal(lowerCard.hasAttribute('data-still'), false, 'and moves back');
+
+  arrangeSheets([]);
+  assert.equal(lowerCard.hasAttribute('data-back'), false);
 });

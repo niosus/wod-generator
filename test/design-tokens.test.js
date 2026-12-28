@@ -11,7 +11,7 @@ const css = readFileSync(new URL('../css/tokens.css', import.meta.url), 'utf8').
 // The variables of every top-level rule with exactly this selector.
 function variables(selector) {
   const found = {};
-  const rules = css.matchAll(/^([^\s@][^{}]*?)\s*\{([^{}]*)\}/gm);
+  const rules = css.matchAll(/^([^\s@{}][^{}]*?)\s*\{([^{}]*)\}/gm);
   for (const [, name, body] of rules) {
     if (name !== selector) continue;
     for (const [, key, value] of body.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) {
@@ -77,7 +77,11 @@ const PAIRS = [
   ['orange', 'orange-bg'],
   ['green', 'green-bg'],
   ['rose', 'rose-bg'],
-  ['off-ink', 'off']
+  ['off-ink', 'off'],
+  // On a sheet over another sheet
+  ...['ink', 'over-sub', 'tint', 'rose'].flatMap((text) =>
+    ['over-sheet', 'over-card', 'over-fill'].map((bg) => [text, bg])
+  )
 ];
 
 test('text colors reach 4.5:1 in both themes', () => {
@@ -90,6 +94,17 @@ test('text colors reach 4.5:1 in both themes', () => {
       assert.ok(contrastOnGlass(theme, 'ink', behind) >= 4.5, `${theme} glass over ${behind}`);
     }
   }
+});
+
+test('a sheet over another sheet looks different only in the dark', () => {
+  for (const name of ['sheet', 'card', 'fill', 'sub']) {
+    assert.equal(THEMES.light[`over-${name}`], THEMES.light[name]);
+  }
+  const { dark } = THEMES;
+  assert.deepEqual(
+    [dark['over-sheet'], dark['over-card'], dark['over-fill']],
+    ['#1c1c1e', '#2c2c2e', '#3a3a3c']
+  );
 });
 
 test('Tailwind names a color for every variable it reads, and the variable exists', async () => {

@@ -482,10 +482,11 @@ body {
   }
 
   @media (min-width: 1024px) {
-    /* Fixed, not sticky: a dialog pins the page, and a sticky column would go with it. */
+    /* Fixed, not sticky: a dialog pins the page, and a sticky column would go with it.
+       Over the panel that slides out from under it (.app-modal[data-wide="panel"]). */
     .setup-column {
       position: fixed;
-      z-index: 20;
+      z-index: 32;
       inset: 0 auto 0 0;
       display: flex;
       flex-direction: column;
@@ -558,7 +559,8 @@ body {
 
 /* Sheets and dialogs (src/ui/modals/modal-base.js). The <dialog> fills the window
    and dims the page, .surface is what people see. On a phone a sheet comes
-   out of the bottom edge and `full` fills the screen; on a wide screen both are centered. */
+   out of the bottom edge and `full` fills the screen; on a wide screen both are centered,
+   or beside Setup as a panel. */
 @layer components {
   .app-modal[data-surface] {
     align-items: center;
@@ -717,7 +719,7 @@ body {
       height: calc(var(--above) + 100dvh + var(--sheet-overhang));
       overflow: clip;
       align-items: flex-end;
-      padding: calc(var(--above) + clamp(8px, 5dvh, 44px) + var(--safe-top)) 0 0;
+      padding: calc(var(--above) + clamp(8px, 5dvh, 44px) + var(--peek, 0px) + var(--safe-top)) 0 0;
     }
 
     /* Beside the notch only when the screen is not wider than the sheet. */
@@ -728,6 +730,44 @@ body {
       padding-right: max(0px, var(--safe-right) - var(--beside));
       padding-left: max(0px, var(--safe-left) - var(--beside));
       border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    }
+
+    /* Sheets over sheets (src/ui/modals/sheet-stack.js). The upper one begins 10px lower,
+       and the page behind is not dimmed again. */
+    .app-modal[data-stacked] {
+      --peek: 10px;
+      background: transparent;
+    }
+
+    [data-stacked] > .surface {
+      --sheet: var(--over-sheet);
+      --card: var(--over-card);
+      --fill: var(--over-fill);
+      --sub: var(--over-sub);
+    }
+
+    /* The lower one steps back. Not by `transform`, which a drag and the way in and out use. */
+    [data-surface="sheet"] > .surface {
+      transform-origin: 50% 0;
+      transition:
+        translate var(--ms-sheet) var(--ease),
+        scale var(--ms-sheet) var(--ease);
+    }
+
+    [data-surface="sheet"] > .surface[data-back] {
+      translate: 0 calc(var(--back) * var(--back-y));
+      scale: calc(1 - var(--back) * var(--back-by));
+    }
+
+    [data-surface="sheet"] > .surface::after {
+      content: "";
+      position: absolute;
+      z-index: 20;
+      inset: 0;
+      background: var(--back-shade);
+      opacity: var(--back, 0);
+      pointer-events: none;
+      transition: opacity var(--ms-sheet) var(--ease);
     }
 
     @media (display-mode: browser) {
@@ -775,7 +815,15 @@ body {
       margin-left: -18px;
       border-radius: 9999px;
       background: var(--faint);
-      opacity: 0.5;
+      opacity: calc(0.5 * (1 - var(--back, 0)));
+      transition: opacity var(--ms-sheet) var(--ease);
+    }
+
+    /* Under a finger, or after the window has changed. */
+    [data-surface="sheet"] > .surface[data-still],
+    [data-surface="sheet"] > .surface[data-still]::after,
+    [data-surface="sheet"] > .surface[data-still] > .surface-handle::before {
+      transition: none;
     }
 
     /* The sheet runs under the home indicator and Safari's toolbar. Its last line can be
@@ -813,6 +861,45 @@ body {
     [data-surface="sheet"] .roll-button {
       box-shadow: var(--float-shadow);
       pointer-events: auto;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    /* The next column beside Setup. It slides out from under Setup, so it is not in the top
+       layer but between the column and everything else, and not modal: Setup stays in use. */
+    .app-modal[data-wide="panel"] {
+      z-index: 31;
+      inset: 0 0 0 calc(340px + var(--safe-left));
+      width: auto;
+      height: auto;
+      overflow: clip;
+      align-items: stretch;
+      justify-content: flex-start;
+      padding: 0;
+      outline: none;
+    }
+
+    [data-wide="panel"] > .surface {
+      width: min(47rem, 100% - 72px);
+      max-width: none;
+      max-height: none;
+      padding: var(--safe-top) 0 var(--safe-bottom);
+      border-radius: 0 var(--radius-dialog) var(--radius-dialog) 0;
+      box-shadow: 0 0 40px rgb(0 0 0 / 18%);
+    }
+
+    /* The page behind doesn't scroll, also not when Setup is scrolled past its end. */
+    body:has(> [data-wide="panel"][open]) .setup-column {
+      touch-action: pinch-zoom;
+    }
+
+    body:has(> [data-wide="panel"][open]) .setup-column .setup-scroll {
+      overscroll-behavior: contain;
+      touch-action: pan-y pinch-zoom;
+    }
+
+    .setup-row[aria-expanded="true"][aria-haspopup="dialog"] {
+      background: var(--fill);
     }
   }
 }

@@ -351,7 +351,7 @@ const UI = {
 
   renderMovementMatrix() {
     movementMatrix.renderMovementMatrix(AppState, {
-      gridVisible: this._isAdvancedModalOpen
+      gridVisible: advancedModal.isAdvancedModalSeen()
     });
     this.syncQuickBar();
     lucide.createIcons();
@@ -395,6 +395,7 @@ const UI = {
     // 'AMRAP:' is the empty "no movements enabled" placeholder, never recorded.
     if (sig && sig !== 'AMRAP:') AppState.addRecentWorkout(sig, wod.nameId);
     this.markWodOutdated(false);
+    this.closeAdvancedModal();
     this.closeSetup();
 
     renderWorkoutCard(wod, { animate, playPreview });
@@ -485,13 +486,12 @@ const UI = {
     movementMatrix.clearMovementGrid();
   },
 
-  // 'movements' has a dialog; 'equipment' and 'rules' are in Setup.
+  // 'movements' has a sheet or panel; 'equipment' and 'rules' are in Setup.
   openAdvancedModal(tabId = 'equipment') {
     if (tabId !== 'movements') {
       this.openSetup(tabId === 'equipment' ? 'equipment' : 'root');
       return;
     }
-    pageFrame.leaveForMovements();
     advancedModal.openAdvancedModal(() => this.renderMovementMatrix());
   },
 
@@ -624,7 +624,7 @@ const UI = {
     bindEquipmentGrid({ ui: this, getState });
     advancedModal.bindAdvancedModal({
       ui: this,
-      onDismissed: pageFrame.returnFromMovements
+      onDismissed: pageFrame.focusMovementsRow
     });
     movementMatrix.bindMovementMatrix({ ui: this, getState });
     bindSegmentedDrag(document.body);

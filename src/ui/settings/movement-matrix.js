@@ -1,4 +1,4 @@
-// The Movements dialog (#advancedModal): the category and difficulty filters, the
+// What is in Movements (#advancedModal): the category and difficulty filters, the
 // show-all toggle, and the grid of movement cards with their stick-figure
 // canvases or the intensity chart.
 import { html, nothing } from 'lit-html';

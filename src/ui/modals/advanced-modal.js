@@ -1,5 +1,7 @@
-// The Movements dialog (#advancedModal): opening and closing it. What is in it is
-// drawn by settings/movement-matrix.js, passed in by the facade.
+// Movements (#advancedModal): a sheet over Setup on a phone, a panel beside it on a wide
+// screen. This opens and closes it. What is in it is drawn by settings/movement-matrix.js,
+// passed in by the facade.
+import { isWide, wideScreen } from '../wide-screen.js';
 import {
   ESCAPE_PRIORITY,
   bindBackdropClose,
@@ -13,6 +15,17 @@ let isOpen = false;
 
 export const isAdvancedModalOpen = () => isOpen;
 
+/** Whether it is on the screen, also while it moves out. */
+export const isAdvancedModalSeen = () =>
+  document.getElementById('advancedModal')?.classList.contains('hidden') === false;
+
+/** On a wide screen its row in Setup stays in view, and says whether it is open. */
+function markRow() {
+  const row = document.getElementById('openAdvancedModalBtn');
+  if (isWide()) row?.setAttribute('aria-expanded', String(isOpen));
+  else row?.removeAttribute('aria-expanded');
+}
+
 /** @param {() => void} renderMovementMatrix draws the movements; needs the dialog open */
 export function openAdvancedModal(renderMovementMatrix) {
   isOpen = true;
@@ -20,6 +33,7 @@ export function openAdvancedModal(renderMovementMatrix) {
     document.getElementById('advancedModal'),
     document.getElementById('advancedModalCard')
   );
+  markRow();
   renderMovementMatrix();
   document.getElementById('advancedModalBody').scrollTop = 0;
 }
@@ -27,6 +41,7 @@ export function openAdvancedModal(renderMovementMatrix) {
 /** @param {() => void} clearMovementGrid drops the cards and their canvases */
 export function closeAdvancedModal(clearMovementGrid) {
   isOpen = false;
+  markRow();
   closeModalEl(
     document.getElementById('advancedModal'),
     document.getElementById('advancedModalCard'),
@@ -54,4 +69,6 @@ export function bindAdvancedModal({ ui, onDismissed }) {
     close
   });
   registerEscapeClose('advancedModal', ESCAPE_PRIORITY.advanced, close);
+  markRow();
+  wideScreen().addEventListener('change', markRow);
 }
