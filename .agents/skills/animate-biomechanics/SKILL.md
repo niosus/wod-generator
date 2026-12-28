@@ -38,7 +38,7 @@ Follow these physics, anatomy, rendering, and reviewer parity rules whenever bui
    - Hold plank and push-up bodies in one straight line. `solveLegToePivot` can leave the knees bent, so place the legs like `addStraightLegs` in `poses/push.js`.
 
 5. **Z-Ordering (`src/animator/renderer.js`)**
-   - In `front` view (`renderFrame`), layer order is: arms with `behindTorso` -> `frontTorso` -> `backArms` -> `props` with `behindLegs: true` -> `frontLegs` -> `frontArms` -> `head`.
+   - In `front` view (`renderFrame`), layer order is: arms with `behindTorso` -> `frontTorso` -> `backArms` -> `props` with `behindLegs: true` -> `frontLegs` -> `props` with `behindHands: true` -> `frontArms` -> `head`. Set `frame.armsCoverHead` to draw the head right after the torso instead, when the hands end up in front of it.
    - For seated front-view held implements (Russian twists with med ball, kettlebell, or dumbbell), set `midground: true, behindLegs: true` on the prop and place arms in `backArms` (`zOrder < 0`) so legs render in front of the implement and the implement renders in front of the hands holding it.
    - In `side` view, set `betweenLegs` on an arm and `midground` on its kettlebell while they pass between the legs, so the near leg covers both.
    - Decide where the viewer stands. Pull-ups are seen from behind, so elbows that point forward are hidden by the shoulders.

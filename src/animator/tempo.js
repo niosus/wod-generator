@@ -68,6 +68,7 @@ const LIFTS_FIRST = [
   'superman_pull_side',
   'kb_bent_row',
   'bb_bent_row',
+  'kb_sdhp',
   'bb_sdhp',
   'kb_deadlift',
   'db_deadlift',

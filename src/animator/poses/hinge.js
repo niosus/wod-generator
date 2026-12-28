@@ -1600,6 +1600,7 @@ export function sdhp(ctx) {
   frame.view = 'front';
   frame.floorY = 170;
   const isBB = poseType === 'bb_sdhp';
+  if (!isBB) frame.armsCoverHead = true; // The hands end up in front of the chin
 
   const hipY = this.lerp(140, 106, p);
   const shoulderY = hipY - L_TORSO;
@@ -1663,8 +1664,7 @@ export function sdhp(ctx) {
   const d2 = Math.hypot(leftHandX - leftElbowX, handY - elbowY);
   const elbowZ = Math.sqrt(Math.max(0, L_UPPER_ARM * L_UPPER_ARM - d1 * d1));
   // The hands stay in front of the elbows, so the forearms cover the upper arms
-  const foreZ = Math.sqrt(Math.max(0, L_FOREARM * L_FOREARM - d2 * d2));
-  const handZ = isBB ? elbowZ + foreZ : elbowZ - foreZ;
+  const handZ = elbowZ + Math.sqrt(Math.max(0, L_FOREARM * L_FOREARM - d2 * d2));
 
   addLimb(
     'armL',
@@ -1708,7 +1708,15 @@ export function sdhp(ctx) {
   if (isBB) {
     frame.props.push({ type: 'crossfit_barbell_front', y: handY });
   } else {
-    frame.props.push({ type: 'kettlebell', x: 100, y: handY + 8, r: 7.5 });
+    // In front of the hips and legs, with the hands over the handle
+    frame.props.push({
+      type: 'kettlebell',
+      x: 100,
+      y: handY + 10.5,
+      r: 7.5,
+      midground: true,
+      behindHands: true
+    });
   }
   return frame;
 }

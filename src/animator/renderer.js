@@ -1415,9 +1415,13 @@ function renderFrame(ctx, frame, isLightOverride = null) {
   }
 
   if (frame.view === 'front') {
+    const drawFrontHead = () =>
+      drawHead(ctx, frame.frontTorso.headX, frame.frontTorso.headY, 9.8, isLight);
     for (const limb of frame.limbs) if (limb.behindTorso) drawLimb(ctx, limb, isLight);
     drawFrontTorso(ctx, frame.frontTorso, isLight, false);
-    for (const pr of frame.props) if (!pr.behindLegs) drawMidgroundProp(ctx, pr, isLight);
+    if (frame.armsCoverHead) drawFrontHead();
+    for (const pr of frame.props)
+      if (!pr.behindLegs && !pr.behindHands) drawMidgroundProp(ctx, pr, isLight);
     const backArms = frame.limbs
       .filter((l) => l.name.startsWith('arm') && (l.zOrder ?? 0) < 0)
       .sort((a, b) => (a.zOrder ?? 0) - (b.zOrder ?? 0));
@@ -1427,11 +1431,12 @@ function renderFrame(ctx, frame, isLightOverride = null) {
       .filter((l) => !l.name.startsWith('arm'))
       .sort((a, b) => (a.zOrder ?? 0) - (b.zOrder ?? 0));
     for (const limb of frontLegs) drawLimb(ctx, limb, isLight);
+    for (const pr of frame.props) if (pr.behindHands) drawMidgroundProp(ctx, pr, isLight);
     const frontArms = frame.limbs
       .filter((l) => l.name.startsWith('arm') && !l.behindTorso && (l.zOrder ?? 0) >= 0)
       .sort((a, b) => (a.zOrder ?? 0) - (b.zOrder ?? 0));
     for (const limb of frontArms) drawLimb(ctx, limb, isLight);
-    drawHead(ctx, frame.frontTorso.headX, frame.frontTorso.headY, 9.8, isLight);
+    if (!frame.armsCoverHead) drawFrontHead();
   } else {
     const isFar = (l) => l.name.endsWith('B') || (l.zOrder ?? 0) < 0;
     for (const limb of frame.limbs) if (isFar(limb)) drawLimb(ctx, limb, isLight);

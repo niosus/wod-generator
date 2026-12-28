@@ -78,7 +78,7 @@ const LOWERS_SLOWLY = {
     ...['kb_deadlift', 'db_deadlift', 'deadlift_row', 'kb_rdl', 'db_rdl', 'bb_rdl'],
     ...['rfe_rdl', 'kb_rfe_rdl', 'db_rfe_rdl', 'bb_rfe_rdl', 'bb_good_morning'],
     ...['back_extension', 'superman_pull_side', 'situp', 'med_ball_situp', 'vup', 'tuck_up'],
-    ...['bb_sdhp']
+    ...['bb_sdhp', 'kb_sdhp']
   ],
   hip: ['glute_bridge', 'bb_hip_thrust'],
   hand: [
@@ -164,7 +164,7 @@ for (const [poseType, ms] of [
   });
 }
 
-/** Draws a frame and returns when each line between two points was last drawn. */
+/** Draws a frame and returns when each line (x1, y1, x2, y2) or circle (x, y, r) was last drawn. */
 function drawnLines(frame) {
   const lines = new Map();
   let from = null;
@@ -181,6 +181,7 @@ function drawnLines(frame) {
             from = [x, y];
           };
         }
+        if (name === 'arc') return (x, y, radius) => lines.set(key(x, y, radius), ++order);
         return name in target ? target[name] : () => {};
       },
       set: (target, name, value) => {
@@ -190,9 +191,9 @@ function drawnLines(frame) {
     }
   );
   animator.renderFrame(ctx, frame, true);
-  return (x1, y1, x2, y2) => {
-    const at = lines.get(key(x1, y1, x2, y2));
-    assert.ok(at, 'the line was not drawn');
+  return (...shape) => {
+    const at = lines.get(key(...shape));
+    assert.ok(at, 'the shape was not drawn');
     return at;
   };
 }
@@ -219,7 +220,7 @@ test('chin_up_front: the upper arms cover the forearms at the top', () => {
   }
 });
 
-for (const poseType of ['bb_sdhp', 'superman_pull_side']) {
+for (const poseType of ['bb_sdhp', 'kb_sdhp', 'superman_pull_side']) {
   test(`${poseType}: the forearm covers the upper arm at the top`, () => {
     const frame = animator.computePose(poseType, 1200);
     const arm = limb(frame, 'arm');
@@ -227,3 +228,16 @@ for (const poseType of ['bb_sdhp', 'superman_pull_side']) {
     assert.ok(at(...lower(arm)) > at(...upper(arm)));
   });
 }
+
+test('kb_sdhp: the bell covers the legs, and the hands cover the bell and the head', () => {
+  for (const frame of frames('kb_sdhp')) {
+    const at = drawnLines(frame);
+    const { x, y, r } = frame.props.find((p) => p.type === 'kettlebell');
+    const { headX, headY } = frame.frontTorso;
+    const arms = frame.limbs.filter((l) => l.kind === 'arm').map((l) => at(...lower(l)));
+    const legs = frame.limbs.filter((l) => l.kind === 'leg').map((l) => at(...upper(l)));
+    assert.ok(at(x, y, r) > Math.max(...legs), 'a leg is drawn over the bell');
+    assert.ok(Math.min(...arms) > at(x, y, r), 'the bell is drawn over a forearm');
+    assert.ok(Math.min(...arms) > at(headX, headY, 9.8), 'the head is drawn over a forearm');
+  }
+});
