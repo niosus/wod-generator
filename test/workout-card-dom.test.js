@@ -172,7 +172,7 @@ test('each question has its own options, and an option says what gear it needs',
     [...el.querySelectorAll('.wod-option-text')].map((o) => o.textContent.trim().split(/\s{2,}/));
 
   render(wodRowTemplate(item, 0), el);
-  assert.deepEqual(asks(), ['Too hard?', 'No gymnastic rings?']);
+  assert.deepEqual(asks(), ['Too hard?', 'No rings?']);
   assert.deepEqual(options(), []);
 
   // The same movement answers both questions, so both offer it.

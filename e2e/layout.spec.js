@@ -1,5 +1,7 @@
 // The page frame at phone, wide, small and landscape sizes: the bars, the Setup
 // column and sheet, and what happens when the window changes between them.
+import { EQUIPMENT_CATALOG } from '../src/data/equipment.js';
+import { gearInSentence } from '../src/ui/labels.js';
 import {
   test,
   expect,
@@ -1863,4 +1865,38 @@ test('the focus ring of an intensity option is not cut off', async ({ page }) =>
     });
   });
   expect(cut).toEqual([]);
+});
+
+test('no question leaves its row, whatever gear it names', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await loaded(page);
+  await MODALS.benchmarks.open(page);
+  await page.locator('#benchmarksModal').getByText('Cindy').first().click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  // A swap, so that the row has other questions.
+  const row = page.locator('[data-wod-row-index="0"]');
+  await row.locator('[data-ask="scale"]').click();
+  await row.locator('[data-scale-item-index]').click();
+  await expect(row.locator('[data-ask="gear"]')).toBeVisible();
+
+  for (const width of [320, 375, 402]) {
+    await page.setViewportSize({ width, height: 800 });
+    const names = [...EQUIPMENT_CATALOG.map(gearInSentence), 'rings'];
+    const outside = await row.evaluate((el, gear) => {
+      const style = getComputedStyle(el);
+      const box = el.getBoundingClientRect();
+      const left = box.left + Number.parseFloat(style.paddingLeft);
+      const right = box.right - Number.parseFloat(style.paddingRight);
+      const text = el.querySelector('[data-ask="gear"] > span').lastChild;
+      const asks = [...el.querySelectorAll('.wod-ask')];
+      return gear.filter((name) => {
+        text.textContent = `No ${name}?`;
+        return asks.some((ask) => {
+          const rect = ask.getBoundingClientRect();
+          return rect.left < left - 0.5 || rect.right > right + 0.5;
+        });
+      });
+    }, names);
+    expect(outside, `${width}px`).toEqual([]);
+  }
 });

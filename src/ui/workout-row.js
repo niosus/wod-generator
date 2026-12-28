@@ -36,13 +36,16 @@ const swapsOf = (item) => {
 export const optionsOf = (item, question) =>
   question === 'gear' ? swapsOf(item) : item.scaleDown ? [item.scaleDown] : [];
 
+/** Shorter names for the question, which shares its line. */
+const ASKED_NAMES = { gym_rings: 'rings' };
+
 /** The gear a row's swaps are for: of a bench press, maybe only the bench. */
 const missingGearName = ({ movement, uncertainGear }) => {
   const uncertain = uncertainGear?.length > 0;
   const names = (uncertain ? uncertainGear : gearOf(movement))
     .map((id) => EQUIPMENT_CATALOG.find((gear) => gear.id === id))
     .filter(Boolean)
-    .map(gearInSentence);
+    .map((gear) => ASKED_NAMES[gear.id] ?? gearInSentence(gear));
   return names.join(uncertain ? ' or ' : ' + ') || 'gear';
 };
 

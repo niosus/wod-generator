@@ -164,6 +164,7 @@ test('the gear question names the gear in plain words', () => {
   assert.equal(asks('kettlebell'), 'No kettlebell?');
   assert.equal(asks('parallel_bars'), 'No dip bars?');
   assert.equal(asks('bike_erg'), 'No BikeErg?');
+  assert.equal(asks('gym_rings'), 'No rings?');
 });
 
 test('a second swap during the first one counts', () => {
