@@ -1,9 +1,9 @@
-// The one way to animate. One curve and three durations (also in
+// The one way to animate. One curve and a few durations (CSS has them in
 // css/tokens.css), a running animation gives way to the next one, and with
 // reduced motion every change happens at once.
 
 export const EASE = 'cubic-bezier(.32,.72,0,1)';
-export const MS = { quick: 200, move: 340, sheet: 400 };
+export const MS = { quick: 200, dialog: 300, move: 340, sheet: 400 };
 
 /** Whether the user asked for less motion. */
 export function reducedMotion() {
@@ -13,10 +13,11 @@ export function reducedMotion() {
 // The running animation of each key, per element.
 const running = new WeakMap();
 
-const stop = (el, key) => {
+/** End the running animation with this `key` on `el`, if there is one. */
+export function stop(el, key) {
   running.get(el)?.get(key)?.cancel();
   running.get(el)?.delete(key);
-};
+}
 
 const KEYFRAME_SETTINGS = ['offset', 'easing', 'composite'];
 

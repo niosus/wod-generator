@@ -466,3 +466,168 @@ test('arrow keys keep the picked dot in view, clear of its name', async ({ page 
     expect(await isUncovered(), `after ${key}`).toBe(true);
   }
 });
+
+// --- Sheets on a phone, dialogs on a wide screen ---
+
+const PHONE = { width: 390, height: 844 };
+
+/** Where the card of the modal `sel` is, once it has stopped moving. */
+async function restingBox(page, sel) {
+  const card = page.locator(`${sel} > .surface`);
+  await expect(card).toBeVisible();
+  await card.evaluate((el) =>
+    Promise.all(el.getAnimations().map((animation) => animation.finished))
+  );
+  return card.boundingBox();
+}
+
+/** Drag the header of the sheet `sel` down by `distance` px with the mouse. */
+async function dragHeader(page, sel, distance) {
+  const { x, y } = await page.locator(`${sel} .surface-title`).boundingBox();
+  await page.mouse.move(x + 5, y + 5);
+  await page.mouse.down();
+  await page.mouse.move(x + 5, y + 5 + distance, { steps: 10 });
+}
+
+const dragDown = async (page) => {
+  await restingBox(page, '#benchmarksModal');
+  await dragHeader(page, '#benchmarksModal', 400);
+  await page.mouse.up();
+};
+const tapOutside = (page) => page.mouse.click(195, 10);
+const tapClose = (page) => page.locator('#closeBenchmarksModalBtn').click();
+const pressEscape = (page) => page.keyboard.press('Escape');
+
+test('a sheet closes by dragging, tapping outside, its button and Escape', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await gotoApp(page);
+  for (const close of [dragDown, tapOutside, tapClose, pressEscape]) {
+    await MODALS.benchmarks.open(page);
+    await expect(page.locator('#benchmarksModal')).toBeVisible();
+    await close(page);
+    await expect(page.locator('#benchmarksModal')).toBeHidden();
+    await expect(page.locator('#openBenchmarksModalBtn')).toBeFocused();
+  }
+});
+
+test('a sheet dragged a little goes back, also when the mouse is let go above it', async ({
+  page
+}) => {
+  await page.setViewportSize(PHONE);
+  await gotoApp(page);
+  await MODALS.share.open(page);
+  const rest = await restingBox(page, '#shareModal');
+  await dragHeader(page, '#shareModal', 56);
+  expect((await page.locator('#shareModalCard').boundingBox()).y).toBeCloseTo(rest.y + 50, 0);
+  await page.mouse.move(195, 20); // up over the dimmed page
+  await page.mouse.up();
+  expect(await restingBox(page, '#shareModal')).toEqual(rest);
+  await expect(page.locator('#shareModal')).toBeVisible();
+});
+
+test('on a phone sheets sit 8px from the edges and progressions fill the screen', async ({
+  page
+}) => {
+  for (const size of [PHONE, { width: 320, height: 568 }]) {
+    await page.setViewportSize(size);
+    await gotoApp(page);
+    for (const name of ['advanced', 'demo', 'benchmarks', 'share']) {
+      const { modal, open } = MODALS[name];
+      await open(page);
+      const box = await restingBox(page, modal);
+      expect(box.x, name).toBe(8);
+      expect(box.width, name).toBe(size.width - 16);
+      expect(box.y + box.height, name).toBe(size.height - 8);
+      expect(box.y, name).toBeGreaterThan(20);
+      await page.keyboard.press('Escape');
+      await expect(page.locator(modal)).toBeHidden();
+    }
+    await MODALS.scale.open(page);
+    expect(await restingBox(page, '#scaleModal')).toEqual({ x: 0, y: 0, ...size });
+  }
+});
+
+test('on a wide screen they are centered and cannot be dragged', async ({ page }) => {
+  await gotoApp(page);
+  for (const name of ['advanced', 'demo', 'benchmarks', 'share', 'scale']) {
+    const { modal, open } = MODALS[name];
+    await open(page);
+    const box = await restingBox(page, modal);
+    const all = await page.locator(modal).boundingBox();
+    expect(Math.abs(box.x * 2 + box.width - all.width), name).toBeLessThanOrEqual(1);
+    expect(Math.abs(box.y * 2 + box.height - all.height), name).toBeLessThanOrEqual(1);
+    await dragHeader(page, modal, 300);
+    expect(await page.locator(`${modal} > .surface`).boundingBox(), name).toEqual(box);
+    await page.mouse.up();
+    await page.keyboard.press('Escape');
+    await expect(page.locator(modal)).toBeHidden();
+  }
+});
+
+test('a closing sheet does not block the next tap, and can be opened again', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await gotoApp(page);
+  const modal = page.locator('#benchmarksModal');
+  await MODALS.benchmarks.open(page);
+  const rest = await restingBox(page, '#benchmarksModal');
+  // Escape and the tap on the button behind it, long before the sheet is out.
+  const point = await page.locator('#openBenchmarksModalBtn').evaluate((button) => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    const { left, top, width, height } = button.getBoundingClientRect();
+    const hit = document.elementFromPoint(left + width / 2, top + height / 2);
+    // Read before the click, which draws the icons anew.
+    const seen = {
+      reachesButton: button.contains(hit),
+      stillOnScreen: getComputedStyle(document.getElementById('benchmarksModal')).display
+    };
+    button.click();
+    return seen;
+  });
+  expect(point).toEqual({ reachesButton: true, stillOnScreen: 'flex' });
+  expect(await restingBox(page, '#benchmarksModal')).toEqual(rest);
+  await page.waitForTimeout(500);
+  await expect(modal).toBeVisible();
+  expect(await modal.evaluate((el) => el.matches(':modal') && !el.inert)).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(modal).toBeHidden();
+  expect(await page.evaluate(() => document.body.style.position)).toBe('');
+});
+
+test('a sheet closing over another dialog stays on top of it, and the dialog reacts at once', async ({
+  page
+}) => {
+  await page.setViewportSize(PHONE);
+  await gotoApp(page);
+  await MODALS.scale.open(page);
+  await page.locator('[data-graph-node]').first().click();
+  await restingBox(page, '#movementDemoModal');
+  const closing = await page.evaluate(() => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    const demo = document.getElementById('movementDemoModal');
+    return {
+      inTopLayer: demo.matches(':popover-open'),
+      hit: document.getElementById('scaleModal').contains(document.elementFromPoint(195, 500))
+    };
+  });
+  expect(closing).toEqual({ inTopLayer: true, hit: true });
+  await expect(page.locator('#movementDemoModal')).toBeHidden();
+  await expect(page.locator('#scaleModal')).toBeVisible();
+});
+
+test('messages are centered at the bottom', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.setViewportSize(PHONE);
+  await gotoApp(page);
+  await MODALS.advanced.open(page);
+  await page.locator('#copyConfigModalBtn').click();
+  const toast = page.locator('#wodRollToast');
+  await expect(toast).toHaveCSS('opacity', '1');
+  await expect
+    .poll(async () => {
+      const { y, height } = await toast.boundingBox();
+      return Math.round(y + height);
+    })
+    .toBe(PHONE.height - 12);
+  const { x, width } = await toast.boundingBox();
+  expect(Math.abs(x * 2 + width - PHONE.width)).toBeLessThanOrEqual(1);
+});

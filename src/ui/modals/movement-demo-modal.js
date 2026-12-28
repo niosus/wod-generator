@@ -10,6 +10,7 @@ import {
   ProgressionEngine
 } from '../../core/index.js';
 import { icon } from '../icon.js';
+import { animateHeight, MS, play } from '../motion.js';
 import {
   ESCAPE_PRIORITY,
   bindBackdropClose,
@@ -18,6 +19,7 @@ import {
   openModalEl,
   registerEscapeClose
 } from './modal-base.js';
+import { bindSheetDrag } from './sheet-drag.js';
 import { setReturnToDemo } from './scale-modal.js';
 
 // The movement shown and, when opened from a workout row, that row's index.
@@ -43,7 +45,7 @@ const engineList = (fnName, movId) =>
 // Templates
 // ---------------------------------------------------------------------------
 
-const RX_CLASS = 'font-semibold text-zinc-950 dark:text-zinc-50';
+const RX_CLASS = 'font-semibold text-ink';
 
 function relationRowTemplate(targetId, canApply, data) {
   const targetMov = findMovement(targetId);
@@ -54,17 +56,17 @@ function relationRowTemplate(targetId, canApply, data) {
   return html`
     <div
       data-preview-ladder-mov=${targetMov.id}
-      class="cursor-pointer rounded-xl p-2 -mx-2 flex items-center gap-3 transition hover:bg-zinc-100 dark:hover:bg-zinc-800"
+      class="surface-row surface-tap flex items-center gap-3 min-h-16 py-2 pl-2.5 pr-3"
     >
-      <div class="w-11 h-11 rounded-xl bg-zinc-100 dark:bg-zinc-950 shrink-0 overflow-hidden">
-        <canvas data-demo-ladder-pose=${targetMov.poseType} width="52" height="52" class="w-11 h-11 block"></canvas>
+      <div class="w-12 h-12 rounded-xl bg-page shrink-0 overflow-hidden">
+        <canvas data-demo-ladder-pose=${targetMov.poseType} width="52" height="52" class="w-12 h-12 block"></canvas>
       </div>
       <div class="min-w-0 flex-1">
-        <div class="text-sm font-semibold text-zinc-950 dark:text-zinc-50 break-words leading-snug">${targetMov.name}</div>
-        <div class="flex flex-wrap gap-x-2 text-xs text-zinc-600 dark:text-zinc-400 leading-snug">
+        <div class="text-base font-semibold text-ink break-words leading-tight">${targetMov.name}</div>
+        <div class="flex flex-wrap gap-x-2 text-sm text-sub leading-snug">
           <span>${eqName}</span>
           ${targetMov.difficulty === 'hard' ? html`<span class=${RX_CLASS}>Rx+</span>` : nothing}
-          ${isGearOff ? html`<span class="font-semibold text-rose-700 dark:text-rose-300">Not in your gear</span>` : nothing}
+          ${isGearOff ? html`<span class="font-semibold text-rose">Not in your gear</span>` : nothing}
         </div>
       </div>
       ${
@@ -74,12 +76,12 @@ function relationRowTemplate(targetId, canApply, data) {
           type="button"
           data-apply-ladder-mov=${targetMov.id}
           aria-label="Use ${targetMov.name}"
-          class="touch-target shrink-0 h-9 px-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 font-semibold text-sm transition"
+          class="touch-target press shrink-0 h-9 px-4 rounded-full bg-fill text-tint font-semibold text-[0.9375rem]"
         >
           Use
         </button>
       `
-          : icon('chevron-right', 'w-4 h-4 shrink-0 text-zinc-400')
+          : icon('chevron-right', 'w-[1.125rem] h-[1.125rem] shrink-0 text-faint')
       }
     </div>
   `;
@@ -87,13 +89,13 @@ function relationRowTemplate(targetId, canApply, data) {
 
 const relationSectionTemplate = (title, rows) => html`
   <div>
-    <h4 class="text-sm font-semibold text-zinc-950 dark:text-zinc-50 mb-1">${title}</h4>
-    ${rows}
+    <h4 class="mx-4 mt-5 mb-2 text-[0.9375rem] font-semibold text-sub">${title}</h4>
+    <div class="surface-group" style="--row-inset: 4.375rem">${rows}</div>
   </div>
 `;
 
 const emptyConnectionsTemplate = html`
-  <p class="text-sm text-zinc-600 dark:text-zinc-400">No other versions of this movement.</p>
+  <p class="mx-4 mt-5 text-[0.9375rem] text-sub">No other versions of this movement.</p>
 `;
 
 // ---------------------------------------------------------------------------
@@ -146,6 +148,22 @@ export function renderMovementProgressionInDemo(mov, wodRowIndex, data) {
   });
 }
 
+// The parts outside the progression section are static markup in index.html (not
+// lit-owned), so they are filled in place.
+function fillDemo(mov, data) {
+  document.getElementById('demoModalEquip').textContent = gearNames(mov) || 'Bodyweight';
+  const difficulty = document.getElementById('demoModalDifficultyBadge');
+  difficulty.textContent = { hard: 'Rx+', easy: 'Easy' }[mov.difficulty] ?? '';
+  difficulty.className = difficulty.textContent ? RX_CLASS : 'hidden';
+  document.getElementById('demoModalTitle').textContent = mov.name;
+  document.getElementById('demoModalCues').textContent = mov.cues;
+  document.getElementById('demoModalScaling').textContent = mov.scaling;
+
+  const canvas = document.getElementById('demoModalCanvas');
+  BiomechanicalStickAnimator.registerCanvas(canvas, mov.poseType, { mode: 'continuous' });
+  renderMovementProgressionInDemo(mov, context.wodRowIndex, data);
+}
+
 /**
  * Show the demo modal for `movementId`.
  * @param {string} movementId
@@ -163,35 +181,24 @@ export function openMovementDemoModal(movementId, options, data) {
     wodRowIndex: wodRowIndex !== null && wodRowIndex !== undefined ? Number(wodRowIndex) : null
   };
 
-  // The header is static markup in index.html (not lit-owned), so it is filled in place.
-  document.getElementById('demoModalEquip').textContent = gearNames(mov) || 'Bodyweight';
-  const difficulty = document.getElementById('demoModalDifficultyBadge');
-  difficulty.textContent = { hard: 'Rx+', easy: 'Easy' }[mov.difficulty] ?? '';
-  difficulty.className = difficulty.textContent ? RX_CLASS : 'hidden';
-  document.getElementById('demoModalTitle').textContent = mov.name;
-  document.getElementById('demoModalCues').textContent = mov.cues;
-  document.getElementById('demoModalScaling').textContent = mov.scaling;
-
-  const modalCanvas = document.getElementById('demoModalCanvas');
-  BiomechanicalStickAnimator.registerCanvas(modalCanvas, mov.poseType, { mode: 'continuous' });
-
-  renderMovementProgressionInDemo(mov, context.wodRowIndex, data);
-
   const modal = document.getElementById('movementDemoModal');
   const card = document.getElementById('movementDemoCard');
+  const body = document.getElementById('movementDemoBody');
+  if (isModalShown(modal)) {
+    // Another movement in the same sheet: it changes height and the new content fades in.
+    animateHeight(card, () => fillDemo(mov, data));
+    play(body, [{ opacity: 0 }, { opacity: 1 }], { ms: MS.quick, key: 'content' });
+  } else {
+    fillDemo(mov, data);
+  }
   openModalEl(modal, card);
 
-  if (card) {
-    if (focusProgression) {
-      requestAnimationFrame(() => {
-        const progSection = document.getElementById('demoModalProgressionSection');
-        if (progSection) {
-          progSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      });
-    } else {
-      card.scrollTop = 0;
-    }
+  body.scrollTop = 0;
+  if (focusProgression) {
+    requestAnimationFrame(() => {
+      const section = document.getElementById('demoModalProgressionSection');
+      body.scrollTo({ top: section.offsetTop, behavior: 'smooth' });
+    });
   }
   return true;
 }
@@ -223,6 +230,12 @@ export function bindMovementDemoModal({ ui }) {
     .getElementById('closeDemoModalBtn')
     .addEventListener('click', () => ui.closeMovementDemoModal());
   bindBackdropClose('movementDemoModal', () => ui.closeMovementDemoModal());
+  bindSheetDrag({
+    modal: document.getElementById('movementDemoModal'),
+    card: document.getElementById('movementDemoCard'),
+    handle: document.querySelector('#movementDemoModal .surface-handle'),
+    close: () => ui.closeMovementDemoModal()
+  });
 
   const demoStepsEl = document.getElementById('demoModalProgressionSteps');
   if (demoStepsEl) {

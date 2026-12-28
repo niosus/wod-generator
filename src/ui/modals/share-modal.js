@@ -18,6 +18,7 @@ import {
   openModalEl,
   registerEscapeClose
 } from './modal-base.js';
+import { bindSheetDrag } from './sheet-drag.js';
 
 const DONE_RESET_MS = 1800;
 
@@ -38,16 +39,12 @@ const rowTemplate = (action, state) => html`
     data-share-action=${action.id}
     data-state=${state}
     aria-busy=${state === 'busy' ? 'true' : 'false'}
-    class="w-full flex items-center gap-3 h-11 px-2 rounded-lg text-left transition hover:bg-zinc-100 dark:hover:bg-zinc-800 data-[state=busy]:opacity-60 data-[state=busy]:cursor-wait"
+    class="surface-row surface-tap w-full flex items-center gap-3 min-h-[3.25rem] px-4 text-left data-[state=busy]:opacity-60 data-[state=busy]:cursor-wait"
   >
-    <span class="w-5 h-5 text-zinc-600 dark:text-zinc-400 flex items-center justify-center shrink-0">
-      ${
-        state === 'done'
-          ? icon('check', 'w-4 h-4 text-volt-600 dark:text-volt')
-          : icon(action.icon, 'w-4 h-4')
-      }
+    <span class="w-5 h-5 text-sub flex items-center justify-center shrink-0">
+      ${state === 'done' ? icon('check', 'w-5 h-5 text-tint') : icon(action.icon, 'w-5 h-5')}
     </span>
-    <span class="text-sm font-semibold text-zinc-950 dark:text-zinc-50">${
+    <span class="text-base text-ink">${
       state === 'done' && action.successLabel ? action.successLabel : action.label
     }</span>
   </button>
@@ -56,7 +53,7 @@ const rowTemplate = (action, state) => html`
 export function shareSheetTemplate(groups, rows = new Map()) {
   return groups.map(
     (group) => html`
-      <div role="group" aria-label=${group.label}>
+      <div role="group" aria-label=${group.label} class="surface-group" style="--row-inset: 3rem">
         ${group.actions.map((action) => rowTemplate(action, rows.get(action.id) ?? 'idle'))}
       </div>
     `
@@ -151,6 +148,12 @@ export function bindShareModal({ ui }) {
     .getElementById('closeShareModalBtn')
     .addEventListener('click', () => ui.closeShareModal());
   bindBackdropClose('shareModal', () => ui.closeShareModal());
+  bindSheetDrag({
+    modal: document.getElementById('shareModal'),
+    card: document.getElementById('shareModalCard'),
+    handle: document.querySelector('#shareModal .surface-handle'),
+    close: () => ui.closeShareModal()
+  });
 
   getBody().addEventListener('click', (e) => {
     const row = e.target.closest('[data-share-action]');

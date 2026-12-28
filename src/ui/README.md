@@ -35,17 +35,39 @@ ESCAPE_PRIORITY.x, close)`; Escape closes the shown modal with the lowest
 priority number. To add a modal, give it a slot in `ESCAPE_PRIORITY`. The
 timer-reset `<dialog>` catches Escape before all of them, in the capture phase.
 
-The five app modals are native `<dialog class="app-modal">`s opened with
+The app modals are native `<dialog class="app-modal">`s opened with
 `showModal()`, each with `aria-labelledby` on its title, `tabindex="-1"` and
 `autofocus`. Opening focuses the dialog itself (not a search field), and
-`close()` runs after the fade-out, so focus returns to the opener. The
-`app-modal` CSS in `index.html` undoes the UA dialog box and `::backdrop`, so
-the dialog paints exactly like the old full-screen div. The Escape listener
-cancels the native close request, and a `cancel` or `close` from the browser
-goes through the same per-modal close. `openModalEl` still takes plain divs
-(the iOS wrapper's modals): while a dialog is open, `hoistAboveModals()` moves
-such a div, and the toast, into the top-most dialog, because the rest of the
-page is inert and painted below it. They go back when that dialog closes.
+`close()` returns focus to the opener. The dialog fills the window and is the
+dimmed backdrop; the card is its child. The Escape listener cancels the native
+close request, and a `cancel` or `close` from the browser goes through the same
+per-modal close.
+
+`data-surface` says what the card is (`css/styles.css`, "Surfaces"):
+
+| Value    | Below 1024px                          | From 1024px     |
+| -------- | ------------------------------------- | --------------- |
+| `sheet`  | comes up from the bottom, 8px margins | centered dialog |
+| `full`   | comes up and fills the screen         | centered dialog |
+| `dialog` | centered dialog                       | centered dialog |
+
+Build the card from `.surface`, `.surface-handle` (grabber and header),
+`.surface-title`, `.surface-close`, `.surface-body` (the part that scrolls) and
+`.surface-footer`; set the wide width with `--dialog-width`. `bindSheetDrag`
+(`modals/sheet-drag.js`) lets the header drag the card down to close it. It
+leaves buttons and fields alone, and does nothing where the card is a centered
+dialog.
+
+A surface stops being modal the moment it starts to close: focus, taps and
+scrolling go back to the page (or the dialog below) at once, and what is still
+moving out is `inert`. Over another dialog it becomes a `popover` for that time,
+to stay in the top layer. Opening it again takes over from where it is.
+
+`openModalEl` still takes elements without `data-surface`: the full-screen timer
+and the iOS wrapper's plain divs. They fade by CSS classes and close after the
+fade. While a dialog is open, `hoistAboveModals()` moves such a div, and the
+toast, into the top-most dialog, because the rest of the page is inert and
+painted below it. They go back when that dialog closes.
 
 A modal module keeps its own open state and exports `open*` / `close*` /
 `render*` plus a `bind*({ ui, … })`. Content that belongs to another feature
@@ -103,7 +125,8 @@ lit would update a detached node.
   `Capacitor.Plugins.SystemBars.setStyle({ style: 'DARK' | 'LIGHT' })`.
 - `url-notices.js`: clearing `cfg` and shared-workout parts from the URL, and
   the shared-workout banner.
-- `toast.js`: the toast. Its message is always text.
+- `toast.js`: the toast, centered above `--bottom-inset`. Its message is always
+  text.
 - `timer-reset-guard.js`: the running-timer guard and its `<dialog>`. Escape
   is caught first, in the capture phase, and Keep is the default.
 

@@ -49,6 +49,16 @@ for (const colorScheme of ['light', 'dark']) {
       expect(await seriousViolations(page, '#advancedModal')).toEqual([]);
     });
 
+    test('timer reset question', async ({ page }) => {
+      await gotoApp(page);
+      await page.locator('#wodTimeCapBadge').click();
+      await page.locator('[data-timer-action="toggle"]:visible').first().click();
+      await page.locator('#rerollWodBtn').click();
+      await expect(page.locator('#timerResetDialog')).toBeVisible();
+      await page.waitForTimeout(400);
+      expect(await seriousViolations(page, '#timerResetDialog')).toEqual([]);
+    });
+
     for (const [name, m] of Object.entries(MODALS)) {
       test(`${name} modal`, async ({ page }) => {
         await gotoApp(page);
@@ -68,6 +78,7 @@ const DIALOG_NAMES = {
   advanced: /^Tune$/,
   demo: /\S/,
   benchmarks: /Benchmark/i,
+  share: /^Share workout$/,
   scale: /\S/,
   timerFocus: /Gym clock/
 };
