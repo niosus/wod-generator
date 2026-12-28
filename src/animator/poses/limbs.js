@@ -8,6 +8,8 @@ const { clamp, smoothstep } = KinematicMath;
 
 /** 0..1 position of time `t` in a loop of `ms`. */
 export const cyc = (t, ms) => (((t % ms) + ms) % ms) / ms;
+/** Slow wave from -1 to 1 for holds: one calm breath in and out. */
+export const breathWave = (t) => Math.sin(cyc(t, 3600) * Math.PI * 2);
 /** 0..1 progress of u through [a, b], eased. */
 export const seg = (u, a, b) => smoothstep((u - a) / (b - a));
 export const lin = (u, a, b) => clamp((u - a) / (b - a), 0, 1);

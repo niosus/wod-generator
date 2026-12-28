@@ -350,3 +350,44 @@ test('workouts plan the time a man maker takes in the animation', () => {
   const { repSec, poseType } = MOVEMENTS_DB.find((m) => m.id === 'man_makers');
   assert.equal(repSec * 1000, DUMBBELL_LOOPS[poseType]);
 });
+
+// ---- Holds breathe or sway, but what holds the body up stays where it is ----
+const HOLDS = {
+  bar_hang: ['armL', 'armR'],
+  active_bar_hang: ['armL', 'armR'],
+  plank: ['armB', 'armF', 'legB', 'legF'],
+  straight_arm_plank: ['armB', 'armF', 'legB', 'legF'],
+  knee_plank: ['armB', 'armF', 'legB', 'legF'],
+  side_plank: ['armF', 'legB', 'legF']
+};
+const HOLD_MS = 3600;
+
+for (const [poseType, supports] of Object.entries(HOLDS)) {
+  test(`${poseType}: the body moves a little, the hands and feet stay put`, () => {
+    const all = frames(poseType, HOLD_MS);
+    const range = (values) => Math.max(...values) - Math.min(...values);
+    const hips = all.map((f) => f.torso ?? { hipX: f.frontTorso.leftHipX, ...f.frontTorso });
+    const moved = Math.hypot(
+      range(hips.map((h) => h.hipX)),
+      range(hips.map((h) => h.leftHipY ?? h.hipY))
+    );
+    assert.ok(moved > 1.5 && moved < 6, `the hips move ${moved.toFixed(2)}px`);
+    for (const name of supports) {
+      const ends = all.map((f) => f.limbs.find((l) => l.name === name));
+      const slide = Math.hypot(range(ends.map((l) => l.x2)), range(ends.map((l) => l.y2)));
+      assert.ok(slide < 0.25, `${name} slides ${slide.toFixed(2)}px`);
+    }
+    const [start, end] = [0, HOLD_MS].map((ms) => animator.computePose(poseType, ms));
+    assert.deepEqual(end, start, 'the loop closes');
+  });
+}
+
+for (const poseType of ['bar_hang', 'active_bar_hang', 'straight_arm_plank']) {
+  test(`${poseType}: the elbows stay straight`, () => {
+    for (const f of frames(poseType, HOLD_MS)) {
+      for (const arm of f.limbs.filter((l) => l.kind === 'arm')) {
+        assert.ok(reach(arm) > ARM - 0.1, `${arm.name} reaches only ${reach(arm).toFixed(1)}px`);
+      }
+    }
+  });
+}
