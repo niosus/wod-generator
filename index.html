@@ -771,6 +771,10 @@
 
         <!-- TAB 3: VISUAL MOVEMENT POOL -->
         <div id="advTabMovements" class="hidden space-y-4">
+          <div id="matrixViewGrid" class="grid grid-cols-2 sm:inline-grid p-1 rounded-lg bg-zinc-100 dark:bg-zinc-800" role="group" aria-label="View">
+            <button type="button" data-mview="cards" class="mview-btn">Cards</button>
+            <button type="button" data-mview="intensity" class="mview-btn">Intensity</button>
+          </div>
           <div id="matrixCategoryTabs" class="flex flex-wrap gap-2"></div>
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 flex-wrap" role="group" aria-label="Difficulty">
@@ -786,6 +790,7 @@
             </div>
           </div>
 
+          <div id="movementIntensityChart" class="hidden space-y-4"></div>
           <div id="movementAnimatedGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
             <!-- Populated by JS -->
           </div>

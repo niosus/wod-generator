@@ -65,7 +65,15 @@ test('equipment grid replaces the placeholder and its switches follow state afte
 
 const matrixMarkup = `
   <button id="toggleShowAllMovementsBtn"></button>
+  <button id="toggleHardSwitch"></button>
+  <button id="enableAllMovementsBtn"></button>
+  <button id="disableAllMovementsBtn"></button>
+  <div id="matrixViewGrid">
+    <button data-mview="cards" class="mview-btn"></button>
+    <button data-mview="intensity" class="mview-btn"></button>
+  </div>
   <div id="matrixCategoryTabs"></div>
+  <div id="movementIntensityChart"></div>
   <div id="movementAnimatedGrid"><!-- Populated by JS --></div>`;
 
 test('movement matrix draws fresh cards per render and clears when hidden', () => {
@@ -155,4 +163,59 @@ test('equipment grid: every piece of gear has its own icon', async () => {
     []
   );
   for (const e of EQUIPMENT_CATALOG) assert.doesNotThrow(() => icon(e.icon), e.icon);
+});
+
+test('the movements tab switches between cards and the intensity chart', () => {
+  setBody(matrixMarkup);
+  AppState.equipmentStates = Object.fromEntries(EQUIPMENT_CATALOG.map((e) => [e.id, 'available']));
+  AppState.excludedMovements = new Set(['pushups']);
+  AppState.activeMatrixCategory = 'ALL';
+  AppState.activeDiffFilter = 'ALL';
+  matrix.setShowAllEquipment(true);
+  globalThis.ResizeObserver = class {
+    observe() {}
+  };
+  const opened = [];
+  const ui = {
+    renderMovementMatrix: () => matrix.renderMovementMatrix(AppState, { gridVisible: true }),
+    openMovementDemoModal: (id) => opened.push(id)
+  };
+  matrix.bindMovementMatrix({ ui, getState: () => AppState });
+  ui.renderMovementMatrix();
+  const chart = document.getElementById('movementIntensityChart');
+  const grid = document.getElementById('movementAnimatedGrid');
+  const selectAll = document.getElementById('enableAllMovementsBtn');
+  const switchTo = (name) => document.querySelector(`[data-mview="${name}"]`).click();
+  assert.ok(chart.classList.contains('hidden'));
+
+  switchTo('intensity');
+  assert.ok(!chart.classList.contains('hidden'));
+  assert.ok(grid.classList.contains('hidden') && selectAll.classList.contains('hidden'));
+  assert.equal(grid.querySelectorAll('[data-mov-card]').length, 0);
+  const inReps = MOVEMENTS_DB.filter((m) => (m.unit ?? 'reps') === 'reps');
+  assert.equal(chart.querySelectorAll('[data-dot]').length, inReps.length);
+  const classOf = (id) => chart.querySelector(`[data-dot="${id}"]`).getAttribute('class');
+  assert.notEqual(classOf('pushups'), classOf('pullups'), 'a movement left out looks different');
+
+  // happy-dom lays nothing out, so the chart's corner is at 0, 0.
+  const dot = chart.querySelector('[data-dot="burpees"]');
+  const at = { clientX: +dot.getAttribute('cx') + 2, clientY: +dot.getAttribute('cy') };
+  dot.dispatchEvent(new window.MouseEvent('click', { bubbles: true, ...at }));
+  assert.match(chart.textContent, /Burpees\s+Intensity 3.2, about 9 reps/);
+  chart.querySelector('[data-demo-mov]').click();
+  assert.deepEqual(opened, ['burpees']);
+
+  AppState.activeMatrixCategory = 'PUSH';
+  ui.renderMovementMatrix();
+  assert.equal(chart.querySelector('[data-picked]'), null, 'burpees are filtered out');
+  AppState.activeDiffFilter = 'no-such-difficulty';
+  ui.renderMovementMatrix();
+  assert.match(chart.textContent, /No movements match this filter/);
+
+  AppState.activeDiffFilter = 'ALL';
+  AppState.activeMatrixCategory = 'ALL';
+  switchTo('cards');
+  assert.ok(chart.classList.contains('hidden') && !grid.classList.contains('hidden'));
+  assert.ok(grid.querySelectorAll('[data-mov-card]').length > 100);
+  matrix.setShowAllEquipment(false);
 });

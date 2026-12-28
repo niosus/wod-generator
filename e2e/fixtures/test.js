@@ -119,6 +119,14 @@ export async function readWorkout(page) {
   }));
 }
 
+/** Tune > Movements > Intensity. */
+export async function openIntensityChart(page) {
+  await page.locator('#openAdvancedModalBtn').click();
+  await page.locator('[data-adv-tab="movements"]').click();
+  await page.locator('[data-mview="intensity"]').click();
+  await expect(page.locator('[data-intensity-chart]')).toBeVisible();
+}
+
 export const MODALS = {
   advanced: {
     modal: '#advancedModal',

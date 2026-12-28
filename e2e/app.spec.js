@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { test, expect, gotoApp, readWorkout, MODALS } from './fixtures/test.js';
+import { test, expect, gotoApp, readWorkout, MODALS, openIntensityChart } from './fixtures/test.js';
 
 const SHARE_LINKS = JSON.parse(
   fs.readFileSync(new URL('./fixtures/share-links.json', import.meta.url), 'utf8')
@@ -420,4 +420,49 @@ test('share sheet offers link, image and text; Escape closes it and focus return
   await page.keyboard.press('Escape');
   await expect(modal).toBeHidden();
   await expect(page.locator('#shareWodBtn')).toBeFocused();
+});
+
+test('the intensity chart names the movement that is tapped and opens it', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await gotoApp(page);
+  await openIntensityChart(page);
+  const chart = page.locator('#movementIntensityChart');
+  const dot = chart.locator('[data-dot="pullups"]');
+  await dot.scrollIntoViewIfNeeded();
+  const { x, y, width, height } = await dot.boundingBox();
+  await page.mouse.click(x + width / 2 + 2, y + height / 2);
+  await expect(chart).toContainText(/Pull-Ups\s+Intensity 3, about 10 reps/);
+
+  // The chart fits the dialog, also after the phone is turned.
+  const fits = () =>
+    page.locator('#advancedModalBody').evaluate((el) => el.scrollWidth <= el.clientWidth);
+  expect(await fits()).toBe(true);
+  await page.setViewportSize({ width: 812, height: 375 });
+  await expect
+    .poll(() => chart.locator('svg[data-intensity-chart]').evaluate((el) => el.clientWidth))
+    .toBeGreaterThan(600);
+  expect(await fits()).toBe(true);
+
+  await chart.locator('[data-demo-mov="pullups"]').click();
+  await expect(page.locator('#demoModalTitle')).toHaveText('Pull-Ups');
+});
+
+test('arrow keys keep the picked dot in view, clear of its name', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await gotoApp(page);
+  await openIntensityChart(page);
+  const chart = page.locator('[data-intensity-chart]');
+  const isUncovered = () =>
+    chart.locator('[data-picked]').evaluate((ring) => {
+      const { left, top, width, height } = ring.getBoundingClientRect();
+      return [top, top + height].every((y) => {
+        const hit = document.elementFromPoint(left + width / 2, y);
+        return ring.ownerSVGElement.contains(hit);
+      });
+    });
+  const keys = ['ArrowRight', ...Array(5).fill('ArrowDown'), ...Array(5).fill('ArrowUp')];
+  for (const key of keys) {
+    await chart.press(key);
+    expect(await isUncovered(), `after ${key}`).toBe(true);
+  }
 });
