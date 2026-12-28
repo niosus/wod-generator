@@ -178,3 +178,39 @@ test('cleans and jerks sit right above power cleans, bench hip thrusts left of t
   assert.deepEqual(at('single_leg_bridges'), ['hinge', 1, 1]);
   view.destroy();
 });
+
+test('the squat tree reads down its columns, with a sideways arrow to air squats', () => {
+  const { view } = mountGraph();
+  const at = (id) => {
+    const { treeId, col, row } = view._blockByMovId.get(id);
+    return [treeId, col, row];
+  };
+  const [tree, col, row] = at('cossack_squats');
+  assert.deepEqual(at('lateral_lunges'), [tree, col, row + 1]);
+  assert.deepEqual(at('air_squats'), [tree, col - 1, row + 1]);
+  assert.deepEqual(at('wall_sit'), [tree, col - 2, row + 1]);
+
+  const from = view._blockByMovId.get('lateral_lunges');
+  const to = view._blockByMovId.get('air_squats');
+  const { d } = view
+    ._buildTreeEdgePaths(view._treeById.get(tree))
+    .find(({ edge }) => edge.source === from.id && edge.target === to.id);
+  const [x1, y1, x2, y2] = d.match(/-?[\d.]+/g).map(Number);
+  assert.match(d, /^M \S+ \S+ L \S+ \S+$/, 'one straight line');
+  assert.equal(y1, y2);
+  assert.equal(x1, from.x);
+  assert.ok(x2 >= to.x + to.w && x2 < x1, 'ends at the right side of air squats');
+  view.destroy();
+});
+
+test('kettlebell swings sit under the snatches, so no arrow crosses the cleans', () => {
+  const { view } = mountGraph();
+  const at = (id) => {
+    const { treeId, col, row } = view._blockByMovId.get(id);
+    return [treeId, col, row];
+  };
+  const [tree, col, row] = at('kb_snatch');
+  assert.deepEqual(at('kb_swings'), [tree, col, row + 1]);
+  assert.deepEqual(at('kb_sdhp'), [tree, col + 2, row + 1]);
+  view.destroy();
+});

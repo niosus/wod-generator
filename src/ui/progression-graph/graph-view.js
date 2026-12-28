@@ -678,6 +678,19 @@ class ProgressionGraphView {
           };
         }
 
+        // Neighbors in a row: straight across the gap between them.
+        if (a.row === b.row && Math.abs(a.col - b.col) === 1) {
+          const y = a.y + Math.min(a.h, b.h) / 2;
+          const toLeft = b.col < a.col;
+          return {
+            edge,
+            d: this._roundedPolyPath([
+              { x: toLeft ? a.x : a.x + a.w, y },
+              { x: toLeft ? b.x + b.w + 4 : b.x - 4, y }
+            ])
+          };
+        }
+
         const rowBottom = tree.rowBottoms.get(a.row) || startY;
         const xMin = Math.min(startX, endX);
         const xMax = Math.max(startX, endX);

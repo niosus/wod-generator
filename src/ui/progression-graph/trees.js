@@ -191,7 +191,7 @@ export const STACK_TREES = [
     label: 'Squats & Lunges',
     pattern: 'SQUAT',
     columns: [
-      { 2: 'broad_jumps', 3: 'jump_squats', 4: 'lateral_lunges' },
+      { 2: 'broad_jumps', 3: 'jump_squats', 4: 'wall_sit' },
       {
         0: 'pistol_squats',
         1: 'jumping_lunges',
@@ -199,7 +199,7 @@ export const STACK_TREES = [
         3: 'step_back_lunges',
         4: 'air_squats'
       },
-      { 2: 'bulgarian_split_squats', 3: 'cossack_squats', 4: 'wall_sit' },
+      { 2: 'bulgarian_split_squats', 3: 'cossack_squats', 4: 'lateral_lunges' },
       { 0: 'group:thruster', 1: 'group:overhead_squat', 2: 'group:loaded_squat' },
       { 0: 'db_step_ups', 1: 'group:loaded_lunge', 2: 'group:loaded_split_squat' }
     ]
@@ -209,9 +209,9 @@ export const STACK_TREES = [
     label: 'Olympic & Explosive',
     pattern: 'FULL_BODY',
     columns: [
-      { 0: 'bb_squat_snatch', 1: 'group:snatch', 2: 'group:sdhp' },
+      { 0: 'bb_squat_snatch', 1: 'group:snatch', 2: 'kb_swings' },
       { 0: 'group:clean_and_jerk', 1: 'group:power_clean', 2: 'group:hang_power_clean' },
-      { 0: 'bb_squat_clean', 2: 'kb_swings' }
+      { 0: 'bb_squat_clean', 2: 'group:sdhp' }
     ]
   },
   {
