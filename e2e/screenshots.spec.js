@@ -1,5 +1,5 @@
-// Visual regression screenshots of the workout card and every modal, in light
-// and dark, at phone and desktop sizes.
+// Visual regression screenshots of the workout card, Setup and every modal, in
+// light and dark, at phone and desktop sizes.
 //
 // Baselines are Linux-only (rendered in CI or the Playwright Docker image), so
 // this file is skipped on other platforms unless PW_SCREENSHOTS=1. See
@@ -50,6 +50,15 @@ for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
           `card-${vpName}-${colorScheme}.png`,
           shotOptions(page)
         );
+      });
+
+      test('Setup', async ({ page }) => {
+        await prepare(page);
+        const panel = page.locator('#setupPanel');
+        await expect(panel).toHaveScreenshot(`setup-${vpName}-${colorScheme}.png`);
+        await page.locator('[data-setup-row="equipment"]').click();
+        await page.waitForTimeout(600); // the page slides in
+        await expect(panel).toHaveScreenshot(`setup-equipment-${vpName}-${colorScheme}.png`);
       });
 
       test('intensity chart', async ({ page }) => {
