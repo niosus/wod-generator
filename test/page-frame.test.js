@@ -142,3 +142,38 @@ test('Movements stays open across the two layouts, and the Setup sheet does not'
   assert.equal(isModalShown(sheet), false);
   assert.equal(getActiveModalCount(), 0);
 });
+
+test('a closed sheet keeps no mark of having lain over another one', async () => {
+  frame.openSetup();
+  openAdvancedModal(nothing);
+  closeAdvancedModal(nothing);
+  assert.ok(movements.hasAttribute('data-stacked'), 'it keeps its colors on the way out');
+  reshapeModals(); // ends the way out
+  await new Promise((resolve) => setTimeout(resolve));
+  assert.ok(movements.classList.contains('hidden'));
+  assert.equal(movements.hasAttribute('data-stacked'), false);
+  frame.closeSetup();
+});
+
+test('the focus shows its ring only when the last input came from the keyboard', () => {
+  const asked = [];
+  frame.openSetup();
+  row().focus = (options) => {
+    asked.push(options);
+    window.HTMLElement.prototype.focus.call(row());
+  };
+  const input = (type, Kind) => {
+    window.dispatchEvent(new Kind(type, { bubbles: true, key: 'Escape' }));
+    frame.focusMovementsRow();
+  };
+  input('pointerdown', window.PointerEvent);
+  input('keydown', window.KeyboardEvent);
+  input('pointerdown', window.PointerEvent);
+  delete row().focus;
+  assert.deepEqual(
+    asked.map(({ focusVisible }) => focusVisible),
+    [false, true, false]
+  );
+  assert.ok(asked.every(({ preventScroll }) => preventScroll));
+  frame.closeSetup();
+});

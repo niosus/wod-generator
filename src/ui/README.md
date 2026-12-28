@@ -111,7 +111,14 @@ as well. The toast and a menu of Setup stay in `<body>` and are over it.
 
 When the window crosses 1024px, `reshapeModals()` turns the panel into a sheet or back. It
 closes and opens it again without moving it, together with what is open over it, and keeps
-the focus. `shell/page-frame.js` calls it after it has moved Setup.
+the focus. A toast over the panel moves into the sheet. `shell/page-frame.js` calls it after
+it has moved Setup.
+
+### Focus given by code
+
+Use `giveFocus(el)` (`focus.js`) for a button that gets the focus after a dialog has had it.
+A plain `focus()` shows the ring there in Safari, also after a tap. `giveFocus` shows it only
+when the last input came from the keyboard.
 
 ### Modals without `data-surface`
 

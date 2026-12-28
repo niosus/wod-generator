@@ -1603,3 +1603,155 @@ test.describe('reduced motion', () => {
     await expect(panel(page)).toBeHidden({ timeout: 150 });
   });
 });
+
+// --- What the strips, a message and the focus ring do ---
+
+/** The colors of the strips at the top and bottom edge that `dialog` asks for. */
+const edges = (page, dialog) =>
+  page
+    .locator(dialog)
+    .evaluate((el) => ['top', 'bottom'].map((side) => el.style.getPropertyValue(`--edge-${side}`)));
+
+const runTimer = async (page) => {
+  await startBtn(page).click();
+  await page.locator('[data-timer-action="toggle"]:visible').first().click();
+};
+const QUESTION = '#timerResetDialog';
+
+test('crossing 1024px with a question over Benchmarks leaves the strips as they were', async ({
+  page
+}) => {
+  await page.setViewportSize(PHONE);
+  await loaded(page);
+  await runTimer(page);
+  await MODALS.benchmarks.open(page);
+  const alone = await edges(page, '#benchmarksModal');
+  await page.locator('[data-load-benchmark]').first().click();
+  await expect(page.locator(QUESTION)).toBeVisible();
+  const asked = await edges(page, QUESTION);
+  for (const size of [WIDE, PHONE, WIDE, PHONE]) {
+    await page.setViewportSize(size);
+    await expect(page.locator('#bottomBar')).toBeVisible({ visible: size === PHONE });
+    expect(await edges(page, '#benchmarksModal')).toEqual(alone);
+    expect(await edges(page, QUESTION)).toEqual(asked);
+  }
+  await page.keyboard.press('Escape');
+  await expect(page.locator(QUESTION)).toBeHidden();
+  expect(await edges(page, '#benchmarksModal')).toEqual(alone);
+});
+
+test('the panel gets the strips of a single sheet, whatever is open over it', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await loaded(page);
+  await runTimer(page);
+  await MODALS.benchmarks.open(page);
+  const single = await edges(page, '#benchmarksModal');
+  await page.locator('[data-load-benchmark]').first().click();
+  await expect(page.locator(QUESTION)).toBeVisible();
+  const asked = await edges(page, QUESTION);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+
+  for (const [upper, open, colors] of [
+    [QUESTION, () => setupChoice(page, 'gear', 'full').click(), asked],
+    ['#scaleModal', () => callUI(page, 'openScaleModal'), ['var(--card)', 'var(--card)']]
+  ]) {
+    await page.setViewportSize(WIDE);
+    await openPanel(page);
+    await open();
+    await expect(page.locator(upper)).toBeVisible();
+    for (const size of [PHONE, WIDE, PHONE]) {
+      await page.setViewportSize(size);
+      await expect(page.locator('#bottomBar')).toBeVisible({ visible: size === PHONE });
+      if (size === PHONE) expect(await edges(page, '#advancedModal'), upper).toEqual(single);
+      if (size === PHONE) expect(await edges(page, upper), upper).toEqual(colors);
+    }
+    await page.keyboard.press('Escape');
+    await expect(page.locator(upper)).toBeHidden();
+    expect(await edges(page, '#advancedModal'), upper).toEqual(single);
+    await page.keyboard.press('Escape');
+    await expectPageIsFree(page);
+  }
+});
+
+test('a message over the panel is still on top when the panel becomes a sheet', async ({
+  page
+}) => {
+  await page.setViewportSize(WIDE);
+  await loaded(page);
+  await openPanel(page);
+  await callUI(page, 'showToast', 'Saved.');
+  const toast = page.locator('#wodRollToast');
+  const isOnTop = () =>
+    toast.evaluate((el) => {
+      el.style.pointerEvents = 'auto'; // or it can't be found
+      const { left, width, top, height } = el.getBoundingClientRect();
+      const found = el.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+      el.style.pointerEvents = '';
+      return found;
+    });
+  for (const size of [PHONE, WIDE, PHONE]) {
+    await page.setViewportSize(size);
+    await expect.poll(isOnTop).toBe(true);
+  }
+  await page.keyboard.press('Escape');
+  await expect(panel(page)).toBeHidden();
+  expect(await toast.evaluate((el) => el.parentElement === document.body)).toBe(true);
+});
+
+test.describe('the row of Movements gets the focus back', () => {
+  const ring = (page) =>
+    movementsRow(page).evaluate((el) => [
+      el === document.activeElement,
+      el.matches(':focus-visible')
+    ]);
+  const pressEnter = async (page, selector) => {
+    await page.locator(selector).focus();
+    await page.keyboard.press('Enter');
+  };
+  const dragAway = async (page) => {
+    const { x, y } = await page.locator('#advancedModalTitle').boundingBox();
+    await page.mouse.move(x + 5, y + 5);
+    await page.mouse.down();
+    await page.mouse.move(x + 5, y + 500, { steps: 5 });
+    await page.mouse.up();
+  };
+
+  test('without a ring after the mouse, with one after the keyboard', async ({ page }) => {
+    for (const size of [PHONE, WIDE]) {
+      await page.setViewportSize(size);
+      await loaded(page);
+      if (size === PHONE) await openSetup(page);
+      // Opened by the keyboard: the sheet has the focus as the keyboard gives it, and what
+      // gets it next would show the ring as well. In Safari every sheet has it that way.
+      for (const [open, close, isShown] of [
+        ['mouse', () => page.locator('#closeAdvancedModalBtn').click(), false],
+        ['keyboard', () => page.locator('#closeAdvancedModalBtn').click(), false],
+        ['keyboard', () => (size === PHONE ? dragAway(page) : page.mouse.click(1240, 400)), false],
+        ['mouse', () => page.keyboard.press('Escape'), true],
+        ['mouse', () => pressEnter(page, '#closeAdvancedModalBtn'), true]
+      ]) {
+        if (open === 'mouse') await movementsRow(page).click();
+        else await pressEnter(page, '#openAdvancedModalBtn');
+        await atRest(page.locator(MOVEMENTS));
+        await close();
+        await expect(panel(page)).toBeHidden();
+        expect(await ring(page), `${size.width} ${open} ${close}`).toEqual([true, isShown]);
+      }
+    }
+  });
+
+  test.describe('with a finger', () => {
+    test.use({ hasTouch: true, isMobile: true, viewport: PHONE });
+
+    test('without a ring', async ({ page }) => {
+      await loaded(page);
+      await page.locator('#openSetupBtn').tap();
+      await movementsRow(page).tap();
+      await atRest(page.locator(MOVEMENTS));
+      await page.locator('#closeAdvancedModalBtn').tap();
+      await expect(panel(page)).toBeHidden();
+      expect(await ring(page)).toEqual([true, false]);
+    });
+  });
+});

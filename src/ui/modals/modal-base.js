@@ -15,6 +15,7 @@
 // dialogs: they fade by CSS classes, and are hoisted into the top-most open
 // dialog while one is open, so they stay on top and usable.
 import { BiomechanicalStickAnimator } from '../../core/index.js';
+import { giveFocus } from '../focus.js';
 import { MS, play, reducedMotion, stop } from '../motion.js';
 import { isWide } from '../wide-screen.js';
 import { arrangeSheets, stacksOn } from './sheet-stack.js';
@@ -138,15 +139,18 @@ const BEHIND_PANEL = '.page-content, #appHeader';
 const isPanel = (modal) => modal.dataset.wide === 'panel' && isWide();
 /** Hoisted element -> where it came from. */
 const hoisted = new Map();
+/** What is shown over the panel without being hoisted. */
+const overPanel = new Set();
 
 /**
  * While a modal <dialog> is open, everything outside it is inert and painted
  * below it. Move `el` (a toast, an iOS-wrapper modal) into the top-most one so
  * it stays visible and usable; it goes back when that dialog closes. The panel
- * is not modal, so over it `el` can stay where it is.
+ * is not modal, so over it `el` can stay where it is, until the panel becomes a sheet.
  */
 export function hoistAboveModals(el) {
   const host = dialogStack[dialogStack.length - 1];
+  if (el && !host && openPanel) overPanel.add(el);
   if (!el || !host || el.parentNode === host || el.contains(host)) return;
   if (!hoisted.has(el)) hoisted.set(el, { parent: el.parentNode, next: el.nextSibling });
   host.appendChild(el);
@@ -156,6 +160,7 @@ function restoreHoisted(el) {
   const origin = hoisted.get(el);
   if (!origin) return;
   hoisted.delete(el);
+  if (openPanel) overPanel.add(el);
   if (!origin.parent?.isConnected) return;
   const next = origin.next && origin.next.parentNode === origin.parent ? origin.next : null;
   origin.parent.insertBefore(el, next);
@@ -173,6 +178,7 @@ function releaseHoisted(dialog) {
 
 function setPanel(modal) {
   openPanel = modal;
+  overPanel.clear();
   for (const el of document.querySelectorAll(BEHIND_PANEL)) el.inert = Boolean(modal);
 }
 
@@ -236,7 +242,9 @@ const isEdge = (el) => el.classList.contains('page-edge');
  */
 function prepareEdges(modal, card) {
   const { surface } = modal.dataset;
-  const below = dialogStack.filter((dialog) => dialog !== modal).pop();
+  // One that opens is not in the stack yet.
+  const at = dialogStack.indexOf(modal);
+  const below = at === -1 ? dialogStack.at(-1) : dialogStack[at - 1];
   const parent = surface === 'full' ? card : modal;
   const has = [...parent.children].filter(isEdge).map((el) => el.dataset.edge);
   for (const side of ['top', 'bottom']) {
@@ -377,6 +385,7 @@ function finishClosing(modal, onAfterClose) {
   modal.classList.add('hidden');
   modal.classList.remove('flex');
   modal._isClosing = false;
+  modal.removeAttribute('data-stacked'); // kept until here, for its colors on the way out
   BiomechanicalStickAnimator.removeActiveRoot(modal);
   if (onAfterClose) onAfterClose();
 }
@@ -424,6 +433,7 @@ export function reshapeModals() {
     const focused = document.activeElement;
     const reopened = dialogStack.splice(first);
     if (openPanel) reopened.unshift(openPanel);
+    const shownOver = [...overPanel];
     setPanel(null);
     // Each gives the focus back to what opened it, and has to find it there again.
     const openers = new Map();
@@ -435,8 +445,9 @@ export function reshapeModals() {
       openers.get(modal)?.focus({ preventScroll: true });
       showDialog(modal);
     }
-    focused?.focus({ preventScroll: true });
+    if (focused) giveFocus(focused);
     if (openPanel) releaseHoisted(openPanel);
+    else for (const el of shownOver) hoistAboveModals(el);
   }
   for (const modal of dialogStack) {
     if (modal.dataset.surface) prepareEdges(modal, modal.querySelector('.surface'));

@@ -2,6 +2,7 @@
 // Setup is one element (#setupPanel) that moves between the column of a wide screen
 // and the sheet, so every id in it exists once and it keeps its state.
 import { closeMenu } from '../menu.js';
+import { giveFocus } from '../focus.js';
 import {
   ESCAPE_PRIORITY,
   bindBackdropClose,
@@ -39,7 +40,7 @@ export function placeSetupPanel(wide) {
   scrollers().forEach((el, i) => {
     el.scrollTop = offsets[i];
   });
-  if (focused) (wide ? focused : byId('openSetupBtn')).focus({ preventScroll: true });
+  if (focused) giveFocus(wide ? focused : byId('openSetupBtn'));
 }
 
 /**
@@ -53,7 +54,7 @@ export function openSetup(page = 'root') {
     for (const el of scrollers()) el.scrollTop = 0;
     if (page === 'root') return; // the focus is on the sheet, as in every dialog
   }
-  firstButton().focus({ preventScroll: true });
+  giveFocus(firstButton());
 }
 
 /** Close the sheet. On a wide screen Setup stays as it is. */
@@ -69,7 +70,7 @@ export function closeSetup() {
 export function focusMovementsRow() {
   const ways = [byId('openAdvancedModalBtn'), firstButton(), byId('openSetupBtn')];
   for (const button of ways) {
-    button.focus({ preventScroll: true });
+    giveFocus(button);
     if (document.activeElement === button) return;
   }
 }

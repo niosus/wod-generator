@@ -3,6 +3,7 @@
 // settings change or a new roll without asking first. The question is the
 // native <dialog id="timerResetDialog"> in index.html; "Keep timer" is the
 // default (focused, and what Escape or any other close request means).
+import { giveFocus } from '../focus.js';
 import { closeModalEl, openModalEl } from '../modals/modal-base.js';
 
 let resetAllowed = false;
@@ -151,7 +152,7 @@ export function confirmTimerReset(message) {
     dialog.addEventListener('cancel', onCancel);
     window.addEventListener('keydown', onKey, true);
     openModalEl(dialog, card);
-    keepBtn.focus();
+    giveFocus(keepBtn);
   });
   return pendingPrompt;
 }
