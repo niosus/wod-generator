@@ -136,6 +136,123 @@ body {
   transform: translate(-50%, -50%);
 }
 
+/* Segmented control (src/ui/segmented.js): equal columns, and a thumb placed
+   by --index, or by --drag while a finger or mouse moves it. */
+@layer components {
+  .segmented {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    padding: 3px;
+    border-radius: 9999px;
+    background: var(--fill);
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .segmented-thumb {
+    position: absolute;
+    z-index: -1;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc((100% - 6px) / var(--count));
+    border-radius: 9999px;
+    background: var(--seg);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+    transform: translateX(calc(var(--drag, var(--index)) * 100%));
+    transition:
+      transform var(--ms-move) var(--ease),
+      background-color var(--ms-quick) var(--ease),
+      scale var(--ms-quick) var(--ease);
+  }
+
+  .segmented:active > .segmented-thumb {
+    scale: 0.98;
+  }
+
+  .segmented-option {
+    min-height: 2.25rem;
+    padding: 0 0.25rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.15;
+    /* With large text a long word breaks instead of covering its neighbour. */
+    overflow-wrap: anywhere;
+    color: var(--sub);
+    transition: color var(--ms-quick) var(--ease);
+  }
+
+  .segmented-option[aria-pressed="true"],
+  .segmented-option[aria-checked="true"] {
+    color: var(--ink);
+  }
+
+  /* Only with a mouse: after a touch, hover would stick. */
+  @media (hover: hover) {
+    .segmented-option:hover:enabled:not([aria-pressed="true"], [aria-checked="true"]) {
+      color: var(--ink);
+    }
+  }
+
+  /* The thumb and the chosen text take the chosen option's tone: orange for
+     optional gear, as on the workout card, and dark for gear that is off. */
+  .segmented[data-tone="optional"] > .segmented-thumb {
+    background: var(--optional);
+  }
+
+  .segmented[data-tone="off"] > .segmented-thumb {
+    background: var(--off);
+  }
+
+  .segmented-option[data-tone="optional"]:is([aria-pressed="true"], [aria-checked="true"]) {
+    color: #000;
+  }
+
+  .segmented-option[data-tone="off"]:is([aria-pressed="true"], [aria-checked="true"]) {
+    color: var(--off-ink);
+  }
+
+  /* While dragging, the same follows the option under the thumb instead. */
+  .segmented[data-dragging] > .segmented-thumb {
+    display: block;
+    transition-property: background-color, scale;
+  }
+
+  .segmented[data-dragging][data-drag-tone] > .segmented-thumb {
+    background: var(--seg);
+  }
+
+  .segmented[data-dragging][data-drag-tone="optional"] > .segmented-thumb {
+    background: var(--optional);
+  }
+
+  .segmented[data-dragging][data-drag-tone="off"] > .segmented-thumb {
+    background: var(--off);
+  }
+
+  .segmented[data-dragging] > .segmented-option {
+    color: var(--sub);
+  }
+
+  .segmented[data-dragging] > .segmented-option[data-over] {
+    color: var(--ink);
+  }
+
+  .segmented[data-dragging] > .segmented-option[data-over][data-tone="optional"] {
+    color: #000;
+  }
+
+  .segmented[data-dragging] > .segmented-option[data-over][data-tone="off"] {
+    color: var(--off-ink);
+  }
+}
+
 /* Parts for only the web page or only the iPhone app. The head script in
    index.html sets .native-app. */
 .native-app .web-only,
@@ -143,8 +260,12 @@ html:not(.native-app) .app-only {
   display: none !important;
 }
 
+/* Unlayered, so it wins over Tailwind's transition utilities: it lists their
+   color properties too, or a pressable element's colors would jump. */
 .press {
-  transition: transform var(--ms-quick) var(--ease);
+  transition-property: transform, color, background-color, border-color;
+  transition-duration: var(--ms-quick);
+  transition-timing-function: var(--ease);
 }
 
 .press:active {

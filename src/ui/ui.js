@@ -26,6 +26,7 @@ import * as demoModal from './modals/movement-demo-modal.js';
 import * as scaleModal from './modals/scale-modal.js';
 import * as shareModal from './modals/share-modal.js';
 import * as timerFocusModal from './modals/timer-focus-modal.js';
+import { bindSegmentedDrag } from './segmented.js';
 import { bindEquipmentGrid, renderEquipmentGrid } from './settings/equipment-grid.js';
 import * as movementMatrix from './settings/movement-matrix.js';
 import { bindParameterControls, renderParameterControls } from './settings/parameter-controls.js';
@@ -622,6 +623,7 @@ const UI = {
     bindEquipmentGrid({ ui: this, getState });
     movementMatrix.bindMovementMatrix({ ui: this, getState });
     bindParameterControls({ ui: this, getState });
+    bindSegmentedDrag(document.body);
 
     // Floating Re-Roll Button (visible when top #rerollWodBtn scrolls off screen)
     quickBar.bindFloatingReroll({ ui: this });

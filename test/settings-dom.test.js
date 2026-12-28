@@ -17,6 +17,7 @@ const { renderEquipmentGrid } = await import('../src/ui/settings/equipment-grid.
 const matrix = await import('../src/ui/settings/movement-matrix.js');
 const { renderSelectionPoolSummary } = await import('../src/ui/settings/pool-summary.js');
 const { renderLucideIcons } = await import('../src/ui/lucide-icons.js');
+const { renderWodIntensityControl } = await import('../src/ui/workout-card.js');
 
 // The animator draws on real canvases; here we only count what the matrix registers.
 const registered = [];
@@ -60,6 +61,57 @@ test('equipment grid replaces the placeholder and its switches follow state afte
   states[first.id] = 'optional';
   renderEquipmentGrid(states);
   assert.deepEqual(pressed(), ['optional']);
+});
+
+test('equipment switches say Have, Opt and Off, and their thumb slides between renders', () => {
+  setBody('<div id="equipmentGrid"></div>');
+  const grid = document.getElementById('equipmentGrid');
+  const [first] = EQUIPMENT_CATALOG;
+  const states = { [first.id]: 'available' };
+  renderEquipmentGrid(states);
+  const control = () => grid.querySelector(`[data-segmented="equipment-${first.id}"]`);
+  const buttons = () => [...control().querySelectorAll('.eq-state-btn')];
+  const thumb = control().querySelector('.segmented-thumb');
+  assert.deepEqual(
+    buttons().map((b) => b.textContent.trim()),
+    ['Have', 'Opt', 'Off']
+  );
+  assert.equal(buttons()[1].getAttribute('aria-label'), 'Optional');
+  assert.equal(control().getAttribute('aria-label'), first.name);
+  assert.equal(control().style.getPropertyValue('--index'), '0');
+
+  renderLucideIcons();
+  states[first.id] = 'off';
+  renderEquipmentGrid(states);
+  assert.ok(control().querySelector('.segmented-thumb') === thumb, 'the same thumb, so it slides');
+  assert.equal(control().style.getPropertyValue('--index'), '2');
+  assert.equal(control().dataset.tone, 'off');
+});
+
+test('the intensity control follows the workout and is disabled without one', () => {
+  setBody(`
+    <div id="wodIntensityPanel"><div id="wodIntensityChoiceGrid"><p>placeholder</p></div></div>`);
+  const host = document.getElementById('wodIntensityChoiceGrid');
+  const buttons = () => [...host.querySelectorAll('.wod-intensity-choice-btn')];
+  const checked = () =>
+    buttons()
+      .filter((b) => b.getAttribute('aria-checked') === 'true')
+      .map((b) => b.dataset.wodIntensity);
+
+  renderWodIntensityControl({ intensity: 'high', items: [{}] });
+  assert.ok(!host.querySelector('p'), 'placeholder removed');
+  const control = host.querySelector('[data-segmented="intensity"]');
+  assert.equal(control.getAttribute('role'), 'radiogroup');
+  assert.equal(control.getAttribute('aria-label'), 'Workout intensity');
+  assert.deepEqual(checked(), ['high']);
+  assert.ok(buttons().every((b) => !b.disabled));
+
+  renderWodIntensityControl({ isBenchmark: true, items: [{}] });
+  assert.ok(buttons().every((b) => b.disabled));
+  assert.deepEqual(checked(), ['high'], 'the thumb stays put while the panel closes');
+
+  renderWodIntensityControl({ intensity: 'moderate', items: [{}] });
+  assert.deepEqual(checked(), ['moderate']);
 });
 
 const matrixMarkup = `

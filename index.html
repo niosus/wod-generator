@@ -347,18 +347,10 @@
             <!-- Post-Generation Workout Intensity Choice -->
             <div id="wodIntensityPanel" class="intensity-panel-collapse sm:shrink-0">
               <div class="intensity-panel-inner">
-                <div class="flex items-center justify-between gap-3 sm:w-max">
+                <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:w-max">
                   <span class="text-sm font-semibold text-zinc-600 dark:text-zinc-400">Intensity</span>
-                  <div id="wodIntensityChoiceGrid"
-                    class="inline-flex items-center bg-zinc-100 dark:bg-zinc-800 p-1 rounded-lg shrink-0"
-                    role="radiogroup" aria-label="Workout intensity">
-                    <button type="button" data-wod-intensity="moderate" role="radio" aria-checked="false"
-                      class="wod-intensity-choice-btn">Moderate</button>
-                    <button type="button" data-wod-intensity="standard" role="radio" aria-checked="true"
-                      class="wod-intensity-choice-btn">Standard</button>
-                    <button type="button" data-wod-intensity="high" role="radio" aria-checked="false"
-                      class="wod-intensity-choice-btn">High</button>
-                  </div>
+                  <!-- The segmented control is drawn by JS -->
+                  <div id="wodIntensityChoiceGrid" class="grow sm:grow-0"></div>
                 </div>
               </div>
             </div>
