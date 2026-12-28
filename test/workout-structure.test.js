@@ -52,17 +52,18 @@ for (const setup of Object.keys(setups(core))) {
       assert.ok(share(several, (w) => barLoads(w).size > 1) < 0.03);
     });
 
-    await t.test('no light EMOM move is under 25 seconds of work', () => {
-      for (const wod of wods.filter((w) => w.format === 'EMOM' && !isDeathBy(w))) {
-        for (const it of wod.items) {
-          if ((it.movement.unit ?? 'reps') !== 'reps' || moveClass(it.movement) !== 'light')
-            continue;
-          assert.ok(
-            leadingNumber(it) * it.movement.repSec >= 25,
-            `${it.repsDisplay} ${it.movement.id}`
-          );
-        }
-      }
+    await t.test('light EMOM moves fill 12 to 40 seconds, half of them 22 or more', () => {
+      const seconds = wods
+        .filter((w) => w.format === 'EMOM' && !isDeathBy(w))
+        .flatMap((w) => w.items)
+        .filter((it) => (it.movement.unit ?? 'reps') === 'reps')
+        .filter((it) => moveClass(it.movement) === 'light')
+        .map((it) => leadingNumber(it) * it.movement.repSec)
+        .sort((x, y) => x - y);
+      assert.ok(seconds.length > 20, `${seconds.length} moves`);
+      assert.ok(seconds[0] >= 12 && seconds.at(-1) <= 40, `${seconds[0]} to ${seconds.at(-1)}`);
+      // 22 to 27, depending on the seed.
+      assert.ok(seconds[seconds.length >> 1] >= 22, `median ${seconds[seconds.length >> 1]}`);
     });
 
     await t.test('no 21-15-9 has a hold', () => {

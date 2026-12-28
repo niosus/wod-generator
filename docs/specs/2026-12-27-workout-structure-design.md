@@ -112,18 +112,37 @@ of barbell gym workouts. This is the main cost of the approach.
 
 ## 2. Rep rules
 
+**Reps follow intensity.** A move counted in reps gets its count from its intensity, by
+one curve for all moves:
+
+    reps in a round = 26 x intensity ^ -0.87
+
+- Each move has this one number, the same in every format. An air squat has intensity 1,
+  so it gets 26. Twice as hard gives 45% fewer reps.
+- Equal intensity gives equal reps, and a harder move never gets more. If a count looks
+  wrong, change the intensity, not the count.
+- An EMOM set takes at most 35 seconds at standard intensity, so that it leaves time to
+  rest. That holds back slow moves such as Turkish get-ups. Other formats have no limit.
+- A chipper has one round, so each move gets the reps of about three.
+- Then the chosen intensity (x0.8 or x1.25), the length of the workout and muscles
+  shared with other moves apply as before.
+- Counts are exact up to 12 and rounder above. Moves that alternate sides get even ones.
+- Holds, metres and calories keep their own counts, and 21-15-9 and Death By their
+  schemes. The `reps` in the data only serve rules 1.
+
+The curve is close to the counts written by hand before, but those strayed more than
+15% from the best such curve for a third of the moves.
+
 Moves fall into three classes, from numbers the data already has:
 
 - **Light:** intensity 1.3 or less, and not an upper-body push or pull.
 - **Hard:** intensity 2.4 or more.
 - **Medium:** everything else.
 
-**EMOM.** A light move counted in reps gets at least 30 seconds of work, scaled by
-the chosen intensity and capped at 60 reps. Calories drop to 10 (8 at
+**EMOM.** Light moves get about 25 seconds of work and hard ones about 21. Calories drop to 10 (8 at
 lower, 12 at higher intensity), about 40 seconds: today's 14-15 would fill the whole
-minute. Other moves keep today's reps. The advice
-text no longer promises 40-50 seconds of work. Proposed: "Light moves take 30-40 seconds.
-Hard ones finish sooner, so use the rest of the minute to breathe."
+minute. The advice text no longer promises 40-50 seconds of work: "Harder moves get
+fewer reps, so every minute leaves time to breathe before the next station."
 
 **For Time.** Aim for non-stop work of 40% of the time cap, so someone with six months
 of training finishes at about the cap and a trained person well inside it. 21-15-9 couplets stay as
@@ -140,7 +159,8 @@ they are.
 | Medium | x1.4    | 60 reps            |
 | Hard   | x1.25   | 50 reps            |
 
-Reps that are already above a limit today stay as they are. Distance can go up to x2,
+Within a class, all moves rise by the same factor. Chippers keep to the same limits, and
+to 100 reps at most. Distance can go up to x2,
 calories up to x1.4, and holds stop at 90 seconds.
 
 Swapping a move can shift the other moves' reps, because they share the target. This
@@ -276,14 +296,15 @@ because reaching it would need too many reps of hard moves.
 Automated checks over seeded rolls for default, bodyweight, barbell gym and full gym:
 
 - Neighbours clash in under 2% of workouts, and bar weights differ in under 3%.
-- No light EMOM move is under 25 seconds at standard intensity.
+- Light EMOM moves take 12 to 40 seconds at standard intensity, half of them 22 or more.
 - No couplet has a hold when the pool has two other moves.
 - Medium and long round workouts have a median of 38-43% of the cap as work, and under
   5% go above 46%.
 - Every move in the pool still appears, with between a third and 2.5 times its share
   today. The trial ranged from 0.42 to 2.11 times.
 - No rep count goes above its class limit because of the new rules.
-- Over 1,000 swaps, reps change by more than 25% no more often than today.
+- Over 1,000 swaps, reps change by more than 25% at most 4 points more often than today.
+  One rep number for all formats costs about 3 of them.
 - Every saved old link in the test fixtures gives exactly today's reps, including
   after a swap and an intensity change.
 - A new link gives the same workout and name to the sender and the receiver.
