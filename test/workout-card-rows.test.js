@@ -309,3 +309,14 @@ test('a second swap of a row is tinted from the start', () => {
   animate.mock.restore();
   assert.deepEqual(tints, ['var(--row-changed)', 'var(--row-changed)']);
 });
+
+test('a Death By row says no minute, an EMOM row does', () => {
+  const badge = () => listEl.querySelector('[data-wod-emom-badge]')?.textContent.trim();
+  const rolls = rollMany(core, 'full', 300, 5, { format: 'EMOM' });
+  wod = rolls.find((w) => WorkoutGenerator.isDeathBy(w));
+  show();
+  assert.equal(badge(), undefined);
+  wod = rolls.find((w) => w.items[0].emomMinuteBadge === 'MIN 1');
+  show();
+  assert.equal(badge(), 'Min 1');
+});

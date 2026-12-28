@@ -136,7 +136,8 @@ function movementTemplate(item) {
           }<span data-wod-prescription-text>${withoutInterval(item.prescriptionText)}</span></span>
           <span data-wod-row-meta class="wod-row-meta">
             ${
-              item.emomMinuteBadge
+              // "MIN N" is a "Death By" ladder's, and says nothing.
+              item.emomMinuteBadge && item.emomMinuteBadge !== 'MIN N'
                 ? html`<span data-wod-emom-badge class="wod-row-key">${sentenceCase(item.emomMinuteBadge)}</span>`
                 : nothing
             }
