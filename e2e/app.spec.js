@@ -855,6 +855,74 @@ test('the strips have their final color from the first frame on', async ({ page 
   }
 });
 
+// Safari then fades the area behind its status bar together with the page.
+test('the strips leave as soon as the closing starts, and are back when it is opened again', async ({
+  page
+}) => {
+  await page.setViewportSize(PHONE);
+  await gotoApp(page);
+  await expect(page.locator('#appLoadingPlaceholder')).toHaveCount(0);
+  /** How many strips of `id` have a box, one frame after `action` in the page. */
+  const stripsAfter = (id, action) =>
+    page.evaluate(
+      ([selector, name]) =>
+        new Promise((resolve) => {
+          const act = {
+            escape: () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })),
+            openShare: () => document.getElementById('shareWodBtn').click(),
+            nothing: () => {}
+          };
+          act[name]();
+          requestAnimationFrame(() => {
+            const modal = document.querySelector(selector);
+            const strips = [...modal.querySelectorAll('.page-edge')];
+            resolve({
+              isShown: modal.offsetHeight > 0,
+              strips: strips.filter((el) => el.offsetHeight > 0).length
+            });
+          });
+        }),
+      [id, action]
+    );
+
+  await MODALS.share.open(page);
+  await restingBox(page, '#shareModal');
+  expect(await stripsAfter('#shareModal', 'nothing')).toEqual({ isShown: true, strips: 1 });
+  expect(await stripsAfter('#shareModal', 'escape')).toEqual({ isShown: true, strips: 0 });
+  expect(await stripsAfter('#shareModal', 'openShare')).toEqual({ isShown: true, strips: 1 });
+  await restingBox(page, '#shareModal');
+  await dragHeader(page, '#shareModal', 250);
+  await page.evaluate(() => {
+    document.addEventListener('pointerup', () =>
+      requestAnimationFrame(() => {
+        const strip = document.querySelector('#shareModal > .page-edge');
+        window.afterDrag = [strip.parentElement.offsetHeight > 0, strip.offsetHeight];
+      })
+    );
+  });
+  await page.mouse.up();
+  await expect(page.locator('#shareModal')).toBeHidden();
+  expect(await page.evaluate(() => window.afterDrag)).toEqual([true, 0]);
+
+  // Over Progressions, whose own strips stay.
+  await MODALS.scale.open(page);
+  await restingBox(page, '#scaleModal');
+  await page.locator('[data-graph-node]').first().click();
+  await restingBox(page, '#movementDemoModal');
+  expect(await stripsAfter('#movementDemoModal', 'escape')).toEqual({ isShown: true, strips: 0 });
+  expect(await stripsAfter('#scaleModal', 'nothing')).toEqual({ isShown: true, strips: 2 });
+  await expect(page.locator('#movementDemoModal')).toBeHidden();
+  expect(await stripsAfter('#scaleModal', 'escape')).toEqual({ isShown: true, strips: 0 });
+  await expect(page.locator('#scaleModal')).toBeHidden();
+
+  await startBtn(page).click();
+  await page.locator('[data-timer-action="toggle"]:visible').first().click();
+  await rollBtn(page).click();
+  await restingBox(page, '#timerResetDialog');
+  expect(await stripsAfter('#timerResetDialog', 'nothing')).toEqual({ isShown: true, strips: 2 });
+  expect(await stripsAfter('#timerResetDialog', 'escape')).toEqual({ isShown: true, strips: 0 });
+});
+
 test('the strips leave for a moment when the appearance changes, for Safari to see the new color', async ({
   page
 }) => {
