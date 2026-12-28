@@ -119,6 +119,22 @@ test('turning the phone with Setup open leaves nothing behind', async ({ page })
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });
 
+/**
+ * Move a finger `by` px, down if positive. Not with `Input.synthesizeScrollGesture`: on
+ * Linux, where CI runs, its finger doesn't move.
+ */
+async function swipe(page, { from, by }) {
+  const client = await page.context().newCDPSession(page);
+  const touch = (type, touchPoints) =>
+    client.send('Input.dispatchTouchEvent', { type, touchPoints });
+  await touch('touchStart', [{ x: 150, y: from }]);
+  for (let step = 1; step <= 10; step++) {
+    await touch('touchMove', [{ x: 150, y: from + (by * step) / 10 }]);
+  }
+  await touch('touchEnd', []);
+  await client.detach();
+}
+
 test.describe('with a finger', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 600 } });
 
@@ -248,22 +264,13 @@ test.describe('with a finger', () => {
     const card = page.locator('#benchmarksModalCard');
     await atRest(card);
     const rest = await card.boundingBox();
-    const client = await page.context().newCDPSession(page);
-    const swipeUp = (y) =>
-      client.send('Input.synthesizeScrollGesture', {
-        ...{ x: 150, y, yDistance: -15, xDistance: 0 },
-        gestureSourceType: 'touch'
-      });
-    await swipeUp(rest.y + 40); // the title
-    await swipeUp(20); // the dimmed page
+    await swipe(page, { from: rest.y + 40, by: -60 }); // the title
+    await swipe(page, { from: 10, by: 200 }); // the dimmed page
     expect(await scrollY(page)).toBe(100);
     expect(await card.boundingBox()).toEqual(rest);
     const list = page.locator('#benchmarksListContainer');
     expect(await list.evaluate((el) => el.scrollTop)).toBe(0);
-    await client.send('Input.synthesizeScrollGesture', {
-      ...{ x: 150, y: 500, yDistance: -200, xDistance: 0 },
-      gestureSourceType: 'touch'
-    });
+    await swipe(page, { from: 500, by: -200 });
     await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
     expect(await scrollY(page)).toBe(100);
     // The browser may move the page to show a field over the keyboard. The dimming still
