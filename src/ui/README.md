@@ -59,6 +59,13 @@ toggles, sized and colored as in `DESIGN.md`. `labels.js` turns generated
 workout text into display text (sentence case, reps without the interval). The
 shared image in `src/sharing/` uses it too, so it must not import `core/index.js`.
 
+## Segmented controls
+
+`segmented.js` draws one choice out of a few, with a thumb that slides and can
+be dragged. Render it with the chosen `value` and handle the buttons' `click`;
+`bindSegmentedDrag`, bound once on `document.body`, turns a drag into a click.
+Keep the same container between renders, or the thumb jumps instead of sliding.
+
 ## Settings panel
 
 `settings/` holds the quick bar and the advanced modal's tab contents:
