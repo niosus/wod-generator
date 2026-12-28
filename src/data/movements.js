@@ -337,8 +337,8 @@ const MOVEMENTS_DB = [
     poseType: 'hand_release_pushup',
     unit: 'reps',
     reps: { emom: 12, amrap: 14, forTime: 16 },
-    scaleDownId: 'knee_pushups',
-    scaleNote: 'Knee Push-Ups',
+    scaleDownId: 'pushups',
+    scaleNote: 'Push-Ups',
     fallbackCandidates: ['pushups', 'knee_pushups', 'parallel_bar_dips'],
     cues: 'Lower rigid plank until chest touches the floor, lift both hands clearly off the deck while pinching shoulder blades, replant palms, and press straight back to plank lockout.',
     scaling: 'Sub Standard Push-Ups or scale down to Knee Push-Ups.'
@@ -355,8 +355,8 @@ const MOVEMENTS_DB = [
     poseType: 'diamond_pushup',
     unit: 'reps',
     reps: { emom: 10, amrap: 12, forTime: 15 },
-    scaleDownId: 'knee_pushups',
-    scaleNote: 'Knee Push-Ups',
+    scaleDownId: 'pushups',
+    scaleNote: 'Push-Ups',
     fallbackCandidates: ['pushups', 'box_dips', 'parallel_bar_dips', 'knee_pushups'],
     cues: 'Set hands narrowly beneath the sternum with thumbs and index fingers forming a diamond. Keep elbows tracking tight to ribs as chest lowers to hands, then drive to full triceps lockout.',
     scaling: 'Widen hands to Standard Push-Ups or scale down to Knee Push-Ups.'
@@ -2241,11 +2241,11 @@ const MOVEMENTS_DB = [
     poseType: 'plank_up_down',
     unit: 'reps',
     reps: { emom: 12, amrap: 14, forTime: 16 },
-    scaleDownId: 'plank',
-    scaleNote: 'Forearm Plank or Knee Plank',
+    scaleDownId: 'plank_shoulder_taps',
+    scaleNote: 'Plank Shoulder Taps',
     fallbackCandidates: ['plank_shoulder_taps', 'plank', 'straight_arm_plank', 'pushups'],
     cues: 'Start in forearm plank, plant one palm under shoulder and press up to straight-arm plank, then lower back down forearm-by-forearm with minimal hip rock.',
-    scaling: 'Perform from knees or hold Forearm Plank.'
+    scaling: 'Scale down to Plank Shoulder Taps, or hold a Forearm Plank.'
   },
   {
     id: 'ring_knee_raises',

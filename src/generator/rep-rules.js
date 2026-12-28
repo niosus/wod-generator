@@ -10,7 +10,7 @@ import { MOVEMENT_IDS } from '../data/index.js';
 /** The rules new workouts are made with. */
 export const REP_RULES = 2;
 
-const TIER_FACTOR = { moderate: 0.8, standard: 1, high: 1.25 };
+export const TIER_FACTOR = { moderate: 0.8, standard: 1, high: 1.25 };
 const EMOM_CALORIES = { moderate: 8, standard: 10, high: 12 };
 /** Seconds of work a light move gets in an EMOM minute. */
 const LIGHT_EMOM_SEC = 30;

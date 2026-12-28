@@ -133,7 +133,7 @@ const WorkoutTimer = {
         const start = match ? parseInt(match[1], 10) : 1;
         const second = match ? parseInt(match[2], 10) : start + 1;
         const step = Math.max(1, second - start);
-        const unit = items[0].movement?.unit === 'cal' ? 'Cal' : 'reps';
+        const unit = { cal: 'Cal', m: 'm', sec: 's' }[items[0].movement?.unit] ?? 'reps';
         ascendingRule = { start, step, unit };
       }
 

@@ -228,9 +228,12 @@ export const SelectionQueries = {
         ProgressionEngine && typeof ProgressionEngine.getLateralPeers === 'function'
           ? ProgressionEngine.getLateralPeers(candidate.id)
           : [];
+      // Peers are about as hard as the easier move, so one can still be harder than `mov`.
+      const isEasier = (p) =>
+        (p.unit || 'reps') !== (mov.unit || 'reps') || p.intensity < mov.intensity;
       const peers = peerIds
         .map((pid) => this.movementsDb.find((m) => m.id === pid))
-        .filter(Boolean);
+        .filter((p) => p && isEasier(p));
 
       // Prefer matching equipment peer when primary target requires different gear
       const sameGearPeer =

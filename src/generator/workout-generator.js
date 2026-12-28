@@ -7,7 +7,8 @@ import {
 } from '../data/index.js';
 import { AppState } from '../state/app-state.js';
 import { SelectionQueries } from '../state/selection-queries.js';
-import { REP_RULES, deathByStep, repsV2, roundsForCap } from './rep-rules.js';
+import { REP_RULES, TIER_FACTOR, deathByStep, repsV2, roundsForCap } from './rep-rules.js';
+import { convertLadder, parseClimb, scaleLadder } from './ladders.js';
 import { bestOrder } from './set-score.js';
 import { nameFits, nameText, pickName } from './workout-names.js';
 
@@ -710,7 +711,7 @@ const WorkoutGenerator = {
     const start = match ? parseInt(match[1], 10) : 1;
     const second = match ? parseInt(match[2], 10) : start + 1;
     const step = Math.max(1, second - start);
-    const unitLabel = mov?.unit === 'cal' ? 'Cal' : step > 1 ? 'Reps' : 'Rep';
+    const unitLabel = { cal: 'Cal', m: 'm', sec: 'Sec' }[mov?.unit] ?? (step > 1 ? 'Reps' : 'Rep');
     return `Ascending EMOM • Min 1 = ${start}, +${step} ${unitLabel}/Min Until Failure:`;
   },
 
@@ -1443,14 +1444,30 @@ const WorkoutGenerator = {
    * Prevents unit mismatches such as substituting a 1,600m run with 1,600 jumping jacks.
    */
   convertCustomScheme(sourceMov, targetMov, formatKey, customScheme, context = {}) {
+    // Count the new move in the old one's place. Next to it, the two would share
+    // muscles and the new one would get fewer reps.
+    const inPlace = {
+      ...context,
+      roundMovements: context.roundMovements?.map((m) => (m.id === sourceMov?.id ? targetMov : m))
+    };
     if (customScheme === null || customScheme === undefined) {
-      return this.calculateDynamicReps(targetMov, formatKey, context);
+      return this.calculateDynamicReps(targetMov, formatKey, inPlace);
     }
 
     const srcUnit = (sourceMov && sourceMov.unit) || 'reps';
     const tgtUnit = (targetMov && targetMov.unit) || 'reps';
 
     if (typeof customScheme === 'string') {
+      if (parseClimb(customScheme)) {
+        const own = (m) => this.getAscendingEmomScheme(m, context.intensity, REP_RULES);
+        return srcUnit === tgtUnit && own(sourceMov) === customScheme.trim()
+          ? own(targetMov)
+          : convertLadder(customScheme, sourceMov, targetMov);
+      }
+      if (srcUnit !== tgtUnit) {
+        const converted = convertLadder(customScheme, sourceMov, targetMov);
+        if (converted) return converted;
+      }
       if (/^\d+(\s*-\s*\d+)+$/.test(customScheme)) {
         if (
           sourceMov?.id === MOVEMENT_IDS.DOUBLE_UNDERS &&
@@ -1490,7 +1507,7 @@ const WorkoutGenerator = {
       } else {
         return srcUnit === tgtUnit
           ? customScheme
-          : this.calculateDynamicReps(targetMov, formatKey, context);
+          : this.calculateDynamicReps(targetMov, formatKey, inPlace);
       }
     }
 
@@ -1659,18 +1676,19 @@ const WorkoutGenerator = {
     const uniCompact = this.formatUnilateralBreakdown(mov, repVal, formatKey, true);
     const uniFull = this.formatUnilateralBreakdown(mov, repVal, formatKey, false);
 
+    const isAscendingScheme = typeof repVal === 'string' && repVal.includes('...');
     const hasTrailingUnit =
       unitLabel && typeof repVal === 'string' && repVal.trim().endsWith(unitLabel);
-    const unitSep = mov.unit === 'm' || mov.unit === 'sec' ? '' : ' ';
+    const isShortUnit = (mov.unit === 'm' || mov.unit === 'sec') && !isAscendingScheme;
+    const unitSep = isShortUnit ? '' : ' ';
     const unitText = unitLabel && !hasTrailingUnit ? `${unitSep}${unitLabel}` : '';
     const hasTrailingBadgeUnit =
       badgeUnitLabel &&
       typeof repVal === 'string' &&
       repVal.trim().toLowerCase().endsWith(badgeUnitLabel.toLowerCase());
-    const badgeUnitSep = mov.unit === 'm' || mov.unit === 'sec' ? '' : ' ';
+    const badgeUnitSep = isShortUnit ? '' : ' ';
     const badgeUnitText =
       badgeUnitLabel && !hasTrailingBadgeUnit ? `${badgeUnitSep}${badgeUnitLabel}` : '';
-    const isAscendingScheme = typeof repVal === 'string' && repVal.includes('...');
     const isEveryMin = this.isEveryMinEmomContext(formatKey, context);
 
     let emomMinuteBadge = null;
@@ -1746,8 +1764,13 @@ const WorkoutGenerator = {
             : targetMov.unit === 'sec'
               ? 's'
               : '';
-      const unitSepDerived = targetMov.unit === 'm' || targetMov.unit === 'sec' ? '' : ' ';
-      const unitStrDerived = unitDerived ? `${unitSepDerived}${unitDerived}` : '';
+      const isLadder = typeof repValDerived === 'string';
+      const unitSepDerived =
+        (targetMov.unit === 'm' || targetMov.unit === 'sec') && !isLadder ? '' : ' ';
+      const unitStrDerived =
+        unitDerived && !(isLadder && repValDerived.endsWith(unitDerived))
+          ? `${unitSepDerived}${unitDerived}`
+          : '';
       const uni = this.formatUnilateralBreakdown(targetMov, repValDerived, formatKey, false);
       return {
         movement: targetMov,
@@ -1864,6 +1887,14 @@ const WorkoutGenerator = {
       this.keepDismissals(item, built);
       return built;
     });
+    // The heading says where the ladder starts. A classic benchmark keeps its own
+    // wording until its move is swapped.
+    if (this.isDeathBy(wod) && !wod.items[0].benchmarkCustomLabel) {
+      const [{ customScheme, movement }] = wod.items;
+      if (parseClimb(customScheme)) {
+        wod.prescriptionHeader = this.formatAscendingEmomHeader(customScheme, movement);
+      }
+    }
     return wod;
   },
 
@@ -1879,6 +1910,7 @@ const WorkoutGenerator = {
    */
   rescaleWodIntensity(wod, newIntensity) {
     if (!wod || wod.isBenchmark || !Array.isArray(wod.items)) return wod;
+    const oldTier = this.normalizeIntensity(wod.intensity);
     const tier = this.normalizeIntensity(newIntensity);
     wod.intensity = tier;
 
@@ -1897,9 +1929,24 @@ const WorkoutGenerator = {
         wod.items.length === 1 &&
         (wod.rounds === 0 || String(wod.items[0]?.customScheme || '').includes('...'))
     );
+    const hasVeryHighSkill = isCouplet && roundMovements.some((m) => (m.intensity || 1.8) >= 5.0);
+    const nextScheme = ({ movement, customScheme }) => {
+      if (!isCouplet && !isAscendingEmom) return null;
+      const own = (t) =>
+        isCouplet
+          ? this.getDescendingCoupletScheme(movement, t, hasVeryHighSkill)
+          : this.getAscendingEmomScheme(movement, t, wod.repRules);
+      // A ladder that came with a swap from another unit is not the move's own.
+      const isConverted =
+        wod.repRules === REP_RULES &&
+        (isAscendingEmom || movement.unit === 'sec') &&
+        customScheme &&
+        customScheme !== own(oldTier);
+      const factor = TIER_FACTOR[tier] / TIER_FACTOR[oldTier];
+      return (isConverted && scaleLadder(customScheme, movement, factor)) || own(tier);
+    };
     if (isCouplet) {
       wod.isDescendingCouplet = true;
-      const hasVeryHighSkill = roundMovements.some((m) => (m.intensity || 1.8) >= 5.0);
       const schemeSampleMov = roundMovements.every((m) => this.isUnilateral(m))
         ? { unit: 'reps', unilateral: 'split' }
         : { unit: 'reps' };
@@ -1907,7 +1954,7 @@ const WorkoutGenerator = {
       wod.badgeFormat = `${scheme} FOR TIME`;
       wod.prescriptionHeader = `${scheme} Reps For Time:`;
     } else if (isAscendingEmom) {
-      const scheme = this.getAscendingEmomScheme(wod.items[0].movement, tier, wod.repRules);
+      const scheme = nextScheme(wod.items[0]);
       wod.badgeFormat = `${wod.minutes} MIN DEATH BY`;
       wod.difficultyLabel = 'Ascending EMOM (Until Failure)';
       wod.prescriptionHeader = this.formatAscendingEmomHeader(scheme, wod.items[0].movement);
@@ -1917,8 +1964,6 @@ const WorkoutGenerator = {
       wod.prescriptionHeader = `Tabata • ${split.work}s Work / ${split.rest}s Rest:`;
     }
 
-    const hasVeryHighSkill = isCouplet && roundMovements.some((m) => (m.intensity || 1.8) >= 5.0);
-
     wod.items = wod.items.map((item, idx) => {
       const formatKey = item.formatKey || wod.format;
       const stationIndex =
@@ -1927,11 +1972,7 @@ const WorkoutGenerator = {
           : formatKey === 'EMOM' || formatKey === 'INTERVALS'
             ? idx
             : null;
-      const customScheme = isCouplet
-        ? this.getDescendingCoupletScheme(item.movement, tier, hasVeryHighSkill)
-        : isAscendingEmom
-          ? this.getAscendingEmomScheme(item.movement, tier, wod.repRules)
-          : null;
+      const customScheme = nextScheme(item);
       const built = this.buildItemPrescription(
         item.movement,
         formatKey,

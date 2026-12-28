@@ -72,3 +72,18 @@ test('after a swap every row shows its new reps', async (t) => {
   }
   assert.ok(swaps > 20 && othersChanged > 5, `${swaps} swaps, ${othersChanged} changed others`);
 });
+
+test('after a Death By swap the heading gives the new ladder', async (t) => {
+  t.mock.method(BiomechanicalStickAnimator, 'registerCanvas', () => {});
+  t.mock.method(BiomechanicalStickAnimator, 'unregisterCanvasesIn', () => {});
+  const { WorkoutGenerator, CLASSICAL_BENCHMARKS } = core;
+  wod = WorkoutGenerator.formatBenchmarkWod(
+    CLASSICAL_BENCHMARKS.find((b) => b.id === 'death_by_calories')
+  );
+  card.renderWorkoutCard(wod, { animate: false, playPreview: false });
+  const header = document.getElementById('wodPrescriptionHeader');
+  assert.match(header.textContent, /Min 1 = 5 Cal/);
+  listEl.querySelector('[data-swap-mov-id="run"]').click();
+  await wait(150);
+  assert.equal(header.textContent, 'Ascending EMOM, Min 1 = 80, +20 m/Min Until Failure');
+});

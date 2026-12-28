@@ -635,6 +635,11 @@ export function updateWodRow(wod, idx, { onUpdated } = {}) {
     list.rowOpts[idx].animated = false;
     // The other rows too: a swap can change their reps and what they offer.
     refreshAllRows(listEl, rowEl);
+    animateTextUpdate(
+      document.getElementById('wodPrescriptionHeader'),
+      plainPrescription(wod),
+      'text-pulse'
+    );
     rowEl.style.animation = 'none';
 
     const animatingElements = [];
