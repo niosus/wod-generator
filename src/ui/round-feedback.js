@@ -7,28 +7,25 @@
  * subscribe to the same `round` cue without touching this file.
  *
  * What a bump does:
- *   - the number rolls to its new value (up for +1, down for -1);
+ *   - the number rolls to its new value (rolling-number.js);
  *   - the number is tinted (volt for +1, amber for -1) and fades back to its
  *     normal colour after about a second;
- *   - the compact pill pops and the whole card outline pulses (every timer view).
+ *   - the outline of the bar or card pulses (every timer view).
  *
  * Markup contract (all optional except the counter):
  *   [data-round-counter]  the number. Owned by this module: nothing else may
  *                         write its text.
- *   [data-round-pop]      element that pops (compact card pill).
  *   [data-round-glow]     outline glow layer inside each timer card.
  *
  * Robustness rules (rapid tapping must never stack artifacts):
- *   - the counter keeps exactly one "current" digit span; every bump first
- *     settles the previous animation (drops stale spans, cancels animations);
- *   - tint / pop / glow animations are cancelled before restarting;
+ *   - a roll takes over from the one before it, and tint and glow are cancelled
+ *     before they start again;
  *   - layout is read in one pass before any DOM write (no forced reflow);
  *   - only transform / opacity / colour are animated, all one-shot.
  */
+import { setRollingText } from './rolling-number.js';
 
-const ROLL_MS = 180;
 const TINT_MS = 1400;
-const POP_MS = 320;
 const GLOW_MS = 500;
 
 const SCENE_SELECTOR = '#wodTimerCompactCard, #wodTimerDesktopCard, #timerFocusCard';
@@ -36,9 +33,6 @@ const TINT = {
   light: { up: '#0284c7', down: '#b45309' },
   dark: { up: '#38bdf8', down: '#fbbf24' }
 };
-
-const reduceMotionQuery =
-  typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 
 const supportsAnimations =
   typeof Element !== 'undefined' &&
@@ -61,63 +55,14 @@ function cancelAnimations(node) {
   });
 }
 
-/** Returns the counter's current digit span, creating the structure on first use. */
-function currentDigits(el) {
-  let cur = el.lastElementChild;
-  if (!cur) {
-    const text = el.textContent.trim() || '0';
-    el.textContent = '';
-    cur = document.createElement('span');
-    cur.textContent = text;
-    el.appendChild(cur);
-    el.setAttribute('aria-live', 'polite');
-    el.setAttribute('aria-atomic', 'true');
-  }
-  return cur;
-}
-
-/** Drops any outgoing/stale spans and cancels animations; returns the current span. */
-function settle(el) {
-  const cur = currentDigits(el);
-  Array.from(el.children).forEach((child) => {
-    if (child !== cur) child.remove();
-  });
-  cancelAnimations(cur);
-  cur.removeAttribute('aria-hidden');
-  return cur;
-}
-
 function setInstant(el, value) {
-  const cur = settle(el);
   cancelAnimations(el); // clears a running tint (reset must not stay coloured)
-  const text = String(value);
-  if (cur.textContent !== text) cur.textContent = text;
+  setRollingText(el, String(value), { animate: false });
   el._roundValue = value;
 }
 
-function roll(el, delta, value) {
-  const out = settle(el);
-  const incoming = document.createElement('span');
-  incoming.textContent = String(value);
-  out.setAttribute('aria-hidden', 'true');
-  el.appendChild(incoming);
-
-  const dir = delta > 0 ? 1 : -1;
-  const easing = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
-  out.animate(
-    [
-      { transform: 'translateY(0)', opacity: 1 },
-      { transform: `translateY(${-dir * 100}%)`, opacity: 0 }
-    ],
-    { duration: ROLL_MS, easing, fill: 'forwards' }
-  ).onfinish = () => out.remove();
-  incoming.animate(
-    [
-      { transform: `translateY(${dir * 100}%)`, opacity: 0 },
-      { transform: 'translateY(0)', opacity: 1 }
-    ],
-    { duration: ROLL_MS, easing } // resting style is the end state
-  );
+function roll(el, value) {
+  setRollingText(el, String(value));
   el._roundValue = value;
 }
 
@@ -141,18 +86,6 @@ function tintCounter(el, dir) {
   );
 }
 
-function popPill(pop) {
-  restart(
-    pop,
-    [
-      { transform: 'scale(1)', offset: 0 },
-      { transform: 'scale(1.12)', offset: 0.3 },
-      { transform: 'scale(1)', offset: 1 }
-    ],
-    { duration: POP_MS, easing: 'ease-out' }
-  );
-}
-
 function flashGlow(glow, dir, scrollTop) {
   glow.dataset.dir = dir;
   // The card can scroll; keep the glow pinned to the visible area.
@@ -168,7 +101,7 @@ function flashGlow(glow, dir, scrollTop) {
   );
 }
 
-function feedbackFor(entry, delta, reduce) {
+function feedbackFor(entry, delta) {
   const { el, scene } = entry;
   const dir = delta > 0 ? 'up' : 'down';
   const root = scene || el.parentElement;
@@ -178,8 +111,6 @@ function feedbackFor(entry, delta, reduce) {
 
   const glow = root.querySelector('[data-round-glow]');
   if (glow) flashGlow(glow, dir, entry.scrollTop);
-
-  if (!reduce) popPill(root.querySelector('[data-round-pop]'));
 }
 
 export const RoundFeedback = {
@@ -198,7 +129,6 @@ export const RoundFeedback = {
         return;
       }
       const animate = supportsAnimations && !document.hidden;
-      const reduce = !!(reduceMotionQuery && reduceMotionQuery.matches);
 
       // Pass 1: read layout only.
       const entries = getCounters().map((el) => {
@@ -217,14 +147,10 @@ export const RoundFeedback = {
           setInstant(el, value);
           return;
         }
-        if (reduce) {
-          setInstant(el, value);
-        } else {
-          roll(el, delta, value);
-        }
+        roll(el, value);
         if (!fed.has(scene || el)) {
           fed.add(scene || el);
-          feedbackFor(entry, delta, reduce);
+          feedbackFor(entry, delta);
         }
       });
     } catch {

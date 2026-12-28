@@ -65,10 +65,12 @@
   /* The page: at most 640px wide, 16px from the edges and clear of the notch. */
   --page-margin: max(16px, var(--safe-left), var(--safe-right), calc(50% - 320px));
 
-  /* The top and bottom bars. The scripts write their measured heights over the first
-     two (src/ui/shell), because large text makes the bars higher. */
+  /* The top and bottom bars, and the timer. The scripts write their measured heights over
+     the first four (src/ui/shell), because large text makes them higher. */
   --top-buttons-height: 48px;
   --bar-height: 56px;
+  --timer-bar-height: 72px;
+  --timer-card-height: 144px;
   --header-top: max(8px, var(--safe-top) + 4px);
   --header-height: calc(var(--header-top) + var(--top-buttons-height));
   --bar-bottom: max(16px, var(--safe-bottom) - 8px);
@@ -76,6 +78,9 @@
   /* Height of what is fixed to the bottom of the page: the end of the page, what gets
      the focus and messages stay above it. */
   --bottom-inset: calc(var(--bar-height) + var(--bar-bottom));
+
+  /* What gets the focus or is scrolled to stays below this. */
+  --top-inset: var(--header-height);
 
   /* How far a phone's sheets go on below the window. Safari on iOS draws up to 98px of
      the page there, under its toolbar. */

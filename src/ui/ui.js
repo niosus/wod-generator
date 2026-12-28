@@ -76,7 +76,6 @@ const UI = {
   get _timerResetPrompt() {
     return timerGuard.getPendingPrompt();
   },
-  _lastTimeCapKey: null,
   _lastTimerHighlightKey: null,
 
   async init() {
@@ -151,7 +150,7 @@ const UI = {
     }
   },
 
-  // Reopen the dock on a timer saved before a reload, paused. Not restoring
+  // Reopen a timer saved before a reload, paused. Not restoring
   // leaves the timer idle; enableTimerPersistence() then drops the snapshot.
   _restoreStoredTimer(stored) {
     if (!stored || !timerRestore.applyStoredTimer(stored)) return;
@@ -251,7 +250,7 @@ const UI = {
   // RUNNING-TIMER GUARD (shell/timer-reset-guard.js)
   // ===========================================================================
   _hasTimerInProgress() {
-    return timerGuard.hasTimerInProgress(this._isTimerOpen, WorkoutTimer);
+    return timerGuard.hasTimerInProgress(WorkoutTimer);
   },
 
   _captureGeneratorSettings() {
@@ -307,6 +306,8 @@ const UI = {
     setupPanel.markWodOutdated(isOutdated, {
       onOutdated: () => {
         this.closeWorkoutTimer();
+        // Hidden with time left it would make Roll ask again.
+        WorkoutTimer.reset();
         this.clearConfigUrl();
       }
     });
@@ -374,9 +375,6 @@ const UI = {
     const wod = AppState.currentWod;
     if (!applyWodIntensity(wod, tier)) return;
     WorkoutTimer.setWorkout(wod, { preserveIfSame: true });
-    if (this._isTimerOpen) {
-      this.animateTimerRefresh();
-    }
   },
 
   generateAndDisplayWod() {
@@ -402,14 +400,9 @@ const UI = {
 
     this._lastTimerActiveRow = null;
     this._lastFocusKey = null;
-    this._lastTimeCapKey = null;
     this._lastTimerHighlightKey = null;
     WorkoutTimer.setWorkout(wod);
-    if (!wod.items || wod.items.length === 0) {
-      this.closeWorkoutTimer();
-    } else if (this._isTimerOpen) {
-      this.animateTimerRefresh();
-    }
+    this.closeWorkoutTimer();
 
     if (this._extensionsInitialized) {
       this._notifyExtensions('onWodDisplayed', wod);
@@ -432,12 +425,8 @@ const UI = {
     updateWodRow(wod, idx, {
       onUpdated: () => {
         this._lastFocusKey = null;
-        this._lastTimeCapKey = null;
         this._lastTimerHighlightKey = null;
         WorkoutTimer.setWorkout(wod, { preserveIfSame: true });
-        if (this._isTimerOpen) {
-          this.animateTimerRefresh();
-        }
       }
     });
   },
@@ -648,18 +637,10 @@ const UI = {
   },
 
   // ===========================================================================
-  // WORKOUT TIMER DOCK & VISUAL/AUDIO CUES
+  // WORKOUT TIMER & VISUAL/AUDIO CUES
   // ===========================================================================
-  toggleWorkoutTimer() {
-    return timerDock.toggleWorkoutTimer(this);
-  },
-
-  _animateWorkspaceFlip(applyLayoutFn) {
-    return timerDock.animateWorkspaceFlip(applyLayoutFn);
-  },
-
-  _clearTimerExitStyles(timerSection) {
-    return timerDock.clearTimerExitStyles(timerSection);
+  startWorkoutTimer() {
+    return timerDock.startWorkoutTimer(this);
   },
 
   openWorkoutTimer() {
@@ -686,22 +667,6 @@ const UI = {
     header.syncHeaderHeightVar();
   },
 
-  _setText(el, val) {
-    return timerDock.setText(el, val);
-  },
-
-  _setClass(el, cls) {
-    return timerDock.setClass(el, cls);
-  },
-
-  _setIconState(root, selector, activeKey) {
-    return timerDock.setIconState(root, selector, activeKey);
-  },
-
-  _updateTimeCapBadgeState(isOpen, snap) {
-    return timerDock.updateTimeCapBadgeState(this, isOpen, snap);
-  },
-
   renderTimerSnapshot(snap) {
     return timerDock.renderTimerSnapshot(this, snap);
   },
@@ -712,14 +677,6 @@ const UI = {
 
   renderTimerFocusMovements(snap) {
     return timerDock.renderTimerFocusMovements(this, snap);
-  },
-
-  _pulseOnce(el, animClass) {
-    return timerDock.pulseOnce(el, animClass);
-  },
-
-  animateTimerRefresh() {
-    return timerDock.animateTimerRefresh(this);
   },
 
   _extensionsInitialized: false,

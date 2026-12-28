@@ -85,6 +85,12 @@ export function repsAndSides(repsDisplay) {
   };
 }
 
+/** The timer's target as its row starts: "8 reps (4 L/R) Thrusters" -> "8 Thrusters". */
+export const shortTarget = (text) =>
+  String(text ?? '')
+    .replace(/ \([^()]* L\/R\)/, '')
+    .replace(/^(\d+) reps? /, '$1 ');
+
 /** What people call a piece of gear: "Dip Bars", "BikeErg". */
 export const shortGearName = ({ id, name }) =>
   id === 'parallel_bars' ? 'Dip Bars' : name.split(' / ')[0];

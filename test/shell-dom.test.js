@@ -122,3 +122,12 @@ test('settings guard asks once for a burst, and Escape keeps the timer', async (
   });
   assert.equal(reran, true, 'the guard is lifted inside runWithTimerResetAllowed');
 });
+
+test('a hidden timer with time left counts as in progress', () => {
+  for (const s of ['countdown', 'running', 'paused']) {
+    assert.equal(guard.hasTimerInProgress({ getStatus: () => s }), true);
+  }
+  for (const s of ['idle', 'finished']) {
+    assert.equal(guard.hasTimerInProgress({ getStatus: () => s }), false);
+  }
+});

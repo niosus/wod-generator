@@ -1,6 +1,7 @@
 // The page frame: where Setup is, the phone's Setup sheet, and the bottom bar.
 // Setup is one element (#setupPanel) that moves between the column of a wide screen
 // and the sheet, so every id in it exists once and it keeps its state.
+import { watchBarHeights } from './bar-heights.js';
 import { closeMenu } from '../menu.js';
 import { giveFocus } from '../focus.js';
 import {
@@ -75,17 +76,6 @@ export function focusMovementsRow() {
   }
 }
 
-/** Keep --bar-height equal to the bottom bar's height: with large text it has two rows. */
-function watchBarHeight() {
-  if (typeof ResizeObserver === 'undefined') return;
-  new ResizeObserver(([{ contentRect }]) => {
-    // 0 on a wide screen, where the bar is not drawn.
-    if (contentRect.height > 0) {
-      document.documentElement.style.setProperty('--bar-height', `${contentRect.height}px`);
-    }
-  }).observe(byId('bottomBar'));
-}
-
 /**
  * Place Setup, now and whenever the window changes, and wire the sheet and the bar.
  * Roll and start are wired in actions/workout-actions.js and timer/timer-dock.js.
@@ -98,7 +88,7 @@ export function bindPageFrame({ ui }) {
     placeSetupPanel(e.matches); // first: it closes the sheet below Movements
     reshapeModals();
   });
-  watchBarHeight();
+  watchBarHeights();
 
   const close = () => ui.closeSetup();
   const [modal, card] = sheetParts();
