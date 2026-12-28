@@ -260,10 +260,17 @@ html:not(.native-app) .app-only {
   display: none !important;
 }
 
-/* Unlayered, so it wins over Tailwind's transition utilities: it lists their
-   color properties too, or a pressable element's colors would jump. */
+/* A pressable element can also use Tailwind's transition utilities. The list is
+   unlayered, so it wins over theirs and has to hold all their default
+   properties next to transform. Duration and easing are only defaults: with no
+   specificity, duration-* and ease-* win. */
 .press {
-  transition-property: transform, color, background-color, border-color;
+  transition-property:
+    color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow,
+    transform, filter, -webkit-backdrop-filter, backdrop-filter;
+}
+
+:where(.press) {
   transition-duration: var(--ms-quick);
   transition-timing-function: var(--ease);
 }
