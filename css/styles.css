@@ -433,35 +433,30 @@ summary,
 /* clip-path, not overflow: the cell keeps the baseline of the text around it. */
 .roll-cell {
   display: inline-block;
+  position: relative;
   clip-path: inset(0);
   white-space: pre;
 }
 
-.roll-column {
+.roll-new {
   display: inline-block;
-  position: relative;
 }
 
-.roll-column::before {
-  /* The old digit is only for the eyes. The first line is for browsers without
-     the alternative text syntax. */
-  content: attr(data-from);
-  /* biome-ignore lint/suspicious/noDuplicateProperties: fallback */
-  content: attr(data-from) / "";
+/* The old digit is only for the eyes (its span is aria-hidden). It rests
+   unseen, so it cannot show again between the end of a roll and the clean-up. */
+.roll-old {
   position: absolute;
+  top: 0;
   left: 0;
+  opacity: 0;
 }
 
-.roll-column[data-dir="up"]::before {
-  bottom: 100%;
+.roll-old::before {
+  content: attr(data-from);
 }
 
-.roll-column[data-dir="down"]::before {
-  top: 100%;
-}
-
-/* A line box for a removed digit, whose column has no text. */
-.roll-column:empty::after {
+/* A line box for a removed digit, which has no new text. */
+.roll-new:empty::after {
   content: "\200b";
 }
 
