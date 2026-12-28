@@ -710,12 +710,14 @@ body {
        Safari show the sheet's content under its toolbar, instead of one flat color. */
     .app-modal[data-surface="sheet"] {
       --sheet-end: calc(var(--sheet-overhang) + max(1rem, var(--safe-bottom)));
+      /* It begins above the window: with the keyboard open Safari moves the page a little. */
+      --above: 16px;
       position: absolute;
-      inset: var(--window-top, 0px) 0 auto;
-      height: calc(100dvh + var(--sheet-overhang));
+      inset: calc(var(--window-top, 0px) - var(--above)) 0 auto;
+      height: calc(var(--above) + 100dvh + var(--sheet-overhang));
       overflow: clip;
       align-items: flex-end;
-      padding: calc(clamp(8px, 5dvh, 44px) + var(--safe-top)) 0 0;
+      padding: calc(var(--above) + clamp(8px, 5dvh, 44px) + var(--safe-top)) 0 0;
     }
 
     /* Beside the notch only when the screen is not wider than the sheet. */

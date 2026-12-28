@@ -61,12 +61,18 @@ function putPageBack() {
   }
 }
 
+/** Write down where the window is in the page: the sheets are placed there (css/styles.css). */
+function markWindowTop() {
+  document.documentElement.style.setProperty('--window-top', `${Math.max(0, window.scrollY)}px`);
+}
+
 /**
  * Stop the page behind a modal from scrolling.
  * @param {object} [options]
  * @param {boolean} [options.pin] on a touch screen, also take the page out of the scrolling
- *   document: the surest way to hold it there. Not for our sheets, which are part of it, so that Safari draws them under
- *   its toolbar: it cuts off everything in a fixed element at the edge of the window.
+ *   document: the surest way to hold it there. Not for our sheets, which are part of it,
+ *   so that Safari draws them under its toolbar: it cuts off everything in a fixed element
+ *   at the edge of the window.
  */
 export function lockBodyScroll({ pin = true } = {}) {
   activeModalCount++;
@@ -92,8 +98,7 @@ export function lockBodyScroll({ pin = true } = {}) {
     root.style.scrollPadding = '0';
   }
   if (touchPage) root.style.overflow = 'hidden';
-  // Where the window is in the page now; the sheets are placed there (css/styles.css).
-  root.style.setProperty('--window-top', `${pinnedBody ? 0 : lockedScrollY}px`);
+  markWindowTop();
 }
 
 export function unlockBodyScroll() {
@@ -109,6 +114,7 @@ export function unlockBodyScroll() {
     body.style[name] = '';
   }
   if (touchPage) putPageBack();
+  markWindowTop(); // for a sheet that is still on its way out
   touchPage = false;
   lockedScrollY = 0;
 }
@@ -199,13 +205,12 @@ export function slidesUp(modal) {
 }
 
 const isEdge = (el) => el.classList.contains('page-edge');
-/** The strips that dim with the page behind the card. */
-const dimmedEdges = (modal) => [...modal.children].filter(isEdge);
 
 /**
  * Put strips at the top and bottom edge of the screen, in the color of what is there
  * (css/styles.css): the card where it fills the screen, else the dimmed page. A sheet has
- * none at the bottom, where it goes on below the window.
+ * none at the bottom, where it goes on below the window. The strips don't fade with the
+ * rest: Safari takes their color once, as soon as they are there.
  */
 function prepareEdges(modal, card) {
   const { surface } = modal.dataset;
@@ -245,12 +250,15 @@ function moveSurface(modal, card, isOpening) {
     play(card, isOpening ? [away, shown] : [dragged, away], options),
     play(modal, isOpening ? [clear, dimmed] : [dimmed, clear], options)
   ];
-  for (const edge of dimmedEdges(modal)) {
-    const colored = { backgroundColor: `var(--edge-${edge.dataset.edge})` };
-    moves.push(play(edge, isOpening ? [clear, colored] : [colored, clear], options));
-  }
   card.style.transform = '';
   return Promise.all(moves);
+}
+
+/** Surfaces on their way out. The page may scroll again, but they stay in the window. */
+const steppingAside = new Set();
+
+function followWindow() {
+  if (activeModalCount === 0) markWindowTop(); // else the page is held
 }
 
 /**
@@ -260,15 +268,19 @@ function moveSurface(modal, card, isOpening) {
 function stepAside(modal) {
   if (isDialog(modal)) hideDialog(modal);
   modal.inert = true;
-  // Outside the top layer it would vanish behind the dialog below. A popover is
-  // in the top layer too, without making the rest inert.
-  if (dialogStack.length > 0 && modal.showPopover) {
+  // Outside the top layer it would vanish behind the dialog below, and move with a page
+  // that is pinned. A popover is in the top layer too, without making the rest inert.
+  if (modal.showPopover) {
     modal.popover = 'manual';
     modal.showPopover();
   }
+  steppingAside.add(modal);
+  window.addEventListener('scroll', followWindow);
 }
 
 function endStepAside(modal) {
+  steppingAside.delete(modal);
+  if (steppingAside.size === 0) window.removeEventListener('scroll', followWindow);
   modal.inert = false;
   modal.removeAttribute('popover');
 }
@@ -334,7 +346,6 @@ export function closeModalAtOnce(modal, card) {
   releasePage(modal);
   stop(card, SURFACE_MOTION);
   stop(modal, SURFACE_MOTION);
-  for (const edge of dimmedEdges(modal)) stop(edge, SURFACE_MOTION);
   card.style.transform = '';
   endStepAside(modal);
   finishClosing(modal);
