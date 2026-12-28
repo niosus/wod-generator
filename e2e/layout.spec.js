@@ -162,6 +162,151 @@ test.describe('with a finger', () => {
     }
   });
 
+  // Safari draws under its toolbar only what is part of the scrolling page.
+  test('a sheet is part of the page and goes on below the window', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await loaded(page);
+    await page.evaluate(() => window.scrollTo(0, 40));
+    const open = {
+      '#setupSheet': () => openSetup(page),
+      '#benchmarksModal': () => MODALS.benchmarks.open(page),
+      '#movementDemoModal': () => MODALS.demo.open(page),
+      '#shareModal': () => MODALS.share.open(page),
+      '#advancedModal': () => MODALS.advanced.open(page)
+    };
+    for (const [selector, openIt] of Object.entries(open)) {
+      await openIt();
+      await atRest(page.locator(`${selector} > .surface`));
+      const held = await scrollY(page); // a tap may have moved the page to its button
+      expect(held, selector).toBeGreaterThan(0);
+      const seen = await page.locator(selector).evaluate((modal) => {
+        const fixed = [];
+        for (let el = modal; el; el = el.parentElement) {
+          if (getComputedStyle(el).position === 'fixed') fixed.push(el.tagName);
+        }
+        const scroller = modal.querySelector(
+          '.setup-page:not([inert]) .setup-scroll, .surface-body'
+        );
+        scroller.scrollTop = scroller.scrollHeight;
+        const roll = modal.querySelector('#generateWodBtn');
+        const last = [...scroller.children].filter((el) => el.offsetHeight > 0).at(-1);
+        return {
+          fixed,
+          top: modal.getBoundingClientRect().top,
+          below: scroller.getBoundingClientRect().bottom - window.innerHeight,
+          // How far the end of the content is above Roll, or above the window's edge.
+          room:
+            (roll?.getBoundingClientRect().top ?? window.innerHeight) -
+            last.getBoundingClientRect().bottom,
+          hasRoll: Boolean(roll)
+        };
+      });
+      expect(seen.fixed, selector).toEqual([]);
+      expect(seen.top, selector).toBe(0);
+      expect(seen.below, selector).toBe(110);
+      expect(seen.room, selector).toBeGreaterThanOrEqual(11.5);
+      if (seen.hasRoll) expect(seen.room).toBeLessThanOrEqual(13);
+      expect(await fixedAtEdges(page), selector).toEqual(['page-edge']); // the dimmed one at the top
+      await page.keyboard.press('Escape');
+      await expect(page.locator(selector)).toBeHidden();
+      if (selector === '#advancedModal') await page.keyboard.press('Escape'); // back in Setup
+      await expect(page.locator('dialog[open]')).toHaveCount(0);
+      expect(await scrollY(page), selector).toBe(held);
+    }
+  });
+
+  test('Roll floats over Setup: it takes taps, and the list beside it as well', async ({
+    page
+  }) => {
+    await loaded(page);
+    await openSetup(page);
+    const roll = page.locator('#generateWodBtn');
+    await expect(roll).toBeInViewport({ ratio: 1 });
+    const { x, y, height } = await roll.boundingBox();
+    const beside = await page.evaluate(
+      (point) => Boolean(document.elementFromPoint(...point).closest('.setup-scroll')),
+      [x / 2, y + height / 2]
+    );
+    expect(beside).toBe(true);
+    // What gets the focus is not under Roll.
+    const rows = page.locator('#setupSheet .setup-page:not([inert]) button:visible');
+    for (const row of await rows.all()) {
+      await row.focus();
+      const box = await row.boundingBox();
+      expect(box.y + box.height).toBeLessThanOrEqual(y);
+    }
+    const title = await page.locator('#wodTitle').textContent();
+    await roll.tap();
+    await expect(sheet(page)).toBeHidden();
+    await expect(page.locator('#wodTitle')).not.toHaveText(title);
+  });
+
+  test('swiping on a sheet scrolls only its list', async ({ page }) => {
+    await loaded(page);
+    await page.evaluate(() => window.scrollTo(0, 100));
+    await MODALS.benchmarks.open(page);
+    const card = page.locator('#benchmarksModalCard');
+    await atRest(card);
+    const rest = await card.boundingBox();
+    const client = await page.context().newCDPSession(page);
+    const swipeUp = (y) =>
+      client.send('Input.synthesizeScrollGesture', {
+        ...{ x: 150, y, yDistance: -15, xDistance: 0 },
+        gestureSourceType: 'touch'
+      });
+    await swipeUp(rest.y + 40); // the title
+    await swipeUp(20); // the dimmed page
+    expect(await scrollY(page)).toBe(100);
+    expect(await card.boundingBox()).toEqual(rest);
+    const list = page.locator('#benchmarksListContainer');
+    expect(await list.evaluate((el) => el.scrollTop)).toBe(0);
+    await client.send('Input.synthesizeScrollGesture', {
+      ...{ x: 150, y: 500, yDistance: -200, xDistance: 0 },
+      gestureSourceType: 'touch'
+    });
+    await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
+    expect(await scrollY(page)).toBe(100);
+    // The browser may move the page to show a field over the keyboard.
+    await page.locator('#benchmarksSearchInput').tap();
+    await page.evaluate(() => window.scrollBy(0, 30));
+    await page.locator('#closeBenchmarksModalBtn').tap();
+    await expect(page.locator('#benchmarksModal')).toBeHidden();
+    expect(await scrollY(page)).toBe(100);
+  });
+
+  test('a sheet stays in place when the phone is turned, and over and under Progressions', async ({
+    page
+  }) => {
+    await loaded(page);
+    await page.evaluate(() => window.scrollTo(0, 100));
+    const place = async (selector) => {
+      await atRest(page.locator(`${selector} > .surface`));
+      return page.locator(selector).evaluate((el) => {
+        const { left, top, right, bottom } = el.getBoundingClientRect();
+        return [left, top, right - window.innerWidth, bottom - window.innerHeight];
+      });
+    };
+    await MODALS.demo.open(page);
+    for (const size of [LANDSCAPE, { width: 390, height: 600 }]) {
+      await page.setViewportSize(size);
+      expect(await place('#movementDemoModal')).toEqual([0, 0, 0, 110]);
+    }
+    await page.locator('#demoToAllProgressionsBtn').tap();
+    expect(await place('#scaleModal')).toEqual([0, 0, 0, 0]);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    expect(await scrollY(page)).toBe(100);
+
+    await MODALS.scale.open(page);
+    await place('#scaleModal');
+    await page.locator('[data-graph-node]').first().click();
+    expect(await place('#movementDemoModal')).toEqual([0, 0, 0, 110]);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    expect(await scrollY(page)).toBe(100);
+  });
+
   test('a dialog leaves the column and the top buttons where they are', async ({ page }) => {
     await page.setViewportSize({ width: 1180, height: 600 });
     await loaded(page);
@@ -190,12 +335,135 @@ test('no sideways scrolling at 320px, also with text at 200%', async ({ page }) 
 });
 
 const TOP = [
-  '#appHeader .wordmark',
+  '.page-content > .wordmark',
   '#openBenchmarksModalBtn',
   '#openScaleModalBtn',
   '#themeToggleBtn'
 ];
 const BOTTOM = ['#openSetupBtn', '#rerollWodBtn', '#wodTimeCapBadge'];
+
+/** What stays in place while the page scrolls and covers the middle of the top or bottom edge. */
+const fixedAtEdges = (page) =>
+  page.evaluate(() => {
+    const at = window.innerWidth / 2;
+    const end = window.innerHeight;
+    return [...document.body.querySelectorAll('*')]
+      .filter((el) => {
+        const { left, right, top, bottom } = el.getBoundingClientRect();
+        const touches = (top <= 1 && bottom > 1) || (top < end && bottom >= end - 1);
+        const covers = left <= at && right >= at && touches;
+        return covers && /fixed|sticky/.test(getComputedStyle(el).position);
+      })
+      .map((el) => el.id || el.className);
+  });
+const topStrip = (page) =>
+  page.evaluate(() => {
+    const { content, display, height, pointerEvents, position, backdropFilter, maskImage } =
+      getComputedStyle(document.body, '::before');
+    if (content === 'none' || display === 'none') return null;
+    return {
+      ...{ height, pointerEvents, position },
+      isFrosted: backdropFilter.includes('blur') && maskImage.includes('gradient')
+    };
+  });
+
+test('the workout runs to the edges of the screen, the wordmark scrolls away, the buttons stay', async ({
+  page
+}) => {
+  for (const { size, distance } of [
+    { size: { ...PHONE, height: 400 }, distance: 400 },
+    { size: LANDSCAPE, distance: 300 },
+    { size: LOW, distance: 200 }
+  ]) {
+    await page.setViewportSize(size);
+    await loaded(page);
+    await expect(page.locator('.wordmark:visible')).toHaveCount(1);
+    const button = await page.locator('#openBenchmarksModalBtn').boundingBox();
+    for (const top of [0, distance]) {
+      await page.evaluate((y) => window.scrollTo(0, y), top);
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(top);
+      expect(await fixedAtEdges(page)).toEqual([]);
+      expect(await topStrip(page)).toBeNull();
+      expect(await page.locator('#openBenchmarksModalBtn').boundingBox()).toEqual(button);
+      if (size !== LOW) {
+        const wordmark = expect(page.locator('.page-content > .wordmark'));
+        await (top === 0 ? wordmark.toBeInViewport({ ratio: 1 }) : wordmark.not.toBeInViewport());
+      }
+    }
+    // The workout is seen, and takes taps, beside the buttons and above them.
+    const reached = await page.evaluate(
+      ([x, y]) =>
+        [
+          [x, y],
+          [x, 1]
+        ].map((point) => Boolean(document.elementFromPoint(...point).closest('#appMain'))),
+      [size === LOW ? button.x - 40 : size.width / 2 - 20, button.y + button.height / 2]
+    );
+    expect(reached).toEqual([true, true]);
+  }
+});
+
+test('the shadows of what floats end before the edges of the screen', async ({ page }) => {
+  for (const [size, count] of [
+    [PHONE, 5],
+    [LANDSCAPE, 5],
+    [WIDE, 4]
+  ]) {
+    await page.setViewportSize(size);
+    await loaded(page);
+    const floating = await page.evaluate(() => {
+      const outside = (el) =>
+        getComputedStyle(el)
+          .boxShadow.split(/,(?![^(]*\))/)
+          .filter((shadow) => shadow !== 'none' && !shadow.includes('inset'))
+          .map((shadow) => shadow.match(/-?[\d.]+px/g).map(parseFloat));
+      return [...document.querySelectorAll(':is(#appHeader, #bottomBar) *')]
+        .filter((el) => el.checkVisibility() && outside(el).length > 0)
+        .map((el) => {
+          const { top, bottom } = el.getBoundingClientRect();
+          const shadows = outside(el);
+          return {
+            name: el.id || el.className,
+            above: top - Math.max(...shadows.map(([, y, blur, spread]) => blur + spread - y)),
+            below:
+              window.innerHeight -
+              bottom -
+              Math.max(...shadows.map(([, y, blur, spread]) => blur + spread + y))
+          };
+        });
+    });
+    expect(floating).toHaveLength(count);
+    expect(floating.filter(({ above, below }) => above < 0 || below < 0)).toEqual([]);
+  }
+});
+
+test('in the iPhone app a frosted strip keeps the status bar readable', async ({ page }) => {
+  const client = await page.context().newCDPSession(page);
+  await client.send('Emulation.setSafeAreaInsetsOverride', {
+    insets: { top: 59, right: 0, bottom: 34, left: 0 }
+  });
+  await asNativeApp(page);
+  for (const size of [PHONE, WIDE]) {
+    await page.setViewportSize(size);
+    await loaded(page);
+    expect(await topStrip(page)).toEqual({
+      height: '59px',
+      pointerEvents: 'none',
+      position: 'fixed',
+      isFrosted: true
+    });
+  }
+  // Nor does a sheet need strips for Safari there.
+  await page.setViewportSize(PHONE);
+  await page.locator('#openScaleModalBtn').click();
+  await expect(page.locator('#scaleModal')).toBeVisible();
+  await expect(page.locator('.page-edge:visible')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await client.send('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }]
+  });
+  expect((await topStrip(page)).isFrosted).toBe(false);
+});
 
 test('with text at 200% the bars overlap nothing and stay on the screen', async ({ page }) => {
   for (const size of [PHONE, SMALL]) {
@@ -273,8 +541,8 @@ test('the bars and the column keep clear of the notch and the home indicator', a
       insets: { top: 0, right: 0, bottom: 0, left: 0, ...insets }
     });
   await page.setViewportSize(PHONE);
-  await setInsets({ top: 59, bottom: 34 });
   await gotoApp(page);
+  await setInsets({ top: 59, bottom: 34 }); // also when they change later
   const box = (selector) => page.locator(selector).boundingBox();
   const nav = await box('#appHeader nav');
   expect(nav.y).toBe(63);
@@ -289,7 +557,7 @@ test('the bars and the column keep clear of the notch and the home indicator', a
   await page.setViewportSize({ width: 667, height: 375 });
   await setInsets({ left: 59, right: 59, bottom: 21 });
   expect((await box('#openSetupBtn')).x).toBeGreaterThanOrEqual(59);
-  expect((await box('#appHeader .wordmark')).x).toBeGreaterThanOrEqual(59);
+  expect((await box('.page-content > .wordmark')).x).toBeGreaterThanOrEqual(59);
   expect((await box('#wodCardContainer')).x).toBeGreaterThanOrEqual(59);
 
   await page.setViewportSize({ width: 1180, height: 820 });
@@ -430,7 +698,7 @@ test('the loading page has the shapes of the loaded one', async ({ page }) => {
   });
   const PAIRS = {
     phone: {
-      '.page-header .wordmark': '#appHeader .wordmark',
+      '.page-content > .wordmark': '.page-content > .wordmark',
       '.page-capsule': '#appHeader .page-capsule',
       '[data-shape="theme"]': '#themeToggleBtn',
       '[data-shape="card"]': '#wodCardContainer',

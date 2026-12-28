@@ -536,33 +536,43 @@ test('a sheet dragged a little goes back, also when the mouse is let go above it
   await expect(page.locator('#shareModal')).toBeVisible();
 });
 
-test('on a phone sheets sit 8px from the edges and progressions fill the screen', async ({
-  page
-}) => {
-  for (const size of [PHONE, { width: 320, height: 568 }]) {
+for (const size of [PHONE, { width: 320, height: 568 }, { width: 844, height: 390 }]) {
+  test(`at ${size.width}x${size.height} sheets come out of the edges of the screen and progressions fill it`, async ({
+    page
+  }) => {
     await page.setViewportSize(size);
     await gotoApp(page);
     for (const name of ['advanced', 'demo', 'benchmarks', 'share']) {
       const { modal, open } = MODALS[name];
       await open(page);
       const box = await restingBox(page, modal);
-      expect(box.x, name).toBe(8);
-      expect(box.width, name).toBe(size.width - 16);
-      expect(box.y + box.height, name).toBe(size.height - 8);
-      expect(box.y, name).toBeGreaterThan(20);
+      const all = await page.locator(modal).boundingBox();
+      const width = Math.min(all.width, 640);
+      const x = (all.width - width) / 2;
+      expect(box.x, name).toBe(x);
+      expect(box.width, name).toBe(width);
+      expect(box.y + box.height, name).toBe(size.height);
+      expect(box.y, name).toBeGreaterThan(16);
+      await expect(page.locator(`${modal} > .surface`)).toHaveCSS(
+        'border-radius',
+        '44px 44px 0px 0px'
+      );
       await page.keyboard.press('Escape');
       await expect(page.locator(modal)).toBeHidden();
       if (name === 'advanced') {
         // Back in Setup, which is a sheet as well.
-        expect((await restingBox(page, '#setupSheet')).x).toBe(8);
+        const setup = await restingBox(page, '#setupSheet');
+        expect([setup.x, setup.y + setup.height]).toEqual([x, size.height]);
         await page.keyboard.press('Escape');
         await expect(page.locator('#setupSheet')).toBeHidden();
       }
     }
     await MODALS.scale.open(page);
-    expect(await restingBox(page, '#scaleModal')).toEqual({ x: 0, y: 0, ...size });
-  }
-});
+    const card = await restingBox(page, '#scaleModal');
+    expect(card).toEqual(await page.locator('#scaleModal').boundingBox());
+    expect([card.x, card.y, card.height]).toEqual([0, 0, size.height]);
+  });
+}
 
 test('on a wide screen they are centered and cannot be dragged', async ({ page }) => {
   await gotoApp(page);
@@ -666,7 +676,7 @@ async function expectAllClosed(page) {
               el.inert ||
               el.hasAttribute('popover') ||
               !el.classList.contains('hidden') ||
-              el.firstElementChild.style.transform
+              [...el.children].some((child) => child.style.transform)
           )
           .map((el) => el.id),
         body: document.body.style.position
@@ -742,6 +752,130 @@ test('a sheet follows the window across 1024px while open, dragged or closing', 
   await page.keyboard.press('Escape');
   await page.setViewportSize(WIDE);
   await expectAllClosed(page);
+});
+
+// Safari colors the strips behind its status bar and toolbar like what is at the edge.
+/** The colors of the strips in the middle of the top and bottom edge, null where there is none. */
+const edges = (page) =>
+  page.evaluate(() => {
+    const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    return [1, window.innerHeight - 1].map((y) => {
+      const el = document.elementFromPoint(window.innerWidth / 2, y);
+      canvas.fillStyle = getComputedStyle(el).backgroundColor;
+      canvas.fillRect(0, 0, 1, 1);
+      const [r, g, b] = canvas.getImageData(0, 0, 1, 1).data;
+      return el.matches('.page-edge') ? [r, g, b] : null;
+    });
+  });
+const WHITE = [255, 255, 255];
+const LIGHT_DIMMED = [174, 174, 178]; // #f2f2f7 and 28% black
+
+test('behind a sheet the top edge has the color of the dimmed page, and the bottom is the sheet', async ({
+  page
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.setViewportSize(PHONE);
+  await gotoApp(page);
+  await expect(page.locator('#appLoadingPlaceholder')).toHaveCount(0);
+  await expect(page.locator('.page-edge:visible')).toHaveCount(0);
+
+  await MODALS.share.open(page);
+  await restingBox(page, '#shareModal');
+  await expect.poll(() => edges(page)).toEqual([LIGHT_DIMMED, null]);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect.poll(() => edges(page)).toEqual([[0, 0, 0], null]);
+  await page.mouse.click(PHONE.width / 2, PHONE.height - 2);
+  expect(await page.locator('#shareModal').evaluate((el) => el.open)).toBe(true);
+  await page.mouse.click(PHONE.width / 2, 2);
+  await expect(page.locator('#shareModal')).toBeHidden();
+  await expect(page.locator('.page-edge:visible')).toHaveCount(0);
+});
+
+test('over another sheet, in a dialog and in one that fills the screen, the edges match as well', async ({
+  page
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.setViewportSize(PHONE);
+  await gotoApp(page);
+  await MODALS.scale.open(page);
+  await restingBox(page, '#scaleModal');
+  expect(await edges(page)).toEqual([WHITE, WHITE]);
+  // A tap at the edge of the full screen is not one on the page behind it.
+  await page.mouse.click(PHONE.width / 2, 2);
+  await expect(page.locator('#scaleModal')).toBeVisible();
+
+  await page.locator('[data-graph-node]').first().click();
+  await restingBox(page, '#movementDemoModal');
+  await expect.poll(() => edges(page)).toEqual([[184, 184, 184], null]);
+  await page.mouse.click(PHONE.width / 2, 2);
+  await expect(page.locator('#movementDemoModal')).toBeHidden();
+  expect(await edges(page)).toEqual([WHITE, WHITE]);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#scaleModal')).toBeHidden();
+
+  await startBtn(page).click();
+  await page.locator('[data-timer-action="toggle"]:visible').first().click();
+  await rollBtn(page).click();
+  await restingBox(page, '#timerResetDialog');
+  await expect.poll(() => edges(page)).toEqual([LIGHT_DIMMED, LIGHT_DIMMED]);
+});
+
+test('the strips leave for a moment when the appearance changes, for Safari to see the new color', async ({
+  page
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.setViewportSize(PHONE);
+  await gotoApp(page);
+  await MODALS.share.open(page);
+  await restingBox(page, '#shareModal');
+  await page.evaluate(() => {
+    const strip = document.querySelector('#shareModal > .page-edge');
+    window.stripWas = [];
+    const look = () => {
+      const { display } = getComputedStyle(strip);
+      if (window.stripWas.at(-1)?.display !== display) {
+        window.stripWas.push({ display, at: performance.now() });
+      }
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect.poll(() => page.evaluate(() => window.stripWas.length)).toBe(3);
+  const [, gone, back] = await page.evaluate(() => window.stripWas);
+  expect([gone.display, back.display]).toEqual(['none', 'block']);
+  expect(back.at - gone.at).toBeGreaterThan(300);
+});
+
+test('a sheet that moves never leaves a gap below it', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await gotoApp(page);
+  await page.evaluate(() => {
+    const card = document.getElementById('benchmarksModalCard');
+    window.seenFrames = [];
+    const look = () => {
+      if (card.offsetHeight > 0) {
+        const { left, right, top, bottom } = card.getBoundingClientRect();
+        window.seenFrames.push({
+          covers: left === 0 && right === window.innerWidth && bottom >= window.innerHeight - 0.01,
+          isMoving: top > 60
+        });
+      }
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await MODALS.benchmarks.open(page);
+  await restingBox(page, '#benchmarksModal');
+  await dragHeader(page, '#benchmarksModal', 100);
+  await page.mouse.move(100, 5, { steps: 5 }); // above its place
+  await page.mouse.up();
+  await restingBox(page, '#benchmarksModal');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#benchmarksModal')).toBeHidden();
+  const seen = await page.evaluate(() => window.seenFrames);
+  expect(seen.filter(({ isMoving }) => isMoving).length).toBeGreaterThan(3);
+  expect(seen.filter(({ covers }) => !covers)).toEqual([]);
 });
 
 for (const reducedMotion of ['reduce', 'no-preference']) {
