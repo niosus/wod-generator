@@ -252,6 +252,24 @@ test('the "Too hard?" and "No gear?" blocks close, come back and change the move
   await expect(page.locator('dialog[open]')).toHaveCount(0);
 });
 
+test('"Hide options" closes every block at once and brings them back', async ({ page }) => {
+  await gotoApp(page);
+  await page.locator('#openBenchmarksModalBtn').click();
+  await page.locator('#benchmarksModal').getByText('Cindy').first().click();
+  const blocks = page.locator('[data-wod-scale-section], [data-wod-alt-section]');
+  await expect(blocks).toHaveCount(3);
+
+  await page.getByRole('button', { name: 'Hide options' }).click();
+  await expect(blocks).toHaveCount(0);
+  const show = page.getByRole('button', { name: 'Show options' });
+  await expect(show).toBeFocused();
+  const { height } = await show.boundingBox();
+  expect(height).toBeGreaterThanOrEqual(44);
+
+  await show.click();
+  await expect(blocks).toHaveCount(3);
+});
+
 test('opening and closing a movement leaves the scrolled page where it was', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 500 });
   await gotoApp(page);
