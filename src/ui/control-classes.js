@@ -1,7 +1,8 @@
 // Class strings shared by controls whose classes are set from JavaScript.
 // Colors are the tokens of css/tokens.css.
 
-const CONTROL = 'touch-target h-9 text-sm font-semibold whitespace-nowrap text-center transition';
+// With large text a long name wraps instead of leaving the screen.
+const CONTROL = 'touch-target min-h-9 text-sm font-semibold text-center transition';
 const SELECTED = 'bg-primary text-on-primary';
 
 /** A standalone toggle, such as a filter. */
