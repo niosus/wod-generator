@@ -3,6 +3,8 @@
  * Renders pure skeleton frame objects with multi-view perspective, shading & equipment props.
  * Supports adaptive Light & Dark system themes.
  */
+import { footSole } from './foot.js';
+
 const DARK_COLOR_MAP = {
   '#bef264': '#38bdf8',
   '#f59e0b': '#38bdf8',
@@ -55,30 +57,8 @@ const resolveThemeColor = (color, isLight = isLightTheme()) => {
   return DARK_COLOR_MAP[color] || color;
 };
 
-const lerpAngle = (a, b, t) => {
-  let d = b - a;
-  while (d > Math.PI) d -= Math.PI * 2;
-  while (d < -Math.PI) d += Math.PI * 2;
-  return a + d * t;
-};
-
 const drawLimb = (ctx, limb, isLight) => {
-  const {
-    x1,
-    y1,
-    jx,
-    jy,
-    x2,
-    y2,
-    width,
-    endType,
-    footDir,
-    surfaceY,
-    name,
-    jz = 0,
-    z2 = 0,
-    soleAngle: fixedSoleAngle = null
-  } = limb;
+  const { x1, y1, jx, jy, x2, y2, width, endType, name, jz = 0, z2 = 0 } = limb;
   const isFar = Boolean(name && name.endsWith('B'));
   const cInk = isLight ? (isFar ? '#52525b' : '#09090b') : isFar ? '#a1a1aa' : '#fafafa';
   const cOutline = isLight ? '#ffffff' : '#09090b';
@@ -175,22 +155,7 @@ const drawLimb = (ctx, limb, isLight) => {
   if (endType === 'hand') {
     drawHand();
   } else if (endType === 'foot' || endType === 'foot_pointed') {
-    const shinAngle = Math.atan2(y2 - jy, x2 - jx);
-    const isPointed = endType === 'foot_pointed';
-    let soleAngle;
-    if (isPointed) {
-      soleAngle = shinAngle - 0.78;
-    } else if (fixedSoleAngle != null) {
-      soleAngle = fixedSoleAngle;
-    } else {
-      const dir = footDir >= 0 ? 1 : -1;
-      const flatAngle = dir > 0 ? 0 : Math.PI;
-      const perpAngle = shinAngle - dir * Math.PI * 0.48;
-      const airT = Math.max(0, Math.min(1, (surfaceY - 4 - y2) / 10));
-      soleAngle = lerpAngle(flatAngle, perpAngle, airT);
-    }
-    const backExt = isPointed ? 1.0 : 2.5;
-    const frontExt = isPointed ? 7.5 : 10.5;
+    const { angle: soleAngle, back: backExt, front: frontExt } = footSole(limb);
     const sx1 = x2 - Math.cos(soleAngle) * backExt;
     const sy1 = y2 - Math.sin(soleAngle) * backExt;
     const sx2 = x2 + Math.cos(soleAngle) * frontExt;

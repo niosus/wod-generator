@@ -3,13 +3,14 @@
  * WODROLL Biomechanical Kinematics Validator (`validate_kinematics.js`)
  *
  * Imports `MOVEMENTS_DB` and `BiomechanicalStickAnimator` directly from modular source
- * and verifies across a 120-frame cycle (3800ms) for every movement:
+ * and verifies for every movement, on both sides and over its real loop length:
  *   1. Every movement in `MOVEMENTS_DB` has a supported `poseType`.
  *   2. Rigid segment lengths never stretch or shrink:
  *      - Torso = 46px, Neck = 15px, Thigh = 32px, Shin = 32px, Upper Arm = 25px, Forearm = 24px.
  *   3. No joint, end-effector, torso, or head penetrates the floor (`floorY`) or plyo box (`box_jump`).
  *   4. Side-view knees never hyperextend backward (`cross(thigh, shin) >= -35`).
- *   5. Continuous joint trajectories (`C^0` continuity: no single-frame IK branch flips > 18px).
+ *   5. Nothing jumps: no body part or held weight moves more than 3px within 1ms, loop seam included.
+ *   6. Nothing is cut off: the head, limbs and balls stay inside the 200px canvas.
  *
  * Run with:
  *   node validate_kinematics.js

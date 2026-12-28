@@ -30,7 +30,7 @@ Follow this cross-file checklist so new or updated movements integrate cleanly a
 
 4. **Animator Registry & Timing (`src/animator/`)**
    - **`src/animator/poses/*.js`**: Register the `poseType` in the `*_POSES` table of the matching pattern module (an alias to an existing handler, or a new handler). Make sure the handler's inner branch matches it so it never falls through to the default fallback (`run_track`). `test/pose-registry.test.js` fails if a movement's `poseType` has no entry.
-   - **`src/animator/validator.js`**: Add the `poseType` to the `cycleMs` lookup whenever its period differs from `2400` / `3800` ms.
+   - **`src/animator/validator.js`**: Nothing to add. The audit finds each pose's loop length itself and fails on jumps between frames and on body parts or balls outside the 200px canvas.
    - **`src/animator/animator.js`**: Add unilateral asymmetric poses to `SIDE_SWITCHABLE_POSES` if the canvas R/L toggle should appear.
 
 5. **URL Sharing (`src/sharing/workout-sharing.js`)**

@@ -12,8 +12,8 @@
     "left": "4ed2eb2beda5cedaba6cd0634df53b77"
   },
   "bar_facing_burpee": {
-    "right": "ddee38afb6e3fb4300f6c1aa8cb5c580",
-    "left": "ddee38afb6e3fb4300f6c1aa8cb5c580"
+    "right": "c0fba2cd8d3fbcc9dfa12d1a614411e5",
+    "left": "c0fba2cd8d3fbcc9dfa12d1a614411e5"
   },
   "bar_hang": {
     "right": "fc4e9f0551220e2452f2b63a11e5c7f1",
@@ -108,24 +108,24 @@
     "left": "8ed50b9d5552db6a3bdc923d80913149"
   },
   "box_jump": {
-    "right": "3f765201a21e11e543f4950a074eaa00",
-    "left": "3f765201a21e11e543f4950a074eaa00"
+    "right": "6dde3bfbfb6de74bfe8966a37c72f630",
+    "left": "6dde3bfbfb6de74bfe8966a37c72f630"
   },
   "box_jump_over": {
-    "right": "7e289d3f92efbd575900ec068fae7cc2",
-    "left": "7e289d3f92efbd575900ec068fae7cc2"
+    "right": "a2f8d2b57a00483c472bde4ff25c0c70",
+    "left": "a2f8d2b57a00483c472bde4ff25c0c70"
   },
   "box_pike_pushup": {
     "right": "2d02083a2731cf4a5d48e0488b1efd89",
     "left": "2d02083a2731cf4a5d48e0488b1efd89"
   },
   "box_step_up": {
-    "right": "5b9a42503d952ed0d9e4d43268878856",
-    "left": "5b9a42503d952ed0d9e4d43268878856"
+    "right": "5724a3e43b16be7ed6cd40b2fb6b1667",
+    "left": "5724a3e43b16be7ed6cd40b2fb6b1667"
   },
   "broad_jump": {
-    "right": "90fa83907792fff6b54ed10f0aede5be",
-    "left": "90fa83907792fff6b54ed10f0aede5be"
+    "right": "d00acea105866705fd4cf037adb0f5a8",
+    "left": "d00acea105866705fd4cf037adb0f5a8"
   },
   "bulgarian_split_squat": {
     "right": "6e3326be2bfe4a819b72635354ed16e7",
@@ -140,8 +140,8 @@
     "left": "06bbbcd6bf69dfe29308787a490a2865"
   },
   "chin_up_front": {
-    "right": "26aa6d6815e805f879c970dee9689c77",
-    "left": "26aa6d6815e805f879c970dee9689c77"
+    "right": "d0af2a9fe8e0c3828cb38220476c1b61",
+    "left": "d0af2a9fe8e0c3828cb38220476c1b61"
   },
   "clean_snatch": {
     "right": "582b98266524b51ee9643aa2c1ec0400",
@@ -232,8 +232,8 @@
     "left": "46caa1522c681228163c0f69282d5ffb"
   },
   "db_turkish_getup": {
-    "right": "08be24d6e453fe53e631575b04736a37",
-    "left": "d0d04224a1e83ce8e79dc773bafe33ed"
+    "right": "fc1f46f8739ab452422be98a17c2fef1",
+    "left": "9067913f77e2b61cb5c76d0117158498"
   },
   "db_twist": {
     "right": "a1e91252ae90012dc119a3a1ac49b866",
@@ -288,8 +288,8 @@
     "left": "99b22a6eaa31d25aaef5dec90af65bb9"
   },
   "hollow_rock": {
-    "right": "ee748eed7d8ac48f2a056bf8116f646d",
-    "left": "ee748eed7d8ac48f2a056bf8116f646d"
+    "right": "97eb51698612638a47c63fa702ed65ce",
+    "left": "97eb51698612638a47c63fa702ed65ce"
   },
   "hspu": {
     "right": "efe693206074c0fc5874b51b3bc0d506",
@@ -392,8 +392,8 @@
     "left": "ff1bfc0f01c1f9743b7988d6cde011f5"
   },
   "kb_turkish_getup": {
-    "right": "635ae83b370a1d816f63668686340aac",
-    "left": "61ee46a0d7f305b7a82601a750a228fd"
+    "right": "7215419f3478f4f16df9e0432e5488ac",
+    "left": "cd2392c0f62f4797e257559622bad67d"
   },
   "kb_twist": {
     "right": "332d125facd367b011b08601ff5dbedf",
@@ -432,8 +432,8 @@
     "left": "ca6102aecac95d57fef537b0d5e2349a"
   },
   "med_ball_slam": {
-    "right": "463ee7c8544a698d836448bf46066c8f",
-    "left": "463ee7c8544a698d836448bf46066c8f"
+    "right": "961e8536977e932b3d50df8bf85555dd",
+    "left": "961e8536977e932b3d50df8bf85555dd"
   },
   "med_ball_twist": {
     "right": "fc8e2663a13902bc9aa2a0c99dc062c6",
@@ -496,8 +496,8 @@
     "left": "b31b7e9354f237264650ddbbfd6f32a9"
   },
   "pullup_front": {
-    "right": "0e9d25e87f8b79d4ce873164d6dc2179",
-    "left": "0e9d25e87f8b79d4ce873164d6dc2179"
+    "right": "5bc3c1c3806e2e066ffb448f38ad61d4",
+    "left": "5bc3c1c3806e2e066ffb448f38ad61d4"
   },
   "push_jerk": {
     "right": "a6b1c12cae3b227460f8e16cf5ccc0b9",
@@ -556,16 +556,16 @@
     "left": "5963b46ac6ad40069e905d40996090b8"
   },
   "side_plank": {
-    "right": "064f14a0f6d22a88be996463407f95ab",
-    "left": "873a337f6ba6cb456d783f0bd5d68fe2"
+    "right": "7ac7bd0fe39054ab6116890e231c4b0c",
+    "left": "907d297f52b2322b27ef84d167a84ebd"
   },
   "single_unders": {
     "right": "49849f0506c55bd0058f40736d35438a",
     "left": "49849f0506c55bd0058f40736d35438a"
   },
   "situp": {
-    "right": "9ce397891299623c441240542b92faea",
-    "left": "9ce397891299623c441240542b92faea"
+    "right": "19b4641107a19df0d7200749dba5a84b",
+    "left": "19b4641107a19df0d7200749dba5a84b"
   },
   "ski_erg": {
     "right": "38fc0666a84888d81223ef7a48787425",
@@ -624,7 +624,7 @@
     "left": "3e0e2fe478de3baa7b20477a4ad210f1"
   },
   "wall_walk": {
-    "right": "e23666e5789f4fd40c791c0dda6d2885",
-    "left": "e23666e5789f4fd40c791c0dda6d2885"
+    "right": "16931c69d2f06659b2d9d4583bdc74de",
+    "left": "16931c69d2f06659b2d9d4583bdc74de"
   }
 }

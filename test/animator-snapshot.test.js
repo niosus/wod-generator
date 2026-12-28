@@ -14,7 +14,7 @@ const snap = jsonSnapshot(new URL('./__snapshots__/animator-frames.json', import
 after(() => snap.finish());
 
 const FRAMES = 120;
-const CYCLE_MS = 6000; // covers the longest pose cycle (Turkish get-up, 5600ms)
+const CYCLE_MS = 6000; // covers every pose cycle but the last 420ms of the box step-up
 const poseTypes = [...new Set(MOVEMENTS_DB.map((m) => m.poseType))].sort();
 
 // Round so the hash is stable across platforms while still catching any
