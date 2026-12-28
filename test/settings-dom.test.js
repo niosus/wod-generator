@@ -201,14 +201,8 @@ test('the movements tab switches between cards and the intensity chart', () => {
   const dot = chart.querySelector('[data-dot="burpees"]');
   const at = { clientX: +dot.getAttribute('cx') + 2, clientY: +dot.getAttribute('cy') };
   dot.dispatchEvent(new window.MouseEvent('click', { bubbles: true, ...at }));
-  assert.match(chart.textContent, /Burpees\s+Intensity 3.2, about 9 reps/);
+  assert.match(chart.textContent, /Burpees\s+Intensity 3.2, 9 reps/);
   assert.ok(chart.querySelector('[data-rep-line]') && chart.querySelector('[data-picked-on-line]'));
-  // Slow movements say why they get fewer reps than the line gives.
-  const slow = chart.querySelector('[data-dot="shuttle_runs"]');
-  const there = { clientX: +slow.getAttribute('cx'), clientY: +slow.getAttribute('cy') };
-  slow.dispatchEvent(new window.MouseEvent('click', { bubbles: true, ...there }));
-  assert.match(chart.textContent, /about 14 reps, below the line because each rep is slow/);
-  dot.dispatchEvent(new window.MouseEvent('click', { bubbles: true, ...at }));
   chart.querySelector('[data-demo-mov]').click();
   assert.deepEqual(opened, ['burpees']);
 

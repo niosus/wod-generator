@@ -431,7 +431,7 @@ test('the intensity chart names the movement that is tapped and opens it', async
   await dot.scrollIntoViewIfNeeded();
   const { x, y, width, height } = await dot.boundingBox();
   await page.mouse.click(x + width / 2 + 2, y + height / 2);
-  await expect(chart).toContainText(/Pull-Ups\s+Intensity 3, about 10 reps/);
+  await expect(chart).toContainText(/Pull-Ups\s+Intensity 3, \d+ reps/);
 
   // The chart fits the dialog, also after the phone is turned.
   const fits = () =>

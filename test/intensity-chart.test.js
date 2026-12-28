@@ -57,15 +57,14 @@ test('arrow keys reach every movement', () => {
   assert.equal(dotForKey(layout, start, 'ArrowLeft'), start, 'stops at the end');
 });
 
-test('every movement is on the line, except slow ones, which sit below it', () => {
-  const below = [];
-  for (const { mov, lineY } of dotsOf(layoutIntensityChart(MOVEMENTS_DB, 846))) {
-    const [onLine] = dotsOf(layoutIntensityChart([{ ...mov, repSec: 0.1 }], 846));
-    assert.ok(lineY >= onLine.lineY, `${mov.id} is above the line`);
-    if (lineY > onLine.lineY) below.push(mov.id);
-  }
-  const slow = ['db_turkish_getup', 'dead_bugs', 'kb_turkish_getup', 'shuttle_runs'];
-  assert.deepEqual(below.sort(), slow);
+test('every movement is on the line: equal intensity, equal height, and lower when harder', () => {
+  const dots = dotsOf(layoutIntensityChart(MOVEMENTS_DB, 846));
+  dots.sort((a, b) => a.mov.intensity - b.mov.intensity);
+  dots.slice(1).forEach((dot, i) => {
+    const easier = dots[i];
+    if (dot.mov.intensity === easier.mov.intensity) assert.equal(dot.lineY, easier.lineY);
+    else assert.ok(dot.lineY > easier.lineY, `${dot.mov.id} is not below ${easier.mov.id}`);
+  });
 });
 
 test('a touch on the line picks a movement of that intensity', () => {

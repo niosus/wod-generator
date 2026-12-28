@@ -3,7 +3,7 @@
 // each movement type has a lane where every movement can be told apart.
 import { html, nothing, svg } from 'lit-html';
 import { gearNames, PATTERNS } from '../../core/index.js';
-import { repsForIntensity } from '../../generator/rep-rules.js';
+import { repsPerRound } from '../../generator/rep-rules.js';
 import { icon } from '../icon.js';
 
 /** Marked intensities, and the ends of the scale (px sizes below). */
@@ -28,10 +28,6 @@ const LANE_GAP = 12;
 const REACH = 24;
 
 const isInReps = (mov) => (mov.unit || 'reps') === 'reps';
-/** One line for all formats: an EMOM is within 4% of an AMRAP, For Time gets 15% more. */
-const exactReps = (mov) => repsForIntensity(mov, 'AMRAP');
-/** The line itself: the reps of a movement that is only hard, not slow. */
-const repsOnLine = (intensity) => exactReps({ intensity, repSec: 0 });
 const y = (reps) => LINE_BOTTOM - (reps / REP_TICKS.at(-1)) * LINE_HEIGHT;
 
 /** Dots of one lane, moved off its middle only as far as needed not to overlap. */
@@ -65,7 +61,7 @@ export function layoutIntensityChart(movements, width) {
     lanes.push({
       label,
       top,
-      dots: dots.map((d) => ({ ...d, cy: middle + d.row * STEP, lineY: y(exactReps(d.mov)) }))
+      dots: dots.map((d) => ({ ...d, cy: middle + d.row * STEP, lineY: y(repsPerRound(d.mov)) }))
     });
   }
   return { x, lanes, bottom, height: bottom + BOTTOM };
@@ -106,20 +102,13 @@ const DOT_OFF = 'fill-white dark:fill-zinc-900 stroke-zinc-500';
 const GRID = 'stroke-zinc-200 dark:stroke-zinc-800';
 const RING = 'stroke-zinc-950 dark:stroke-zinc-50';
 
-/** "about 14 reps", and why when the movement sits below the line. */
-const repsText = (mov) => {
-  const reps = Math.round(exactReps(mov));
-  const isSlow = reps < Math.round(repsOnLine(mov.intensity));
-  return `about ${reps} reps${isSlow ? ', below the line because each rep is slow' : ''}`;
-};
-
 const pickedTemplate = (mov) => html`
     <div class="sticky top-0 z-10 rounded-xl bg-zinc-100 dark:bg-zinc-800 p-3 min-h-16 flex items-center justify-between gap-3" aria-live="polite">
       ${
         mov
           ? html`<div class="min-w-0">
               <div class="text-sm font-semibold text-zinc-950 dark:text-zinc-50">${mov.name}</div>
-              <div class="text-xs text-zinc-600 dark:text-zinc-400">Intensity ${mov.intensity}, ${repsText(mov)}. ${gearNames(mov) || 'Bodyweight'}</div>
+              <div class="text-xs text-zinc-600 dark:text-zinc-400">Intensity ${mov.intensity}, ${Math.round(repsPerRound(mov))} reps. ${gearNames(mov) || 'Bodyweight'}</div>
             </div>
             <button type="button" data-demo-mov=${mov.id} aria-label="Form and scaling for ${mov.name}" class="touch-target shrink-0 h-9 px-3 rounded-lg text-sm font-semibold text-zinc-950 dark:text-zinc-50 bg-white dark:bg-zinc-700 hover:bg-zinc-200 dark:hover:bg-zinc-600 inline-flex items-center gap-1 transition">
               <span>Form</span>
@@ -134,12 +123,12 @@ function linePath(x) {
   const steps = 60;
   const points = Array.from({ length: steps + 1 }, (_, i) => {
     const intensity = SCALE_MIN * (SCALE_MAX / SCALE_MIN) ** (i / steps);
-    return `${x(intensity).toFixed(1)} ${y(repsOnLine(intensity)).toFixed(1)}`;
+    return `${x(intensity).toFixed(1)} ${y(repsPerRound({ intensity })).toFixed(1)}`;
   });
   return `M${points.join('L')}`;
 }
 
-/** From the picked dot up to its place by the line, and from there to its reps. */
+/** From the picked dot up to its place on the line, and from there to its reps. */
 const guideTemplate = ({ cx, cy, lineY }) =>
   svg`<path d=${`M${PAD_LEFT} ${lineY}H${cx}V${cy}`} fill="none" stroke-width="1.5" stroke-dasharray="4 3" class="stroke-zinc-500"></path>`;
 
@@ -156,9 +145,9 @@ export function intensityChartTemplate({ layout, width, selectedId, isOn }) {
   const picked = dots.find((d) => d.mov.id === selectedId);
   return html`
     <p class="text-sm text-zinc-600 dark:text-zinc-400 max-w-prose">
-      The line sets the reps from how hard one rep is, with an air squat as 1. Slow movements
-      sit below it. Hollow dots aren't in your workouts. Movements counted in seconds, metres or
-      calories aren't shown.
+      The line gives each movement its reps from how hard one rep is, with an air squat as 1.
+      A workout then adjusts them to its length and its other movements. Hollow dots aren't in
+      your workouts. Movements counted in seconds, metres or calories aren't shown.
     </p>
     ${pickedTemplate(picked?.mov)}
     <svg
@@ -174,7 +163,7 @@ export function intensityChartTemplate({ layout, width, selectedId, isOn }) {
       aria-valuenow=${picked?.mov.intensity ?? 0}
       aria-valuetext=${picked?.mov.name ?? 'No movement selected'}
     >
-      <text x=${PAD_X} y="12" class=${AXIS_TITLE}>Reps per round. For Time gets about 15% more.</text>
+      <text x=${PAD_X} y="12" class=${AXIS_TITLE}>Reps per round</text>
       <text x=${PAD_X} y=${height - 4} class=${AXIS_TITLE}>Intensity of one rep</text>
       ${REP_TICKS.map(
         (reps) => svg`
