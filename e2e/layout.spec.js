@@ -135,6 +135,16 @@ async function swipe(page, { from, by }) {
   await client.detach();
 }
 
+/** Wait until `list` no longer glides on after a swipe. */
+const glidedOut = (list) =>
+  list.evaluate(async (el) => {
+    let last;
+    for (let still = 0; still < 10; last = el.scrollTop) {
+      await new Promise(requestAnimationFrame);
+      still = el.scrollTop === last ? still + 1 : 0;
+    }
+  });
+
 test.describe('with a finger', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 600 } });
 
@@ -275,7 +285,9 @@ test.describe('with a finger', () => {
     expect(await scrollY(page)).toBe(100);
     // The browser may move the page to show a field over the keyboard. The dimming still
     // begins above the window.
+    await glidedOut(list); // a tap on a gliding list only stops it
     await page.locator('#benchmarksSearchInput').tap();
+    await expect(page.locator('#benchmarksSearchInput')).toBeFocused();
     await page.evaluate(() => window.scrollBy(0, -9));
     expect(await scrollY(page)).toBe(91);
     const dimmed = await page.locator('#benchmarksModal').boundingBox();
