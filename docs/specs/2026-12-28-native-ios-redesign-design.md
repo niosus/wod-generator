@@ -149,12 +149,12 @@ Work, rest, countdown, last seconds and finished keep today's colors, each with 
 
 ## Other screens
 
-| Screen                                         | Phone        | Wide                   |
-| ---------------------------------------------- | ------------ | ---------------------- |
-| Benchmarks, movement details, share            | Bottom sheet | Centered dialog        |
-| Movements                                      | Bottom sheet | Panel beside Setup     |
-| Progressions                                   | Full screen  | Large dialog, as today |
-| Timer reset question                           | Small alert  | Small alert            |
+| Screen                              | Phone        | Wide                   |
+| ----------------------------------- | ------------ | ---------------------- |
+| Benchmarks, movement details, share | Bottom sheet | Centered dialog        |
+| Movements                           | Bottom sheet | Panel beside Setup     |
+| Progressions                        | Full screen  | Large dialog, as today |
+| Timer reset question                | Small alert  | Small alert            |
 
 Their content and behavior don't change, only their look. Movement details keep the figure, Form, Scaling, the Harder, Similar and Easier lists with their "Use" buttons, and the way to the progression graph. Movement details still open on top of Movements and Progressions, so closing them returns to the same place **(call)**. On a phone, sheets touch the left, right and bottom edges of the screen, and only their top corners are round. They are part of the page, so that Safari shows their content under its toolbar. For the same reason the page behind them is not pinned, only kept from scrolling. In Setup, Roll floats over the list. Sheets close by dragging down, tapping outside, the close button or Escape. Messages that pop up sit above the bottom bar.
 
