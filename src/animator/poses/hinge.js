@@ -506,7 +506,6 @@ export function swingHingeRow(ctx) {
     }
   } else if (
     poseType === 'hang_power_clean' ||
-    poseType === 'db_hang_power_clean' ||
     poseType === 'kb_hang_power_clean' ||
     poseType === 'clean_snatch'
   ) {
@@ -574,7 +573,7 @@ export function swingHingeRow(ctx) {
         rack = this.lerp(1, 0, this.smoothstep(u / 0.45));
       }
     } else if (isHangClean) {
-      // DB / KB Hang Power Clean with one smooth, continuous lowering phase
+      // KB Hang Power Clean with one smooth, continuous lowering phase
       if (sampleOlyNorm < 0.18) {
         const su = this.smoothstep(sampleOlyNorm / 0.18);
         hx = this.lerp(72, 95, su);
@@ -690,40 +689,7 @@ export function swingHingeRow(ctx) {
       1
     );
 
-    if (poseType === 'db_hang_power_clean') {
-      const armBack = this.solveFK(shoulderX - 2, shoulderY, st.ua, st.fa, L_UPPER_ARM, L_FOREARM);
-      const armFront = this.solveFK(shoulderX, shoulderY, st.ua, st.fa, L_UPPER_ARM, L_FOREARM);
-      addLimb(
-        'armB',
-        'arm',
-        shoulderX - 2,
-        shoulderY,
-        armBack.jx,
-        armBack.jy,
-        armBack.ex,
-        armBack.ey,
-        '#64748b',
-        '#475569',
-        5,
-        'hand'
-      );
-      frame.props.push({ type: 'dumbbell_far', x: armBack.ex, y: armBack.ey });
-      addLimb(
-        'armF',
-        'arm',
-        shoulderX,
-        shoulderY,
-        armFront.jx,
-        armFront.jy,
-        armFront.ex,
-        armFront.ey,
-        '#38bdf8',
-        '#38bdf8',
-        5.4,
-        'hand'
-      );
-      frame.props.push({ type: 'dumbbell_near', x: armFront.ex, y: armFront.ey });
-    } else if (poseType === 'kb_hang_power_clean') {
+    if (poseType === 'kb_hang_power_clean') {
       const freeArm = this.solveFK(shoulderX - 2, shoulderY, 1.52, 1.4, L_UPPER_ARM, L_FOREARM);
       const workArm = this.solveFK(shoulderX, shoulderY, st.ua, st.fa, L_UPPER_ARM, L_FOREARM);
       addLimb(
@@ -933,7 +899,7 @@ export function swingHingeRow(ctx) {
         5,
         'hand'
       );
-      addLimb(
+      const workLimb = addLimb(
         'armF',
         'arm',
         shoulderX,
@@ -947,14 +913,19 @@ export function swingHingeRow(ctx) {
         5.5,
         'hand'
       );
+      const bellY = workArm.ey + Math.sin(bellAngle) * bellDist;
+      // Below the hips the bell and the arm pass between the legs
+      const isLow = !isDB && bellY > hy - 8;
+      if (isLow) workLimb.betweenLegs = true;
       frame.props.push(
         isDB
-          ? { type: 'dumbbell_near', x: workArm.ex, y: workArm.ey }
+          ? { type: 'dumbbell_near', x: workArm.ex, y: workArm.ey, angle: fa - startArm }
           : {
               type: 'kettlebell',
               x: workArm.ex + Math.cos(bellAngle) * bellDist,
-              y: workArm.ey + Math.sin(bellAngle) * bellDist,
-              r: 7.5
+              y: bellY,
+              r: 7.5,
+              midground: isLow
             }
       );
     } else {
@@ -976,12 +947,13 @@ export function swingHingeRow(ctx) {
       );
       frame.props.push(
         isDB
-          ? { type: 'dumbbell_far', x: workArm.ex, y: workArm.ey }
+          ? { type: 'dumbbell_far', x: workArm.ex, y: workArm.ey, angle: fa - startArm }
           : {
               type: 'kettlebell',
               x: workArm.ex + Math.cos(bellAngle) * bellDist,
               y: workArm.ey + Math.sin(bellAngle) * bellDist,
-              r: 7.5
+              r: 7.5,
+              midground: true
             }
       );
       addLimb(
@@ -1050,7 +1022,7 @@ export function swingHingeRow(ctx) {
         L_UPPER_ARM,
         L_FOREARM
       );
-      addLimb(
+      const armLimb = addLimb(
         'arm',
         'arm',
         shoulderX,
@@ -1064,18 +1036,22 @@ export function swingHingeRow(ctx) {
         5.4,
         'hand'
       );
+      armLimb.betweenLegs = true;
+      // The bell hangs from the hands in line with the arms
       frame.props.push({
         type: 'kettlebell',
-        x: arm.ex + Math.cos(swingAngle) * 9,
-        y: arm.ey + Math.sin(swingAngle) * 9,
-        r: 7.5
+        x: arm.ex + Math.cos(swingAngle) * 3,
+        y: arm.ey + Math.sin(swingAngle) * 3 + 8.2,
+        r: 7.5,
+        angle: swingAngle - Math.PI / 2,
+        midground: true
       });
     } else if (poseType === 'kb_deadlift') {
-      // Kettlebell Deadlift: straight arms holding kettlebell handle between feet
-      const handX = 96;
+      // Kettlebell Deadlift: straight arms reach between the legs and end in front of the thighs
+      const handX = this.lerp(94, 105, p);
       const handY = shoulderY + 47.5;
       const arm = this.solveIK(shoulderX, shoulderY, handX, handY, L_UPPER_ARM, L_FOREARM, 1);
-      addLimb(
+      const armLimb = addLimb(
         'arm',
         'arm',
         shoulderX,
@@ -1089,7 +1065,14 @@ export function swingHingeRow(ctx) {
         5.4,
         'hand'
       );
-      frame.props.push({ type: 'kettlebell', x: arm.ex, y: arm.ey + 7.5, r: 7.5 });
+      armLimb.betweenLegs = true;
+      frame.props.push({
+        type: 'kettlebell',
+        x: arm.ex,
+        y: arm.ey + 10.5,
+        r: 7.5,
+        midground: true
+      });
     } else if (poseType === 'db_deadlift') {
       // Dual Dumbbell Deadlift: bells track outside ankles to deck
       const handX = this.lerp(98, 97, p);
@@ -1177,13 +1160,16 @@ export function olympicLift(ctx) {
     poseType === 'bb_power_snatch' ||
     poseType === 'bb_clean_and_jerk';
   const isKB = poseType === 'kb_clean' || poseType === 'kb_clean_and_jerk';
-  const isDB = poseType === 'db_power_clean' || poseType === 'db_clean_and_jerk';
+  const isDB =
+    poseType === 'db_power_clean' ||
+    poseType === 'db_hang_power_clean' ||
+    poseType === 'db_clean_and_jerk';
 
   const cycleMs = isCJ
     ? 4600
     : poseType === 'kb_clean'
       ? 2100
-      : poseType === 'db_power_clean'
+      : poseType === 'db_power_clean' || poseType === 'db_hang_power_clean'
         ? 2400
         : poseType === 'bb_power_clean'
           ? 2900
@@ -1208,6 +1194,7 @@ export function olympicLift(ctx) {
     hy,
     spine,
     ua,
+    fa,
     fx: Math.cos(fa),
     fy: Math.sin(fa),
     ux: Math.cos(ua),
@@ -1272,19 +1259,19 @@ export function olympicLift(ctx) {
         spPt(66, 126, -0.38, 1.6, 1.56, 0),
         spPt(75, 117, -0.72, 1.62, 1.5, 0),
         spPt(87, 107, -1.2, 1.68, 1.25, 0),
-        spPt(96, 100, -1.56, 1.92, 0.15, 0),
-        spPt(82, 121, -1.38, 0.9, -1.42, 1),
-        spPt(94, 104, -1.54, 0.88, -1.42, 1),
-        spPt(86, 117, -1.5, 0.88, -1.42, 1),
-        spPt(95, 101, -1.55, 0.05, -1.56, 0.4),
+        spPt(94, 103.5, -1.56, 1.92, 0.15, 0),
+        spPt(82, 121, -1.38, 0.98, -2.05, 1),
+        spPt(94, 104, -1.54, 0.95, -2.05, 1),
+        spPt(86, 117, -1.5, 0.95, -2.05, 1),
+        spPt(94, 103.5, -1.55, 0.05, -1.56, 0.4),
         spPt(88, 112, -1.48, -0.95, -1.56, 0.1),
         spPt(82, 121, -1.44, -1.56, -1.56, 0),
         spPt(94, 104, -1.55, -1.56, -1.56, 0),
         spPt(94, 104, -1.55, -1.56, -1.56, 0),
         spPt(90, 109, -1.52, -0.35, -1.5, 0.4),
-        spPt(89, 111, -1.52, 0.88, -1.42, 1),
-        spPt(94, 104, -1.54, 1.05, -0.9, 0.6),
-        spPt(91, 106, -1.45, 1.46, 0.45, 0),
+        spPt(89, 111, -1.52, 0.95, -2.05, 1),
+        spPt(94, 104, -1.52, 1.6, -0.35, 0.3),
+        spPt(91, 106, -1.45, 1.72, 0.7, 0),
         spPt(81, 114, -0.96, 1.58, 1.52, 0),
         spPt(66, 126, -0.38, 1.6, 1.56, 0)
       ];
@@ -1292,11 +1279,11 @@ export function olympicLift(ctx) {
       cjPts = [
         spPt(68, 121, -0.56, 2.02, 1.98, 0),
         spPt(79, 113, -0.92, 1.72, 1.6, 0),
-        spPt(96, 99, -1.55, 1.68, 0.55, 0.2),
+        spPt(94, 103.5, -1.55, 1.68, 0.55, 0.2),
         spPt(84, 117, -1.4, 1.24, -0.95, 0.8),
         spPt(94, 104, -1.54, 1.15, -1.45, 1),
         spPt(86, 117, -1.5, 1.15, -1.45, 1),
-        spPt(95, 101, -1.55, 0.1, -1.56, 0.4),
+        spPt(94, 103.5, -1.55, 0.1, -1.56, 0.4),
         spPt(88, 112, -1.48, -0.95, -1.56, 0.1),
         spPt(83, 120, -1.44, -1.56, -1.56, 0),
         spPt(94, 104, -1.55, -1.56, -1.56, 0),
@@ -1314,12 +1301,13 @@ export function olympicLift(ctx) {
       hy: sp.hy,
       spine: sp.spine,
       ua: sp.ua,
-      fa: Math.atan2(sp.fy, sp.fx),
+      fa: isDB ? sp.fa : Math.atan2(sp.fy, sp.fx),
       rack: sp.rack
     };
   } else if (
     poseType === 'bb_power_clean' ||
     poseType === 'db_power_clean' ||
+    poseType === 'db_hang_power_clean' ||
     poseType === 'kb_clean'
   ) {
     const spPt = (hx, hy, spine, ua, fa, rack = 0) => ({
@@ -1327,6 +1315,7 @@ export function olympicLift(ctx) {
       hy,
       spine,
       ua,
+      fa,
       fx: Math.cos(fa),
       fy: Math.sin(fa),
       rack
@@ -1349,26 +1338,41 @@ export function olympicLift(ctx) {
         spPt(67, 124, -0.45, 1.6, 1.56, 0),
         spPt(64, 126, -0.36, 1.6, 1.56, 0)
       ];
-    } else if (poseType === 'db_power_clean') {
+    } else if (isDB) {
+      // Pull tall, catch with the dumbbells resting on the shoulders, lower close to the body
+      const [start, pull, lower, settle] =
+        poseType === 'db_power_clean'
+          ? [
+              spPt(66, 126, -0.38, 1.6, 1.56),
+              spPt(75, 117, -0.72, 1.62, 1.5),
+              spPt(81, 114, -0.96, 1.62, 1.45),
+              spPt(68, 124, -0.45, 1.6, 1.56)
+            ]
+          : [
+              spPt(72, 116, -0.72, 1.56, 1.56),
+              spPt(77, 113, -0.92, 1.6, 1.5),
+              spPt(84, 110, -1.1, 1.66, 1.35),
+              spPt(74, 115, -0.8, 1.58, 1.54)
+            ];
       pts = [
-        spPt(66, 126, -0.38, 1.6, 1.56, 0),
-        spPt(75, 117, -0.72, 1.62, 1.5, 0),
-        spPt(87, 107, -1.2, 1.68, 1.25, 0),
-        spPt(96, 100, -1.56, 1.92, 0.15, 0),
-        spPt(82, 121, -1.38, 0.9, -1.42, 1),
-        spPt(90, 109, -1.5, 0.88, -1.42, 1),
-        spPt(94, 104, -1.54, 0.88, -1.42, 1),
-        spPt(94, 104, -1.54, 0.88, -1.42, 1),
-        spPt(91, 106, -1.45, 1.46, 0.45, 0),
-        spPt(81, 114, -0.96, 1.58, 1.52, 0),
-        spPt(68, 124, -0.45, 1.6, 1.56, 0),
-        spPt(66, 126, -0.38, 1.6, 1.56, 0)
+        start,
+        pull,
+        spPt(87, 107, -1.2, 1.68, 1.25),
+        spPt(94, 103.5, -1.56, 1.98, 0.1),
+        spPt(82, 121, -1.38, 0.98, -2.05, 1),
+        spPt(90, 109, -1.5, 0.95, -2.05, 1),
+        spPt(94, 104, -1.54, 0.95, -2.05, 1),
+        spPt(94, 104, -1.54, 0.95, -2.05, 1),
+        spPt(92, 105, -1.47, 1.72, 0.1),
+        lower,
+        settle,
+        start
       ];
     } else {
       pts = [
         spPt(68, 121, -0.56, 2.02, 1.98, 0),
         spPt(79, 113, -0.92, 1.72, 1.6, 0),
-        spPt(96, 99, -1.55, 1.68, 0.55, 0.2),
+        spPt(94, 103.5, -1.55, 1.68, 0.55, 0.2),
         spPt(84, 117, -1.4, 1.24, -0.95, 0.8),
         spPt(94, 104, -1.54, 1.15, -1.45, 1),
         spPt(94, 104, -1.54, 1.15, -1.45, 1),
@@ -1382,7 +1386,7 @@ export function olympicLift(ctx) {
       hy: sp.hy,
       spine: sp.spine,
       ua: sp.ua,
-      fa: Math.atan2(sp.fy, sp.fx),
+      fa: isDB ? sp.fa : Math.atan2(sp.fy, sp.fx),
       rack: sp.rack
     };
   } else {
@@ -1452,7 +1456,8 @@ export function olympicLift(ctx) {
   if (isDB) {
     const armBack = this.solveFK(shoulderX - 2, shoulderY, st.ua, st.fa, L_UPPER_ARM, L_FOREARM);
     const armFront = this.solveFK(shoulderX, shoulderY, st.ua, st.fa, L_UPPER_ARM, L_FOREARM);
-    const dbAngle = poseType === 'db_clean_and_jerk' ? st.fa - Math.PI / 2 : 0;
+    // Held at a right angle to the forearm; the wrist levels it when it rests on the shoulder
+    const dbAngle = st.fa - Math.PI / 2 + 0.45 * st.rack;
     addLimb(
       'armB',
       'arm',
@@ -1500,7 +1505,7 @@ export function olympicLift(ctx) {
       wantLeft ? 5.4 : 5,
       'hand'
     );
-    addLimb(
+    const workLimb = addLimb(
       wantLeft ? 'armB' : 'armF',
       'arm',
       shoulderX,
@@ -1515,12 +1520,16 @@ export function olympicLift(ctx) {
       'hand'
     );
     const rackT = st.rack || 0;
+    const bellY = workArm.ey + 7.2;
+    // Below the hips the bell and the arm pass between the legs
+    const isLow = bellY > st.hy - 8;
+    if (isLow && !wantLeft) workLimb.betweenLegs = true;
     frame.props.push({
       type: 'kettlebell',
       x: workArm.ex - 5 * rackT,
-      y: workArm.ey + 7.2,
+      y: bellY,
       r: 7.2,
-      midground: wantLeft
+      midground: isLow || wantLeft
     });
   } else {
     let arm;
@@ -1591,6 +1600,7 @@ export function sdhp(ctx) {
   frame.view = 'front';
   frame.floorY = 170;
   const isBB = poseType === 'bb_sdhp';
+  if (!isBB) frame.armsCoverHead = true; // The hands end up in front of the chin
 
   const hipY = this.lerp(140, 106, p);
   const shoulderY = hipY - L_TORSO;
@@ -1653,7 +1663,8 @@ export function sdhp(ctx) {
   const d1 = Math.hypot(leftElbowX - leftShoulderX, elbowY - shoulderY);
   const d2 = Math.hypot(leftHandX - leftElbowX, handY - elbowY);
   const elbowZ = Math.sqrt(Math.max(0, L_UPPER_ARM * L_UPPER_ARM - d1 * d1));
-  const handZ = elbowZ - Math.sqrt(Math.max(0, L_FOREARM * L_FOREARM - d2 * d2));
+  // The hands stay in front of the elbows, so the forearms cover the upper arms
+  const handZ = elbowZ + Math.sqrt(Math.max(0, L_FOREARM * L_FOREARM - d2 * d2));
 
   addLimb(
     'armL',
@@ -1697,7 +1708,15 @@ export function sdhp(ctx) {
   if (isBB) {
     frame.props.push({ type: 'crossfit_barbell_front', y: handY });
   } else {
-    frame.props.push({ type: 'kettlebell', x: 100, y: handY + 8, r: 7.5 });
+    // In front of the hips and legs, with the hands over the handle
+    frame.props.push({
+      type: 'kettlebell',
+      x: 100,
+      y: handY + 10.5,
+      r: 7.5,
+      midground: true,
+      behindHands: true
+    });
   }
   return frame;
 }
@@ -1722,7 +1741,7 @@ export const HINGE_POSES = {
   db_bent_row: swingHingeRow,
   bb_bent_row: swingHingeRow,
   kb_hang_power_clean: swingHingeRow,
-  db_hang_power_clean: swingHingeRow,
+  db_hang_power_clean: olympicLift,
   hang_power_clean: swingHingeRow,
   clean_snatch: swingHingeRow,
   bb_power_clean: olympicLift,

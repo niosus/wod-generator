@@ -657,8 +657,8 @@ export function plank(ctx) {
 
     const plantHandX = 140,
       plantHandY = isRenegade ? 163 : 165.8;
-    const targetX = isRenegade ? 104 : 136;
-    const targetY = isRenegade ? 128 : 119;
+    const targetX = isRenegade ? 118 : 136;
+    const targetY = isRenegade ? 130 : 119;
     const moveHandX = this.lerp(plantHandX, targetX, repP);
     const moveHandY = this.lerp(plantHandY, targetY, repP);
 

@@ -110,9 +110,10 @@ export function barPull(ctx) {
     const reach = shoulderY - barY;
     const elbowY = barY + (reach * reach - 24) / (2 * reach);
     const remZ = 576 - Math.pow(barY - elbowY, 2);
-    const elbowZ = Math.sqrt(Math.max(0, remZ));
+    // Seen from behind: the elbows point forward, away from the camera, and the shoulders cover them
+    const elbowZ = -Math.sqrt(Math.max(0, remZ));
 
-    addLimb(
+    const armL = addLimb(
       'armL',
       'arm',
       leftShoulderX,
@@ -131,7 +132,7 @@ export function barPull(ctx) {
       elbowZ,
       0
     );
-    addLimb(
+    const armR = addLimb(
       'armR',
       'arm',
       rightShoulderX,
@@ -150,6 +151,8 @@ export function barPull(ctx) {
       elbowZ,
       0
     );
+    armL.behindTorso = true;
+    armR.behindTorso = true;
   } else if (isChestToBar) {
     // Chest-to-Bar Pull-Up: shoulders pull well above barY=38 so mid-chest meets the bar
     // while keeping elbows driving downward and slightly behind torso (3D Z) without flipping up.
@@ -709,10 +712,6 @@ export function hangingLegRaise(ctx) {
       1,
       200
     );
-
-    if (p > 0.88) {
-      frame.props.push({ type: 'strike_ring', x: barX + 1, y: barY + 1, r: 10 });
-    }
   } else if (poseType === 'knees_to_elbows_side') {
     // Hanging Knees-to-Elbows:
     // Arms press straight back against the bar while hips scoop upward and forward, flexing
@@ -780,10 +779,6 @@ export function hangingLegRaise(ctx) {
       1,
       200
     );
-
-    if (p > 0.88) {
-      frame.props.push({ type: 'strike_ring', x: arm.jx, y: arm.jy, r: 9 });
-    }
   } else if (poseType === 'hanging_leg_raise' || poseType === 'ring_leg_raise') {
     // Straight-Leg Hanging Raise: active hang, straight legs raise cleanly to horizontal/above hip level
     const shoulderX = this.lerp(95, 84, p);
@@ -1231,8 +1226,9 @@ export function supermanBackExtension(ctx) {
   const jy = shoulderY + L_UPPER_ARM * Math.sin(upperPitch);
   const jz = L_UPPER_ARM * Math.cos(upperPitch) * Math.sin(upperYaw);
 
-  const foreYaw = this.lerp(0, -0.68, p);
-  const forePitch = this.lerp(-0.15, 0.34, p);
+  // The hands end wider than the elbows, so the forearm stays in view in front of the upper arm
+  const foreYaw = this.lerp(0, 0.68, p);
+  const forePitch = this.lerp(-0.15, -0.1, p);
   const ex = jx + L_FOREARM * Math.cos(forePitch) * Math.cos(foreYaw);
   const ey = jy + L_FOREARM * Math.sin(forePitch);
   const ez = jz + L_FOREARM * Math.cos(forePitch) * Math.sin(foreYaw);
