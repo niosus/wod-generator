@@ -197,29 +197,29 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "12 reps (6 L/R)",
+          "repsDisplay": "10 reps (5 L/R)",
           "loadBadge": "24/16 kg",
           "prescriptionText": "Kettlebell Power Cleans (From Floor / Swing)",
-          "copyText": "12 Kettlebell Power Cleans (From Floor / Swing) (24/16 kg) (6 L / 6 R)",
+          "copyText": "10 Kettlebell Power Cleans (From Floor / Swing) (24/16 kg) (5 L / 5 R)",
           "isOptionalGear": true,
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:table_rows",
-            "repVal": 20,
-            "text": "20 Table Inverted Rows"
+            "repVal": 18,
+            "text": "18 Table Inverted Rows"
           },
           "alternativeOptions": [
             {
               "movement": "movement:table_rows",
-              "repVal": 20,
-              "text": "20 Table Inverted Rows"
+              "repVal": 18,
+              "text": "18 Table Inverted Rows"
             }
           ],
           "scaleDown": {
             "movement": "movement:kb_deadlifts",
-            "repVal": 16,
+            "repVal": 14,
             "note": "Kettlebell Deadlifts",
-            "text": "16 Kettlebell Deadlifts (24/16 kg)"
+            "text": "14 Kettlebell Deadlifts (24/16 kg)"
           }
         },
         {
@@ -228,10 +228,10 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "11 reps",
+          "repsDisplay": "15 reps",
           "loadBadge": null,
           "prescriptionText": "Shuttle Runs (10 m)",
-          "copyText": "11 Shuttle Runs (10 m)",
+          "copyText": "15 Shuttle Runs (10 m)",
           "isOptionalGear": true,
           "isMissingGear": false,
           "alternative": {
@@ -259,19 +259,19 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "15 reps",
+          "repsDisplay": "12 reps",
           "loadBadge": null,
           "prescriptionText": "Diamond / Close-Grip Push-Ups",
-          "copyText": "15 Diamond / Close-Grip Push-Ups",
+          "copyText": "12 Diamond / Close-Grip Push-Ups",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:pushups",
-            "repVal": 18,
+            "repVal": 14,
             "note": "Push-Ups",
-            "text": "18 Push-Ups"
+            "text": "14 Push-Ups"
           }
         },
         {
@@ -280,10 +280,10 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "20 reps",
+          "repsDisplay": "18 reps",
           "loadBadge": null,
           "prescriptionText": "Air Squats",
-          "copyText": "20 Air Squats",
+          "copyText": "18 Air Squats",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
@@ -663,10 +663,10 @@
           "stationIndex": 1,
           "customScheme": null,
           "emomMinuteBadge": "MIN 2",
-          "repsDisplay": "10 reps (5 L/R)",
+          "repsDisplay": "12 reps (6 L/R)",
           "loadBadge": "24/16 kg",
           "prescriptionText": "Kettlebell Push Jerk",
-          "copyText": "Minute 2: 10 Kettlebell Push Jerk (24/16 kg) (5 L / 5 R)",
+          "copyText": "Minute 2: 12 Kettlebell Push Jerk (24/16 kg) (6 L / 6 R)",
           "isOptionalGear": true,
           "isMissingGear": false,
           "alternative": {
@@ -802,15 +802,15 @@
             },
             {
               "movement": "movement:pushups",
-              "repVal": 14,
-              "text": "14 Push-Ups"
+              "repVal": 15,
+              "text": "15 Push-Ups"
             }
           ],
           "scaleDown": {
             "movement": "movement:pushups",
-            "repVal": 14,
+            "repVal": 15,
             "note": "Floor Push-Ups",
-            "text": "14 Push-Ups"
+            "text": "15 Push-Ups"
           }
         },
         {
@@ -872,29 +872,29 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "16 reps (8 L/R)",
+          "repsDisplay": "14 reps (7 L/R)",
           "loadBadge": "20/12 kg",
           "prescriptionText": "Kettlebell Strict Press",
-          "copyText": "16 Kettlebell Strict Press (20/12 kg) (8 L / 8 R)",
+          "copyText": "14 Kettlebell Strict Press (20/12 kg) (7 L / 7 R)",
           "isOptionalGear": true,
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:pike_pushups",
-            "repVal": 14,
-            "text": "14 Pike Push-Ups"
+            "repVal": 12,
+            "text": "12 Pike Push-Ups"
           },
           "alternativeOptions": [
             {
               "movement": "movement:pike_pushups",
-              "repVal": 14,
-              "text": "14 Pike Push-Ups"
+              "repVal": 12,
+              "text": "12 Pike Push-Ups"
             }
           ],
           "scaleDown": {
             "movement": "movement:pushups",
-            "repVal": 18,
+            "repVal": 16,
             "note": "Push-Ups",
-            "text": "18 Push-Ups"
+            "text": "16 Push-Ups"
           }
         },
         {
@@ -903,19 +903,19 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "28 reps (14 L/R)",
+          "repsDisplay": "26 reps (13 L/R)",
           "loadBadge": null,
           "prescriptionText": "Alternating Step-Back Lunges",
-          "copyText": "28 Alternating Step-Back Lunges (14 L / 14 R)",
+          "copyText": "26 Alternating Step-Back Lunges (13 L / 13 R)",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:air_squats",
-            "repVal": 30,
+            "repVal": 25,
             "note": "Air Squats",
-            "text": "30 Air Squats"
+            "text": "25 Air Squats"
           }
         },
         {
@@ -966,29 +966,29 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "16 reps",
+          "repsDisplay": "20 reps",
           "loadBadge": null,
           "prescriptionText": "Shuttle Runs (10 m)",
-          "copyText": "16 Shuttle Runs (10 m)",
+          "copyText": "20 Shuttle Runs (10 m)",
           "isOptionalGear": true,
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:high_knees",
-            "repVal": 70,
-            "text": "70 High Knees (35 L / 35 R)"
+            "repVal": 60,
+            "text": "60 High Knees (30 L / 30 R)"
           },
           "alternativeOptions": [
             {
               "movement": "movement:high_knees",
-              "repVal": 70,
-              "text": "70 High Knees (35 L / 35 R)"
+              "repVal": 60,
+              "text": "60 High Knees (30 L / 30 R)"
             }
           ],
           "scaleDown": {
             "movement": "movement:high_knees",
-            "repVal": 70,
+            "repVal": 60,
             "note": "High Knees",
-            "text": "70 High Knees (35 L / 35 R)"
+            "text": "60 High Knees (30 L / 30 R)"
           }
         },
         {
@@ -997,10 +997,114 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "45s",
+          "repsDisplay": "40s",
           "loadBadge": null,
           "prescriptionText": "Active Bar Hang",
-          "copyText": "45s Active Bar Hang",
+          "copyText": "40s Active Bar Hang",
+          "isOptionalGear": true,
+          "isMissingGear": false,
+          "alternative": {
+            "movement": "movement:kb_suitcase_carry",
+            "repVal": 50,
+            "text": "50s Kettlebell Suitcase Carry / March (24/16 kg) (25s L / 25s R)"
+          },
+          "alternativeOptions": [
+            {
+              "movement": "movement:kb_suitcase_carry",
+              "repVal": 50,
+              "text": "50s Kettlebell Suitcase Carry / March (24/16 kg) (25s L / 25s R)"
+            },
+            {
+              "movement": "movement:straight_arm_plank",
+              "repVal": 45,
+              "text": "45s Straight-Arm Plank"
+            }
+          ],
+          "scaleDown": null
+        },
+        {
+          "movement": "movement:kb_snatch",
+          "formatKey": "FOR_TIME",
+          "stationIndex": null,
+          "customScheme": null,
+          "emomMinuteBadge": null,
+          "repsDisplay": "10 reps (5 L/R)",
+          "loadBadge": "24/16 kg",
+          "prescriptionText": "Alternating Kettlebell Snatches",
+          "copyText": "10 Alternating Kettlebell Snatches (24/16 kg) (5 L / 5 R)",
+          "isOptionalGear": true,
+          "isMissingGear": false,
+          "alternative": {
+            "movement": "movement:burpees",
+            "repVal": 8,
+            "text": "8 Burpees"
+          },
+          "alternativeOptions": [
+            {
+              "movement": "movement:burpees",
+              "repVal": 8,
+              "text": "8 Burpees"
+            }
+          ],
+          "scaleDown": {
+            "movement": "movement:kb_swings",
+            "repVal": 16,
+            "note": "Kettlebell Swings",
+            "text": "16 Kettlebell Swings (24/16 kg)"
+          }
+        }
+      ],
+      "stimulus": "Aim for consistent round splits within 10 seconds of each other. Smooth transitions beat early redlining.",
+      "logic": "Synergistic Cardio / Erg + Pull + Full Body / Plyo sequence engineered for continuous multi-round output.",
+      "nameId": 165
+    }
+  ],
+  "smart/FOR_TIME/long/default": [
+    {
+      "isBenchmark": false,
+      "title": "AIR TIME",
+      "badgeType": "ALGORITHMIC",
+      "repRules": 2,
+      "format": "FOR_TIME",
+      "minutes": 28,
+      "durationCategory": "long",
+      "intensity": "standard",
+      "rounds": 7,
+      "badgeFormat": "7 ROUNDS FOR TIME",
+      "difficultyLabel": "Balanced 3-Movement Metcon",
+      "prescriptionHeader": "7 Rounds For Time:",
+      "items": [
+        {
+          "movement": "movement:pushups",
+          "formatKey": "FOR_TIME",
+          "stationIndex": null,
+          "customScheme": null,
+          "emomMinuteBadge": null,
+          "repsDisplay": "14 reps",
+          "loadBadge": null,
+          "prescriptionText": "Push-Ups",
+          "copyText": "14 Push-Ups",
+          "isOptionalGear": false,
+          "isMissingGear": false,
+          "alternative": null,
+          "alternativeOptions": [],
+          "scaleDown": {
+            "movement": "movement:knee_pushups",
+            "repVal": 25,
+            "note": "Knee Push-Ups",
+            "text": "25 Knee Push-Ups"
+          }
+        },
+        {
+          "movement": "movement:bar_hang",
+          "formatKey": "FOR_TIME",
+          "stationIndex": null,
+          "customScheme": null,
+          "emomMinuteBadge": null,
+          "repsDisplay": "50s",
+          "loadBadge": null,
+          "prescriptionText": "Passive Bar Hang",
+          "copyText": "50s Passive Bar Hang",
           "isOptionalGear": true,
           "isMissingGear": false,
           "alternative": {
@@ -1023,128 +1127,24 @@
           "scaleDown": null
         },
         {
-          "movement": "movement:kb_snatch",
-          "formatKey": "FOR_TIME",
-          "stationIndex": null,
-          "customScheme": null,
-          "emomMinuteBadge": null,
-          "repsDisplay": "14 reps (7 L/R)",
-          "loadBadge": "24/16 kg",
-          "prescriptionText": "Alternating Kettlebell Snatches",
-          "copyText": "14 Alternating Kettlebell Snatches (24/16 kg) (7 L / 7 R)",
-          "isOptionalGear": true,
-          "isMissingGear": false,
-          "alternative": {
-            "movement": "movement:burpees",
-            "repVal": 10,
-            "text": "10 Burpees"
-          },
-          "alternativeOptions": [
-            {
-              "movement": "movement:burpees",
-              "repVal": 10,
-              "text": "10 Burpees"
-            }
-          ],
-          "scaleDown": {
-            "movement": "movement:kb_swings",
-            "repVal": 20,
-            "note": "Kettlebell Swings",
-            "text": "20 Kettlebell Swings (24/16 kg)"
-          }
-        }
-      ],
-      "stimulus": "Aim for consistent round splits within 10 seconds of each other. Smooth transitions beat early redlining.",
-      "logic": "Synergistic Cardio / Erg + Pull + Full Body / Plyo sequence engineered for continuous multi-round output.",
-      "nameId": 165
-    }
-  ],
-  "smart/FOR_TIME/long/default": [
-    {
-      "isBenchmark": false,
-      "title": "AIR TIME",
-      "badgeType": "ALGORITHMIC",
-      "repRules": 2,
-      "format": "FOR_TIME",
-      "minutes": 28,
-      "durationCategory": "long",
-      "intensity": "standard",
-      "rounds": 6,
-      "badgeFormat": "6 ROUNDS FOR TIME",
-      "difficultyLabel": "Balanced 3-Movement Metcon",
-      "prescriptionHeader": "6 Rounds For Time:",
-      "items": [
-        {
-          "movement": "movement:pushups",
-          "formatKey": "FOR_TIME",
-          "stationIndex": null,
-          "customScheme": null,
-          "emomMinuteBadge": null,
-          "repsDisplay": "18 reps",
-          "loadBadge": null,
-          "prescriptionText": "Push-Ups",
-          "copyText": "18 Push-Ups",
-          "isOptionalGear": false,
-          "isMissingGear": false,
-          "alternative": null,
-          "alternativeOptions": [],
-          "scaleDown": {
-            "movement": "movement:knee_pushups",
-            "repVal": 25,
-            "note": "Knee Push-Ups",
-            "text": "25 Knee Push-Ups"
-          }
-        },
-        {
-          "movement": "movement:bar_hang",
-          "formatKey": "FOR_TIME",
-          "stationIndex": null,
-          "customScheme": null,
-          "emomMinuteBadge": null,
-          "repsDisplay": "55s",
-          "loadBadge": null,
-          "prescriptionText": "Passive Bar Hang",
-          "copyText": "55s Passive Bar Hang",
-          "isOptionalGear": true,
-          "isMissingGear": false,
-          "alternative": {
-            "movement": "movement:kb_suitcase_carry",
-            "repVal": 60,
-            "text": "60s Kettlebell Suitcase Carry / March (24/16 kg) (30s L / 30s R)"
-          },
-          "alternativeOptions": [
-            {
-              "movement": "movement:kb_suitcase_carry",
-              "repVal": 60,
-              "text": "60s Kettlebell Suitcase Carry / March (24/16 kg) (30s L / 30s R)"
-            },
-            {
-              "movement": "movement:straight_arm_plank",
-              "repVal": 55,
-              "text": "55s Straight-Arm Plank"
-            }
-          ],
-          "scaleDown": null
-        },
-        {
           "movement": "movement:broad_jumps",
           "formatKey": "FOR_TIME",
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "15 reps",
+          "repsDisplay": "11 reps",
           "loadBadge": null,
           "prescriptionText": "Broad Jumps",
-          "copyText": "15 Broad Jumps",
+          "copyText": "11 Broad Jumps",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:jump_squats",
-            "repVal": 18,
+            "repVal": 12,
             "note": "Jump Squats or Air Squats",
-            "text": "18 Jump Squats"
+            "text": "12 Jump Squats"
           }
         }
       ],
@@ -1513,19 +1513,19 @@
           "stationIndex": 1,
           "customScheme": null,
           "emomMinuteBadge": "MIN 2",
-          "repsDisplay": "22 reps (11 L/R)",
+          "repsDisplay": "24 reps (12 L/R)",
           "loadBadge": null,
           "prescriptionText": "Alternating Step-Forward Lunges",
-          "copyText": "Minute 2: 22 Alternating Step-Forward Lunges (11 L / 11 R)",
+          "copyText": "Minute 2: 24 Alternating Step-Forward Lunges (12 L / 12 R)",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:step_back_lunges",
-            "repVal": 24,
+            "repVal": 26,
             "note": "Step-Back Lunges or Air Squats",
-            "text": "24 Alternating Step-Back Lunges (12 L / 12 R)"
+            "text": "26 Alternating Step-Back Lunges (13 L / 13 R)"
           }
         },
         {
@@ -1534,10 +1534,10 @@
           "stationIndex": 2,
           "customScheme": null,
           "emomMinuteBadge": "MIN 3",
-          "repsDisplay": "14 reps",
+          "repsDisplay": "15 reps",
           "loadBadge": null,
           "prescriptionText": "Hand-Release Push-Ups",
-          "copyText": "Minute 3: 14 Hand-Release Push-Ups",
+          "copyText": "Minute 3: 15 Hand-Release Push-Ups",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
@@ -1730,10 +1730,10 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "12 reps",
+          "repsDisplay": "20 reps",
           "loadBadge": null,
           "prescriptionText": "Shuttle Runs (10 m)",
-          "copyText": "12 Shuttle Runs (10 m)",
+          "copyText": "20 Shuttle Runs (10 m)",
           "isOptionalGear": true,
           "isMissingGear": false,
           "alternative": {
@@ -2258,10 +2258,10 @@
           "stationIndex": 3,
           "customScheme": null,
           "emomMinuteBadge": "MIN 4",
-          "repsDisplay": "40 reps (20 L/R)",
+          "repsDisplay": "50 reps (25 L/R)",
           "loadBadge": null,
           "prescriptionText": "High Knees",
-          "copyText": "Minute 4: 40 High Knees (20 L / 20 R)",
+          "copyText": "Minute 4: 50 High Knees (25 L / 25 R)",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
@@ -2319,15 +2319,15 @@
             },
             {
               "movement": "movement:pushups",
-              "repVal": 15,
-              "text": "15 Push-Ups"
+              "repVal": 16,
+              "text": "16 Push-Ups"
             }
           ],
           "scaleDown": {
             "movement": "movement:pushups",
-            "repVal": 15,
+            "repVal": 16,
             "note": "Floor Push-Ups",
-            "text": "15 Push-Ups"
+            "text": "16 Push-Ups"
           }
         },
         {
@@ -2357,29 +2357,29 @@
           "stationIndex": 2,
           "customScheme": null,
           "emomMinuteBadge": "MIN 3",
-          "repsDisplay": "11 reps",
+          "repsDisplay": "12 reps",
           "loadBadge": "24/16 kg",
           "prescriptionText": "Kettlebell Sumo Deadlift High Pull",
-          "copyText": "Minute 3: 11 Kettlebell Sumo Deadlift High Pull (24/16 kg)",
+          "copyText": "Minute 3: 12 Kettlebell Sumo Deadlift High Pull (24/16 kg)",
           "isOptionalGear": true,
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:table_rows",
-            "repVal": 18,
-            "text": "18 Table Inverted Rows"
+            "repVal": 20,
+            "text": "20 Table Inverted Rows"
           },
           "alternativeOptions": [
             {
               "movement": "movement:table_rows",
-              "repVal": 18,
-              "text": "18 Table Inverted Rows"
+              "repVal": 20,
+              "text": "20 Table Inverted Rows"
             }
           ],
           "scaleDown": {
             "movement": "movement:kb_deadlifts",
-            "repVal": 15,
+            "repVal": 16,
             "note": "Kettlebell Deadlifts",
-            "text": "15 Kettlebell Deadlifts (24/16 kg)"
+            "text": "16 Kettlebell Deadlifts (24/16 kg)"
           }
         }
       ],
@@ -2428,15 +2428,15 @@
             },
             {
               "movement": "movement:pushups",
-              "repVal": 14,
-              "text": "14 Push-Ups"
+              "repVal": 15,
+              "text": "15 Push-Ups"
             }
           ],
           "scaleDown": {
             "movement": "movement:pushups",
-            "repVal": 14,
+            "repVal": 15,
             "note": "Floor Push-Ups",
-            "text": "14 Push-Ups"
+            "text": "15 Push-Ups"
           }
         },
         {
@@ -2466,10 +2466,10 @@
           "stationIndex": 2,
           "customScheme": null,
           "emomMinuteBadge": "MIN 3",
-          "repsDisplay": "12 reps",
+          "repsDisplay": "14 reps",
           "loadBadge": "24/16 kg",
           "prescriptionText": "Kettlebell Goblet Squats",
-          "copyText": "Minute 3: 12 Kettlebell Goblet Squats (24/16 kg)",
+          "copyText": "Minute 3: 14 Kettlebell Goblet Squats (24/16 kg)",
           "isOptionalGear": true,
           "isMissingGear": false,
           "alternative": {
@@ -2616,10 +2616,10 @@
       "minutes": 16,
       "durationCategory": "medium",
       "intensity": "standard",
-      "rounds": 5,
-      "badgeFormat": "5 ROUNDS FOR TIME",
+      "rounds": 6,
+      "badgeFormat": "6 ROUNDS FOR TIME",
       "difficultyLabel": "Balanced 3-Movement Metcon",
-      "prescriptionHeader": "5 Rounds For Time:",
+      "prescriptionHeader": "6 Rounds For Time:",
       "items": [
         {
           "movement": "movement:mountain_climbers",
@@ -2627,19 +2627,19 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "30 reps (15 L/R)",
+          "repsDisplay": "26 reps (13 L/R)",
           "loadBadge": null,
           "prescriptionText": "Mountain Climbers",
-          "copyText": "30 Mountain Climbers (15 L / 15 R)",
+          "copyText": "26 Mountain Climbers (13 L / 13 R)",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:high_knees",
-            "repVal": 50,
+            "repVal": 40,
             "note": "High Knees",
-            "text": "50 High Knees (25 L / 25 R)"
+            "text": "40 High Knees (20 L / 20 R)"
           }
         },
         {
@@ -2656,21 +2656,21 @@
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:walking_lunges",
-            "repVal": 26,
-            "text": "26 Alternating Step-Forward Lunges (13 L / 13 R)"
+            "repVal": 22,
+            "text": "22 Alternating Step-Forward Lunges (11 L / 11 R)"
           },
           "alternativeOptions": [
             {
               "movement": "movement:walking_lunges",
-              "repVal": 26,
-              "text": "26 Alternating Step-Forward Lunges (13 L / 13 R)"
+              "repVal": 22,
+              "text": "22 Alternating Step-Forward Lunges (11 L / 11 R)"
             }
           ],
           "scaleDown": {
             "movement": "movement:step_back_lunges",
-            "repVal": 28,
+            "repVal": 24,
             "note": "Alternating Step-Back Lunges",
-            "text": "28 Alternating Step-Back Lunges (14 L / 14 R)"
+            "text": "24 Alternating Step-Back Lunges (12 L / 12 R)"
           }
         },
         {
@@ -2679,19 +2679,19 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "18 reps (9 L/R)",
+          "repsDisplay": "16 reps (8 L/R)",
           "loadBadge": null,
           "prescriptionText": "Rear-Foot Elevated Romanian Deadlift (RDL)",
-          "copyText": "18 Rear-Foot Elevated Romanian Deadlift (RDL) (9 L / 9 R)",
+          "copyText": "16 Rear-Foot Elevated Romanian Deadlift (RDL) (8 L / 8 R)",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:glute_bridges",
-            "repVal": 30,
+            "repVal": 25,
             "note": "Kickstand RDL or Glute Bridges",
-            "text": "30 Glute Bridges"
+            "text": "25 Glute Bridges"
           }
         }
       ],
@@ -4768,19 +4768,19 @@
           "stationIndex": 1,
           "customScheme": null,
           "emomMinuteBadge": "MIN 2",
-          "repsDisplay": "11 reps",
+          "repsDisplay": "12 reps",
           "loadBadge": null,
           "prescriptionText": "Pike Push-Ups",
-          "copyText": "Minute 2: 11 Pike Push-Ups",
+          "copyText": "Minute 2: 12 Pike Push-Ups",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:pushups",
-            "repVal": 15,
+            "repVal": 16,
             "note": "Push-Ups",
-            "text": "15 Push-Ups"
+            "text": "16 Push-Ups"
           }
         }
       ],
@@ -4831,10 +4831,10 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "6 reps",
+          "repsDisplay": "5 reps",
           "loadBadge": null,
           "prescriptionText": "Wall Walks",
-          "copyText": "6 Wall Walks",
+          "copyText": "5 Wall Walks",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
@@ -4857,9 +4857,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:rfe_rdl",
-            "repVal": 16,
+            "repVal": 18,
             "note": "Rear-Foot Elevated Romanian Deadlift (RDL)",
-            "text": "16 Rear-Foot Elevated Romanian Deadlift (RDL) (8 L / 8 R)"
+            "text": "18 Rear-Foot Elevated Romanian Deadlift (RDL) (9 L / 9 R)"
           }
         }
       ],
@@ -4927,10 +4927,10 @@
           "stationIndex": 2,
           "customScheme": null,
           "emomMinuteBadge": "MIN 3",
-          "repsDisplay": "7 reps",
+          "repsDisplay": "8 reps",
           "loadBadge": null,
           "prescriptionText": "Burpees",
-          "copyText": "Minute 3: 7 Burpees",
+          "copyText": "Minute 3: 8 Burpees",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
@@ -4958,9 +4958,9 @@
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:twists",
-            "repVal": 22,
+            "repVal": 24,
             "note": "Twists",
-            "text": "22 Twists (11 L / 11 R)"
+            "text": "24 Twists (12 L / 12 R)"
           }
         }
       ],
@@ -5197,10 +5197,10 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "16 reps (8 L/R)",
+          "repsDisplay": "14 reps (7 L/R)",
           "loadBadge": null,
           "prescriptionText": "Plank Shoulder Taps",
-          "copyText": "16 Plank Shoulder Taps (8 L / 8 R)",
+          "copyText": "14 Plank Shoulder Taps (7 L / 7 R)",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
@@ -5218,19 +5218,19 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "15 reps",
+          "repsDisplay": "14 reps",
           "loadBadge": null,
           "prescriptionText": "Diamond / Close-Grip Push-Ups",
-          "copyText": "15 Diamond / Close-Grip Push-Ups",
+          "copyText": "14 Diamond / Close-Grip Push-Ups",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:pushups",
-            "repVal": 18,
+            "repVal": 16,
             "note": "Push-Ups",
-            "text": "18 Push-Ups"
+            "text": "16 Push-Ups"
           }
         },
         {
@@ -5239,10 +5239,10 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "60 reps",
+          "repsDisplay": "55 reps",
           "loadBadge": null,
           "prescriptionText": "Jumping Jacks",
-          "copyText": "60 Jumping Jacks",
+          "copyText": "55 Jumping Jacks",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
@@ -5255,27 +5255,27 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "11 reps",
+          "repsDisplay": "10 reps",
           "loadBadge": null,
           "prescriptionText": "Ring Pull-Ups",
-          "copyText": "11 Ring Pull-Ups",
+          "copyText": "10 Ring Pull-Ups",
           "isOptionalGear": true,
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:pullups",
-            "repVal": 12,
-            "text": "12 Pull-Ups"
+            "repVal": 10,
+            "text": "10 Pull-Ups"
           },
           "alternativeOptions": [
             {
               "movement": "movement:pullups",
-              "repVal": 12,
-              "text": "12 Pull-Ups"
+              "repVal": 10,
+              "text": "10 Pull-Ups"
             },
             {
               "movement": "movement:chin_ups",
-              "repVal": 12,
-              "text": "12 Chin-Ups"
+              "repVal": 11,
+              "text": "11 Chin-Ups"
             },
             {
               "movement": "movement:table_rows",
@@ -5285,9 +5285,9 @@
           ],
           "scaleDown": {
             "movement": "movement:ring_rows",
-            "repVal": 18,
+            "repVal": 16,
             "note": "Ring Inverted Rows",
-            "text": "18 Ring Inverted Rows"
+            "text": "16 Ring Inverted Rows"
           }
         }
       ],
@@ -5458,29 +5458,29 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "16 reps",
+          "repsDisplay": "14 reps",
           "loadBadge": "24/16 kg",
           "prescriptionText": "Kettlebell Goblet Squats",
-          "copyText": "16 Kettlebell Goblet Squats (24/16 kg)",
+          "copyText": "14 Kettlebell Goblet Squats (24/16 kg)",
           "isOptionalGear": true,
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:air_squats",
-            "repVal": 30,
-            "text": "30 Air Squats"
+            "repVal": 25,
+            "text": "25 Air Squats"
           },
           "alternativeOptions": [
             {
               "movement": "movement:air_squats",
-              "repVal": 30,
-              "text": "30 Air Squats"
+              "repVal": 25,
+              "text": "25 Air Squats"
             }
           ],
           "scaleDown": {
             "movement": "movement:air_squats",
-            "repVal": 30,
+            "repVal": 25,
             "note": "Air Squats",
-            "text": "30 Air Squats"
+            "text": "25 Air Squats"
           }
         },
         {
@@ -5489,10 +5489,10 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "75 reps",
+          "repsDisplay": "65 reps",
           "loadBadge": null,
           "prescriptionText": "Single-Unders (Jump Rope)",
-          "copyText": "75 Single-Unders (Jump Rope)",
+          "copyText": "65 Single-Unders (Jump Rope)",
           "isOptionalGear": true,
           "isMissingGear": false,
           "alternative": {
@@ -5546,19 +5546,19 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "14 reps",
+          "repsDisplay": "12 reps",
           "loadBadge": null,
           "prescriptionText": "Pike Push-Ups",
-          "copyText": "14 Pike Push-Ups",
+          "copyText": "12 Pike Push-Ups",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:pushups",
-            "repVal": 18,
+            "repVal": 16,
             "note": "Push-Ups",
-            "text": "18 Push-Ups"
+            "text": "16 Push-Ups"
           }
         }
       ],
@@ -5575,10 +5575,10 @@
       "minutes": 16,
       "durationCategory": "medium",
       "intensity": "standard",
-      "rounds": 4,
-      "badgeFormat": "4 ROUNDS FOR TIME",
+      "rounds": 5,
+      "badgeFormat": "5 ROUNDS FOR TIME",
       "difficultyLabel": "Balanced 3-Movement Metcon",
-      "prescriptionHeader": "4 Rounds For Time:",
+      "prescriptionHeader": "5 Rounds For Time:",
       "items": [
         {
           "movement": "movement:rfe_rdl",
@@ -5586,19 +5586,19 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "18 reps (9 L/R)",
+          "repsDisplay": "16 reps (8 L/R)",
           "loadBadge": null,
           "prescriptionText": "Rear-Foot Elevated Romanian Deadlift (RDL)",
-          "copyText": "18 Rear-Foot Elevated Romanian Deadlift (RDL) (9 L / 9 R)",
+          "copyText": "16 Rear-Foot Elevated Romanian Deadlift (RDL) (8 L / 8 R)",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:glute_bridges",
-            "repVal": 30,
+            "repVal": 25,
             "note": "Kickstand RDL or Glute Bridges",
-            "text": "30 Glute Bridges"
+            "text": "25 Glute Bridges"
           }
         },
         {
@@ -5607,19 +5607,19 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "26 reps (13 L/R)",
+          "repsDisplay": "22 reps (11 L/R)",
           "loadBadge": null,
           "prescriptionText": "Alternating Step-Forward Lunges",
-          "copyText": "26 Alternating Step-Forward Lunges (13 L / 13 R)",
+          "copyText": "22 Alternating Step-Forward Lunges (11 L / 11 R)",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:step_back_lunges",
-            "repVal": 28,
+            "repVal": 24,
             "note": "Step-Back Lunges or Air Squats",
-            "text": "28 Alternating Step-Back Lunges (14 L / 14 R)"
+            "text": "24 Alternating Step-Back Lunges (12 L / 12 R)"
           }
         },
         {
@@ -5628,19 +5628,19 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "40 reps (20 L/R)",
+          "repsDisplay": "30 reps (15 L/R)",
           "loadBadge": null,
           "prescriptionText": "Mountain Climbers",
-          "copyText": "40 Mountain Climbers (20 L / 20 R)",
+          "copyText": "30 Mountain Climbers (15 L / 15 R)",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
           "alternativeOptions": [],
           "scaleDown": {
             "movement": "movement:high_knees",
-            "repVal": 50,
+            "repVal": 40,
             "note": "High Knees",
-            "text": "50 High Knees (25 L / 25 R)"
+            "text": "40 High Knees (20 L / 20 R)"
           }
         }
       ],

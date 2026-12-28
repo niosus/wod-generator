@@ -29,10 +29,10 @@ function reps(id, format, moves, workout, repRules) {
 // Lower, standard and higher intensity.
 const CASES = [
   ['EMOM', emom, ['high_knees', 'pushups'], 'high_knees', [30, 40, 50], [30, 40, 50]],
-  ['EMOM', emom, ['high_knees', 'pushups'], 'pushups', [12, 15, 18], [12, 15, 18]],
-  ['EMOM', emom, ['air_squats', 'pushups'], 'air_squats', [16, 20, 25], [20, 25, 30]],
-  ['EMOM', emom, ['double_unders', 'pushups'], 'double_unders', [35, 45, 60], [35, 45, 55]],
-  ['EMOM', emom, ['single_unders', 'pushups'], 'single_unders', [60, 75, 95], [50, 60, 80]],
+  ['EMOM', emom, ['high_knees', 'pushups'], 'pushups', [12, 15, 18], [12, 16, 20]],
+  ['EMOM', emom, ['air_squats', 'pushups'], 'air_squats', [16, 20, 25], [20, 25, 35]],
+  ['EMOM', emom, ['double_unders', 'pushups'], 'double_unders', [35, 45, 60], [40, 50, 60]],
+  ['EMOM', emom, ['single_unders', 'pushups'], 'single_unders', [60, 75, 95], [50, 65, 80]],
   ['EMOM', emom, ['row_erg_cal', 'pushups'], 'row_erg_cal', [12, 15, 18], [8, 10, 12]],
   ['EMOM', emom, ['bike_erg_cal', 'pushups'], 'bike_erg_cal', [12, 15, 18], [8, 10, 12]],
   [
@@ -41,7 +41,7 @@ const CASES = [
     ['kb_swings', 'bb_thrusters', 'situps'],
     'kb_swings',
     [16, 20, 25],
-    [20, 25, 30]
+    [16, 20, 30]
   ],
   [
     'FOR_TIME',
@@ -49,7 +49,7 @@ const CASES = [
     ['kb_swings', 'bb_thrusters', 'situps'],
     'bb_thrusters',
     [10, 12, 15],
-    [9, 11, 14]
+    [8, 10, 12]
   ],
   [
     'FOR_TIME',
@@ -57,7 +57,7 @@ const CASES = [
     ['kb_swings', 'bb_thrusters', 'situps'],
     'situps',
     [18, 22, 30],
-    [35, 40, 55]
+    [35, 40, 60]
   ],
   ['FOR_TIME', longChipper, chipperMoves, 'burpees', [30, 35, 45], [20, 25, 40]],
   ['FOR_TIME', longChipper, chipperMoves, 'pullups', [40, 50, 60], [35, 40, 50]],
@@ -197,7 +197,7 @@ test('a workout keeps its rules when its intensity changes', () => {
     };
     return WorkoutGenerator.rescaleWodIntensity(wod, 'high').items[0].repsDisplay;
   };
-  assert.match(build(REP_RULES), /^11 /);
+  assert.match(build(REP_RULES), /^12 /);
   assert.match(build(undefined), /^14 /);
 });
 

@@ -115,13 +115,15 @@ of barbell gym workouts. This is the main cost of the approach.
 **Reps follow intensity.** A move counted in reps gets its count from its intensity, by
 one curve for all moves:
 
-    reps = R x intensity ^ -0.87, where R is 25 in an EMOM, 26 in an AMRAP, 30 For Time
+    reps in a round = 26 x intensity ^ -0.87
 
-- An air squat has intensity 1, so R is its count. Twice as hard gives 45% fewer reps.
+- Each move has this one number, the same in every format. An air squat has intensity 1,
+  so it gets 26. Twice as hard gives 45% fewer reps.
 - Equal intensity gives equal reps, and a harder move never gets more. If a count looks
   wrong, change the intensity, not the count.
-- A set takes at most 35 seconds in an EMOM and 45 elsewhere, at standard intensity.
-  That holds back slow moves such as Turkish get-ups.
+- An EMOM set takes at most 35 seconds at standard intensity, so that it leaves time to
+  rest. That holds back slow moves such as Turkish get-ups. Other formats have no limit.
+- A chipper has one round, so each move gets the reps of about three.
 - Then the chosen intensity (x0.8 or x1.25), the length of the workout and muscles
   shared with other moves apply as before.
 - Counts are exact up to 12 and rounder above. Moves that alternate sides get even ones.
@@ -301,7 +303,8 @@ Automated checks over seeded rolls for default, bodyweight, barbell gym and full
 - Every move in the pool still appears, with between a third and 2.5 times its share
   today. The trial ranged from 0.42 to 2.11 times.
 - No rep count goes above its class limit because of the new rules.
-- Over 1,000 swaps, reps change by more than 25% no more often than today.
+- Over 1,000 swaps, reps change by more than 25% at most 4 points more often than today.
+  One rep number for all formats costs about 3 of them.
 - Every saved old link in the test fixtures gives exactly today's reps, including
   after a swap and an intensity change.
 - A new link gives the same workout and name to the sender and the receiver.

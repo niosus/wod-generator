@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 const { WorkoutGenerator, MOVEMENTS_DB, CLASSICAL_BENCHMARKS } = await import(
   '../src/core/index.js'
 );
-const { REP_RULES, moveClass, repsForIntensity } = await import('../src/generator/rep-rules.js');
+const { REP_RULES, moveClass, repsPerRound } = await import('../src/generator/rep-rules.js');
 
 const byId = (id) => MOVEMENTS_DB.find((m) => m.id === id);
 const counted = MOVEMENTS_DB.filter((m) => (m.unit ?? 'reps') === 'reps');
@@ -26,11 +26,20 @@ const count = (mov, format, workout, intensity = 'standard') =>
     roundMovements: [mov],
     repRules: REP_RULES
   });
-/** The curve for a move that is too quick to reach the time limit of a set. */
-const isQuick = (m) =>
-  ['EMOM', 'AMRAP', 'FOR_TIME'].every(
-    (f) => repsForIntensity(m, f) === repsForIntensity({ ...m, repSec: 0.1 }, f)
-  );
+/** Quick enough that an EMOM set needs no cut to leave time to rest. */
+const isQuick = (m) => repsPerRound(m) * m.repSec <= 35;
+
+test('one number per move: a round has the same reps in every format', () => {
+  const [emom, , amrap, forTime] = WORKOUTS;
+  for (const m of counted) {
+    const reps = count(m, 'AMRAP', amrap[1]);
+    if (isQuick(m)) assert.equal(count(m, ...emom), reps, m.id);
+    else assert.ok(count(m, ...emom) <= reps, m.id);
+    // A short For Time gets 5% more, which rounding can turn into a whole step (30 to 40).
+    const longer = count(m, ...forTime);
+    assert.ok(longer >= reps && longer <= Math.max(reps + 2, reps * 1.35), `${m.id}: ${longer}`);
+  }
+});
 
 test('equal intensity gives equal reps, and more intensity never gives more', () => {
   for (const sides of [true, false]) {
@@ -58,13 +67,13 @@ test('reps of well-known moves', () => {
   const [emom, , amrap] = WORKOUTS;
   for (const [id, inEmom, inAmrap] of [
     ['air_squats', 25, 25],
-    ['pushups', 15, 16],
+    ['pushups', 16, 16],
     ['knee_pushups', 25, 25],
     ['pullups', 10, 10],
-    ['ring_pullups', 9, 10],
+    ['ring_pullups', 10, 10],
     ['burpees', 9, 9],
-    ['double_unders', 45, 50],
-    ['kb_turkish_getup', 6, 6]
+    ['double_unders', 50, 50],
+    ['kb_turkish_getup', 6, 8]
   ]) {
     assert.deepEqual([count(byId(id), ...emom), count(byId(id), ...amrap)], [inEmom, inAmrap], id);
   }

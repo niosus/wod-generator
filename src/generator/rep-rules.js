@@ -13,13 +13,15 @@ export const REP_RULES = 2;
 export const TIER_FACTOR = { moderate: 0.8, standard: 1, high: 1.25 };
 const EMOM_CALORIES = { moderate: 8, standard: 10, high: 12 };
 /**
- * Reps of a move of intensity 1 (an air squat) in each format. They fall as the
- * intensity rises: twice as hard gives 45% fewer.
+ * Reps of a move of intensity 1 (an air squat) in one round, in every format. They fall
+ * as the intensity rises: twice as hard gives 45% fewer.
  */
-const REPS_AT_ONE = { EMOM: 25, AMRAP: 26, FOR_TIME: 30 };
+const REPS_AT_ONE = 26;
 const INTENSITY_POWER = -0.87;
-/** Longest a set may take at standard intensity, for moves that are slow, not hard. */
-const MAX_SET_SEC = { EMOM: 35, AMRAP: 45, FOR_TIME: 45 };
+/** Longest an EMOM set may take at standard intensity, so that it leaves time to rest. */
+const MAX_EMOM_SEC = 35;
+/** A chipper has one round, so each move gets the reps of about this many. */
+const CHIPPER_ROUNDS = { medium: 3, long: 3.7 };
 /** What each other move in the round that shares a muscle takes off. */
 const SHARED_MUSCLE = 0.3;
 const VERY_HARD = 5;
@@ -52,12 +54,11 @@ export function moveClass(mov) {
   return intensity >= 2.4 ? 'hard' : 'medium';
 }
 
-/** Reps of a move before the workout's own length, difficulty and other moves count. */
-export function repsForIntensity(mov, formatKey) {
-  const format = formatKey in REPS_AT_ONE ? formatKey : 'AMRAP';
-  const reps = REPS_AT_ONE[format] * (mov.intensity || 1.8) ** INTENSITY_POWER;
-  return Math.min(reps, MAX_SET_SEC[format] / mov.repSec);
-}
+/**
+ * The one number each move has: its reps in a round, whatever the format. The workout's
+ * length, difficulty and other moves change it afterwards.
+ */
+export const repsPerRound = (mov) => REPS_AT_ONE * (mov.intensity || 1.8) ** INTENSITY_POWER;
 
 /** The nearest count people use: exact when low, then rounder. Even when sides alternate. */
 function niceReps(gen, mov, reps, min, max) {
@@ -82,13 +83,14 @@ function baseCount(gen, mov, formatKey, context) {
   const tier = gen.normalizeIntensity(context.intensity);
   const duration = context.durationCategory || 'medium';
   const moves = context.roundMovements || [];
+  const fitting = formatKey === 'EMOM' ? MAX_EMOM_SEC / mov.repSec : Number.POSITIVE_INFINITY;
   const reps =
-    repsForIntensity(mov, formatKey) * TIER_FACTOR[tier] * sharedMuscleFactor(mov, moves);
+    Math.min(repsPerRound(mov), fitting) * TIER_FACTOR[tier] * sharedMuscleFactor(mov, moves);
 
   if (gen.isChipperContext(formatKey, context)) {
     const isVeryHard = (mov.intensity || 1.8) >= VERY_HARD;
     const max = isVeryHard ? VERY_HARD_CHIPPER[tier] : Math.min(100, RAISE[moveClass(mov)].reps);
-    return niceReps(gen, mov, reps * (duration === 'long' ? 3.2 : 2.6), 8, max);
+    return niceReps(gen, mov, reps * (CHIPPER_ROUNDS[duration] ?? CHIPPER_ROUNDS.medium), 8, max);
   }
   const long = formatKey === 'EMOM' ? 0.95 : 0.9;
   const inLength = reps * ({ short: 1.05, long }[duration] ?? 1);
