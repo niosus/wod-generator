@@ -5,6 +5,7 @@ import { lucide } from '../lucide-icons.js';
 
 let headerResizeObserver = null;
 let headerResizeBound = false;
+let recolorTimer = null;
 
 /** Show `v<version>` in #appVersionBadge when the build injected a version. */
 export function renderAppVersion() {
@@ -55,6 +56,16 @@ export function watchSystemTheme(onChange) {
 }
 
 /**
+ * Safari on iOS reads the color of a strip at the edge of the screen (.page-edge) only
+ * when it appears. So take the strips out until the page has changed its color.
+ */
+function refreshPageEdges(root) {
+  clearTimeout(recolorTimer);
+  root.classList.add('recoloring');
+  recolorTimer = setTimeout(() => root.classList.remove('recoloring'), 350);
+}
+
+/**
  * Apply `theme` to <html> and to the button's icon and name.
  * @param {string} theme system | light | dark
  * @returns {boolean} whether the page is now dark
@@ -63,7 +74,9 @@ export function renderTheme(theme) {
   const isDark = isDarkTheme(theme);
 
   if (typeof document !== 'undefined' && document.documentElement) {
-    document.documentElement.classList.toggle('dark', isDark);
+    const root = document.documentElement;
+    if (root.classList.contains('dark') !== isDark) refreshPageEdges(root);
+    root.classList.toggle('dark', isDark);
   }
 
   const label = isDark ? 'Switch to light theme' : 'Switch to dark theme';
@@ -103,14 +116,14 @@ export function bindHeader({ ui }) {
   }
 }
 
-/** Keep the --header-height CSS variable equal to #appHeader's height. */
+/** Keep the --top-buttons-height CSS variable equal to #appHeader's height. */
 export function syncHeaderHeightVar() {
   const header = document.getElementById('appHeader');
   if (!header || typeof document === 'undefined') return;
   const applyHeight = () => {
     const h = Math.round(header.getBoundingClientRect().height);
     if (h > 0) {
-      document.documentElement.style.setProperty('--header-height', `${h}px`);
+      document.documentElement.style.setProperty('--top-buttons-height', `${h}px`);
     }
   };
   applyHeight();

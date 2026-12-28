@@ -80,6 +80,17 @@ test('letting go far down closes, and leaves the sheet there for the close to go
   assert.equal(card.style.transform, 'translateY(294px)');
 });
 
+test('what of the sheet is below the window does not count', () => {
+  const rect = () => ({
+    bottom: window.innerHeight + 120 + (parseFloat(card.style.transform.slice(11)) || 0)
+  });
+  card.getBoundingClientRect = rect;
+  drag(handle, { to: 156, stepMs: 100, rest: 500 }); // 150px of the 480px that are seen
+  assert.equal(closed, 0);
+  drag(handle, { to: 176, stepMs: 100, rest: 500 });
+  assert.equal(closed, 1);
+});
+
 test('a flick closes, the same distance with a rest before letting go does not', () => {
   drag(handle, { to: 80, steps: 5 });
   assert.equal(closed, 1);

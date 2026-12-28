@@ -32,7 +32,13 @@
   --glass-edge: rgba(255, 255, 255, 0.95);
   --glass-low: rgba(255, 255, 255, 0.35);
   --glass-ring: rgba(0, 0, 0, 0.07);
-  --shade: rgba(0, 0, 0, 0.28);
+
+  /* Under what floats over the workout. It reaches 8px up and 16px down, as far as the
+     edges of the screen are from the top and bottom buttons: they would cut off more. */
+  --float-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+  /* How much the page behind a dialog is darkened. */
+  --shade-amount: 28%;
+  --shade: rgb(0 0 0 / var(--shade-amount));
 
   --radius-card: 24px;
   --radius-sheet: 44px;
@@ -54,19 +60,32 @@
 
   /* The top and bottom bars. The scripts write their measured heights over the first
      two (src/ui/shell), because large text makes the bars higher. */
-  --header-height: calc(max(8px, var(--safe-top) + 4px) + 48px);
+  --top-buttons-height: 48px;
   --bar-height: 56px;
+  --header-top: max(8px, var(--safe-top) + 4px);
+  --header-height: calc(var(--header-top) + var(--top-buttons-height));
   --bar-bottom: max(16px, var(--safe-bottom) - 8px);
 
   /* Height of what is fixed to the bottom of the page: the end of the page, what gets
      the focus and messages stay above it. */
   --bottom-inset: calc(var(--bar-height) + var(--bar-bottom));
+
+  /* How far a phone's sheets go on below the window. Safari on iOS draws up to 98px of
+     the page there, under its toolbar. */
+  --sheet-overhang: 0px;
+}
+
+@media not all and (hover: hover) and (pointer: fine) {
+  :root {
+    --sheet-overhang: 110px;
+  }
 }
 
 @media (min-width: 1024px) {
   :root {
     --page-margin: max(32px, var(--safe-right), calc(50% - 320px));
-    --header-height: calc(var(--safe-top) + 56px);
+    --header-top: calc(var(--safe-top) + 12px);
+    --top-buttons-height: 44px;
     --bottom-inset: 0px;
   }
 }
@@ -99,7 +118,7 @@
   --glass-edge: rgba(255, 255, 255, 0.34);
   --glass-low: rgba(255, 255, 255, 0.1);
   --glass-ring: rgba(255, 255, 255, 0.08);
-  --shade: rgba(0, 0, 0, 0.55);
+  --shade-amount: 55%;
 }
 
 /* Frosted glass, only for things that float over the workout. In a layer, so that it
@@ -113,8 +132,7 @@
       inset 0 1px 0 var(--glass-edge),
       inset 0 -1px 0 var(--glass-low),
       inset 0 0 0 0.5px var(--glass-ring),
-      0 8px 28px rgba(0, 0, 0, 0.16),
-      0 1px 3px rgba(0, 0, 0, 0.08);
+      var(--float-shadow);
   }
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

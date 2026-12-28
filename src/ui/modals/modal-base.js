@@ -18,6 +18,7 @@ import { isWide } from '../wide-screen.js';
 
 let activeModalCount = 0;
 let lockedScrollY = 0;
+let touchPage = false;
 let pinnedBody = false;
 
 /** Number of modals currently open (or opening). */
@@ -49,52 +50,67 @@ function blockPageWheel(e) {
 
 /** Undo page scrolling that isn't from a wheel, such as keys or dragging the scroll bar. */
 function holdPageScroll() {
+  // A phone moves the page to show a text field above its keyboard.
+  if (touchPage && document.activeElement?.matches('input, textarea')) return;
+  putPageBack();
+}
+
+function putPageBack() {
   if (Math.abs(window.scrollY - lockedScrollY) > 0.5) {
     window.scrollTo({ top: lockedScrollY, behavior: 'instant' });
   }
 }
 
-export function lockBodyScroll() {
+/**
+ * Stop the page behind a modal from scrolling.
+ * @param {object} [options]
+ * @param {boolean} [options.pin] on a touch screen, also take the page out of the scrolling
+ *   document: the surest way to hold it there. Not for our sheets, which are part of it, so that Safari draws them under
+ *   its toolbar: it cuts off everything in a fixed element at the edge of the window.
+ */
+export function lockBodyScroll({ pin = true } = {}) {
   activeModalCount++;
-  if (activeModalCount === 1) {
-    lockedScrollY = window.scrollY || window.pageYOffset || 0;
-    const { body } = document;
-    pinnedBody = !window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    if (pinnedBody) {
-      // iOS keeps scrolling a page that only hides its overflow, so pin the body.
-      body.style.position = 'fixed';
-      body.style.top = `-${lockedScrollY}px`;
-      body.style.left = '0';
-      body.style.right = '0';
-      body.style.width = '100%';
-      body.style.overflow = 'hidden';
-      document.documentElement.style.overflow = 'hidden';
-    } else {
-      // With a mouse, hiding the overflow would make the scroll bar vanish and come
-      // back, so leave the page's styles alone and stop the scrolling itself.
-      document.addEventListener('wheel', blockPageWheel, { passive: false });
-      window.addEventListener('scroll', holdPageScroll);
-    }
+  if (activeModalCount > 1) return;
+  lockedScrollY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+  const { body, documentElement: root } = document;
+  touchPage = !window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  pinnedBody = touchPage && pin;
+  if (pinnedBody) {
+    body.style.position = 'fixed';
+    body.style.top = `-${lockedScrollY}px`;
+    body.style.left = '0';
+    body.style.right = '0';
+    body.style.width = '100%';
+    body.style.overflow = 'hidden';
+  } else {
+    // With a mouse, hiding the overflow would make the scroll bar vanish and come
+    // back, so leave the page's styles alone and stop the scrolling itself.
+    document.addEventListener('wheel', blockPageWheel, { passive: false });
+    window.addEventListener('scroll', holdPageScroll);
+    window.visualViewport?.addEventListener('resize', holdPageScroll); // the keyboard has gone
+    // What gets the focus in a sheet is not under the page's bars.
+    root.style.scrollPadding = '0';
   }
+  if (touchPage) root.style.overflow = 'hidden';
+  // Where the window is in the page now; the sheets are placed there (css/styles.css).
+  root.style.setProperty('--window-top', `${pinnedBody ? 0 : lockedScrollY}px`);
 }
 
 export function unlockBodyScroll() {
   activeModalCount = Math.max(0, activeModalCount - 1);
-  if (activeModalCount === 0) {
-    document.removeEventListener('wheel', blockPageWheel);
-    window.removeEventListener('scroll', holdPageScroll);
-    document.documentElement.style.overflow = '';
-    document.body.style.position = '';
-    document.body.style.top = '';
-    document.body.style.left = '';
-    document.body.style.right = '';
-    document.body.style.width = '';
-    document.body.style.overflow = '';
-    if (pinnedBody && lockedScrollY) {
-      window.scrollTo(0, lockedScrollY);
-    }
-    lockedScrollY = 0;
+  if (activeModalCount > 0) return;
+  const { body, documentElement: root } = document;
+  document.removeEventListener('wheel', blockPageWheel);
+  window.removeEventListener('scroll', holdPageScroll);
+  window.visualViewport?.removeEventListener('resize', holdPageScroll);
+  root.style.overflow = '';
+  root.style.scrollPadding = '';
+  for (const name of ['position', 'top', 'left', 'right', 'width', 'overflow']) {
+    body.style[name] = '';
   }
+  if (touchPage) putPageBack();
+  touchPage = false;
+  lockedScrollY = 0;
 }
 
 const isDialog = (el) =>
@@ -182,6 +198,37 @@ export function slidesUp(modal) {
   return modal.dataset.surface !== 'dialog' && !isWide();
 }
 
+const isEdge = (el) => el.classList.contains('page-edge');
+/** The strips that dim with the page behind the card. */
+const dimmedEdges = (modal) => [...modal.children].filter(isEdge);
+
+/**
+ * Put strips at the top and bottom edge of the screen, in the color of what is there
+ * (css/styles.css): the card where it fills the screen, else the dimmed page. A sheet has
+ * none at the bottom, where it goes on below the window.
+ */
+function prepareEdges(modal, card) {
+  const { surface } = modal.dataset;
+  const below = dialogStack.filter((dialog) => dialog !== modal).pop();
+  const parent = surface === 'full' ? card : modal;
+  const has = [...parent.children].filter(isEdge).map((el) => el.dataset.edge);
+  for (const side of ['top', 'bottom']) {
+    // Over another dialog, what is dimmed is what that one shows at this edge.
+    const behind = below?.style.getPropertyValue(`--edge-${side}`) || 'var(--page)';
+    let color = `color-mix(in srgb, ${behind}, #000 var(--shade-amount))`;
+    if (surface === 'full') color = 'var(--card)';
+    const isSheetEnd = surface === 'sheet' && side === 'bottom';
+    if (isSheetEnd) color = 'var(--sheet)';
+    modal.style.setProperty(`--edge-${side}`, color);
+    if (isSheetEnd || has.includes(side)) continue;
+    const edge = document.createElement('div');
+    edge.className = 'page-edge';
+    edge.dataset.edge = side;
+    edge.setAttribute('aria-hidden', 'true');
+    parent.prepend(edge);
+  }
+}
+
 /** Move the card in or out, and the dimming of the page (the dialog's background) with it. */
 function moveSurface(modal, card, isOpening) {
   const slides = slidesUp(modal);
@@ -198,6 +245,10 @@ function moveSurface(modal, card, isOpening) {
     play(card, isOpening ? [away, shown] : [dragged, away], options),
     play(modal, isOpening ? [clear, dimmed] : [dimmed, clear], options)
   ];
+  for (const edge of dimmedEdges(modal)) {
+    const colored = { backgroundColor: `var(--edge-${edge.dataset.edge})` };
+    moves.push(play(edge, isOpening ? [clear, colored] : [colored, clear], options));
+  }
   card.style.transform = '';
   return Promise.all(moves);
 }
@@ -226,7 +277,7 @@ function endStepAside(modal) {
 function holdPage(modal) {
   if (modal._holdsPage) return;
   modal._holdsPage = true;
-  lockBodyScroll();
+  lockBodyScroll({ pin: !modal.dataset.surface });
 }
 
 function releasePage(modal) {
@@ -247,6 +298,7 @@ export function openModalEl(modal, card) {
   modal.classList.add('flex');
   if (isSurface) {
     endStepAside(modal);
+    prepareEdges(modal, card);
   } else {
     modal.classList.add('backdrop-fade-in');
     if (card) {
@@ -256,12 +308,12 @@ export function openModalEl(modal, card) {
     }
   }
 
+  holdPage(modal); // before it shows: a sheet is placed where the page is held
   if (isDialog(modal)) showDialog(modal);
   else hoistAboveModals(modal);
   if (isSurface && !wasShown) moveSurface(modal, card, true);
 
   BiomechanicalStickAnimator.pushActiveRoot(modal);
-  holdPage(modal);
 }
 
 function finishClosing(modal, onAfterClose) {
@@ -282,6 +334,7 @@ export function closeModalAtOnce(modal, card) {
   releasePage(modal);
   stop(card, SURFACE_MOTION);
   stop(modal, SURFACE_MOTION);
+  for (const edge of dimmedEdges(modal)) stop(edge, SURFACE_MOTION);
   card.style.transform = '';
   endStepAside(modal);
   finishClosing(modal);
@@ -380,18 +433,19 @@ export function registerEscapeClose(modalId, priority, close) {
 }
 
 /**
- * Close the modal when its backdrop (the element with `modalId` itself) is
- * clicked. A drag that begins on the card and ends outside it, such as a text
- * selection, also sends a click there, but doesn't count.
+ * Close the modal when its backdrop (the element with `modalId` itself, or a dimmed strip
+ * at the edge of the screen) is clicked. A drag that begins on the card and ends outside
+ * it, such as a text selection, also sends a click there, but doesn't count.
  */
 export function bindBackdropClose(modalId, close) {
   const modal = document.getElementById(modalId);
   if (!modal) return;
+  const isBackdrop = (el) => el === modal || (el?.parentElement === modal && isEdge(el));
   let pressed = null;
   modal.addEventListener('pointerdown', (e) => {
     pressed = e.target;
   });
   modal.addEventListener('click', (e) => {
-    if (e.target === modal && pressed === modal) close();
+    if (isBackdrop(e.target) && isBackdrop(pressed)) close();
   });
 }

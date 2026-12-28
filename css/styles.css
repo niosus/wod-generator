@@ -36,7 +36,8 @@ html.dark {
 .surface-body,
 #scaleLaddersContainer,
 #timerFocusCard,
-#timerFocusMovementsArea {
+#timerFocusMovementsArea,
+.app-modal .setup-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
   overscroll-behavior: contain;
@@ -81,9 +82,9 @@ body {
   }
 
   /* A dialog can't cover the strip that is kept for the scroll bar. That strip
-     shows the page's background, so dim it as much as --shade does. */
+     shows the page's background, so dim it as well. */
   html:not(.dark):has(> body > .app-modal[data-surface][open]) {
-    background-color: color-mix(in srgb, var(--page), #000 28%);
+    background-color: color-mix(in srgb, var(--page), #000 var(--shade-amount));
   }
 }
 
@@ -256,7 +257,7 @@ body {
   }
 }
 
-/* The page frame (src/ui/shell/page-frame.js). On a phone the page scrolls between the
+/* The page frame (src/ui/shell/page-frame.js). On a phone the page scrolls under the
    top buttons and the bottom bar, which float over it. From 1024px Setup has a column of
    its own. Everything here is also used by the loading placeholder in index.html. */
 @layer components {
@@ -266,6 +267,7 @@ body {
 
   /* svh: the browser's own bars come and go without changing the page's height. */
   .page-content {
+    position: relative;
     display: flex;
     flex-direction: column;
     min-height: 100svh;
@@ -289,25 +291,70 @@ body {
     color: var(--tint);
   }
 
-  /* Only the buttons take taps, not the space between them. */
+  /* On a line with the top buttons, but part of the page. */
+  .page-content > .wordmark {
+    position: absolute;
+    top: var(--header-top);
+    left: var(--page-margin);
+    display: flex;
+    align-items: center;
+    height: var(--top-buttons-height);
+  }
+
+  /* Only as large as its buttons, and only they take taps. At rest nothing fixed may
+     reach the top edge: Safari then lets the page run under its status bar and blurs it
+     there, else it paints a solid bar. */
   .page-header {
     position: fixed;
     z-index: 30;
-    inset: 0 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: max(8px, var(--safe-top) + 4px) var(--page-margin) 0;
+    top: var(--header-top);
+    right: var(--page-margin);
     pointer-events: none;
   }
 
-  /* Keeps the status bar and the logo readable with the workout behind them. */
-  .page-header::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 0 0 -10px;
-    background: linear-gradient(var(--page) 86%, transparent);
+  /* In the iPhone app and from the home screen the page itself lies under the status bar,
+     and nobody blurs it for us. In the browser this strip must not exist, see above, so
+     without --status-bar-strip it has no box at all. */
+  body::before {
+    content: var(--status-bar-strip, none);
+    position: fixed;
+    z-index: 29;
+    inset: 0 0 auto;
+    height: var(--safe-top);
+    background: color-mix(in srgb, var(--page) 60%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    -webkit-mask-image: linear-gradient(#000 70%, transparent);
+    mask-image: linear-gradient(#000 70%, transparent);
+    pointer-events: none;
+  }
+
+  .native-app {
+    --status-bar-strip: "";
+  }
+
+  @media (display-mode: standalone) {
+    :root {
+      --status-bar-strip: "";
+    }
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    body::before {
+      background: var(--page);
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    body::before {
+      background: var(--page);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
   }
 
   .page-actions {
@@ -344,14 +391,14 @@ body {
     padding-right: 2px;
   }
 
+  /* It ends above the lower edge, for the same reason as .page-header. */
   .bottom-bar {
     position: fixed;
     z-index: 30;
-    inset: auto 0 0;
+    inset: auto var(--page-margin) var(--bar-bottom);
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    padding: 0 var(--page-margin) var(--bar-bottom);
     pointer-events: none;
 
     /* Less on a narrow phone, so that all three fit in one row at 320px. */
@@ -426,7 +473,7 @@ body {
   .bottom-bar > .roll-button {
     flex: 999 1 auto;
     padding-inline: var(--bar-button-padding);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--float-shadow);
     pointer-events: auto;
   }
 
@@ -446,6 +493,10 @@ body {
       padding: var(--safe-top) 0 0 var(--safe-left);
       border-right: 1px solid var(--sep);
       background: var(--page);
+    }
+
+    .page-content > .wordmark {
+      display: none;
     }
 
     .setup-column > .wordmark {
@@ -470,19 +521,9 @@ body {
     }
 
     .page-header {
-      left: calc(340px + var(--safe-left));
-      justify-content: flex-end;
-      padding: calc(var(--safe-top) + 12px) max(16px, var(--safe-right)) 0;
+      right: max(16px, var(--safe-right));
     }
 
-    /* Only behind the status bar. The buttons have names and glass of their own. */
-    .page-header::before {
-      inset: 0 0 auto;
-      height: var(--safe-top);
-      background: var(--page);
-    }
-
-    .page-header > .wordmark,
     .page-capsule,
     .bottom-bar {
       display: none;
@@ -516,8 +557,8 @@ body {
 }
 
 /* Sheets and dialogs (src/ui/modals/modal-base.js). The <dialog> fills the window
-   and dims the page, .surface is what people see. On a phone a sheet sits 8px from
-   the edges and `full` fills the screen; on a wide screen both are centered. */
+   and dims the page, .surface is what people see. On a phone a sheet comes
+   out of the bottom edge and `full` fills the screen; on a wide screen both are centered. */
 @layer components {
   .app-modal[data-surface] {
     align-items: center;
@@ -525,6 +566,44 @@ body {
     padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right))
       calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left));
     background: var(--shade);
+  }
+
+  .app-modal[data-surface]::backdrop {
+    display: none;
+  }
+
+  /* The page behind is not pinned (modal-base.js), so a swipe must not reach it. */
+  .app-modal:is([data-surface="sheet"], [data-surface="dialog"]) {
+    touch-action: pinch-zoom;
+  }
+
+  .app-modal:is([data-surface="sheet"], [data-surface="dialog"])
+    :is(.surface-body, .setup-scroll, .surface.overflow-y-auto) {
+    touch-action: pan-y pinch-zoom;
+  }
+
+  /* At the top and bottom edge of the screen (modal-base.js). Safari takes the color
+     behind its status bar and toolbar from a fixed element there, but not from one as
+     large as the window. Only there: not on a wide screen, not in the iPhone app.
+     `recoloring`: shell/header.js. */
+  .page-edge {
+    display: none;
+    position: fixed;
+    inset: 0 0 auto;
+    height: 8px;
+    background: var(--edge-top);
+  }
+
+  .page-edge[data-edge="bottom"] {
+    inset: auto 0 0;
+    background: var(--edge-bottom);
+  }
+
+  /* Part of the card: as wide, over its content, and moving with it. */
+  .surface > .page-edge {
+    z-index: 1;
+    max-width: inherit;
+    margin-inline: auto;
   }
 
   .surface {
@@ -627,16 +706,32 @@ body {
   }
 
   @media (max-width: 1023.98px) {
+    /* Not fixed, but part of the page, at the place where the window is. Only so does
+       Safari show the sheet's content under its toolbar, instead of one flat color. */
     .app-modal[data-surface="sheet"] {
+      --sheet-end: calc(var(--sheet-overhang) + max(1rem, var(--safe-bottom)));
+      position: absolute;
+      inset: var(--window-top, 0px) 0 auto;
+      height: calc(100dvh + var(--sheet-overhang));
+      overflow: clip;
       align-items: flex-end;
-      padding: calc(clamp(8px, 5dvh, 44px) + var(--safe-top)) calc(8px + var(--safe-right)) 8px
-        calc(8px + var(--safe-left));
+      padding: calc(clamp(8px, 5dvh, 44px) + var(--safe-top)) 0 0;
     }
 
+    /* Beside the notch only when the screen is not wider than the sheet. */
     [data-surface="sheet"] > .surface {
+      --beside: max(0px, (100% - 40rem) / 2);
       max-width: 40rem;
       max-height: 100%;
-      border-radius: var(--radius-sheet);
+      padding-right: max(0px, var(--safe-right) - var(--beside));
+      padding-left: max(0px, var(--safe-left) - var(--beside));
+      border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    }
+
+    @media (display-mode: browser) {
+      html:not(.native-app, .recoloring) .page-edge {
+        display: block;
+      }
     }
 
     .app-modal[data-surface="full"] {
@@ -675,10 +770,41 @@ body {
       opacity: 0.5;
     }
 
-    /* The sheet runs under the home indicator, its last line does not. */
-    [data-surface="sheet"] :is(.surface-body, .surface-footer):last-child {
-      padding-bottom: max(1rem, var(--safe-bottom));
-      --setup-safe-bottom: 0px;
+    /* The sheet runs under the home indicator and Safari's toolbar. Its last line can be
+       scrolled clear of both, and what gets the focus is. */
+    [data-surface="sheet"] .surface-body {
+      padding-bottom: var(--sheet-end);
+      scroll-padding-bottom: var(--sheet-end);
+    }
+
+    /* Roll floats over the list, which can be scrolled clear of it as well. */
+    [data-surface="sheet"] .setup-panel {
+      --roll-end: max(1.25rem, var(--safe-bottom));
+      --sheet-end: calc(
+        var(--sheet-overhang) +
+        var(--roll-end) +
+        max(56px, 1.275rem + 16px) +
+        0.75rem
+      );
+      position: relative;
+    }
+
+    [data-surface="sheet"] .setup-scroll {
+      padding-bottom: var(--sheet-end);
+      scroll-padding-bottom: var(--sheet-end);
+    }
+
+    [data-surface="sheet"] .setup-footer {
+      position: absolute;
+      right: 0;
+      bottom: var(--sheet-overhang);
+      left: 0;
+      pointer-events: none;
+    }
+
+    [data-surface="sheet"] .roll-button {
+      box-shadow: var(--float-shadow);
+      pointer-events: auto;
     }
   }
 }
@@ -873,11 +999,10 @@ body {
     max-width: 100%;
   }
 
-  /* Clear of the home indicator. What holds the panel sets --setup-safe-bottom to
-     0px if it keeps clear of it already, or doesn't end at the screen's edge. */
+  /* Clear of the home indicator, in the sheet and in the column. */
   .setup-footer {
     flex-shrink: 0;
-    padding: 0.75rem 16px max(1.25rem, var(--setup-safe-bottom, env(safe-area-inset-bottom, 0px)));
+    padding: 0.75rem 16px max(1.25rem, var(--safe-bottom));
   }
 
   .setup-footer > .roll-button {
