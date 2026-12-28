@@ -151,59 +151,23 @@ export function pushup(ctx) {
   }
 
   if (poseType === 'hand_release_pushup') {
-    const hrKFs = [
-      { t: 0.0, plankAngle: -0.35, ankleY: 155.5, handX: 136, handY: 165, neck: -0.05 },
-      { t: 0.3, plankAngle: -0.04, ankleY: 159.5, handX: 136, handY: 165, neck: -0.18 },
-      { t: 0.42, plankAngle: -0.04, ankleY: 159.5, handX: 130, handY: 160, neck: -0.18 },
-      { t: 0.54, plankAngle: -0.04, ankleY: 159.5, handX: 136, handY: 165, neck: -0.18 },
-      { t: 0.86, plankAngle: -0.35, ankleY: 155.5, handX: 136, handY: 165, neck: -0.05 },
-      { t: 1.0, plankAngle: -0.35, ankleY: 155.5, handX: 136, handY: 165, neck: -0.05 }
-    ];
-    const st = this.sampleTimedKeyframes(hrKFs, normT);
-    const ankleX = 32;
-    const hipX = ankleX + Math.cos(st.plankAngle) * 62.5;
-    const hipY = st.ankleY + Math.sin(st.plankAngle) * 62.5;
-
-    frame.torso = this.torsoFromHip(hipX, hipY, st.plankAngle, 1, st.neck);
+    // Lower slowly, lie on the deck, lift the hands, push up fast, pause at the top
+    const top = { angle: -0.366, sole: 1.268, neck: -0.05, handX: 136, handY: 164 };
+    const deck = { angle: -0.02, sole: 0.85, neck: -0.18, handX: 135, handY: 164.5 };
+    const { handX, handY, ...body } = this.sampleTimedKeyframes(
+      [
+        { t: 0.0, ...top },
+        { t: 0.38, ...deck },
+        { t: 0.48, ...deck, handX: 129, handY: 159.5 },
+        { t: 0.58, ...deck },
+        { t: 0.84, ...top },
+        { t: 1.0, ...top }
+      ],
+      normT
+    );
+    addStraightBody(this, ctx, { toeX: 36, toeY: 165, ...body });
     const { shoulderX, shoulderY } = frame.torso;
-
-    const legBack = this.solveIK(hipX - 2, hipY, ankleX - 2, st.ankleY, L_THIGH, L_SHIN, -1);
-    const legFront = this.solveIK(hipX, hipY, ankleX, st.ankleY, L_THIGH, L_SHIN, -1);
-    const arm = this.solveIK(shoulderX, shoulderY, st.handX, st.handY, L_UPPER_ARM, L_FOREARM, 1);
-
-    const footSurfY = st.ankleY > 158 ? 200 : 200;
-    addLimb(
-      'legB',
-      'leg',
-      hipX - 2,
-      hipY,
-      legBack.jx,
-      legBack.jy,
-      legBack.ex,
-      legBack.ey,
-      '#64748b',
-      '#475569',
-      5.4,
-      'foot',
-      1,
-      footSurfY
-    );
-    addLimb(
-      'legF',
-      'leg',
-      hipX,
-      hipY,
-      legFront.jx,
-      legFront.jy,
-      legFront.ex,
-      legFront.ey,
-      '#bef264',
-      '#94a3b8',
-      6,
-      'foot',
-      1,
-      footSurfY
-    );
+    const arm = this.solveIK(shoulderX, shoulderY, handX, handY, L_UPPER_ARM, L_FOREARM, 1);
     addLimb(
       'arm',
       'arm',

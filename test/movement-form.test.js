@@ -25,6 +25,7 @@ const STRAIGHT_PUSHUPS = [
   'diamond_pushup',
   'ring_pushup',
   'pbar_pushup',
+  'hand_release_pushup',
   'box_decline_pushup',
   'ring_fallout'
 ];
