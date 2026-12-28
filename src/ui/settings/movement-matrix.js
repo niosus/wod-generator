@@ -4,12 +4,23 @@
 import { html, nothing } from 'lit-html';
 import { keyed } from 'lit-html/directives/keyed.js';
 import { BiomechanicalStickAnimator, gearNames, MOVEMENTS_DB, PATTERNS } from '../../core/index.js';
-import { chipClass } from '../control-classes.js';
+import { chipClass, segmentClass } from '../control-classes.js';
 import { icon } from '../icon.js';
 import { renderOwned } from '../render-owned.js';
+import {
+  dotForKey,
+  intensityChartTemplate,
+  layoutIntensityChart,
+  nearestDot
+} from './intensity-chart.js';
 import { toggleHardMovements } from './quick-bar.js';
 
 let showAllEquipment = false;
+// 'cards' or 'intensity'. The chart keeps the movement picked in it, its layout and width.
+let view = 'cards';
+let pickedId = null;
+let chartLayout = null;
+let chartWidth = 0;
 let gridDirty = true;
 // Every visible render draws the grid from scratch (as the old innerHTML did),
 // so each card gets a fresh canvas to register with the animator.
@@ -145,6 +156,38 @@ function renderFilters(state) {
   });
 }
 
+function renderView() {
+  document.querySelectorAll('.mview-btn').forEach((btn) => {
+    const active = btn.dataset.mview === view;
+    btn.className = `mview-btn ${segmentClass(active)}`;
+    btn.setAttribute('aria-pressed', String(active));
+  });
+  const asChart = view === 'intensity';
+  document.getElementById('movementIntensityChart').classList.toggle('hidden', !asChart);
+  document.getElementById('movementAnimatedGrid').classList.toggle('hidden', asChart);
+  for (const id of ['enableAllMovementsBtn', 'disableAllMovementsBtn']) {
+    document.getElementById(id).classList.toggle('hidden', asChart);
+  }
+}
+
+function renderIntensityChart(state, movements, availableIdSet) {
+  const el = document.getElementById('movementIntensityChart');
+  chartWidth = el.clientWidth;
+  const width = Math.max(280, chartWidth);
+  chartLayout = layoutIntensityChart(movements, width);
+  renderOwned(
+    chartLayout.lanes.length === 0
+      ? noMatches()
+      : intensityChartTemplate({
+          layout: chartLayout,
+          width,
+          selectedId: pickedId,
+          isOn: (m) => availableIdSet.has(m.id) && !state.excludedMovements.has(m.id)
+        }),
+    el
+  );
+}
+
 /** Drop the grid's cards and canvases (the movements tab is hidden). */
 export function clearMovementGrid() {
   const gridEl = document.getElementById('movementAnimatedGrid');
@@ -180,6 +223,12 @@ export function renderMovementMatrix(state, { gridVisible }) {
 
   BiomechanicalStickAnimator.unregisterCanvasesIn(gridEl);
   const filteredMovements = sourceMovements.filter((m) => matchesFilters(state, m));
+  renderView();
+  if (view === 'intensity') {
+    clearMovementGrid();
+    renderIntensityChart(state, filteredMovements, availableIdSet);
+    return;
+  }
   let content;
   if (filteredMovements.length === 0) {
     content = noMatches();
@@ -228,6 +277,50 @@ export function bindMovementMatrix({ ui, getState }) {
       ui.renderMovementMatrix();
     });
   });
+
+  // Cards or the intensity chart
+  document.getElementById('matrixViewGrid').addEventListener('click', (e) => {
+    const btn = e.target.closest('.mview-btn');
+    if (!btn) return;
+    view = btn.dataset.mview;
+    ui.renderMovementMatrix();
+  });
+
+  const chartEl = document.getElementById('movementIntensityChart');
+  const pick = (id) => {
+    if (!id || id === pickedId) return;
+    pickedId = id;
+    ui.renderMovementMatrix();
+  };
+  chartEl.addEventListener('click', (e) => {
+    const formBtn = e.target.closest('[data-demo-mov]');
+    if (formBtn) {
+      ui.openMovementDemoModal(formBtn.dataset.demoMov);
+      return;
+    }
+    const chart = e.target.closest('[data-intensity-chart]');
+    if (!chart) return;
+    const { left, top } = chart.getBoundingClientRect();
+    pick(nearestDot(chartLayout, e.clientX - left, e.clientY - top));
+  });
+  // A tap shows the picked dot; the focus ring around the chart is for the keyboard.
+  chartEl.addEventListener('mousedown', (e) => {
+    if (e.target.closest('[data-intensity-chart]')) e.preventDefault();
+  });
+  chartEl.addEventListener('keydown', (e) => {
+    if (!e.target.closest('[data-intensity-chart]') || !/^Arrow/.test(e.key)) return;
+    e.preventDefault();
+    pick(dotForKey(chartLayout, pickedId, e.key));
+    // In the middle, so that neither the panel with its name nor the footer covers it.
+    chartEl.querySelector('[data-picked]')?.scrollIntoView({ block: 'center' });
+  });
+  // The window, or a scroll bar that appears, changes the width the chart is drawn for.
+  new ResizeObserver(() => {
+    const { clientWidth } = chartEl;
+    if (view === 'intensity' && clientWidth > 0 && clientWidth !== chartWidth) {
+      ui.renderMovementMatrix();
+    }
+  }).observe(chartEl);
 
   // Movement Card Selection & Form Modal inside Animated Grid
   document.getElementById('movementAnimatedGrid').addEventListener('click', (e) => {

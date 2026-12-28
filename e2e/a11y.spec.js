@@ -1,7 +1,7 @@
 // Accessibility checks with axe-core: the main page and every modal, open.
 // Fails on serious and critical violations, color-contrast included.
 import AxeBuilder from '@axe-core/playwright';
-import { test, expect, gotoApp, MODALS } from './fixtures/test.js';
+import { test, expect, gotoApp, MODALS, openIntensityChart } from './fixtures/test.js';
 
 async function seriousViolations(page, include) {
   let builder = new AxeBuilder({ page });
@@ -26,6 +26,14 @@ for (const colorScheme of ['light', 'dark']) {
       await expect(page.locator('#wodCardContainer')).toBeVisible();
       await page.waitForTimeout(800);
       expect(await seriousViolations(page)).toEqual([]);
+    });
+
+    test('intensity chart', async ({ page }) => {
+      await gotoApp(page);
+      await openIntensityChart(page);
+      await page.locator('[data-intensity-chart]').press('ArrowRight');
+      await page.waitForTimeout(600);
+      expect(await seriousViolations(page, '#advancedModal')).toEqual([]);
     });
 
     for (const [name, m] of Object.entries(MODALS)) {

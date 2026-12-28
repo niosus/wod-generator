@@ -173,6 +173,15 @@ Only things that float have a shadow: dialogs, the toast, and the floating re-ro
 - The line under the title says what the workout is: "Generated workout", "Benchmark", "Girls benchmark" or "Hero benchmark".
 - "Hide options" sits below the list, on the line of the coach's notes, so it takes no height of its own. This text button closes every group at once and turns into "Show options", and stays under the finger while the rows above change height. It only appears when a row has a group. It applies to the workout on screen, so movements changed later start closed too, and the next workout starts with its groups open.
 
+### Intensity chart
+
+- In Tune, the Movements tab switches between cards and this chart. The filters above work on both.
+- At the top, one line turns the intensity of a rep (log scale) into reps. Small grey dots show where each movement is.
+- There is one line, because a movement has one number of reps for all formats.
+- Under the line, on the same scale, each movement type has a lane with a dot per movement. Dashed guides lead from the picked dot to its place on the line and to its reps.
+- Filled dots are in the user's workouts, hollow dots are not. Only the picked dot has a ring.
+- Dots are too small to hit, so a tap picks the nearest one within 24px. Its name shows above the chart, in place of a tooltip. Arrow keys move between dots.
+
 ### Dialogs
 
 | Content                       | Width                    |

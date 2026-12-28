@@ -4,7 +4,7 @@
 // Baselines are Linux-only (rendered in CI or the Playwright Docker image), so
 // this file is skipped on other platforms unless PW_SCREENSHOTS=1. See
 // e2e/README.md for how to update them.
-import { test, expect, gotoApp, MODALS } from './fixtures/test.js';
+import { test, expect, gotoApp, MODALS, openIntensityChart } from './fixtures/test.js';
 
 const VIEWPORTS = {
   phone: { width: 390, height: 844 },
@@ -48,6 +48,17 @@ for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
         await prepare(page);
         await expect(page.locator('#wodCardContainer')).toHaveScreenshot(
           `card-${vpName}-${colorScheme}.png`,
+          shotOptions(page)
+        );
+      });
+
+      test('intensity chart', async ({ page }) => {
+        await prepare(page);
+        await openIntensityChart(page);
+        await page.locator('[data-intensity-chart]').press('ArrowRight');
+        await page.waitForTimeout(600); // open transition
+        await expect(page).toHaveScreenshot(
+          `intensity-chart-${vpName}-${colorScheme}.png`,
           shotOptions(page)
         );
       });
