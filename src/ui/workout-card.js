@@ -226,7 +226,11 @@ export function applyWodIntensity(wod, tier) {
 // Opening and changing rows
 // ---------------------------------------------------------------------------
 
-/** Run `change`, then move each of `rows` from its old height to its new one. */
+/**
+ * Run `change`, then move each of `rows` from its old height to its new one.
+ * `animateHeight` measures before and after its change, so the calls are nested: every row
+ * is measured around the same single `change`.
+ */
 function moveHeights(rows, change) {
   const moves = [];
   const measureAround = (inner, row) => () => {
