@@ -170,7 +170,8 @@ Only things that float have a shadow: dialogs, the toast, and the floating re-ro
 - A tile is `bg-white dark:bg-zinc-900`, `rounded-xl`, `p-2`. On hover it takes a faint tint in light mode and gets slightly darker in dark mode. It has a still `w-11 h-11` figure of the movement, on the same background as the row's own figure, with a `ring-2` in the group's color. An 18px badge with the group's icon sits on the tile's top right corner.
 - A group has one color and holds every choice that answers its question, even one that the other group also lists. Name the gear each swap needs, or "No gear".
 - Each group closes on its own and leaves a small link to bring it back. A row that needs nothing stays unmarked.
-- The line under the title says what the workout is: "Generated workout", "Benchmark", "Girls benchmark" or "Hero benchmark". "Hide options" sits on the same line, so it takes no height of its own. This text button closes every group at once and turns into "Show options". It only appears when a row has a group. It applies to the workout on screen, so movements changed later start closed too, and the next workout starts with its groups open.
+- The line under the title says what the workout is: "Generated workout", "Benchmark", "Girls benchmark" or "Hero benchmark".
+- "Hide options" sits below the list, on the line of the coach's notes, so it takes no height of its own. This text button closes every group at once and turns into "Show options", and stays under the finger while the rows above change height. It only appears when a row has a group. It applies to the workout on screen, so movements changed later start closed too, and the next workout starts with its groups open.
 
 ### Dialogs
 

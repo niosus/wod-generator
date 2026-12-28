@@ -258,14 +258,14 @@ const hasOpenBlock = (item) =>
 const hasClosedBlock = (item) =>
   Boolean((item.scaleDown && item.scaleDismissed) || (hasSwaps(item) && item.altDismissed));
 
-/** The button above the list that hides every block, or shows them all again. */
+/** The button below the list that hides every block, or shows them all again. */
 function optionsButtonTemplate(items) {
   const open = items.some(hasOpenBlock);
   if (!open && !items.some(hasClosedBlock)) return nothing;
   return html`<button
       type="button"
       data-toggle-options=${open ? 'hide' : 'show'}
-      class="touch-target h-5 inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 active:opacity-70 transition"
+      class="h-11 inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 active:opacity-70 transition"
       title="${open ? 'Hide' : 'Show'} all easier versions and swaps"
     >
       ${icon(open ? 'eye-off' : 'eye', 'w-4 h-4 shrink-0')}
@@ -578,10 +578,31 @@ function toggleBlock(flag, wod, idx, dismissed) {
 /** Close (or bring back) every block of the workout, animated. */
 export function toggleWodOptions(wod, hidden) {
   if (!wod?.items) return;
+  const release = holdInView(getOptionsBarEl());
   changeBlocks(wod, [...wod.items.keys()], () => {
     wod.optionsHidden = hidden;
     for (const item of wod.items) resetBlocks(wod, item);
   });
+  release();
+}
+
+/**
+ * Keeps an element where it is on the screen while the rows above it glide to a new
+ * height, by scrolling the page along. Call the returned function once they started.
+ */
+function holdInView(el) {
+  if (!el || typeof requestAnimationFrame !== 'function') return () => {};
+  const top = el.getBoundingClientRect().top;
+  const follow = () =>
+    window.scrollBy({ top: el.getBoundingClientRect().top - top, behavior: 'instant' });
+  return () => {
+    const end = performance.now() + BLOCK_TIMING.duration + 50;
+    const step = () => {
+      follow();
+      if (performance.now() < end) requestAnimationFrame(step);
+    };
+    step();
+  };
 }
 
 /**

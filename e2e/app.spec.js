@@ -252,14 +252,36 @@ test('the "Too hard?" and "No gear?" blocks close, come back and change the move
   await expect(page.locator('dialog[open]')).toHaveCount(0);
 });
 
-test('"Hide options" shares the line under the title', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
+test('"Hide options" shares the line of the coach\'s notes and stays under the finger', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 375, height: 600 });
   await gotoApp(page);
-  const box = (locator) => locator.boundingBox();
-  const kind = await box(page.locator('#wodBadgeType'));
-  const button = await box(page.getByRole('button', { name: 'Hide options' }));
-  expect(Math.abs(kind.y - button.y)).toBeLessThanOrEqual(2);
-  expect(button.x).toBeGreaterThan(kind.x + kind.width);
+  await page.locator('#openBenchmarksModalBtn').click();
+  await page.locator('#benchmarksModal').getByText('Cindy').first().click();
+  const button = page.locator('[data-toggle-options]');
+  const notes = page.locator('#wodCoachNotesDetails summary');
+  const middle = async (locator) => {
+    const { y, height } = await locator.boundingBox();
+    return y + height / 2;
+  };
+  await expect(button).toHaveCount(1);
+  expect(Math.abs((await middle(notes)) - (await middle(button)))).toBeLessThanOrEqual(1);
+
+  // The rows above it lose hundreds of pixels, but the button does not run away.
+  await button.scrollIntoViewIfNeeded();
+  for (const name of ['Show options', 'Hide options']) {
+    const before = await middle(button);
+    await button.click();
+    await expect(button).toHaveText(name);
+    await page.waitForTimeout(400);
+    expect(Math.abs((await middle(button)) - before)).toBeLessThanOrEqual(2);
+  }
+
+  // It is still beside the notes' title when they are open.
+  await notes.click();
+  await expect(page.locator('#wodStimulusText')).toBeVisible();
+  expect(Math.abs((await middle(notes)) - (await middle(button)))).toBeLessThanOrEqual(1);
 });
 
 test('"Hide options" closes every block at once and brings them back', async ({ page }) => {
