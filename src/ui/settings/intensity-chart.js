@@ -3,7 +3,7 @@
 // each movement type has a lane where every movement can be told apart.
 import { html, nothing, svg } from 'lit-html';
 import { gearNames, PATTERNS } from '../../core/index.js';
-import { repsPerRound } from '../../generator/rep-rules.js';
+import { repsOnLine, repsPerRound } from '../../generator/rep-rules.js';
 import { icon } from '../icon.js';
 
 /** Marked intensities, and the ends of the scale (px sizes below). */
@@ -28,7 +28,8 @@ const LANE_GAP = 12;
 const REACH = 24;
 
 const isInReps = (mov) => (mov.unit || 'reps') === 'reps';
-const y = (reps) => LINE_BOTTOM - (reps / REP_TICKS.at(-1)) * LINE_HEIGHT;
+const y = (reps) =>
+  LINE_BOTTOM - (Math.min(reps, REP_TICKS.at(-1)) / REP_TICKS.at(-1)) * LINE_HEIGHT;
 
 /** Dots of one lane, moved off its middle only as far as needed not to overlap. */
 function swarm(movements, x) {
@@ -61,7 +62,7 @@ export function layoutIntensityChart(movements, width) {
     lanes.push({
       label,
       top,
-      dots: dots.map((d) => ({ ...d, cy: middle + d.row * STEP, lineY: y(repsPerRound(d.mov)) }))
+      dots: dots.map((d) => ({ ...d, cy: middle + d.row * STEP, repsY: y(repsPerRound(d.mov)) }))
     });
   }
   return { x, lanes, bottom, height: bottom + BOTTOM };
@@ -71,8 +72,8 @@ export function layoutIntensityChart(movements, width) {
 export function nearestDot({ lanes }, px, py) {
   let best = null;
   let reach = REACH;
-  for (const { mov, cx, cy, lineY } of lanes.flatMap((lane) => lane.dots)) {
-    const distance = Math.min(Math.hypot(cx - px, cy - py), Math.hypot(cx - px, lineY - py));
+  for (const { mov, cx, cy, repsY } of lanes.flatMap((lane) => lane.dots)) {
+    const distance = Math.min(Math.hypot(cx - px, cy - py), Math.hypot(cx - px, repsY - py));
     if (distance < reach) {
       reach = distance;
       best = mov.id;
@@ -102,13 +103,19 @@ const DOT_OFF = 'fill-white dark:fill-zinc-900 stroke-zinc-500';
 const GRID = 'stroke-zinc-200 dark:stroke-zinc-800';
 const RING = 'stroke-zinc-950 dark:stroke-zinc-50';
 
+/** "9 reps", and what the line gives when the movement is off it. */
+const repsText = (mov) => {
+  const [reps, onLine] = [repsPerRound(mov), repsOnLine(mov)].map(Math.round);
+  return `${reps} reps${reps === onLine ? '' : ` (${onLine} on the line)`}`;
+};
+
 const pickedTemplate = (mov) => html`
     <div class="sticky top-0 z-10 rounded-xl bg-zinc-100 dark:bg-zinc-800 p-3 min-h-16 flex items-center justify-between gap-3" aria-live="polite">
       ${
         mov
           ? html`<div class="min-w-0">
               <div class="text-sm font-semibold text-zinc-950 dark:text-zinc-50">${mov.name}</div>
-              <div class="text-xs text-zinc-600 dark:text-zinc-400">Intensity ${mov.intensity}, ${Math.round(repsPerRound(mov))} reps. ${gearNames(mov) || 'Bodyweight'}</div>
+              <div data-reps class="text-xs text-zinc-600 dark:text-zinc-400">Intensity ${mov.intensity}, ${repsText(mov)}. ${gearNames(mov) || 'Bodyweight'}</div>
             </div>
             <button type="button" data-demo-mov=${mov.id} aria-label="Form and scaling for ${mov.name}" class="touch-target shrink-0 h-9 px-3 rounded-lg text-sm font-semibold text-zinc-950 dark:text-zinc-50 bg-white dark:bg-zinc-700 hover:bg-zinc-200 dark:hover:bg-zinc-600 inline-flex items-center gap-1 transition">
               <span>Form</span>
@@ -123,14 +130,31 @@ function linePath(x) {
   const steps = 60;
   const points = Array.from({ length: steps + 1 }, (_, i) => {
     const intensity = SCALE_MIN * (SCALE_MAX / SCALE_MIN) ** (i / steps);
-    return `${x(intensity).toFixed(1)} ${y(repsPerRound({ intensity })).toFixed(1)}`;
+    return `${x(intensity).toFixed(1)} ${y(repsOnLine({ intensity })).toFixed(1)}`;
   });
   return `M${points.join('L')}`;
 }
 
 /** From the picked dot up to its place on the line, and from there to its reps. */
-const guideTemplate = ({ cx, cy, lineY }) =>
-  svg`<path d=${`M${PAD_LEFT} ${lineY}H${cx}V${cy}`} fill="none" stroke-width="1.5" stroke-dasharray="4 3" class="stroke-zinc-500"></path>`;
+const guideTemplate = ({ cx, cy, repsY }) =>
+  svg`<path data-guide d=${`M${PAD_LEFT} ${repsY}H${cx}V${cy}`} fill="none" stroke-width="1.5" stroke-dasharray="4 3" class="stroke-zinc-500"></path>`;
+
+/** The chart with its explanation and the picked movement's name. */
+export function intensityChartTemplate(opts) {
+  const { lanes } = opts.layout;
+  const dots = lanes.flatMap((lane) => lane.dots);
+  const isAnyOff = dots.some(({ mov }) => repsPerRound(mov) !== repsOnLine(mov));
+  return html`
+    <p class="text-sm text-zinc-600 dark:text-zinc-400 max-w-prose">
+      The line gives each movement its reps from how hard one rep is, with an air squat as 1.
+      ${isAnyOff ? 'Movements off the line were set by hand.' : nothing}
+      Each workout then fits them to its length and its other movements. Hollow dots aren't in
+      your workouts. Movements counted in seconds, metres or calories aren't shown.
+    </p>
+    ${pickedTemplate(dots.find((d) => d.mov.id === opts.selectedId)?.mov)}
+    ${chartTemplate(opts)}
+  `;
+}
 
 /**
  * @param {object} opts
@@ -139,17 +163,11 @@ const guideTemplate = ({ cx, cy, lineY }) =>
  * @param {string|null} opts.selectedId
  * @param {(mov: object) => boolean} opts.isOn whether workouts can use the movement
  */
-export function intensityChartTemplate({ layout, width, selectedId, isOn }) {
+export function chartTemplate({ layout, width, selectedId, isOn }) {
   const { x, lanes, bottom, height } = layout;
   const dots = lanes.flatMap((lane) => lane.dots);
   const picked = dots.find((d) => d.mov.id === selectedId);
   return html`
-    <p class="text-sm text-zinc-600 dark:text-zinc-400 max-w-prose">
-      The line gives each movement its reps from how hard one rep is, with an air squat as 1.
-      A workout then adjusts them to its length and its other movements. Hollow dots aren't in
-      your workouts. Movements counted in seconds, metres or calories aren't shown.
-    </p>
-    ${pickedTemplate(picked?.mov)}
     <svg
       data-intensity-chart
       width=${width}
@@ -178,8 +196,8 @@ export function intensityChartTemplate({ layout, width, selectedId, isOn }) {
       ${picked ? guideTemplate(picked) : nothing}
       <path data-rep-line d=${linePath(x)} fill="none" stroke-width="2" class="stroke-volt-700 dark:stroke-volt"></path>
       ${dots.map(
-        ({ cx, lineY }) =>
-          svg`<circle cx=${cx} cy=${lineY} r=${LINE_DOT} class="fill-zinc-500 dark:fill-zinc-400"></circle>`
+        ({ cx, repsY }) =>
+          svg`<circle data-level cx=${cx} cy=${repsY} r=${LINE_DOT} class="fill-zinc-500 dark:fill-zinc-400"></circle>`
       )}
       ${lanes.map(
         ({ label, top, dots: own }) => svg`
@@ -193,7 +211,7 @@ export function intensityChartTemplate({ layout, width, selectedId, isOn }) {
         picked
           ? svg`
             <circle data-picked cx=${picked.cx} cy=${picked.cy} r=${DOT + 4} fill="none" stroke-width="2.5" class=${RING}></circle>
-            <circle data-picked-on-line cx=${picked.cx} cy=${picked.lineY} r=${LINE_DOT + 4} fill="none" stroke-width="2.5" class=${RING}></circle>`
+            <circle data-picked-level cx=${picked.cx} cy=${picked.repsY} r=${LINE_DOT + 4} fill="none" stroke-width="2.5" class=${RING}></circle>`
           : nothing
       }
     </svg>

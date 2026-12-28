@@ -11,9 +11,8 @@ const window = new Window({ url: 'http://localhost/' });
 globalThis.window = window;
 globalThis.document = window.document;
 
-const { AppState, BiomechanicalStickAnimator, EQUIPMENT_CATALOG, MOVEMENTS_DB } = await import(
-  '../src/core/index.js'
-);
+const { AppState, BiomechanicalStickAnimator, EQUIPMENT_CATALOG, MOVEMENTS_DB, REP_ADJUSTMENTS } =
+  await import('../src/core/index.js');
 const { renderEquipmentGrid } = await import('../src/ui/settings/equipment-grid.js');
 const matrix = await import('../src/ui/settings/movement-matrix.js');
 const { renderSelectionPoolSummary } = await import('../src/ui/settings/pool-summary.js');
@@ -202,7 +201,17 @@ test('the movements tab switches between cards and the intensity chart', () => {
   const at = { clientX: +dot.getAttribute('cx') + 2, clientY: +dot.getAttribute('cy') };
   dot.dispatchEvent(new window.MouseEvent('click', { bubbles: true, ...at }));
   assert.match(chart.textContent, /Burpees\s+Intensity 3.2, 9 reps/);
-  assert.ok(chart.querySelector('[data-rep-line]') && chart.querySelector('[data-picked-on-line]'));
+  assert.ok(chart.querySelector('[data-rep-line]') && chart.querySelector('[data-picked-level]'));
+  assert.doesNotMatch(chart.textContent, /by hand/);
+  const level = () => Number(chart.querySelector('[data-picked-level]').getAttribute('cy'));
+  const onLine = level();
+  REP_ADJUSTMENTS.burpees = 7;
+  ui.renderMovementMatrix();
+  assert.ok(level() > onLine, 'fewer reps are lower');
+  assert.match(chart.textContent, /7 reps \(9 on the line\)/);
+  assert.match(chart.textContent, /Movements off the line were set by hand/);
+  delete REP_ADJUSTMENTS.burpees;
+  ui.renderMovementMatrix();
   chart.querySelector('[data-demo-mov]').click();
   assert.deepEqual(opened, ['burpees']);
 

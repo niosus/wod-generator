@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Adjust reps</title>
+  <script>
+    document.documentElement.classList.toggle('dark', matchMedia('(prefers-color-scheme: dark)').matches);
+  </script>
+  <!-- Only the app's own files are scanned for Tailwind classes, so this page has its own few rules. -->
+  <style>
+    body { margin: 0; }
+    main { max-width: 1280px; margin: auto; padding: 24px 16px; display: grid; gap: 24px; }
+    main > * { min-width: 0; }
+    main h1 { font-size: 24px; font-weight: 700; }
+    #chart { margin-top: 16px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding-bottom: 12px; position: sticky; top: 0; z-index: 1; }
+    input[type='search'], input[type='number'] { font: inherit; color: inherit; background: transparent; border: 1px solid #a1a1aa; border-radius: 8px; height: 40px; padding: 0 12px; }
+    .bar input[type='search'] { flex: 1 1 180px; }
+    input[type='number'] { width: 76px; font-weight: 600; }
+    label { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; padding: 8px; }
+    td { padding: 4px 8px; border-top: 1px solid #71717a55; font-variant-numeric: tabular-nums; }
+    tr { scroll-margin: 45vh; }
+    tr.picked { background: #71717a26; }
+    td button { min-height: 40px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+    [role='alert'] { color: #be123c; font-weight: 600; }
+    .dark [role='alert'] { color: #fda4af; }
+    @media (min-width: 1000px) {
+      main { grid-template-columns: minmax(0, 1fr) 520px; align-items: start; }
+      .side { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow: auto; }
+    }
+  </style>
+</head>
+<body class="bg-white dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50">
+  <main></main>
+  <script type="module" src="./reps.js"></script>
+</body>
+</html>

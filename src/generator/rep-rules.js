@@ -5,7 +5,7 @@
 //
 // The functions take the generator (`gen`) for repsV1 and its helpers.
 // Why each number is what it is: docs/specs/2026-12-27-workout-structure-design.md
-import { MOVEMENT_IDS } from '../data/index.js';
+import { MOVEMENT_IDS, REP_ADJUSTMENTS } from '../data/index.js';
 
 /** The rules new workouts are made with. */
 export const REP_RULES = 2;
@@ -54,11 +54,15 @@ export function moveClass(mov) {
   return intensity >= 2.4 ? 'hard' : 'medium';
 }
 
+/** The line: reps in a round by intensity alone. */
+export const repsOnLine = (mov) => REPS_AT_ONE * (mov.intensity || 1.8) ** INTENSITY_POWER;
+
 /**
- * The one number each move has: its reps in a round, whatever the format. The workout's
- * length, difficulty and other moves change it afterwards.
+ * The one number each move has: its reps in a round, whatever the format. On the line,
+ * unless it was adjusted by hand. The workout's length, difficulty and other moves
+ * change it afterwards.
  */
-export const repsPerRound = (mov) => REPS_AT_ONE * (mov.intensity || 1.8) ** INTENSITY_POWER;
+export const repsPerRound = (mov) => REP_ADJUSTMENTS[mov.id] ?? repsOnLine(mov);
 
 /** The nearest count people use: exact when low, then rounder. Even when sides alternate. */
 function niceReps(gen, mov, reps, min, max) {
