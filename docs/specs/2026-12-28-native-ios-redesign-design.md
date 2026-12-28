@@ -73,7 +73,8 @@ From top to bottom: shared-workout notice when there is one, title with a round 
 - Below the name are up to two buttons: "Too hard?" (green) and "No kettlebell?" (orange when the gear is optional, rose when it is off, with "Not in your gear").
 - Tapping one expands the row with the options for that question. Tapping it again, or the other one, closes it. One row is open at a time.
 - An option shows its figure, reps, name and the gear it needs, or "No gear". Tapping it swaps the movement, closes the row and highlights it for a moment.
-- The row changed last then shows "Undo swap". It puts the workout back as it was before that swap, because one swap can change other rows' reps and the workout's name **(call)**:
+- The new movement gets its own buttons, worked out again as today. If it has an easier version, "Too hard?" is there again. If it needs gear that is optional or off, "No …?" is there again. So a movement can be scaled or swapped step by step until nothing easier is left.
+- The row changed last also shows "Undo", after those buttons. It puts the workout back as it was before that swap, because one swap can change other rows' reps and the workout's name **(call)**:
   - After an undo, the swap before it can be undone, and so on.
   - The intensity picked since then stays.
   - A movement changed from its details can be undone too.
@@ -92,9 +93,11 @@ The same settings appear in the left column and in the phone's Setup sheet.
 | Row with a menu           | Format: Any, AMRAP, EMOM, For time, Tabata                                                              |
 | Row with a menu           | Workouts: Mixed, Generated, Benchmarks                                                                  |
 | Switch                    | Hard movements (today's Rx+)                                                                            |
-| Row that slides to a list | Equipment, with a summary such as "7 optional"                                                          |
+| Row that slides to a list | Equipment (Have, Optional or Off for each), with a summary such as "7 optional"                         |
 | Row that opens a dialog   | Movements: everything in today's Movements tab, including filters, reps by hand and the intensity chart |
 
+- In every segmented control the selected part is a thumb that slides to the new choice. It follows a tap or a dragging finger.
+- In the equipment list, each segment is as wide as its word, so "Optional" always fits.
 - When the gear matches no preset, no Gear segment is selected. The Equipment row still shows the summary **(call)**.
 - The number of matching workouts, or the warning that none match, appears under the settings.
 - The Movements row shows how many movements were changed by hand, if any. With the other settings in view, this replaces the number on today's Tune button **(call)**.
@@ -151,7 +154,32 @@ The mockup holds the values. They become shared tokens for light and dark, not o
 - **Color:** iOS grouped greys, with WODROLL blue as the accent. The iOS blue is too light for text on white. Roll is black in light mode and blue in dark mode.
 - **Shape:** round buttons and pills, cards with large corners.
 - **Frosted glass:** only on things that float over the workout: top buttons, bottom bar, menus, and the phone's timer bar. Never on cards or sheets. It becomes solid when the browser can't blur or the user asked for less transparency.
-- **Motion:** sheets and rows move with the spring in the mockup. Everything has a reduced-motion version.
+- **Motion:** see below.
+
+## Motion
+
+Every action that changes what is on screen moves, briefly and in one style. Movement shows where something came from or went. Nothing moves for decoration, apart from the figures.
+
+| Action                       | What moves                                                                                                   |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Start on a phone             | The start pill grows into the timer bar while Setup and Roll fade away. End plays it backwards.              |
+| Start on a wide screen       | The timer card drops in under the title and the movements slide down to make room. Close plays it backwards. |
+| Full-screen timer            | Slides up from the bottom and follows the finger.                                                            |
+| Roll, or loading a benchmark | The Roll icon turns once, the old workout fades out, and the new rows rise in one after another.             |
+| Too hard?, No kettlebell?    | The row grows and the options drop in. Changing question changes the height smoothly.                        |
+| Swap and undo                | The new figure and name come in, the row changes height smoothly, and it lights up for a moment.             |
+| Segmented control, switch    | The thumb slides.                                                                                            |
+| Intensity                    | The changed reps bounce, as today.                                                                           |
+| Setup to Equipment and back  | The two pages slide sideways.                                                                                |
+| Sheets, dialogs, menus       | Sheets slide up and dialogs scale in. Menus grow from their button. All of them also animate on closing.     |
+| Coach's notes                | Unfold and fold.                                                                                             |
+| Pause, play, sound           | The icons change with a small pop.                                                                           |
+| Any press                    | The control shrinks slightly under the finger.                                                               |
+
+- About 0.2s for small changes, and 0.35 to 0.5s for things that travel, with the mockup's spring curve. These become shared tokens.
+- An animation never blocks the next tap. A new action takes over from one that is still running.
+- The clock's digits change without animation.
+- With reduced motion, things change at once or fade.
 
 ## Constraints
 
