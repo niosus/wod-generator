@@ -144,3 +144,15 @@ test('pool summary shows a count and warns only when nothing matches', () => {
   assert.equal(count(), '1 benchmark');
   assert.ok(warning.classList.contains('hidden'));
 });
+
+test('equipment grid: every piece of gear has its own icon', async () => {
+  const { icon } = await import('../src/ui/icon.js');
+  const shared = EQUIPMENT_CATALOG.filter(
+    (e) => EQUIPMENT_CATALOG.filter((other) => other.icon === e.icon).length > 1
+  );
+  assert.deepEqual(
+    shared.map((e) => e.id),
+    []
+  );
+  for (const e of EQUIPMENT_CATALOG) assert.doesNotThrow(() => icon(e.icon), e.icon);
+});
