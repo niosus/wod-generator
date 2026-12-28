@@ -1,22 +1,26 @@
-// Advanced modal, rules and movements tabs: the hard-movement switch, the
-// category and difficulty filters, the show-all toggle and the grid of movement
-// cards with their stick-figure canvases.
+// The Movements dialog (#advancedModal): the category and difficulty filters, the
+// show-all toggle, and the grid of movement cards with their stick-figure
+// canvases or the intensity chart.
 import { html, nothing } from 'lit-html';
 import { keyed } from 'lit-html/directives/keyed.js';
 import { BiomechanicalStickAnimator, gearNames, MOVEMENTS_DB, PATTERNS } from '../../core/index.js';
-import { chipClass, segmentClass } from '../control-classes.js';
+import { chipClass } from '../control-classes.js';
 import { icon } from '../icon.js';
 import { renderOwned } from '../render-owned.js';
+import { segmented } from '../segmented.js';
 import {
   dotForKey,
   intensityChartTemplate,
   layoutIntensityChart,
   nearestDot
 } from './intensity-chart.js';
-import { toggleHardMovements } from './quick-bar.js';
 
 let showAllEquipment = false;
-// 'cards' or 'intensity'. The chart keeps the movement picked in it, its layout and width.
+const VIEWS = [
+  { value: 'cards', label: 'Cards' },
+  { value: 'intensity', label: 'Intensity' }
+];
+// One of VIEWS. The chart keeps the movement picked in it, its layout and width.
 let view = 'cards';
 let pickedId = null;
 let chartLayout = null;
@@ -49,17 +53,19 @@ const matchesFilters = (state, m) => {
 
 const movementCard = (state, mov, availableIdSet) => {
   const isIncluded = !state.excludedMovements.has(mov.id);
-  const isAvailableInPool = availableIdSet.has(mov.id);
+  const isInPool = isIncluded && availableIdSet.has(mov.id);
   const eqName = gearNames(mov) || 'Bodyweight';
 
   return html`
               <div
                 data-mov-card=${mov.id}
-                class="relative group rounded-xl p-2 flex flex-col gap-2 surface-tap select-none ${
-                  isIncluded && isAvailableInPool ? '' : 'opacity-60 grayscale'
-                }"
+                class="relative group rounded-xl p-2 flex flex-col gap-2 surface-tap select-none"
               >
-                <div class="w-full aspect-square rounded-lg bg-card overflow-hidden relative">
+                <div
+                  class="w-full aspect-square rounded-lg bg-card overflow-hidden relative ${
+                    isInPool ? '' : 'opacity-60 grayscale'
+                  }"
+                >
                   <canvas
                     data-matrix-pose=${mov.poseType}
                     width="220"
@@ -76,13 +82,15 @@ const movementCard = (state, mov, availableIdSet) => {
                 </div>
 
                 <div class="min-w-0 flex-1">
-                  <div class="text-sm font-semibold text-ink break-words leading-snug" title=${mov.name}>
+                  <div class="text-sm font-semibold ${
+                    isInPool ? 'text-ink' : 'text-sub'
+                  } break-words leading-snug" title=${mov.name}>
                     ${mov.name}
                   </div>
                   <div class="flex flex-wrap gap-x-2 text-xs text-sub leading-snug">
                     <span>${eqName}</span>
                     ${mov.load ? html`<span>${mov.load}</span>` : nothing}
-                    ${mov.difficulty === 'hard' ? html`<span class="font-semibold text-ink">Rx+</span>` : nothing}
+                    ${mov.difficulty === 'hard' ? html`<span class="font-semibold ${isInPool ? 'text-ink' : ''}">Rx+</span>` : nothing}
                   </div>
                 </div>
                 <button
@@ -103,28 +111,6 @@ const noMatches = () => html`
               No movements match this filter${showAllEquipment ? '' : ' with your equipment'}.
             </div>
           `;
-
-function renderHardSwitch(state, activePool) {
-  const activeHard = activePool.filter((m) => m.difficulty === 'hard');
-  const hardSwitch = document.getElementById('toggleHardSwitch');
-  const hardKnob = document.getElementById('toggleHardKnob');
-
-  if (hardSwitch && hardKnob) {
-    const isOn = state.includeHardMovements && activeHard.length > 0;
-    hardSwitch.setAttribute('aria-checked', isOn ? 'true' : 'false');
-    if (isOn) {
-      hardSwitch.className =
-        'relative inline-flex h-7 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out bg-tint';
-      hardKnob.className =
-        'pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 ease-in-out translate-x-6';
-    } else {
-      hardSwitch.className =
-        'relative inline-flex h-7 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out bg-faint';
-      hardKnob.className =
-        'pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 ease-in-out translate-x-0';
-    }
-  }
-}
 
 function renderFilters(state) {
   const showAllMovBtn = document.getElementById('toggleShowAllMovementsBtn');
@@ -157,11 +143,10 @@ function renderFilters(state) {
 }
 
 function renderView() {
-  document.querySelectorAll('.mview-btn').forEach((btn) => {
-    const active = btn.dataset.mview === view;
-    btn.className = `mview-btn ${segmentClass(active)}`;
-    btn.setAttribute('aria-pressed', String(active));
-  });
+  renderOwned(
+    segmented({ name: 'movement-view', label: 'View', value: view, options: VIEWS }),
+    document.getElementById('matrixViewGrid')
+  );
   const asChart = view === 'intensity';
   document.getElementById('movementIntensityChart').classList.toggle('hidden', !asChart);
   document.getElementById('movementAnimatedGrid').classList.toggle('hidden', asChart);
@@ -188,7 +173,7 @@ function renderIntensityChart(state, movements, availableIdSet) {
   );
 }
 
-/** Drop the grid's cards and canvases (the movements tab is hidden). */
+/** Drop the grid's cards and canvases (the dialog is closed). */
 export function clearMovementGrid() {
   const gridEl = document.getElementById('movementAnimatedGrid');
   if (gridEl) {
@@ -200,7 +185,7 @@ export function clearMovementGrid() {
 
 /**
  * Draw the matrix for `state`. The card grid is drawn only when `gridVisible`
- * (the advanced modal is open on the movements tab); otherwise it is cleared.
+ * (the dialog is open); otherwise it is cleared.
  * @param {object} state AppState
  * @param {object} opts
  * @param {boolean} opts.gridVisible
@@ -209,9 +194,7 @@ export function renderMovementMatrix(state, { gridVisible }) {
   const availableByEq = state.getAvailableMovementsByEquipment();
   const availableIdSet = new Set(availableByEq.map((m) => m.id));
   const sourceMovements = getMatrixSourceMovements(state);
-  const activePool = state.getActiveMovementPool();
 
-  renderHardSwitch(state, activePool);
   renderFilters(state);
 
   const gridEl = document.getElementById('movementAnimatedGrid');
@@ -249,20 +232,13 @@ export function renderMovementMatrix(state, { gridVisible }) {
 }
 
 /**
- * Wire the hard-movement switch, filters, show-all toggle,
- * select/clear visible and the card grid.
+ * Wire the filters, the show-all toggle, select/clear visible, the card grid and
+ * the chart.
  * @param {object} deps
  * @param {object} deps.ui the UI facade
  * @param {() => object} deps.getState returns AppState
  */
 export function bindMovementMatrix({ ui, getState }) {
-  // Global Hard Movements Switch inside Advanced Modal
-  document.getElementById('toggleHardSwitch').addEventListener('click', () => {
-    toggleHardMovements(getState());
-    ui.renderMovementMatrix();
-    ui.markWodOutdated(true);
-  });
-
   // Matrix Category & Difficulty Sub-Filter Tabs
   document.getElementById('matrixCategoryTabs').addEventListener('click', (e) => {
     const btn = e.target.closest('.mcat-btn');
@@ -280,9 +256,9 @@ export function bindMovementMatrix({ ui, getState }) {
 
   // Cards or the intensity chart
   document.getElementById('matrixViewGrid').addEventListener('click', (e) => {
-    const btn = e.target.closest('.mview-btn');
+    const btn = e.target.closest('button');
     if (!btn) return;
-    view = btn.dataset.mview;
+    view = btn.dataset.value;
     ui.renderMovementMatrix();
   });
 

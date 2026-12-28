@@ -1,6 +1,6 @@
 // A started workout timer must not be thrown away by a settings change or a
 // new roll without asking first (see _guardTimerFromSettingsChange in ui.js).
-import { test, expect, gotoApp, readWorkout } from './fixtures/test.js';
+import { test, expect, gotoApp, pickFromMenu, readWorkout, setupChoice } from './fixtures/test.js';
 
 const PREFS_KEY = 'wodroll_local_prefs_v3';
 
@@ -11,14 +11,14 @@ const timerSection = (page) => page.locator('#wodTimerSection');
 const toggle = (page) => page.locator('[data-timer-action="toggle"]:visible').first();
 const clock = (page) => page.locator('[data-timer-clock]:visible').first();
 const phase = (page) => page.locator('[data-timer-phase]:visible').first();
-const quickDuration = (page, d) => page.locator(`.quick-duration-btn[data-duration="${d}"]`);
+const duration = (page, d) => setupChoice(page, 'duration', d);
 
 const savedDuration = (page) =>
   page.evaluate((key) => JSON.parse(localStorage.getItem(key) || '{}').duration, PREFS_KEY);
 
-// The quick-bar button for the active duration is marked as pressed.
+// The active length is marked as pressed in Setup.
 async function expectActiveDuration(page, d) {
-  await expect(quickDuration(page, d)).toHaveAttribute('aria-pressed', 'true');
+  await expect(duration(page, d)).toHaveAttribute('aria-pressed', 'true');
   expect(await savedDuration(page)).toBe(d);
 }
 
@@ -57,7 +57,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('no prompt when the timer was never started', async ({ page }) => {
-  await quickDuration(page, 'short').click();
+  await duration(page, 'short').click();
   await expect(page.locator('#wodCardContainer.wod-outdated')).toHaveCount(1);
   await expectActiveDuration(page, 'short');
 
@@ -65,7 +65,7 @@ test('no prompt when the timer was never started', async ({ page }) => {
   await page.locator('#rerollWodBtn').click();
   await expect(page.locator('#wodCardContainer.wod-outdated')).toHaveCount(0);
   await openTimer(page);
-  await quickDuration(page, 'long').click();
+  await duration(page, 'long').click();
   await expectActiveDuration(page, 'long');
   await expect(timerSection(page)).toBeHidden();
   expect(await page.evaluate(() => window.__timerPrompts)).toBe(0);
@@ -79,7 +79,7 @@ test('changing a setting with a running timer asks; Keep reverts it and leaves t
   const workout = await readWorkout(page);
   await startTimer(page);
 
-  await quickDuration(page, 'short').click();
+  await duration(page, 'short').click();
   await expect(dialog(page)).toBeVisible();
   await expect(dialog(page)).toHaveAccessibleName('Reset timer?');
   await expect(dialog(page)).toHaveAccessibleDescription(
@@ -103,7 +103,7 @@ test('Reset applies the setting and closes the timer', async ({ page }) => {
   test.setTimeout(45_000);
   await startTimer(page);
 
-  await quickDuration(page, 'short').click();
+  await duration(page, 'short').click();
   await expect(dialog(page)).toBeVisible();
   await dialog(page).getByRole('button', { name: 'Reset timer', exact: true }).click();
 
@@ -120,7 +120,7 @@ test('a paused timer is protected too', async ({ page }) => {
   await expect(toggle(page)).toHaveText(/resume/i);
   const paused = await clock(page).textContent();
 
-  await quickDuration(page, 'long').click();
+  await duration(page, 'long').click();
   await expect(dialog(page)).toBeVisible();
   await dialog(page).getByRole('button', { name: 'Keep timer', exact: true }).click();
 
@@ -129,31 +129,43 @@ test('a paused timer is protected too', async ({ page }) => {
   await expect(clock(page)).toHaveText(paused);
 });
 
-test('Escape keeps the timer and leaves the settings modal open', async ({ page }) => {
+const savedPrefs = (page) =>
+  page.evaluate((key) => JSON.parse(localStorage.getItem(key)), PREFS_KEY);
+
+test('Keep puts the old values back in Setup and leaves its page open', async ({ page }) => {
   test.setTimeout(45_000);
   await startTimer(page);
-  await page.locator('#openAdvancedModalBtn').click();
-  await expect(page.locator('#advancedModal')).toBeVisible();
-  const before = await page.evaluate(
-    (key) => JSON.parse(localStorage.getItem(key)).equipmentStates,
-    PREFS_KEY
-  );
+  const before = await savedPrefs(page);
+  const panel = page.locator('#setupPanel');
+  const keep = () => dialog(page).getByRole('button', { name: 'Keep timer', exact: true }).click();
 
-  // Switch some equipment item to a different state.
-  const btn = page.locator('#equipmentGrid .eq-state-btn[data-eq-state="off"]').first();
-  const eqId = await btn.getAttribute('data-eq-id');
-  expect(before[eqId]).not.toBe('off');
-  await btn.click();
+  for (const change of [
+    () => pickFromMenu(page, 'format', 'EMOM'),
+    () => pickFromMenu(page, 'mode', 'benchmark'),
+    () => page.locator('#toggleHardSwitch').click(),
+    () => setupChoice(page, 'gear', 'full').click()
+  ]) {
+    const shown = await panel.innerText();
+    await change();
+    await keep();
+    await expect.poll(() => panel.innerText()).toBe(shown);
+    await expect(page.locator('#toggleHardSwitch')).toHaveAttribute('aria-checked', 'false');
+    await expect(setupChoice(page, 'gear', 'minimal')).toHaveAttribute('aria-pressed', 'true');
+    expect(await savedPrefs(page)).toEqual(before);
+  }
+
+  await page.locator('[data-setup-row="equipment"]').click();
+  await setupChoice(page, 'equipment-kettlebell', 'off').click();
   await expect(dialog(page)).toBeVisible();
-
+  // Escape is Keep, and closes nothing else.
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toBeHidden();
-  await expect(page.locator('#advancedModal')).toBeVisible();
-  const after = await page.evaluate(
-    (key) => JSON.parse(localStorage.getItem(key)).equipmentStates,
-    PREFS_KEY
+  await expect(setupChoice(page, 'equipment-kettlebell', 'optional')).toHaveAttribute(
+    'aria-pressed',
+    'true'
   );
-  expect(after).toEqual(before);
+  await expect(page.locator('[data-setup-page="equipment"]')).toBeInViewport();
+  expect(await savedPrefs(page)).toEqual(before);
   await expect(toggle(page)).toHaveText(/pause/i);
   await expectClockRunning(page);
 });
@@ -164,18 +176,17 @@ test('a burst of changes asks once and Keep reverts all of them', async ({ page 
 
   // Several changes in one go (like a drag across controls).
   await page.evaluate(() => {
-    document.querySelector('.quick-duration-btn[data-duration="short"]').click();
-    document.querySelector('.quick-duration-btn[data-duration="long"]').click();
-    document.querySelector('.quick-mode-btn:not([data-mode="smart"])').click();
+    const panel = document.getElementById('setupPanel');
+    panel.querySelector('[data-segmented="duration"] [data-value="short"]').click();
+    panel.querySelector('[data-segmented="duration"] [data-value="long"]').click();
+    panel.querySelector('[data-segmented="gear"] [data-value="full"]').click();
   });
   await expect(dialog(page)).toBeVisible();
   expect(await page.evaluate(() => window.__timerPrompts)).toBe(1);
 
   await dialog(page).getByRole('button', { name: 'Keep timer', exact: true }).click();
   await expectActiveDuration(page, 'medium');
-  expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).mode, PREFS_KEY)).toBe(
-    'smart'
-  );
+  await expect(setupChoice(page, 'gear', 'minimal')).toHaveAttribute('aria-pressed', 'true');
   await expect(toggle(page)).toHaveText(/pause/i);
 });
 

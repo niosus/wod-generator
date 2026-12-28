@@ -1,50 +1,42 @@
-// How many workouts the current settings can roll: a count in the Tune modal,
-// and a warning under the quick bar when nothing matches.
+// How many workouts the current settings can roll, under the settings in Setup, or
+// a warning when nothing matches.
 
 const plural = (count, singular, pluralWord = `${singular}s`) =>
   `${count.toLocaleString()} ${count === 1 ? singular : pluralWord}`;
 
 /**
- * The Tune modal's count and the quick bar's warning ('' when all is well) for
- * generator stats `stats`.
+ * What Setup says for generator stats `stats`.
  * @param {object} stats WorkoutGenerator.getSelectionWorkoutStats()
- * @returns {{ count: string, warning: string }}
+ * @returns {{ text: string, isWarning: boolean }}
  */
 export function describeSelectionPool(stats) {
+  const warning = (text) => ({ text, isWarning: true });
   if (stats.activeMovementCount === 0) {
-    return {
-      count: 'No workouts',
-      warning: 'No movements are turned on. Choose equipment in Tune.'
-    };
+    return warning('No movements are turned on. Check Equipment and Movements.');
   }
   const benchmarks = plural(stats.benchmarkCount, 'benchmark');
   if (stats.mode === 'benchmark') {
-    if (stats.benchmarkCount > 0) return { count: benchmarks, warning: '' };
+    if (stats.benchmarkCount > 0) return { text: benchmarks, isWarning: false };
     const instead =
-      stats.fallbackScope === 'broader' ? 'of any duration' : 'that may need other equipment';
-    return {
-      count: 'No matching benchmarks',
-      warning: `No benchmarks match these settings. Re-roll picks one ${instead}.`
-    };
+      stats.fallbackScope === 'broader' ? 'of any length' : 'that may need other equipment';
+    return warning(`No benchmarks match these settings. Roll picks one ${instead}.`);
   }
   const generated = plural(stats.algoCount, 'generated workout');
   return {
-    count: stats.mode === 'algorithmic' ? generated : `${generated} and ${benchmarks}`,
-    warning: ''
+    text: stats.mode === 'algorithmic' ? generated : `${generated} and ${benchmarks}`,
+    isWarning: false
   };
 }
 
 /**
- * Draw the count and the warning for generator stats `stats`.
+ * Draw it into Setup.
  * @param {object} stats WorkoutGenerator.getSelectionWorkoutStats()
  */
 export function renderSelectionPoolSummary(stats) {
-  const { count, warning } = describeSelectionPool(stats);
-  const countEl = document.getElementById('modalSelectionPoolText');
-  if (countEl) countEl.textContent = count;
-  const warningEl = document.getElementById('selectionPoolWarning');
-  if (warningEl) {
-    warningEl.textContent = warning;
-    warningEl.classList.toggle('hidden', !warning);
-  }
+  const el = document.getElementById('setupPoolText');
+  if (!el) return;
+  const { text, isWarning } = describeSelectionPool(stats);
+  // Screen readers announce every write, so only write what is new.
+  if (el.textContent !== text) el.textContent = text;
+  el.classList.toggle('text-rose', isWarning);
 }

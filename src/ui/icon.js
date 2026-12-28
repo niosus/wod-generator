@@ -1,32 +1,23 @@
 import { html } from 'lit-html';
 import { unsafeSVG } from 'lit-html/directives/unsafe-svg.js';
 import {
-  Activity,
   ArrowDown,
   ArrowLeftRight,
-  Bike,
-  Box,
   Check,
+  ChevronLeft,
   ChevronRight,
-  CircleDot,
+  ChevronsUpDown,
   Copy,
   Download,
-  Dumbbell,
   Eye,
   EyeOff,
   FileText,
-  Footprints,
   GitMerge,
-  GripHorizontal,
-  GripVertical,
   Image,
   Link,
+  RefreshCw,
   Repeat,
   Share2,
-  Target,
-  UserCheck,
-  Waves,
-  Wind,
   X
 } from 'lucide';
 import { escapeHtml } from './html.js';
@@ -34,51 +25,23 @@ import { escapeHtml } from './html.js';
 // Icons that lit templates may use. Add an entry here (kebab-case name, as in
 // `data-lucide`) before using a new icon in a template.
 const ICON_NODES = {
-  // Lucide has no barbell, kettlebell or gym bench
-  barbell: [
-    ['path', { d: 'M7 5v14' }],
-    ['path', { d: 'M17 5v14' }],
-    ['path', { d: 'M3.5 8.5v7' }],
-    ['path', { d: 'M20.5 8.5v7' }],
-    ['path', { d: 'M7 12h10' }]
-  ],
-  kettlebell: [
-    ['path', { d: 'M8 9 6.8 5A1.55 1.55 0 0 1 8.3 3h7.4a1.55 1.55 0 0 1 1.5 2L16 9' }],
-    ['circle', { cx: '12', cy: '14.5', r: '6.75' }]
-  ],
-  bench: [
-    ['rect', { x: '2', y: '8', width: '20', height: '4', rx: '1.5' }],
-    ['path', { d: 'M6 12v7' }],
-    ['path', { d: 'M18 12v7' }],
-    ['path', { d: 'M4 19h4' }],
-    ['path', { d: 'M16 19h4' }]
-  ],
-  activity: Activity,
   'arrow-down': ArrowDown,
   'arrow-left-right': ArrowLeftRight,
-  bike: Bike,
-  box: Box,
   check: Check,
+  'chevron-left': ChevronLeft,
   'chevron-right': ChevronRight,
-  'circle-dot': CircleDot,
+  'chevrons-up-down': ChevronsUpDown,
   copy: Copy,
   download: Download,
-  dumbbell: Dumbbell,
   eye: Eye,
   'eye-off': EyeOff,
   'file-text': FileText,
-  footprints: Footprints,
   'git-merge': GitMerge,
-  'grip-horizontal': GripHorizontal,
-  'grip-vertical': GripVertical,
   image: Image,
   link: Link,
+  'refresh-cw': RefreshCw,
   repeat: Repeat,
   'share-2': Share2,
-  target: Target,
-  'user-check': UserCheck,
-  waves: Waves,
-  wind: Wind,
   x: X
 };
 

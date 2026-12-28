@@ -175,7 +175,7 @@ Only things that float have a shadow: dialogs, the toast, and the floating re-ro
 
 ### Intensity chart
 
-- In Tune, the Movements tab switches between cards and this chart. The filters above work on both.
+- The Movements dialog switches between cards and this chart. The filters above work on both.
 - At the top, one line turns the intensity of a rep (log scale) into reps. Small grey dots show where each movement is.
 - There is one line, because a movement has one number of reps for all formats. A movement set by hand sits off the line, and its name shows both counts.
 - Under the line, on the same scale, each movement type has a lane with a dot per movement. Dashed guides lead from the picked dot to its place on the line and to its reps.

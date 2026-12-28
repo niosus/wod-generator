@@ -245,7 +245,7 @@
 
         <!-- GitHub Sponsors -->
         <a href="https://github.com/sponsors/niosus" target="_blank" rel="noopener noreferrer"
-          class="flex items-center justify-center gap-1.5 h-11 w-11 sm:w-auto sm:px-2 lg:px-3 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 transition"
+          class="web-only flex items-center justify-center gap-1.5 h-11 w-11 sm:w-auto sm:px-2 lg:px-3 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 transition"
           title="Sponsor on GitHub" aria-label="Sponsor on GitHub">
           <i data-lucide="heart" class="w-4 h-4 text-rose-600 dark:text-rose-400"></i>
           <span class="hidden sm:inline">Sponsor</span>
@@ -253,7 +253,7 @@
 
         <!-- Theme Toggle (Immediate Flip + Auto Reset) -->
         <div
-          class="inline-flex items-center min-w-0">
+          class="web-only inline-flex items-center min-w-0">
           <button id="themeToggleBtn" type="button"
             class="flex items-center justify-center gap-1.5 h-11 w-11 sm:w-auto sm:px-2 lg:px-3 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 transition"
             title="Toggle Light / Dark Theme">
@@ -315,7 +315,7 @@
             <button id="rerollWodBtn"
               class="flex-1 sm:flex-none justify-center h-11 px-4 rounded-lg bg-zinc-950 hover:bg-zinc-800 dark:bg-volt dark:hover:bg-volt-400 active:scale-[0.98] text-white dark:text-zinc-950 font-semibold text-sm flex items-center gap-1.5 transition whitespace-nowrap">
               <i data-lucide="refresh-cw" class="w-4 h-4 shrink-0"></i>
-              <span id="rerollWodLabel">Re-roll</span>
+              <span data-roll-label>Roll</span>
             </button>
           </div>
         </div>
@@ -381,51 +381,8 @@
       </div>
     </section>
 
-    <!-- SIMPLE MODE QUICK SETUP BAR (Positioned below Workout Card so WOD leads immediately) -->
-    <section aria-label="Quick Setup" class="w-full flex flex-col gap-2">
-      <div class="flex flex-wrap items-center gap-2">
-        <!-- Gear preset (row 1 on mobile, inline on sm+) -->
-        <div class="w-full sm:w-auto flex items-center p-1 rounded-lg bg-zinc-200/60 dark:bg-zinc-900" role="group" aria-label="Equipment preset">
-            <button type="button" data-preset="bodyweight" class="quick-preset-btn">Bodyweight</button>
-            <button type="button" data-preset="minimal" class="quick-preset-btn" title="Bodyweight, with optional pull-up bar, rings, dip bars, kettlebell, bike, rope and running">Minimal</button>
-            <button type="button" data-preset="full" class="quick-preset-btn">Full gym</button>
-            <button type="button" id="customPresetBadge"
-              class="hidden touch-target flex-1 sm:flex-initial h-9 px-2 sm:px-3 rounded-lg text-sm font-semibold bg-white dark:bg-zinc-600 text-zinc-950 dark:text-zinc-50 transition whitespace-nowrap text-center"
-              title="Edit equipment">Custom</button>
-        </div>
-
-        <!-- Duration -->
-        <div class="inline-flex items-center p-1 rounded-lg bg-zinc-200/60 dark:bg-zinc-900" role="group" aria-label="Workout duration">
-            <button type="button" data-duration="short" class="quick-duration-btn" title="8 to 12 minutes">10 min</button>
-            <button type="button" data-duration="medium" class="quick-duration-btn" title="14 to 20 minutes">15 min</button>
-            <button type="button" data-duration="long" class="quick-duration-btn" title="24 to 40 minutes">25+ min</button>
-        </div>
-
-        <button type="button" id="openAdvancedModalBtn"
-          class="ml-auto flex items-center gap-1.5 h-11 px-3 rounded-lg bg-zinc-200/60 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-sm font-semibold text-zinc-950 dark:text-zinc-50 transition shrink-0 whitespace-nowrap">
-          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
-          <span>Tune</span>
-          <span id="advancedActiveBadge"
-            class="hidden px-1.5 rounded-lg text-xs font-bold tabular-nums bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950"
-            title="Changed settings">0</span>
-        </button>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <!-- Source -->
-        <div class="flex-1 sm:flex-none flex items-center p-1 rounded-lg bg-zinc-200/60 dark:bg-zinc-900" role="group" aria-label="Workout source">
-            <button type="button" data-mode="smart" class="quick-mode-btn" title="Generated workouts and classic benchmarks">Mixed</button>
-            <button type="button" data-mode="algorithmic" class="quick-mode-btn" title="Generated workouts only">Generated</button>
-            <button type="button" data-mode="benchmark" class="quick-mode-btn" title="Classic benchmarks only">Benchmarks</button>
-        </div>
-
-        <button type="button" id="quickSkillToggleBtn" aria-pressed="false"
-          title="Include high-skill movements: muscle-ups, handstand push-ups, pistols, double-unders, squat snatch">Rx+</button>
-      </div>
-
-      <!-- Shown only when the settings match no workouts -->
-      <p id="selectionPoolWarning" role="status" class="hidden text-sm text-rose-700 dark:text-rose-300"></p>
-    </section>
+    <!-- SETUP: drawn by src/ui/settings/setup-panel.js, which brings its own side padding -->
+    <section id="setupPanel" aria-label="Setup" class="setup-panel -mx-4"></section>
       </div><!-- /#wodPrimaryColumn -->
 
       <!-- OPTIONAL WORKOUT TIMER (Sticky Top Bar on <lg, Sticky Right Dock on lg+) -->
@@ -644,163 +601,39 @@
     </div>
   </footer>
 
-  <!-- ADVANCED MODE MODAL: EQUIPMENT, FORMAT & MOVEMENT POOL -->
+  <!-- MOVEMENTS: WHICH ONES WORKOUTS MAY USE -->
   <dialog id="advancedModal" aria-labelledby="advancedModalTitle" tabindex="-1" autofocus
     data-surface="sheet" class="app-modal fixed inset-0 z-50 hidden">
     <div id="advancedModalCard" class="surface h-full overflow-y-auto" style="--dialog-width: 56rem">
 
       <!-- Modal Header -->
       <div class="surface-handle">
-        <h2 id="advancedModalTitle" class="surface-title">Tune</h2>
+        <h2 id="advancedModalTitle" class="surface-title">Movements</h2>
         <button id="closeAdvancedModalBtn" type="button" aria-label="Close" class="surface-close press">
           <i data-lucide="x" class="w-[20px] h-[20px]"></i>
         </button>
       </div>
 
-      <!-- Segmented Tabs -->
-      <div
-        class="px-4 shrink-0 flex flex-wrap items-center justify-between gap-2">
-        <div
-          class="inline-flex flex-wrap items-center p-1 rounded-xl bg-fill w-full sm:w-auto">
-          <button type="button" data-adv-tab="equipment"
-            class="adv-tab-btn flex-1 sm:flex-none">
-            Equipment
-          </button>
-          <button type="button" data-adv-tab="rules"
-            class="adv-tab-btn flex-1 sm:flex-none">
-            Format
-          </button>
-          <button type="button" data-adv-tab="movements"
-            class="adv-tab-btn flex-1 sm:flex-none">
-            Movements
-          </button>
-        </div>
-
-        <p id="modalSelectionPoolText" class="text-xs tabular-nums text-sub ml-auto"></p>
-      </div>
-
-      <!-- Tab Panels Container -->
-      <div id="advancedModalBody" class="surface-body pt-4 min-h-40">
-
-        <!-- TAB 1: EQUIPMENT MATRIX -->
-        <div id="advTabEquipment" class="space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Equipment preset">
-              <button data-preset="bodyweight"
-                class="preset-btn">
-                Bodyweight
-              </button>
-              <button data-preset="minimal"
-                class="preset-btn">
-                Minimal
-              </button>
-              <button data-preset="full"
-                class="preset-btn">
-                Full gym
-              </button>
-            </div>
+      <div id="advancedModalBody" class="surface-body space-y-4">
+        <div id="matrixViewGrid" class="sm:max-w-xs"></div>
+        <div id="matrixCategoryTabs" class="flex flex-wrap gap-2"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap" role="group" aria-label="Difficulty">
+            <button type="button" data-difffilter="ALL" class="diff-filter-btn">Any difficulty</button>
+            <button type="button" data-difffilter="easy" class="diff-filter-btn">Easy</button>
+            <button type="button" data-difffilter="normal" class="diff-filter-btn">Normal</button>
+            <button type="button" data-difffilter="hard" class="diff-filter-btn">Rx+</button>
           </div>
-
-          <div id="equipmentGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-6">
-            <!-- Populated by JS -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="toggleShowAllMovementsBtn" type="button" aria-pressed="false">Include other equipment</button>
+            <button id="enableAllMovementsBtn" type="button" class="touch-target press h-9 px-4 rounded-full bg-fill text-sm font-semibold text-ink">Select all shown</button>
+            <button id="disableAllMovementsBtn" type="button" class="touch-target press h-9 px-4 rounded-full bg-fill text-sm font-semibold text-ink">Clear all shown</button>
           </div>
         </div>
 
-        <!-- TAB 2: FORMAT & RULES -->
-        <div id="advTabRules" class="hidden space-y-6">
-          <div>
-            <div id="modeSelectorLabel" class="block text-sm font-semibold text-ink mb-2">Source</div>
-            <div class="grid grid-cols-3 p-1 rounded-xl bg-fill" role="group" aria-labelledby="modeSelectorLabel" id="modeSelectorGrid">
-              <button type="button" data-mode="smart" class="mode-btn">Mixed</button>
-              <button type="button" data-mode="algorithmic" class="mode-btn">Generated</button>
-              <button type="button" data-mode="benchmark" class="mode-btn">Benchmarks</button>
-            </div>
-          </div>
-
-          <div>
-            <div id="formatSelectorLabel" class="block text-sm font-semibold text-ink mb-2">Format</div>
-            <div class="grid grid-cols-3 sm:grid-cols-5 p-1 rounded-xl bg-fill" role="group" aria-labelledby="formatSelectorLabel" id="formatSelectorGrid">
-              <button type="button" data-format="ANY" class="format-btn">Any</button>
-              <button type="button" data-format="AMRAP" class="format-btn">AMRAP</button>
-              <button type="button" data-format="EMOM" class="format-btn">EMOM</button>
-              <button type="button" data-format="FOR_TIME" class="format-btn">For time</button>
-              <button type="button" data-format="INTERVALS" class="format-btn">Tabata</button>
-            </div>
-          </div>
-
-          <div>
-            <div id="durationSelectorLabel" class="block text-sm font-semibold text-ink mb-2">Duration</div>
-            <div class="grid grid-cols-3 p-1 rounded-xl bg-fill" role="group" aria-labelledby="durationSelectorLabel" id="durationSelectorGrid">
-              <button type="button" data-duration="short" class="duration-btn">8–12 min</button>
-              <button type="button" data-duration="medium" class="duration-btn">14–20 min</button>
-              <button type="button" data-duration="long" class="duration-btn">24–40 min</button>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between gap-3">
-            <span id="hardSwitchLabel" class="text-sm font-semibold text-ink"
-              title="Muscle-ups, handstand push-ups, pistol squats, squat snatch, devil press, double-unders, toes-to-bar">
-              Rx+ high-skill movements
-            </span>
-            <button id="toggleHardSwitch" type="button" role="switch" aria-checked="false" aria-labelledby="hardSwitchLabel"
-              class="relative inline-flex h-7 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none bg-faint"
-              style="width: 52px;">
-              <span id="toggleHardKnob"
-                class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 ease-in-out translate-x-0"></span>
-            </button>
-          </div>
-        </div>
-
-        <!-- TAB 3: VISUAL MOVEMENT POOL -->
-        <div id="advTabMovements" class="hidden space-y-4">
-          <div id="matrixViewGrid" class="grid grid-cols-2 sm:inline-grid p-1 rounded-xl bg-fill" role="group" aria-label="View">
-            <button type="button" data-mview="cards" class="mview-btn">Cards</button>
-            <button type="button" data-mview="intensity" class="mview-btn">Intensity</button>
-          </div>
-          <div id="matrixCategoryTabs" class="flex flex-wrap gap-2"></div>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2 flex-wrap" role="group" aria-label="Difficulty">
-              <button type="button" data-difffilter="ALL" class="diff-filter-btn">Any difficulty</button>
-              <button type="button" data-difffilter="easy" class="diff-filter-btn">Easy</button>
-              <button type="button" data-difffilter="normal" class="diff-filter-btn">Normal</button>
-              <button type="button" data-difffilter="hard" class="diff-filter-btn">Rx+</button>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="toggleShowAllMovementsBtn" type="button" aria-pressed="false">Include other equipment</button>
-              <button id="enableAllMovementsBtn" type="button" class="touch-target press h-9 px-4 rounded-full bg-fill text-sm font-semibold text-ink">Select all shown</button>
-              <button id="disableAllMovementsBtn" type="button" class="touch-target press h-9 px-4 rounded-full bg-fill text-sm font-semibold text-ink">Clear all shown</button>
-            </div>
-          </div>
-
-          <div id="movementIntensityChart" class="hidden space-y-4"></div>
-          <div id="movementAnimatedGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-            <!-- Populated by JS -->
-          </div>
-        </div>
-      </div>
-
-      <!-- Modal Footer -->
-      <div
-        class="surface-footer flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2 -ml-3">
-          <button id="resetPrefsBtn"
-            class="press min-h-11 px-3 rounded-full text-sm font-semibold text-sub flex items-center gap-1.5">
-            <i data-lucide="rotate-ccw" class="w-4 h-4 shrink-0"></i>
-            <span>Reset</span>
-          </button>
-          <button id="copyConfigModalBtn"
-            class="press min-h-11 px-3 rounded-full text-sm font-semibold text-sub flex items-center gap-1.5">
-            <i data-lucide="link" class="w-4 h-4 shrink-0"></i>
-            <span>Copy setup link</span>
-          </button>
-        </div>
-
-        <div class="flex items-center gap-2 ml-auto">
-          <button id="generateWodBtn"
-            class="press h-12 px-5 rounded-full bg-primary text-on-primary font-semibold text-base flex items-center gap-2">
-            <i data-lucide="refresh-cw" class="w-4 h-4 stroke-[2.5]"></i>
-            <span id="generateWodBtnLabel">Roll workout</span>
-          </button>
+        <div id="movementIntensityChart" class="hidden space-y-4"></div>
+        <div id="movementAnimatedGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+          <!-- Populated by JS -->
         </div>
       </div>
     </div>
@@ -1021,17 +854,6 @@
       </div>
     </div>
   </dialog>
-
-  <!-- FLOATING RE-ROLL CTA (Appears when top Re-Roll button scrolls off screen) -->
-  <div id="floatingRerollBar"
-    class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 transition-[opacity,transform,visibility] duration-300 opacity-0 translate-y-10 pointer-events-none invisible">
-      <button id="floatingRerollBtn" type="button"
-        class="flex items-center gap-1.5 h-11 px-4 rounded-lg bg-zinc-950 hover:bg-zinc-800 dark:bg-volt dark:hover:bg-volt-400 active:scale-[0.98] text-white dark:text-zinc-950 font-semibold text-sm shadow-xl transition whitespace-nowrap"
-       >
-        <i data-lucide="refresh-cw" class="w-4 h-4 shrink-0"></i>
-        <span id="floatingRerollLabel">Re-roll</span>
-      </button>
-  </div>
 
   <!-- TIMER RESET CONFIRMATION -->
   <dialog id="timerResetDialog" aria-labelledby="timerResetDialogTitle" aria-describedby="timerResetDialogDesc" tabindex="-1"

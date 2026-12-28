@@ -27,11 +27,11 @@ import * as scaleModal from './modals/scale-modal.js';
 import * as shareModal from './modals/share-modal.js';
 import * as timerFocusModal from './modals/timer-focus-modal.js';
 import { bindSegmentedDrag } from './segmented.js';
-import { bindEquipmentGrid, renderEquipmentGrid } from './settings/equipment-grid.js';
+import { closeMenu } from './menu.js';
+import { bindEquipmentGrid } from './settings/equipment-grid.js';
 import * as movementMatrix from './settings/movement-matrix.js';
-import { bindParameterControls, renderParameterControls } from './settings/parameter-controls.js';
 import { renderSelectionPoolSummary } from './settings/pool-summary.js';
-import * as quickBar from './settings/quick-bar.js';
+import * as setupPanel from './settings/setup-panel.js';
 import * as workoutActions from './actions/workout-actions.js';
 import { bindCanvasHoverDelegation } from './canvas-hover.js';
 import * as extensions from './extensions.js';
@@ -46,10 +46,7 @@ import * as urlNotices from './shell/url-notices.js';
 
 const UI = {
   get isOutdated() {
-    return quickBar.isWodOutdated();
-  },
-  set isOutdated(value) {
-    quickBar.setWodOutdated(value);
+    return setupPanel.isWodOutdated();
   },
   get _matrixShowAllEquipment() {
     return movementMatrix.isShowingAllEquipment();
@@ -205,18 +202,20 @@ const UI = {
     header.syncNativeStatusBar(isDark);
   },
 
-  cycleTheme() {
-    AppState.theme = header.nextTheme(AppState.theme);
+  setTheme(theme) {
+    AppState.theme = theme;
     AppState.saveToStorage();
     this.clearConfigUrl();
     this.applyTheme();
+    this.renderSetupPanel();
+  },
+
+  cycleTheme() {
+    this.setTheme(header.nextTheme(AppState.theme));
   },
 
   resetThemeToAuto() {
-    AppState.theme = 'system';
-    AppState.saveToStorage();
-    this.clearConfigUrl();
-    this.applyTheme();
+    this.setTheme('system');
   },
 
   clearConfigUrl() {
@@ -300,14 +299,14 @@ const UI = {
   },
 
   // ===========================================================================
-  // OUTDATED STATE & QUICK BAR SYNC
+  // OUTDATED STATE & SETUP PANEL (settings/setup-panel.js)
   // ===========================================================================
   markWodOutdated(isOutdated = true) {
     if (isOutdated && this._guardTimerFromSettingsChange()) return;
     // The settings this workout (and any timer on it) now reflect; "Keep
     // timer" in the reset prompt restores them.
     this._acceptedSettings = this._captureGeneratorSettings();
-    quickBar.markWodOutdated(isOutdated, {
+    setupPanel.markWodOutdated(isOutdated, {
       onOutdated: () => {
         this.closeWorkoutTimer();
         this.clearConfigUrl();
@@ -315,13 +314,30 @@ const UI = {
     });
   },
 
-  updateFloatingRerollVisibility() {
-    quickBar.updateFloatingRerollVisibility(this._activeModalCount);
+  // There is no floating re-roll button any more. The name is part of the facade.
+  updateFloatingRerollVisibility() {},
+
+  renderSetupPanel() {
+    setupPanel.renderSetupPanel(AppState, { outdated: this.isOutdated });
   },
 
   syncQuickBar() {
-    quickBar.syncQuickBar(AppState);
+    this.renderSetupPanel();
     this.renderSelectionPoolSummary();
+  },
+
+  // Setup is below the workout, so opening it scrolls there and closing it back.
+  openSetup(page = 'root') {
+    const panel = document.getElementById('setupPanel');
+    setupPanel.showSetupPage(page);
+    panel.querySelector('.setup-page:not([inert]) button').focus({ preventScroll: true });
+    panel.scrollIntoView();
+  },
+
+  closeSetup() {
+    closeMenu();
+    setupPanel.showSetupPage('root');
+    window.scrollTo(0, 0);
   },
 
   renderSelectionPoolSummary() {
@@ -329,12 +345,10 @@ const UI = {
   },
 
   // ===========================================================================
-  // EQUIPMENT, MOVEMENT POOL & PARAMETER RENDERERS (Advanced Mode)
+  // SETTINGS RENDERERS
   // ===========================================================================
   renderEquipmentGrid() {
-    renderEquipmentGrid(AppState.equipmentStates);
     this.syncQuickBar();
-    lucide.createIcons();
   },
 
   getMatrixSourceMovements() {
@@ -343,14 +357,13 @@ const UI = {
 
   renderMovementMatrix() {
     movementMatrix.renderMovementMatrix(AppState, {
-      gridVisible: this._isAdvancedModalOpen && this._activeAdvTab === 'movements'
+      gridVisible: this._isAdvancedModalOpen
     });
     this.syncQuickBar();
     lucide.createIcons();
   },
 
   renderParameterControls() {
-    renderParameterControls(AppState);
     this.syncQuickBar();
   },
 
@@ -472,30 +485,22 @@ const UI = {
     modalBase.closeModalEl(modal, card, onAfterClose);
   },
 
-  // The advanced modal's movements tab, drawn by settings/movement-matrix.js.
-  _advancedModalContent() {
-    return {
-      renderMovementMatrix: () => this.renderMovementMatrix(),
-      clearMovementGrid: () => this._clearMovementGrid()
-    };
-  },
-
   _clearMovementGrid() {
     movementMatrix.clearMovementGrid();
   },
 
-  openAdvancedModal(initialTab = 'equipment') {
-    if (advancedModal.openAdvancedModal(initialTab, this._advancedModalContent())) {
-      lucide.createIcons();
-    }
+  // 'movements' has a dialog; 'equipment' and 'rules' are in Setup.
+  openAdvancedModal(tabId = 'equipment') {
+    if (tabId === 'movements') advancedModal.openAdvancedModal(() => this.renderMovementMatrix());
+    else this.openSetup(tabId === 'equipment' ? 'equipment' : 'root');
   },
 
   closeAdvancedModal() {
-    advancedModal.closeAdvancedModal(this._advancedModalContent());
+    advancedModal.closeAdvancedModal(() => this._clearMovementGrid());
   },
 
   switchAdvancedTab(tabId) {
-    advancedModal.switchAdvancedTab(tabId, this._advancedModalContent());
+    this.openAdvancedModal(tabId);
   },
 
   _demoData() {
@@ -575,9 +580,6 @@ const UI = {
   get _isAdvancedModalOpen() {
     return advancedModal.isAdvancedModalOpen();
   },
-  get _activeAdvTab() {
-    return advancedModal.getActiveAdvTab();
-  },
   get _demoContext() {
     return demoModal.getDemoContext();
   },
@@ -615,18 +617,12 @@ const UI = {
     header.bindHeader({ ui: this });
     bindFooterAbout();
 
-    // Settings panel: quick bar, equipment grid, movement matrix, parameters
     const getState = () => AppState;
-    quickBar.bindQuickBar({ ui: this, getState });
-    advancedModal.bindAdvancedModal({ ui: this });
-
+    setupPanel.bindSetupPanel({ ui: this, getState });
     bindEquipmentGrid({ ui: this, getState });
+    advancedModal.bindAdvancedModal({ ui: this });
     movementMatrix.bindMovementMatrix({ ui: this, getState });
-    bindParameterControls({ ui: this, getState });
     bindSegmentedDrag(document.body);
-
-    // Floating Re-Roll Button (visible when top #rerollWodBtn scrolls off screen)
-    quickBar.bindFloatingReroll({ ui: this });
 
     // Workout card: intensity switch, swaps, alternatives, movement demo
     bindWorkoutCard({ getWod: () => AppState.currentWod, ui: this });
@@ -748,9 +744,6 @@ const UI = {
     return timerDock.handleTimerCue(this, cue, snap);
   }
 };
-
-// Re-check the floating re-roll button whenever a modal opens or closes.
-modalBase.onActiveModalCountChange(() => UI.updateFloatingRerollVisibility());
 
 extensions.installExtensionRegistry(UI);
 

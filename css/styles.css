@@ -58,6 +58,8 @@ html {
   max-width: 100vw;
   width: 100%;
   scrollbar-gutter: stable;
+  /* What is scrolled to, or focused, stops below the sticky header. */
+  scroll-padding-top: calc(var(--header-height, 3.5rem) + 8px);
 }
 
 body {
@@ -177,7 +179,8 @@ body {
 
   .segmented-option {
     min-height: 2.25rem;
-    padding: 0 0.25rem;
+    /* Not in rem: with large text the words need the room. */
+    padding: 0 4px;
     border-radius: 9999px;
     font-size: 0.875rem;
     font-weight: 600;
@@ -424,11 +427,324 @@ body {
   }
 }
 
+/* Setup (src/ui/settings/setup-panel.js): two pages side by side in one viewport,
+   and Roll under it. In a container with a height of its own the pages scroll,
+   else the panel is as tall as the page it shows. */
+@layer components {
+  .setup-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .setup-viewport {
+    position: relative;
+    display: grid;
+    flex: 1 1 auto;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    min-height: 0;
+    overflow: clip;
+  }
+
+  .setup-page {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    transition:
+      transform var(--ms-move) var(--ease),
+      opacity var(--ms-quick) var(--ease);
+  }
+
+  /* The page that is away takes no room. It is inert and out of sight, but not
+     hidden by `visibility`: that would become visible too late to take the focus. */
+  .setup-page[inert] {
+    position: absolute;
+    inset: 0;
+    transform: translateX(100%);
+  }
+
+  .setup-page[data-setup-page="root"][inert] {
+    transform: translateX(-30%);
+    opacity: 0;
+  }
+
+  .setup-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    /* Sideways never in rem here: with large text the words need the room. */
+    padding: 0.25rem 16px 1rem;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .setup-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .setup-heading {
+    margin: 1.125rem 16px 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--sub);
+  }
+
+  .setup-heading:first-child {
+    margin-top: 0;
+  }
+
+  .setup-group {
+    margin-top: 1.25rem;
+  }
+
+  .setup-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.5rem 12px 0.5rem 16px;
+    font-size: 1rem;
+    line-height: 1.25;
+    text-align: left;
+  }
+
+  /* The card clips what is around its rows. */
+  .setup-row:focus-visible {
+    outline-offset: -4px;
+    border-radius: var(--radius-card);
+  }
+
+  /* The value goes below the label when both don't fit. */
+  .setup-text {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 12px;
+    min-width: 0;
+  }
+
+  .setup-value {
+    color: var(--sub);
+  }
+
+  .setup-value > svg {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    margin-right: 0.25rem;
+    vertical-align: -0.125em;
+    color: var(--tint);
+  }
+
+  .setup-chevron {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    color: var(--faint);
+  }
+
+  .setup-pool {
+    margin: 0.625rem 16px 0;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    color: var(--sub);
+  }
+
+  /* On the page above the list, so the way back is always in view. */
+  .setup-bar {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 0 16px 0.25rem;
+  }
+
+  /* Equally wide sides keep the title in the middle. */
+  .setup-bar-side,
+  .setup-bar::after {
+    content: "";
+    flex: 1 0 0;
+    min-width: max-content;
+  }
+
+  .setup-back {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 44px;
+    margin-left: -0.25rem;
+    padding-right: 0.75rem;
+    border-radius: 9999px;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--tint);
+  }
+
+  .setup-back > svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .setup-title {
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .gear-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.75rem;
+    min-height: 3.5rem;
+    padding: 0.375rem 8px 0.375rem 16px;
+  }
+
+  .gear-name {
+    flex: 1 1 5rem;
+    line-height: 1.2;
+    transition: color var(--ms-quick) var(--ease);
+  }
+
+  .gear-name[data-state="off"] {
+    color: var(--sub);
+  }
+
+  .gear-row > .segmented {
+    flex-shrink: 0;
+    width: 9.75rem;
+    max-width: 100%;
+  }
+
+  .setup-footer {
+    flex-shrink: 0;
+    padding: 0.75rem 16px 1.25rem;
+  }
+
+  .setup-roll {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 3.5rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: 9999px;
+    background: var(--primary);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--on-primary);
+  }
+
+  .setup-roll > svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  /* The state is on the button around it (role="switch"). */
+  .switch {
+    position: relative;
+    flex-shrink: 0;
+    width: 64px;
+    height: 28px;
+    margin-right: 2px;
+    border-radius: 9999px;
+    background: var(--faint);
+    transition: background-color var(--ms-quick) var(--ease);
+  }
+
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 38px;
+    height: 24px;
+    border-radius: 9999px;
+    background: #fff;
+    transition: transform var(--ms-quick) var(--ease);
+  }
+
+  [aria-checked="true"] > .switch {
+    background: var(--tint);
+  }
+
+  [aria-checked="true"] > .switch::after {
+    transform: translateX(22px);
+  }
+}
+
+/* Menus (src/ui/menu.js). The scroll margin isn't for scrolling: the script reads
+   it as the distance to keep from the screen's edges. */
+@layer components {
+  .menu {
+    position: fixed;
+    z-index: 70;
+    min-width: 190px;
+    max-width: calc(100vw - 16px);
+    max-height: calc(
+      100dvh -
+      16px -
+      env(safe-area-inset-top, 0px) -
+      env(safe-area-inset-bottom, 0px)
+    );
+    padding: 6px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-margin: calc(8px + env(safe-area-inset-top, 0px)) 8px
+      calc(8px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px));
+    border-radius: 22px;
+    color: var(--ink);
+  }
+
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.25rem 0.75rem;
+    border-radius: 16px;
+    font-size: 1rem;
+    text-align: left;
+  }
+
+  .menu-item > span {
+    flex: 1;
+  }
+
+  .menu-item > svg {
+    width: 18px;
+    height: 18px;
+    color: var(--tint);
+  }
+
+  .menu-item:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .menu-item:active {
+    background: color-mix(in srgb, var(--faint) 30%, transparent);
+  }
+
+  @media (hover: hover) {
+    .menu-item:hover {
+      background: color-mix(in srgb, var(--faint) 20%, transparent);
+    }
+  }
+}
+
 /* Parts for only the web page or only the iPhone app. The head script in
    index.html sets .native-app. */
 .native-app .web-only,
 html:not(.native-app) .app-only {
   display: none !important;
+}
+
+/* A hidden first row leaves no line above the next one. */
+html:not(.native-app) .app-only + .surface-row::before {
+  display: none;
 }
 
 /* A pressable element can also use Tailwind's transition utilities. The list is
@@ -650,7 +966,7 @@ summary,
   }
 
   40% {
-    transform: scale(1.06);
+    transform: scale(1.02);
   }
 
   100% {
@@ -938,10 +1254,6 @@ canvas[data-demo-ladder-pose],
 
   #appFooter {
     padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
-  }
-
-  #floatingRerollBar {
-    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   }
 
   #timerFocusModal {

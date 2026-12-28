@@ -7,6 +7,7 @@ import {
   STORAGE_KEY,
   WorkoutSharing
 } from '../../core/index.js';
+import { confirmLinkCopied } from '../settings/setup-panel.js';
 
 export async function shareConfig(ui) {
   try {
@@ -19,8 +20,7 @@ export async function shareConfig(ui) {
       } catch {}
     }
     await WorkoutSharing.copyToClipboard(shareUrl);
-
-    ui.showToast('Setup link copied. It opens WODROLL with your equipment and settings.');
+    confirmLinkCopied();
   } catch (err) {
     console.error('Share config error:', err);
     ui.showToast('Could not copy the setup link.', 'error');
@@ -33,14 +33,11 @@ export async function shareConfig(ui) {
  * @param {object} deps.ui the UI facade
  */
 export function bindWorkoutActions({ ui }) {
-  const copyCfgModalBtn = document.getElementById('copyConfigModalBtn');
-  if (copyCfgModalBtn) {
-    copyCfgModalBtn.addEventListener('click', () => ui.shareConfig());
-  }
+  document.getElementById('copyConfigModalBtn').addEventListener('click', () => ui.shareConfig());
 
-  // Generate (from Advanced Modal) & Re-Roll WOD Buttons
+  // Roll, in Setup and on the workout
   document.getElementById('generateWodBtn').addEventListener('click', () => {
-    ui.closeAdvancedModal();
+    ui.closeSetup();
     ui.generateAndDisplayWod();
   });
   document.getElementById('rerollWodBtn').addEventListener('click', () => {
@@ -70,7 +67,7 @@ export function bindWorkoutActions({ ui }) {
     ui.renderEquipmentGrid();
     ui.renderMovementMatrix();
     ui.renderParameterControls();
-    ui.closeAdvancedModal();
+    ui.closeSetup();
     ui.generateAndDisplayWod();
     ui.showToast('Settings reset.');
   });

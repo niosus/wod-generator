@@ -1,7 +1,7 @@
 // Accessibility checks with axe-core: the main page and every modal, open.
 // Fails on serious and critical violations, color-contrast included.
 import AxeBuilder from '@axe-core/playwright';
-import { test, expect, gotoApp, MODALS, openIntensityChart } from './fixtures/test.js';
+import { test, expect, gotoApp, MODALS, openIntensityChart, showToast } from './fixtures/test.js';
 
 // The equipment switches show "Opt" and are named "Optional", as designed: the
 // full word does not fit. axe only compares whole words, so it reports that.
@@ -41,6 +41,18 @@ for (const colorScheme of ['light', 'dark']) {
       expect(await seriousViolations(page)).toEqual([]);
     });
 
+    test('equipment page and a menu of Setup', async ({ page }) => {
+      await gotoApp(page);
+      await page.locator('[data-setup-row="format"]').click();
+      await expect(page.getByRole('menu', { name: 'Format' })).toBeVisible();
+      await page.waitForTimeout(400);
+      expect(await seriousViolations(page)).toEqual([]);
+      await page.keyboard.press('Escape');
+      await page.locator('[data-setup-row="equipment"]').click();
+      await page.waitForTimeout(600);
+      expect(await seriousViolations(page, '#setupPanel')).toEqual([]);
+    });
+
     test('intensity chart', async ({ page }) => {
       await gotoApp(page);
       await openIntensityChart(page);
@@ -75,7 +87,7 @@ for (const colorScheme of ['light', 'dark']) {
 // --- <dialog> behaviour: names, focus in and back, Escape order, overlays ---
 
 const DIALOG_NAMES = {
-  advanced: /^Tune$/,
+  advanced: /^Movements$/,
   demo: /\S/,
   benchmarks: /Benchmark/i,
   share: /^Share workout$/,
@@ -108,7 +120,7 @@ for (const [name, m] of Object.entries(MODALS)) {
   });
 }
 
-test('keyboard: opening the advanced modal with Enter returns focus to its button on Escape', async ({
+test('keyboard: opening the Movements dialog with Enter returns focus to its button on Escape', async ({
   page
 }) => {
   await gotoApp(page);
@@ -140,12 +152,11 @@ test('Escape closes the demo over the library first, then the library', async ({
 test('a toast shown over an open dialog is on top, and goes back to <body> after', async ({
   page
 }) => {
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await gotoApp(page);
   await expect(page.locator('#wodCardContainer')).toBeVisible();
   await page.locator('#openAdvancedModalBtn').click();
   await expect(page.locator('#advancedModal')).toBeVisible();
-  await page.locator('#copyConfigModalBtn').click();
+  await showToast(page, 'Saved.');
   const toast = page.locator('#wodRollToast');
   await expect(toast).toBeVisible();
   expect(await toast.evaluate((t) => t.parentElement.id)).toBe('advancedModal');
@@ -258,12 +269,9 @@ test('inside the native app (Capacitor) the head script turns zoom off', async (
 
 // --- Visible fixes (focus ring, reduced motion, graph) ---
 
-test('keyboard focus shows a ring, including on the hard-skill switch', async ({ page }) => {
+test('keyboard focus shows a ring, including on the hard movements switch', async ({ page }) => {
   await gotoApp(page);
   await expect(page.locator('#wodCardContainer')).toBeVisible();
-  await page.locator('#openAdvancedModalBtn').click();
-  await expect(page.locator('#advancedModal')).toBeVisible();
-  await page.locator('[data-adv-tab="rules"]').click();
   const sw = page.locator('#toggleHardSwitch');
   await expect(sw).toBeVisible();
   // A key press first, so the browser treats the next focus as keyboard focus.

@@ -119,11 +119,30 @@ export async function readWorkout(page) {
   }));
 }
 
-/** Tune > Movements > Intensity. */
+/** Show a message the way the iPhone app does. */
+export function showToast(page, message) {
+  return page.evaluate(async (text) => {
+    const { UI } = await new Promise((onInit) => {
+      globalThis.WodrollExtensions.register({ id: 'toast-test', onInit });
+    });
+    UI.showToast(text);
+  }, message);
+}
+
+/** A choice of one of Setup's segmented controls. */
+export const setupChoice = (page, name, value) =>
+  page.locator(`#setupPanel [data-segmented="${name}"] [data-value="${value}"]`);
+
+/** Pick from the menu of one of Setup's rows. */
+export async function pickFromMenu(page, row, value) {
+  await page.locator(`[data-setup-row="${row}"]`).click();
+  await page.locator(`[role="menu"] [data-value="${value}"]`).click();
+}
+
+/** Setup > Movements > Intensity. */
 export async function openIntensityChart(page) {
   await page.locator('#openAdvancedModalBtn').click();
-  await page.locator('[data-adv-tab="movements"]').click();
-  await page.locator('[data-mview="intensity"]').click();
+  await page.locator('[data-segmented="movement-view"] [data-value="intensity"]').click();
   await expect(page.locator('[data-intensity-chart]')).toBeVisible();
 }
 

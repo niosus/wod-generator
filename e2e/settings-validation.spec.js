@@ -1,6 +1,7 @@
 // Corrupt saved settings and broken ?cfg= setup links must not break the app:
 // it still loads, rolls workouts, and saves clean settings, with no console errors.
-import { test, expect, gotoApp, readWorkout } from './fixtures/test.js';
+// Good ones, also from before 5.0.0, show in Setup.
+import { test, expect, gotoApp, readWorkout, setupChoice } from './fixtures/test.js';
 
 const PREFS_KEY = 'wodroll_local_prefs_v3';
 const LEGACY_PREFS_KEY = 'wodforge_local_prefs_v3';
@@ -70,4 +71,53 @@ Object.entries(GARBAGE).forEach(([name, entries], i) => {
       expect(prefs.excludedMovements.every((id) => typeof id === 'string')).toBe(true);
     }
   });
+});
+
+/** What Setup shows for: long, EMOM, generated, hard ones on, one move changed. */
+async function expectSetup(page) {
+  const row = (name) => page.locator(`[data-setup-row="${name}"] .setup-value`);
+  await expect(setupChoice(page, 'duration', 'long')).toHaveAttribute('aria-pressed', 'true');
+  // The gear is none of the presets.
+  await expect(
+    page.locator('#setupPanel [data-segmented="gear"] [aria-pressed="true"]')
+  ).toHaveCount(0);
+  await expect(row('format')).toHaveText('EMOM');
+  await expect(row('mode')).toHaveText('Generated');
+  await expect(page.locator('#toggleHardSwitch')).toHaveAttribute('aria-checked', 'true');
+  await expect(row('equipment')).toHaveText('1 on, 5 optional');
+  await expect(row('movements')).toHaveText('1 changed');
+}
+
+test('a setup link copied in version 4 fills in Setup', async ({ page }) => {
+  await gotoApp(page, '?cfg=wqlVQgAAAQAAAAAAAAAAAAAA');
+  await expectSetup(page);
+});
+
+test('settings saved in version 4 fill in Setup', async ({ page }) => {
+  const saved = {
+    presetVersion: 3,
+    theme: 'dark',
+    mode: 'algorithmic',
+    format: 'EMOM',
+    duration: 'long',
+    includeHardMovements: true,
+    equipmentStates: {
+      bodyweight: 'available',
+      running_area: 'optional',
+      pullup_bar: 'optional',
+      gym_rings: 'optional',
+      parallel_bars: 'optional',
+      kettlebell: 'available',
+      bike_erg: 'optional',
+      jump_rope: 'off'
+    },
+    excludedMovements: ['pullups']
+  };
+  await page.addInitScript(
+    ([key, value]) => localStorage.setItem(key, value),
+    [PREFS_KEY, JSON.stringify(saved)]
+  );
+  await gotoApp(page);
+  await expectSetup(page);
+  await expect(page.locator('html')).toHaveClass(/\bdark\b/);
 });
