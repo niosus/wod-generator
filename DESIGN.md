@@ -57,7 +57,7 @@ Lay out for the space available, not for a device or orientation **[HIG]**. Writ
 | Condition               | What changes                                                        |
 | ----------------------- | ------------------------------------------------------------------- |
 | Base, tested from 320px | The phone layout                                                    |
-| `sm`, 640px             | More padding in cards. Share shows its name                         |
+| `sm`, 640px             | More padding in cards                                               |
 | `lg`, 1024px            | The wide layout                                                     |
 | Height up to 540px      | Phone in landscape. Dialogs fill the height and drop secondary text |
 
@@ -83,16 +83,17 @@ Inter for everything. Use `tabular-nums` for the clock and for any number that c
 
 Fira Code is only for literal machine text, such as a share link. It isn't for reps, loads, times, or labels.
 
-| Role                               | Classes                                          | Size       |
-| ---------------------------------- | ------------------------------------------------ | ---------- |
-| Clock, focus view                  | `text-7xl sm:text-8xl font-bold tabular-nums`    | 72px, 96px |
-| Clock, docked                      | `text-5xl font-bold tabular-nums`                | 48px       |
-| Workout title                      | `text-2xl sm:text-3xl font-black tracking-tight` | 24px, 30px |
-| Dialog title                       | `text-lg font-bold`                              | 18px       |
-| Movement, reps, load, prescription | `text-base font-bold`                            | 16px       |
-| Text fields                        | `text-base`                                      | 16px       |
-| Body text, buttons, setup options  | `text-sm`, with `font-semibold` on controls      | 14px       |
-| Secondary details                  | `text-xs`                                        | 12px       |
+| Role                              | Classes                                       | Size       |
+| --------------------------------- | --------------------------------------------- | ---------- |
+| Clock, focus view                 | `text-7xl sm:text-8xl font-bold tabular-nums` | 72px, 96px |
+| Clock, docked                     | `text-5xl font-bold tabular-nums`             | 48px       |
+| Workout title                     | `.wod-title`                                  | 32px       |
+| Dialog title                      | `text-lg font-bold`                           | 18px       |
+| Movement and its reps             | `.wod-row-name`                               | 17px       |
+| Load, minute, reps per side       | `.wod-row-meta`                               | 16px       |
+| Text fields                       | `text-base`                                   | 16px       |
+| Body text, buttons, setup options | `text-sm`, with `font-semibold` on controls   | 14px       |
+| Secondary details                 | `text-xs`                                     | 12px       |
 
 - 12px is the smallest text. Apple's minimum on iOS is 11pt and its default is 17pt **[HIG]**.
 - Never put something people need mid-workout below 16px.
@@ -129,15 +130,15 @@ Status colors mark the timer and the movement choices:
 - Text needs a contrast of at least 4.5:1, or 3:1 when it is bold or at least 18pt **[HIG]**. We use 4.5:1 for all text below 24px.
 - Don't use these for text: `volt-600` on white (4.10:1), `zinc-500` on `zinc-100` (4.40:1), or `zinc-500` on `zinc-900` (3.67:1).
 - Never rely on color alone. Pair it with a word or an icon **[HIG]**. The timer says "Rest" as well as turning amber.
-- Swap and scale-down tiles are neutral. Their status color marks the question above them, the outline of the figure in each tile, and the small badge on the tile's corner. In light mode the emerald question uses `emerald-800` for contrast.
+- The options for a movement are neutral. Their status color marks the question that opened them.
 - No gradients, glows, or background patterns.
 
 ## Shape
 
 | Class          | Size | Use                                                    |
 | -------------- | ---- | ------------------------------------------------------ |
-| `rounded-lg`   | 8px  | Buttons, fields, segmented controls, figures in tiles  |
-| `rounded-xl`   | 12px | Movement rows, tiles, thumbnails, tinted areas         |
+| `rounded-lg`   | 8px  | Buttons, fields, segmented controls                    |
+| `rounded-xl`   | 12px | Tiles, thumbnails, tinted areas                        |
 | `rounded-2xl`  | 16px | Cards and dialogs                                      |
 | `rounded-full` |      | Floating buttons, Roll, start, switches, bars and dots |
 
@@ -162,22 +163,21 @@ Only things that float have a shadow: the top and bottom buttons, dialogs, menus
 - Buttons that sit together have the same height. Show priority with style, not size **[HIG]**.
 - One filled primary button per view: Roll in the bottom bar and in Setup, start or pause in the timer. Give Roll the class `.roll-button`.
 - Each custom button has hover, pressed, and keyboard focus states. Use the global focus ring in `css/styles.css`. `.float-button`, `.roll-button` and `.hover-layer` share one hover state, a faint layer over the background.
-- Draw segmented controls with `segmented()` from `src/ui/segmented.js`, and take the classes of filters from `src/ui/control-classes.js`. A selected "Optional" gear button has an orange background. Its text matches the other options. Use `touch-target` to extend a hit area.
+- Draw segmented controls with `segmented()` from `src/ui/segmented.js`. Where their words have no room beside each other, the options are below each other: no word is broken or cut off. Take the classes of filters from `src/ui/control-classes.js`. A selected "Optional" gear button has an orange background. Its text matches the other options. Use `touch-target` to extend a hit area.
 - A button that floats is a `.float-button`, and `.float-icon` when it has only an icon.
 - An icon-only button needs an `aria-label`. Use Lucide icons through `icon()`, at `w-4 h-4`.
 
 ### Movement row
 
-- The whole row opens the movement's details, with a chevron at the end.
-- The thumbnail is `w-14 h-14`, or `w-16 h-16` from `sm`, with a neutral `ring-2 ring-zinc-300 dark:ring-zinc-700`. Colored outlines are only for ways to change the movement. Text starts on the same line in every row.
-- Reps and load come first and are plain bold text, not badges.
-- Each row is a subtle card: `bg-zinc-100 dark:bg-zinc-800/50`, `rounded-xl`, `p-3`, and no visible border.
-- Ways to change the movement sit below it as separate tiles, grouped by reason under a question: "Too hard?" (emerald) and "No kettlebell?" (orange, or rose when the gear is off). From `sm` the groups and their tiles sit side by side. On phones tiles stack.
-- A tile is `bg-white dark:bg-zinc-900`, `rounded-xl`, `p-2`. On hover it takes a faint tint in light mode and gets slightly darker in dark mode. It has a still `w-11 h-11` figure of the movement, on the same background as the row's own figure, with a `ring-2` in the group's color. An 18px badge with the group's icon sits on the tile's top right corner.
-- A group has one color and holds every choice that answers its question, even one that the other group also lists. Name the gear each swap needs, or "No gear".
-- Each group closes on its own and leaves a small link to bring it back. A row that needs nothing stays unmarked.
-- The line under the title says what the workout is: "Generated workout", "Benchmark", "Girls benchmark" or "Hero benchmark".
-- "Hide options" sits below the list, on the line of the coach's notes, so it takes no height of its own. This text button closes every group at once and turns into "Show options", and stays under the finger while the rows above change height. It only appears when a row has a group. It applies to the workout on screen, so movements changed later start closed too, and the next workout starts with its groups open.
+- All rows are in one card, with a 1px `--sep` line between them, inset by 14px. A row has no background of its own, except a faint tint for the current movement and, for a moment, for one that was just changed.
+- The whole top of the row opens the movement's details, with a chevron at the end.
+- The figure is 56px, on `--page`. Beside it are the reps in `--tint` and the name, both 17px and bold, then the minute, load and reps per side at 16px. "Rx+" and "Not in your gear" are on that line too.
+- Ways to change the movement are questions below it: "Too hard?" (emerald) and "No kettlebell?" (orange, or rose when the gear is off), which names the gear. A question looks 32px high and takes taps on 44px. A row that needs nothing has none.
+- Rows start closed. A question opens its options in the row, and only one is open on the page. The row scrolls into view above the bottom bar. The same question or Escape closes it, and so does picking an option.
+- An option is a button with a still figure, the reps and name, the gear it needs or "No gear", and "Use". Options are neutral: the color belongs to the question.
+- With large text the words go below the figure, where they have the whole width.
+- Names are in title case, although the generator writes some in capitals.
+- The line under the title gives the format, its rules and what the workout is: "Generated workout", "Benchmark", "Girls benchmark" or "Hero benchmark".
 
 ### Intensity chart
 
