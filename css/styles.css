@@ -254,7 +254,7 @@ summary,
 }
 
 /* Reduced motion: no movement anywhere. Animations and transitions end at
-   once in their final state: rep and text pulses, modal open/close, the
+   once in their final state: text pulses, modal open/close, the
    alternatives bar, the timer dock and cues, the reveal and skeleton. The
    stick-figure canvases draw a still frame (animator.js). */
 @media (prefers-reduced-motion: reduce) {
@@ -419,24 +419,53 @@ summary,
   }
 }
 
-/* Subtle Pulse for Rep & Prescription Updates */
-@keyframes repUpdatePulse {
-  0% {
-    transform: scale(1);
-    filter: brightness(1);
-  }
-
-  45% {
-    transform: scale(1.06);
-    filter: brightness(1.15);
-  }
-
-  100% {
-    transform: scale(1);
-    filter: brightness(1);
-  }
+/* Numbers that roll (src/ui/rolling-number.js). Digits are equally wide, also at
+   rest, so the text next to a number stays where it is. */
+.rolling-number {
+  font-variant-numeric: tabular-nums;
+  font-kerning: none;
 }
 
+.roll-word {
+  white-space: nowrap;
+}
+
+/* clip-path, not overflow: the cell keeps the baseline of the text around it. */
+.roll-cell {
+  display: inline-block;
+  clip-path: inset(0);
+  white-space: pre;
+}
+
+.roll-column {
+  display: inline-block;
+  position: relative;
+}
+
+.roll-column::before {
+  /* The old digit is only for the eyes. The first line is for browsers without
+     the alternative text syntax. */
+  content: attr(data-from);
+  /* biome-ignore lint/suspicious/noDuplicateProperties: fallback */
+  content: attr(data-from) / "";
+  position: absolute;
+  left: 0;
+}
+
+.roll-column[data-dir="up"]::before {
+  bottom: 100%;
+}
+
+.roll-column[data-dir="down"]::before {
+  top: 100%;
+}
+
+/* A line box for a removed digit, whose column has no text. */
+.roll-column:empty::after {
+  content: "\200b";
+}
+
+/* Subtle pulse for timer text updates */
 @keyframes textUpdatePulse {
   0% {
     opacity: 1;
@@ -452,10 +481,6 @@ summary,
     opacity: 1;
     transform: scale(1);
   }
-}
-
-.rep-pulse {
-  animation: repUpdatePulse 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .text-pulse {

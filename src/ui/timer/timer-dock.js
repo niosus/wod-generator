@@ -733,9 +733,6 @@ export function animateTimerRefresh(ui) {
     ui._pulseOnce(card, 'wod-card-refresh');
   });
 
-  timerSection.querySelectorAll('[data-timer-clock], [data-timer-phase]').forEach((el) => {
-    ui._pulseOnce(el, 'rep-pulse');
-  });
   timerSection
     .querySelectorAll('[data-timer-active-line], [data-timer-secondary]')
     .forEach((el) => {
