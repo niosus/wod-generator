@@ -701,6 +701,7 @@ function swapRowMovement(wod, idx, movement, repVal) {
   if (repVal !== undefined) item.customScheme = repVal;
   delete item.benchmarkCustomLabel;
   WorkoutGenerator.refreshWodCollisionFreeMetadata(wod);
+  WorkoutGenerator.renameAfterSwap(wod);
 }
 
 /**
@@ -732,6 +733,7 @@ export function applyLadderMovementToWod(wod, idx, targetMovId) {
   delete currentItem.benchmarkCustomLabel;
 
   WorkoutGenerator.refreshWodCollisionFreeMetadata(wod);
+  WorkoutGenerator.renameAfterSwap(wod);
   return true;
 }
 

@@ -96,7 +96,8 @@ const appStateView = () =>
     includeHardMovements: AppState.includeHardMovements,
     activeDiffFilter: AppState.activeDiffFilter,
     currentWod: AppState.currentWod,
-    recentWorkoutSignatures: AppState.recentWorkoutSignatures
+    recentWorkoutSignatures: AppState.recentWorkoutSignatures,
+    recentNames: AppState.recentNames
   });
 
 beforeEach(() => {

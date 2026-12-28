@@ -23,6 +23,7 @@ function resetState() {
   AppState.format = 'ANY';
   AppState.duration = 'medium';
   AppState.recentWorkoutSignatures = [];
+  AppState.recentNames = [];
 }
 
 function snapshot() {
@@ -34,7 +35,8 @@ function snapshot() {
     mode: AppState.mode,
     format: AppState.format,
     duration: AppState.duration,
-    recentWorkoutSignatures: [...AppState.recentWorkoutSignatures]
+    recentWorkoutSignatures: [...AppState.recentWorkoutSignatures],
+    recentNames: [...AppState.recentNames]
   };
 }
 
@@ -184,6 +186,35 @@ test('recent workout signatures keep only non-empty strings, capped at 25', () =
   assert.deepEqual(state.recentWorkoutSignatures, sigs.slice(-25));
 });
 
+test('recent names keep only numbers of real names, the last 20, once each', () => {
+  const bad = [-1, 1.5, '3', null, 99999, { n: 1 }];
+  const many = Array.from({ length: 30 }, (_, i) => i);
+  const state = load({ theme: 'dark', recentNames: [...many, ...bad, 29, 28] });
+  assert.deepEqual(state.recentNames, [...many.slice(10, 28), 29, 28]);
+  assert.equal(state.theme, 'dark');
+  assert.deepEqual(load({ theme: 'dark', recentNames: 'x' }).recentNames, []);
+});
+
+test('showing a workout remembers its name with one save', () => {
+  let writes = 0;
+  const { setItem } = localStorage;
+  localStorage.setItem = (...args) => {
+    writes++;
+    return setItem.apply(localStorage, args);
+  };
+  try {
+    AppState.addRecentWorkout('a', 5);
+    AppState.addRecentWorkout('b', 6);
+    AppState.addRecentWorkout('c'); // a benchmark
+    AppState.addRecentWorkout('a', 5);
+  } finally {
+    localStorage.setItem = setItem;
+  }
+  assert.equal(writes, 4);
+  assert.deepEqual(AppState.recentNames, [6, 5]);
+  assert.deepEqual(AppState.recentWorkoutSignatures, ['b', 'c', 'a']);
+});
+
 test('legacy storage key is read and copied to the current key', () => {
   const state = load({ theme: 'light', format: 'AMRAP', mode: 'nope' }, LEGACY_STORAGE_KEY);
   assert.equal(state.theme, 'light');
@@ -210,6 +241,7 @@ test('valid prefs round-trip through saveToStorage and loadFromStorage', () => {
   };
   AppState.excludedMovements = new Set([normalIds[1], hardIds[0]]);
   AppState.recentWorkoutSignatures = ['a', 'b'];
+  AppState.recentNames = [7, 0, 412];
   AppState.saveToStorage();
   const saved = snapshot();
   const stored = localStorage.getItem(STORAGE_KEY);

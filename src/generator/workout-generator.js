@@ -9,6 +9,7 @@ import { AppState } from '../state/app-state.js';
 import { SelectionQueries } from '../state/selection-queries.js';
 import { REP_RULES, deathByStep, repsV2, roundsForCap } from './rep-rules.js';
 import { bestOrder } from './set-score.js';
+import { nameFits, nameText, pickName } from './workout-names.js';
 
 // How many sets of moves a roll tries, and the score that is good enough to stop.
 const MAX_SETS = 12;
@@ -530,7 +531,7 @@ const WOD_ARCHETYPE_RULES = [
  * globals:
  *   state      settings plus SelectionQueries (mode, format, duration,
  *              includeHardMovements, activeDiffFilter, currentWod, pools,
- *              gear substitutions, recent-workout lookups)
+ *              gear substitutions, recent-workout lookups) and recentNames
  *   movements  the movement list
  *   benchmarks the classical benchmark list
  *   rng        () => number in [0, 1)
@@ -975,6 +976,45 @@ const WorkoutGenerator = {
     const candidates = Array.from(candidateSet);
     const mixed = (hash ^ (hash >>> 16)) >>> 0;
     return candidates[mixed % candidates.length];
+  },
+
+  /**
+   * Gives a workout a name from the list (src/data/workout-names.js), one that
+   * was not used lately. Benchmarks and "Death By" workouts keep their title, and
+   * so does a workout no name fits.
+   */
+  nameWorkout(wod) {
+    if (wod.isBenchmark || this.isDeathBy(wod)) return wod;
+    const nameId = pickName(
+      wod.items.map((it) => it.movement),
+      { rng: this.ctx.rng, recentNames: this.ctx.state.recentNames }
+    );
+    if (nameId !== null) {
+      wod.nameId = nameId;
+      wod.title = nameText(nameId);
+    }
+    return wod;
+  },
+
+  isDeathBy(wod) {
+    return wod.format === 'EMOM' && wod.items.length === 1 && !wod.rounds;
+  },
+
+  /**
+   * After a swap: keeps the name while it fits, else picks a new one. Benchmarks
+   * and workouts opened from links without a name number keep their title.
+   */
+  renameAfterSwap(wod) {
+    const movements = wod.items.map((it) => it.movement);
+    const madeHere = wod.repRules === REP_RULES && !wod.isBenchmark;
+    if (madeHere && this.isDeathBy(wod)) {
+      wod.title = this.generateName({ ...wod, movements });
+    } else if (wod.nameId !== undefined && !nameFits(wod.nameId, movements)) {
+      delete wod.nameId;
+      wod.title = this.generateName({ ...wod, movements });
+      this.nameWorkout(wod);
+    }
+    return wod;
   },
 
   /**
@@ -2284,7 +2324,7 @@ const WorkoutGenerator = {
     }
 
     const finalWod = bestCandidate || this.generateAlgorithmicWod(effectivePool);
-    return { wod: finalWod, isFallback: false };
+    return { wod: this.nameWorkout(finalWod), isFallback: false };
   },
 
   formatBenchmarkWod(bm) {
@@ -2869,6 +2909,7 @@ const WorkoutGenerator = {
  * @param {object} deps
  * @param {() => number} deps.rng random source returning [0, 1)
  * @param {string[]} [deps.recentWorkouts=[]] recent signatures, oldest first
+ * @param {number[]} [deps.recentNames=[]] name numbers (wod.nameId) not to use again yet
  * @param {object|null} [deps.currentWod=null] workout on screen; never rolled again
  * @param {object[]} [deps.movements=MOVEMENTS_DB]
  * @param {object[]} [deps.benchmarks=CLASSICAL_BENCHMARKS]
@@ -2884,6 +2925,7 @@ function generateWorkoutResult(settings, deps = {}) {
   const {
     rng,
     recentWorkouts = [],
+    recentNames = [],
     currentWod = null,
     movements = MOVEMENTS_DB,
     benchmarks = CLASSICAL_BENCHMARKS
@@ -2902,6 +2944,7 @@ function generateWorkoutResult(settings, deps = {}) {
     activeDiffFilter: settings.activeDiffFilter ?? 'ALL',
     currentWod,
     recentWorkoutSignatures: recentWorkouts,
+    recentNames,
     movementsDb: movements
   };
   return withContext({ state, movements, benchmarks, rng }, (gen) => gen.generateFromContext());
