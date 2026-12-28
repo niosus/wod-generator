@@ -10,7 +10,7 @@ import {
   PHONE,
   showToast,
   rollBtn,
-  startBtn,
+  startTimer,
   WIDE
 } from './fixtures/test.js';
 
@@ -91,8 +91,7 @@ for (const colorScheme of ['light', 'dark']) {
 
     test('timer reset question', async ({ page }) => {
       await gotoApp(page);
-      await startBtn(page).click();
-      await page.locator('[data-timer-action="toggle"]:visible').first().click();
+      await startTimer(page);
       await rollBtn(page).click();
       await expect(page.locator('#timerResetDialog')).toBeVisible();
       await page.waitForTimeout(400);

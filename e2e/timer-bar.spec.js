@@ -1,0 +1,254 @@
+// The timer's bar on a phone and its card on a wide screen: where they are, what they
+// cover, and that they fit.
+import {
+  test,
+  expect,
+  endTimer,
+  gotoApp,
+  MODALS,
+  PHONE,
+  runningTimer,
+  showToast,
+  startBtn,
+  startTimer,
+  WIDE
+} from './fixtures/test.js';
+
+const BAR = '#wodTimerCompactCard';
+const CARD = '#wodTimerDesktopCard';
+const toggle = (page) => page.locator('[data-timer-action="toggle"]:visible');
+const box = (page, selector) => page.locator(selector).boundingBox();
+/** Nothing slides or grows any more. */
+const settled = (page) =>
+  page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => !(a instanceof CSSTransition))
+        .map((a) => a.finished.catch(() => {}))
+    )
+  );
+const setTextSize = (page, size) =>
+  page.evaluate((s) => {
+    document.documentElement.style.fontSize = s;
+  }, size);
+
+test.describe('on a phone', () => {
+  test.use({ viewport: PHONE });
+
+  test('the bar takes the place of the bottom bar, and gives it back', async ({ page }) => {
+    await gotoApp(page);
+    const before = await box(page, '#bottomBar');
+    await startTimer(page);
+    await settled(page);
+    await expect(page.locator('#bottomBar')).toBeHidden();
+    const bar = await box(page, BAR);
+    expect([bar.x, bar.width]).toEqual([before.x, before.width]);
+    expect(bar.y + bar.height).toBeCloseTo(before.y + before.height, 0);
+
+    await endTimer(page);
+    await expect(page.locator(BAR)).toBeHidden();
+    await expect(page.locator('#rerollWodBtn')).toBeVisible();
+    await expect(startBtn(page)).toBeFocused();
+  });
+
+  test('End during the way in works, and Start during the way out', async ({ page }) => {
+    await gotoApp(page);
+    const states = await page.evaluate(async () => {
+      const { UI, WorkoutTimer } = await new Promise((onInit) => {
+        globalThis.WodrollExtensions.register({ id: 'timer-test', onInit });
+      });
+      const state = () => [
+        WorkoutTimer.getStatus(),
+        getComputedStyle(document.getElementById('wodTimerCompactCard')).pointerEvents
+      ];
+      const seen = [];
+      for (const act of ['startWorkoutTimer', 'closeWorkoutTimer', 'startWorkoutTimer']) {
+        UI[act]();
+        seen.push(state());
+        await new Promise(requestAnimationFrame);
+      }
+      return seen;
+    });
+    expect(states).toEqual([
+      ['countdown', 'auto'],
+      ['paused', 'none'],
+      ['countdown', 'auto']
+    ]);
+    await settled(page);
+    await expect(page.locator(BAR)).toBeVisible();
+    await expect(page.locator('#bottomBar')).toBeHidden();
+  });
+
+  test('the end of the page and messages stay clear of the bar', async ({ page }) => {
+    await gotoApp(page);
+    await runningTimer(page, 'EMOM');
+    const bar = await box(page, BAR);
+    expect(bar.height).toBeGreaterThan(80); // with the current movement
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const end = await box(page, '#appFooterAboutRow');
+    expect(end.y + end.height).toBeLessThanOrEqual(bar.y);
+    await showToast(page, 'Saved.');
+    await expect(page.locator('#wodRollToast')).toHaveCSS('opacity', '1');
+    const toast = await box(page, '#wodRollToast');
+    expect(toast.y + toast.height).toBeLessThanOrEqual(bar.y);
+  });
+
+  test('the current movement is scrolled clear of the bar', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 480 });
+    await gotoApp(page);
+    await runningTimer(page, 'EMOM', { elapsed: 118, status: 'paused' });
+    await toggle(page).click();
+    await expect(page.locator('[data-timer-phase]:visible')).toHaveText(/^Minute 3 /);
+    await expect
+      .poll(async () => {
+        const row = await box(page, '[data-wod-row-index="2"].wod-row-active');
+        const bar = await box(page, BAR);
+        return row.y > 0 && row.y + row.height <= bar.y;
+      })
+      .toBe(true);
+  });
+
+  test('a sheet covers the bar', async ({ page }) => {
+    await gotoApp(page);
+    await startTimer(page);
+    await MODALS.share.open(page);
+    await page.waitForTimeout(500);
+    const { x, y, width, height } = await box(page, BAR);
+    const isCovered = await page.evaluate(
+      ([left, top]) => !!document.elementFromPoint(left, top).closest('#shareModal'),
+      [x + width / 2, y + height / 2]
+    );
+    expect(isCovered).toBe(true);
+  });
+});
+
+test('on a wide screen the card is below the title, and stays in view', async ({ page }) => {
+  await page.setViewportSize({ ...WIDE, height: 520 });
+  await gotoApp(page);
+  await runningTimer(page, 'EMOM');
+  const title = await box(page, '#wodTitle');
+  const [head, card, body] = [
+    await box(page, '.wod-head'),
+    await box(page, CARD),
+    await box(page, '#wodCardBody')
+  ];
+  expect(card.y).toBeGreaterThanOrEqual(head.y + head.height);
+  expect(body.y).toBeGreaterThanOrEqual(card.y + card.height);
+  expect([card.x, card.width]).toEqual([body.x, body.width]);
+
+  await page.evaluate(() => window.scrollTo(0, 240));
+  const header = await box(page, '#appHeader nav');
+  const stuck = await box(page, CARD);
+  expect(stuck.y).toBeGreaterThanOrEqual(header.y + header.height);
+  expect(stuck.y).toBeLessThan(header.y + header.height + 24);
+  // What gets the focus is not under it.
+  await page.locator('#wodCardBody button[data-demo-mov]').first().focus();
+  const row = await box(page, '#wodCardBody button[data-demo-mov]:focus');
+  expect(row.y).toBeGreaterThanOrEqual(stuck.y + stuck.height);
+
+  // Nor does a button on it scroll the page.
+  await page.evaluate(() => window.scrollTo(0, 240));
+  for (const action of ['toggle', 'focus', 'close']) {
+    await page.locator(`${CARD} [data-timer-action="${action}"]`).focus();
+    expect(await page.evaluate(() => window.scrollY), action).toBe(240);
+  }
+
+  // Closed there, the movements stay where they are.
+  await page.evaluate(() => window.scrollTo(0, 240));
+  const before = (await box(page, '#wodCardBody')).y;
+  await page.locator('[data-timer-action="close"]:visible').click();
+  await settled(page);
+  expect((await box(page, '#wodCardBody')).y).toBeCloseTo(before, 0);
+  await expect(page.locator(CARD)).toBeHidden();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const { x, y, height } = await box(page, '#wodTitle');
+  expect({ x, y, height }).toEqual({ x: title.x, y: title.y, height: title.height });
+
+  // The next time it stays below the top buttons again.
+  await startBtn(page).click();
+  await settled(page);
+  await page.evaluate(() => window.scrollTo(0, 240));
+  expect((await box(page, CARD)).y).toBe(stuck.y);
+});
+
+test('Start gives the focus to Pause, and closing gives it back', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  await gotoApp(page);
+  await startTimer(page);
+  await expect(toggle(page)).toBeFocused();
+  await page.locator('[data-timer-action="close"]:visible').click();
+  await expect(startBtn(page)).toBeFocused();
+});
+
+test('counting rounds moves nothing in the bar or the card', async ({ page }) => {
+  for (const [size, selector] of [
+    [PHONE, BAR],
+    [WIDE, CARD]
+  ]) {
+    await page.setViewportSize(size);
+    await gotoApp(page);
+    await runningTimer(page, 'AMRAP', { rounds: 0 });
+    const places = () =>
+      page.locator(selector).evaluate((el) =>
+        [...el.querySelectorAll('button, [data-timer-clock]')].map((e) => {
+          const { x, y } = e.getBoundingClientRect();
+          return [x, y].map(Math.round);
+        })
+      );
+    const before = await places();
+    for (const rounds of [1, 2, 3]) {
+      await page.locator('[data-timer-action="round-plus"]:visible').click();
+      expect(await places(), `${rounds} rounds`).toEqual(before);
+    }
+    await expect(page.locator(`${selector} [data-round-counter]`)).toHaveText('3');
+  }
+});
+
+for (const [name, size, text] of [
+  ['a small phone', { width: 320, height: 568 }, '100%'],
+  ['a small phone with large text', { width: 320, height: 568 }, '200%'],
+  ['a phone on its side', { width: 667, height: 375 }, '100%'],
+  ['a low window with large text', { width: 1024, height: 768 }, '200%'],
+  ['the smallest wide screen', { width: 1024, height: 768 }, '100%']
+]) {
+  test(`everything fits and can be tapped on ${name}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await gotoApp(page);
+    await setTextSize(page, text);
+    for (const format of ['AMRAP', 'FOR_TIME', 'EMOM', 'INTERVALS']) {
+      await runningTimer(page, format, { rounds: 12 });
+      const found = await page.locator(size.width < 1024 ? BAR : CARD).evaluate((el) => {
+        const card = el.getBoundingClientRect();
+        const bad = [];
+        const buttons = [];
+        for (const e of el.querySelectorAll('button, [data-timer-clock], [data-timer-phase], p')) {
+          if (!e.checkVisibility()) continue;
+          const r = e.getBoundingClientRect();
+          const isOut =
+            r.left < card.left ||
+            r.right > card.right ||
+            r.top < card.top ||
+            r.bottom > card.bottom;
+          if (isOut || e.scrollWidth > e.clientWidth + 1) bad.push(`out: ${e.outerHTML}`);
+          if (e.localName !== 'button') continue;
+          if (r.width < 44 || r.height < 44) bad.push(`small: ${e.outerHTML}`);
+          if (
+            buttons.some(
+              (b) =>
+                b.left < r.right - 0.5 &&
+                r.left < b.right - 0.5 &&
+                b.top < r.bottom - 0.5 &&
+                r.top < b.bottom - 0.5
+            )
+          )
+            bad.push(`over another: ${e.outerHTML}`);
+          buttons.push(r);
+        }
+        if (document.documentElement.scrollWidth > innerWidth) bad.push('the page is too wide');
+        return bad;
+      });
+      expect(found, format).toEqual([]);
+    }
+  });
+}

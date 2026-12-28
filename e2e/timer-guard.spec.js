@@ -10,6 +10,8 @@ import {
   rollBtn,
   startBtn,
   openSetup,
+  startTimer,
+  endTimer,
   PHONE,
   WIDE
 } from './fixtures/test.js';
@@ -34,18 +36,10 @@ async function expectActiveDuration(page, d) {
   expect(await savedDuration(page)).toBe(d);
 }
 
-async function openTimer(page) {
-  await startBtn(page).click();
-  await expect(timerSection(page)).toBeVisible();
-  await expect(toggle(page)).toHaveText(/start/i);
-}
-
 // Starts the timer and waits until the workout clock (not the "get ready"
 // countdown) is running.
-async function startTimer(page) {
-  await openTimer(page);
-  await toggle(page).click();
-  await expect(toggle(page)).toHaveText(/pause/i);
+async function runTimer(page) {
+  await startTimer(page);
   await expect(phase(page)).not.toHaveText(/get ready/i, { timeout: 10_000 });
 }
 
@@ -68,15 +62,19 @@ test.beforeEach(async ({ page }) => {
   await expectActiveDuration(page, 'medium');
 });
 
-test('no prompt when the timer was never started', async ({ page }) => {
+test('no prompt when the timer has not started', async ({ page }) => {
   await duration(page, 'short').click();
   await expect(page.locator('#wodCardContainer.wod-outdated')).toHaveCount(1);
   await expectActiveDuration(page, 'short');
 
-  // Open but idle (not started) timer: still no prompt; the timer closes as before.
+  // Nor for one that was reset. It closes.
   await rollBtn(page).click();
   await expect(page.locator('#wodCardContainer.wod-outdated')).toHaveCount(0);
-  await openTimer(page);
+  await startTimer(page);
+  await page.locator('[data-timer-action="focus"]:visible').click();
+  await page.locator('[data-timer-action="reset"]:visible').click();
+  await page.locator('#closeTimerFocusBtn').click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
   await duration(page, 'long').click();
   await expectActiveDuration(page, 'long');
   await expect(timerSection(page)).toBeHidden();
@@ -89,7 +87,7 @@ test('changing a setting with a running timer asks; Keep reverts it and leaves t
 }) => {
   test.setTimeout(45_000);
   const workout = await readWorkout(page);
-  await startTimer(page);
+  await runTimer(page);
 
   await duration(page, 'short').click();
   await expect(dialog(page)).toBeVisible();
@@ -113,7 +111,7 @@ test('changing a setting with a running timer asks; Keep reverts it and leaves t
 
 test('Reset applies the setting and closes the timer', async ({ page }) => {
   test.setTimeout(45_000);
-  await startTimer(page);
+  await runTimer(page);
 
   await duration(page, 'short').click();
   await expect(dialog(page)).toBeVisible();
@@ -127,7 +125,7 @@ test('Reset applies the setting and closes the timer', async ({ page }) => {
 
 test('a paused timer is protected too', async ({ page }) => {
   test.setTimeout(45_000);
-  await startTimer(page);
+  await runTimer(page);
   await toggle(page).click();
   await expect(toggle(page)).toHaveText(/resume/i);
   const paused = await clock(page).textContent();
@@ -146,7 +144,7 @@ const savedPrefs = (page) =>
 
 test('Keep puts the old values back in Setup and leaves its page open', async ({ page }) => {
   test.setTimeout(45_000);
-  await startTimer(page);
+  await runTimer(page);
   const before = await savedPrefs(page);
   const panel = page.locator('#setupPanel');
   const keep = () => dialog(page).getByRole('button', { name: 'Keep timer', exact: true }).click();
@@ -184,7 +182,7 @@ test('Keep puts the old values back in Setup and leaves its page open', async ({
 
 test('a burst of changes asks once and Keep reverts all of them', async ({ page }) => {
   test.setTimeout(45_000);
-  await startTimer(page);
+  await runTimer(page);
 
   // Several changes in one go (like a drag across controls).
   await page.evaluate(() => {
@@ -205,7 +203,7 @@ test('a burst of changes asks once and Keep reverts all of them', async ({ page 
 test('rolling a new workout with a running timer asks first', async ({ page }) => {
   test.setTimeout(45_000);
   const workout = await readWorkout(page);
-  await startTimer(page);
+  await runTimer(page);
 
   await rollBtn(page).click();
   await expect(dialog(page)).toBeVisible();
@@ -219,8 +217,37 @@ test('rolling a new workout with a running timer asks first', async ({ page }) =
   await rollBtn(page).click();
   await dialog(page).getByRole('button', { name: 'Reset timer', exact: true }).click();
   await expect.poll(async () => (await readWorkout(page)).title).not.toBe(workout.title);
-  await expect(toggle(page)).toHaveText(/start/i);
+  await expect(timerSection(page)).toBeHidden();
+  await expect(startBtn(page)).toHaveAccessibleName(/^Start timer/);
   expect(await page.evaluate(() => window.__timerPrompts)).toBe(2);
+});
+
+test('a hidden timer asks once: Reset clears it for good', async ({ page }) => {
+  await startTimer(page);
+  await expect(phase(page)).not.toHaveText(/get ready/i, { timeout: 10_000 });
+  await page.locator('[data-timer-action="close"]:visible').click();
+  await expect(startBtn(page)).toHaveAccessibleName(/Continue timer/);
+  await duration(page, 'long').click();
+  await page.locator('#timerResetConfirmBtn').click();
+  await rollBtn(page).click();
+  await expect(page.locator('#timerResetDialog')).toBeHidden();
+  await expect(startBtn(page)).toHaveAccessibleName(/^Start timer/);
+  expect(await page.evaluate(() => window.__timerPrompts)).toBe(1);
+});
+
+test('turning the phone keeps the clock running', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await startTimer(page);
+  for (const [size, shown, hidden] of [
+    [WIDE, '#wodTimerDesktopCard', '#wodTimerCompactCard'],
+    [PHONE, '#wodTimerCompactCard', '#wodTimerDesktopCard']
+  ]) {
+    await page.setViewportSize(size);
+    await expect(page.locator(shown)).toBeVisible();
+    await expect(page.locator(hidden)).toBeHidden();
+    await expect(toggle(page)).toHaveAccessibleName('Pause');
+    await expectClockRunning(page);
+  }
 });
 
 test.describe('scrolled down', () => {
@@ -233,7 +260,9 @@ test.describe('scrolled down', () => {
     test(`Roll in ${place} asks first, and Keep leaves you where you were`, async ({ page }) => {
       test.setTimeout(45_000);
       const workout = await readWorkout(page);
-      await startTimer(page);
+      await runTimer(page);
+      // The phone's timer bar is in the place of its bottom bar.
+      if (viewport === PHONE) await endTimer(page);
       await page.setViewportSize(viewport);
       await page.evaluate(() => window.scrollTo(0, 100));
       await openSetup(page);

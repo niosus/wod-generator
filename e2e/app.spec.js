@@ -11,7 +11,8 @@ import {
   PHONE,
   WIDE,
   rollBtn,
-  startBtn
+  startTimer,
+  endTimer
 } from './fixtures/test.js';
 
 const SHARE_LINKS = JSON.parse(
@@ -196,14 +197,10 @@ test.describe('saved share links keep opening the same workout', () => {
 test('timer starts, advances, pauses and resumes', async ({ page }) => {
   test.setTimeout(45_000);
   await gotoApp(page);
-  await startBtn(page).click();
-  const toggle = page.locator('[data-timer-action="toggle"]:visible').first();
-  const clock = page.locator('[data-timer-clock]:visible').first();
-  const phase = page.locator('[data-timer-phase]:visible').first();
-  await expect(toggle).toHaveText(/start/i);
-
-  await toggle.click();
-  await expect(toggle).toHaveText(/pause/i);
+  await startTimer(page);
+  const toggle = page.locator('[data-timer-action="toggle"]:visible');
+  const clock = page.locator('[data-timer-clock]:visible');
+  const phase = page.locator('[data-timer-phase]:visible');
   // A short "get ready" countdown runs first; wait until the workout clock runs.
   await expect(phase).not.toHaveText(/get ready/i, { timeout: 10_000 });
   const running = await clock.textContent();
@@ -836,8 +833,8 @@ test('over another sheet, in a dialog and in one that fills the screen, the edge
   await page.keyboard.press('Escape');
   await expect(page.locator('#scaleModal')).toBeHidden();
 
-  await startBtn(page).click();
-  await page.locator('[data-timer-action="toggle"]:visible').first().click();
+  await startTimer(page);
+  await endTimer(page);
   await rollBtn(page).click();
   await restingBox(page, '#timerResetDialog');
   await expect.poll(() => edges(page)).toEqual([LIGHT_DIMMED, LIGHT_DIMMED]);
@@ -938,8 +935,8 @@ test('the strips leave as soon as the closing starts, and are back when it is op
   expect(await stripsAfter('#scaleModal', 'escape')).toEqual({ isShown: true, strips: 0 });
   await expect(page.locator('#scaleModal')).toBeHidden();
 
-  await startBtn(page).click();
-  await page.locator('[data-timer-action="toggle"]:visible').first().click();
+  await startTimer(page);
+  await endTimer(page);
   await rollBtn(page).click();
   await restingBox(page, '#timerResetDialog');
   expect(await stripsAfter('#timerResetDialog', 'nothing')).toEqual({ isShown: true, strips: 2 });

@@ -15,6 +15,7 @@ import {
   rollBtn,
   setupChoice,
   startBtn,
+  startTimer,
   WIDE
 } from './fixtures/test.js';
 
@@ -173,24 +174,25 @@ test.describe('with a finger', () => {
     await expect(setupChoice(page, 'gear', 'minimal')).toBeInViewport();
   });
 
-  test('turning with Setup open and the timer running keeps the timer running', async ({
-    page
-  }) => {
+  test('turning with the timer running keeps the timer running', async ({ page }) => {
     test.setTimeout(45_000);
     await loaded(page);
-    await startBtn(page).click();
-    await page.locator('#wodTimerCompactCard [data-timer-action="toggle"]').click();
-    const phase = page.locator('#wodTimerCompactCard [data-timer-phase]');
-    await expect(phase).not.toHaveText(/get ready/i, { timeout: 10_000 });
-    await openSetup(page);
-    for (const size of [LOW, PHONE]) {
-      const left = await startBtn(page).textContent();
+    // The timer's bar covers the button for Setup, but a wide screen has both.
+    await page.setViewportSize(LOW);
+    await startTimer(page);
+    const clock = page.locator('[data-timer-clock]:visible');
+    await expect(page.locator('[data-timer-phase]:visible')).not.toHaveText(/get ready/i, {
+      timeout: 10_000
+    });
+    for (const size of [PHONE, LOW]) {
+      const left = await clock.textContent();
       await page.setViewportSize(size);
       await expect(page.locator('dialog[open]')).toHaveCount(0);
       expect(await page.evaluate(() => document.body.style.position)).toBe('');
-      await expect(page.locator('#wodTimerSection')).toBeVisible();
-      await expect(startBtn(page)).not.toHaveText(left);
-      await expect(startBtn(page)).toHaveAccessibleName(/^Timer, \d+:\d\d left$/);
+      await expect(clock).not.toHaveText(left);
+      await expect(page.locator('[data-timer-action="toggle"]:visible')).toHaveAccessibleName(
+        'Pause'
+      );
     }
   });
 
@@ -794,9 +796,7 @@ test('both start buttons follow the timer', async ({ page }) => {
   await expect(startBtn(page)).toHaveAccessibleName(/^Start timer, \d+:00( cap)?$/);
   await page.setViewportSize(WIDE);
   await expect(startBtn(page)).toHaveText('Start');
-  await startBtn(page).click();
-  const toggle = page.locator('#wodTimerDesktopCard [data-timer-action="toggle"]');
-  await toggle.click();
+  await startTimer(page);
   await expect(page.locator('#wodTimerDesktopCard [data-timer-phase]')).not.toHaveText(
     /get ready/i,
     { timeout: 10_000 }
@@ -1484,8 +1484,7 @@ test('a message is seen over the panel', async ({ page }) => {
 test('the timer question works over the panel, and a roll closes the panel', async ({ page }) => {
   await page.setViewportSize(WIDE);
   await loaded(page);
-  await startBtn(page).click();
-  await page.locator('#wodTimerDesktopCard [data-timer-action="toggle"]').click();
+  await startTimer(page);
   await openPanel(page);
   const question = page.locator('#timerResetDialog');
   const minimal = await page.locator('#movementAnimatedGrid [data-mov-card]').count();
@@ -1702,10 +1701,6 @@ const edges = (page, dialog) =>
     .locator(dialog)
     .evaluate((el) => ['top', 'bottom'].map((side) => el.style.getPropertyValue(`--edge-${side}`)));
 
-const runTimer = async (page) => {
-  await startBtn(page).click();
-  await page.locator('[data-timer-action="toggle"]:visible').first().click();
-};
 const QUESTION = '#timerResetDialog';
 
 test('crossing 1024px with a question over Benchmarks leaves the strips as they were', async ({
@@ -1713,7 +1708,7 @@ test('crossing 1024px with a question over Benchmarks leaves the strips as they 
 }) => {
   await page.setViewportSize(PHONE);
   await loaded(page);
-  await runTimer(page);
+  await startTimer(page);
   await MODALS.benchmarks.open(page);
   const alone = await edges(page, '#benchmarksModal');
   await page.locator('[data-load-benchmark]').first().click();
@@ -1721,7 +1716,7 @@ test('crossing 1024px with a question over Benchmarks leaves the strips as they 
   const asked = await edges(page, QUESTION);
   for (const size of [WIDE, PHONE, WIDE, PHONE]) {
     await page.setViewportSize(size);
-    await expect(page.locator('#bottomBar')).toBeVisible({ visible: size === PHONE });
+    await expect(page.locator('#bottomBar')).toHaveCSS('display', size === PHONE ? 'flex' : 'none');
     expect(await edges(page, '#benchmarksModal')).toEqual(alone);
     expect(await edges(page, QUESTION)).toEqual(asked);
   }
@@ -1733,7 +1728,7 @@ test('crossing 1024px with a question over Benchmarks leaves the strips as they 
 test('the panel gets the strips of a single sheet, whatever is open over it', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await loaded(page);
-  await runTimer(page);
+  await startTimer(page);
   await MODALS.benchmarks.open(page);
   const single = await edges(page, '#benchmarksModal');
   await page.locator('[data-load-benchmark]').first().click();
@@ -1752,7 +1747,10 @@ test('the panel gets the strips of a single sheet, whatever is open over it', as
     await expect(page.locator(upper)).toBeVisible();
     for (const size of [PHONE, WIDE, PHONE]) {
       await page.setViewportSize(size);
-      await expect(page.locator('#bottomBar')).toBeVisible({ visible: size === PHONE });
+      await expect(page.locator('#bottomBar')).toHaveCSS(
+        'display',
+        size === PHONE ? 'flex' : 'none'
+      );
       if (size === PHONE) expect(await edges(page, '#advancedModal'), upper).toEqual(single);
       if (size === PHONE) expect(await edges(page, upper), upper).toEqual(colors);
     }

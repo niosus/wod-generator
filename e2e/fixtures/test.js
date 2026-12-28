@@ -107,6 +107,47 @@ export const rollBtn = (page) =>
 /** The start button: in the phone's bottom bar, and beside the title on a wide screen. */
 export const startBtn = (page) => page.locator('#wodTimeCapBadge:visible, #wodStartBtn:visible');
 
+/** One tap starts the timer. */
+export async function startTimer(page) {
+  await startBtn(page).click();
+  await expect(page.locator('[data-timer-action="toggle"]:visible')).toHaveAccessibleName('Pause');
+}
+
+/**
+ * Show a workout of `format` with its timer open and drawn as running, but standing still.
+ * @param {{ elapsed?: number, rounds?: number, status?: string }} [at]
+ */
+export async function runningTimer(page, format, { elapsed = 75, rounds = 3, status } = {}) {
+  await page.evaluate(
+    async ([kind, elapsedSec, count, shown]) => {
+      const { AppState, UI, WorkoutGenerator, WorkoutTimer } = await new Promise((onInit) => {
+        globalThis.WodrollExtensions.register({ id: 'timer-test', onInit });
+      });
+      AppState.format = kind;
+      let wod;
+      do wod = WorkoutGenerator.generate();
+      while (wod.isBenchmark || wod.format !== kind || wod.items.length < 3);
+      UI.displayWod(wod, { animate: false });
+      WorkoutTimer.restoreState({ elapsedMs: elapsedSec * 1000, countdownMs: 0, rounds: count });
+      UI.openWorkoutTimer();
+      UI.renderTimerSnapshot({ ...WorkoutTimer.getSnapshot(), status: shown });
+    },
+    [format, elapsed, rounds, status ?? 'running']
+  );
+  await page.waitForTimeout(600); // it moves into place
+}
+
+/** End pauses and hides the timer. A phone has it in the full-screen timer. */
+export async function endTimer(page) {
+  const close = page.locator('[data-timer-action="close"]:visible');
+  if (!(await close.isVisible())) {
+    await page.locator('[data-timer-action="focus"]:visible').click();
+  }
+  await close.click();
+  await expect(startBtn(page)).toBeVisible();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+}
+
 /** Bring Setup into view. On a wide screen it always is. */
 export async function openSetup(page) {
   if (!(await page.locator('#openSetupBtn').isVisible())) return;
@@ -207,8 +248,7 @@ export const MODALS = {
   timerFocus: {
     modal: '#timerFocusModal',
     open: async (page) => {
-      // The start button toggles the timer panel; only open it if it is closed.
-      const focusBtn = page.locator('[data-timer-action="focus"]:visible').first();
+      const focusBtn = page.locator('[data-timer-action="focus"]:visible');
       if (!(await focusBtn.isVisible())) await startBtn(page).click();
       await focusBtn.click();
     },
