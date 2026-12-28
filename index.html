@@ -368,25 +368,28 @@
             <!-- Populated dynamically by JS -->
           </div>
 
-          <!-- Coach's Notes Disclosure -->
-          <details id="wodCoachNotesDetails" class="group mt-4 -mb-2 open:mb-0">
-            <summary
-              class="flex items-center gap-1.5 cursor-pointer list-none select-none h-11 text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 transition">
-              <span>Coach's notes</span>
-              <i data-lucide="chevron-down"
-                class="w-4 h-4 transition-transform duration-200 group-open:rotate-180 shrink-0"></i>
-            </summary>
-            <div class="space-y-4 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              <div>
-                <h2 class="font-semibold text-zinc-950 dark:text-zinc-50">Stimulus</h2>
-                <p id="wodStimulusText"></p>
+          <!-- Coach's Notes Disclosure, and beside it the button that hides every easier version and swap -->
+          <div class="relative mt-4 -mb-2 has-[details[open]]:mb-0">
+            <details id="wodCoachNotesDetails" class="group">
+              <summary
+                class="w-fit flex items-center gap-1.5 cursor-pointer list-none select-none h-11 text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 transition">
+                <span>Coach's notes</span>
+                <i data-lucide="chevron-down"
+                  class="w-4 h-4 transition-transform duration-200 group-open:rotate-180 shrink-0"></i>
+              </summary>
+              <div class="space-y-4 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                <div>
+                  <h2 class="font-semibold text-zinc-950 dark:text-zinc-50">Stimulus</h2>
+                  <p id="wodStimulusText"></p>
+                </div>
+                <div>
+                  <h2 class="font-semibold text-zinc-950 dark:text-zinc-50">Programming</h2>
+                  <p id="wodLogicText"></p>
+                </div>
               </div>
-              <div>
-                <h2 class="font-semibold text-zinc-950 dark:text-zinc-50">Programming</h2>
-                <p id="wodLogicText"></p>
-              </div>
-            </div>
-          </details>
+            </details>
+            <div id="wodOptionsBar" class="absolute top-0 right-0"></div>
+          </div>
         </div>
       </div>
     </section>

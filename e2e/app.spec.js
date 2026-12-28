@@ -252,6 +252,61 @@ test('the "Too hard?" and "No gear?" blocks close, come back and change the move
   await expect(page.locator('dialog[open]')).toHaveCount(0);
 });
 
+test('"Hide options" shares the line of the coach\'s notes and stays under the finger', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 375, height: 600 });
+  await gotoApp(page);
+  await page.locator('#openBenchmarksModalBtn').click();
+  await page.locator('#benchmarksModal').getByText('Cindy').first().click();
+  const button = page.locator('[data-toggle-options]');
+  const notes = page.locator('#wodCoachNotesDetails summary');
+  const middle = async (locator) => {
+    const { y, height } = await locator.boundingBox();
+    return y + height / 2;
+  };
+  await expect(button).toHaveCount(1);
+  expect(Math.abs((await middle(notes)) - (await middle(button)))).toBeLessThanOrEqual(1);
+
+  // The rows above it lose hundreds of pixels, but the button does not run away.
+  await button.scrollIntoViewIfNeeded();
+  for (const name of ['Show options', 'Hide options']) {
+    const before = await middle(button);
+    await button.click();
+    await expect(button).toHaveText(name);
+    await page.waitForTimeout(400);
+    expect(Math.abs((await middle(button)) - before)).toBeLessThanOrEqual(2);
+  }
+
+  // It is still beside the notes' title when they are open.
+  await notes.click();
+  await expect(page.locator('#wodStimulusText')).toBeVisible();
+  expect(Math.abs((await middle(notes)) - (await middle(button)))).toBeLessThanOrEqual(1);
+});
+
+test('"Hide options" closes every block at once and brings them back', async ({ page }) => {
+  await gotoApp(page);
+  await page.locator('#openBenchmarksModalBtn').click();
+  await page.locator('#benchmarksModal').getByText('Cindy').first().click();
+  const blocks = page.locator('[data-wod-scale-section], [data-wod-alt-section]');
+  await expect(blocks).toHaveCount(3);
+
+  await page.getByRole('button', { name: 'Hide options' }).click();
+  await expect(blocks).toHaveCount(0);
+  const show = page.getByRole('button', { name: 'Show options' });
+  await expect(show).toBeFocused();
+  // The text is one line high; the area that reacts to a finger is 44px.
+  const hitByFinger = await show.evaluate((el) => {
+    const { left, top, width, height } = el.getBoundingClientRect();
+    const at = (dy) => document.elementFromPoint(left + width / 2, top + height / 2 + dy);
+    return [-21, 21].every((dy) => el.contains(at(dy)));
+  });
+  expect(hitByFinger).toBe(true);
+
+  await show.click();
+  await expect(blocks).toHaveCount(3);
+});
+
 test('opening and closing a movement leaves the scrolled page where it was', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 500 });
   await gotoApp(page);

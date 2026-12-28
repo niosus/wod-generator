@@ -24,6 +24,10 @@ export const benchmarkCategoryLabel = (wod) => {
   return /^(girls|hero) /i.test(wod.badgeType) ? sentenceCase(wod.badgeType) : 'Benchmark';
 };
 
+/** What the card says under the title: the benchmark's kind, or that the workout was generated. */
+export const workoutKindLabel = (wod) =>
+  benchmarkCategoryLabel(wod) || (wod.items?.length > 0 ? 'Generated workout' : '');
+
 /**
  * Movement text without its interval: the prescription above the list already says it.
  * "Pull-Ups (20s Work / 10s Rest)" -> "Pull-Ups", "Burpees (20s:10s)" -> "Burpees",

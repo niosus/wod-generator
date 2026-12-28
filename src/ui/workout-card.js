@@ -13,12 +13,12 @@ import {
 import { segmentClass } from './control-classes.js';
 import { icon } from './icon.js';
 import {
-  benchmarkCategoryLabel,
   plainPrescription,
   rowReps,
   sentenceCase,
   unnamedGear,
-  withoutInterval
+  withoutInterval,
+  workoutKindLabel
 } from './labels.js';
 
 // Render state of the movement list. `generation` changes on every new workout so
@@ -34,6 +34,7 @@ const list = {
 let hasRenderedIntensityOnce = false;
 
 const getListEl = () => document.getElementById('wodMovementsList');
+const getOptionsBarEl = () => document.getElementById('wodOptionsBar');
 /** The gear a row's swaps are for: of a bench press, maybe only the bench. */
 const uncertainGearName = ({ movement, uncertainGear }) =>
   uncertainGear?.length > 0
@@ -163,7 +164,7 @@ const RESTORE_CLASS =
 /** Markers after a movement's gear: missing gear, or a way back to closed blocks. */
 export function gearBadgeTemplate(item, index) {
   const gearName = uncertainGearName(item) || 'this gear';
-  const altClosed = needsAlt(item) && item.altDismissed;
+  const altClosed = hasSwaps(item) && item.altDismissed;
   return html`
         ${
           item.isMissingGear && !altClosed
@@ -228,9 +229,7 @@ function scaleSectionTemplate(item, index) {
 
 /** The "No kettlebell?" block with its swaps. */
 function altSectionTemplate(item, index) {
-  if (!needsAlt(item)) return nothing;
-  if (item.altDismissed) return nothing;
-  if (altOptionsOf(item).length === 0) return nothing;
+  if (!hasSwaps(item) || item.altDismissed) return nothing;
   return html`
       <div data-wod-alt-section class="min-w-0">
         ${blockHeaderTemplate(
@@ -251,7 +250,28 @@ function altSectionTemplate(item, index) {
     `;
 }
 
-const needsAlt = (item) => Boolean(item.isOptionalGear || item.isMissingGear);
+const hasSwaps = (item) =>
+  Boolean(item.isOptionalGear || item.isMissingGear) && altOptionsOf(item).length > 0;
+
+const hasOpenBlock = (item) =>
+  Boolean((item.scaleDown && !item.scaleDismissed) || (hasSwaps(item) && !item.altDismissed));
+const hasClosedBlock = (item) =>
+  Boolean((item.scaleDown && item.scaleDismissed) || (hasSwaps(item) && item.altDismissed));
+
+/** The button below the list that hides every block, or shows them all again. */
+function optionsButtonTemplate(items) {
+  const open = items.some(hasOpenBlock);
+  if (!open && !items.some(hasClosedBlock)) return nothing;
+  return html`<button
+      type="button"
+      data-toggle-options=${open ? 'hide' : 'show'}
+      class="h-11 inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 active:opacity-70 transition"
+      title="${open ? 'Hide' : 'Show'} all easier versions and swaps"
+    >
+      ${icon(open ? 'eye-off' : 'eye', 'w-4 h-4 shrink-0')}
+      <span>${open ? 'Hide options' : 'Show options'}</span>
+    </button>`;
+}
 
 /**
  * One movement row.
@@ -263,12 +283,12 @@ export function wodRowTemplate(item, index, { animated = false, delayStyle } = {
   const mov = item.movement;
   const isHard = mov.difficulty === 'hard';
   const reps = rowReps(item.repsDisplay);
-  const altShown = needsAlt(item) && !item.altDismissed && altOptionsOf(item).length > 0;
+  const altShown = hasSwaps(item) && !item.altDismissed;
   const gearName = altShown ? '' : unnamedGear(mov);
   const scaleSection = scaleSectionTemplate(item, index);
   const altSection = altSectionTemplate(item, index);
   // Closing a block puts a link on the details line; keep that line so nothing moves for it.
-  const canClose = Boolean(item.scaleDown || (needsAlt(item) && altOptionsOf(item).length > 0));
+  const canClose = Boolean(item.scaleDown || hasSwaps(item));
   const blocks = [scaleSection, altSection].filter((section) => section !== nothing).length;
   // Side by side, every tile gets about the same width.
   const columns =
@@ -354,6 +374,8 @@ const emptyListTemplate = () => html`
 function renderList(listEl) {
   const content = list.wod?.items.length ? list.rowTemplates : emptyListTemplate();
   render(keyed(list.generation, content), listEl);
+  const bar = getOptionsBarEl();
+  if (bar) render(optionsButtonTemplate(list.wod?.items ?? []), bar);
 }
 
 function refreshRowTemplate(idx) {
@@ -421,7 +443,7 @@ export function renderWorkoutCard(wod, { animate = true, playPreview = true } = 
     cardContainer.classList.add('wod-card-refresh');
   }
 
-  const category = benchmarkCategoryLabel(wod);
+  const category = workoutKindLabel(wod);
   const categoryEl = document.getElementById('wodBadgeType');
   categoryEl.textContent = category;
   categoryEl.classList.toggle('hidden', !category);
@@ -545,53 +567,104 @@ export const toggleWodAltBar = (wod, idx, dismissed) =>
 export const toggleWodScaleBar = (wod, idx, dismissed) =>
   toggleBlock('scaleDismissed', wod, idx, dismissed);
 
+function toggleBlock(flag, wod, idx, dismissed) {
+  if (!wod?.items?.[idx]) return;
+  changeBlocks(wod, [idx], () => {
+    wod.items[idx][flag] = dismissed;
+    if (!wod.items.some(hasClosedBlock)) wod.optionsHidden = false;
+  });
+}
+
+/** Close (or bring back) every block of the workout, animated. */
+export function toggleWodOptions(wod, hidden) {
+  if (!wod?.items) return;
+  const release = holdInView(getOptionsBarEl());
+  changeBlocks(wod, [...wod.items.keys()], () => {
+    wod.optionsHidden = hidden;
+    for (const item of wod.items) resetBlocks(wod, item);
+  });
+  release();
+}
+
 /**
- * Draw the row's final layout at once, then glide the row's height and the block that
+ * Keeps an element where it is on the screen while the rows above it glide to a new
+ * height, by scrolling the page along. Call the returned function once they started.
+ */
+function holdInView(el) {
+  if (!el || typeof requestAnimationFrame !== 'function') return () => {};
+  const top = el.getBoundingClientRect().top;
+  const follow = () =>
+    window.scrollBy({ top: el.getBoundingClientRect().top - top, behavior: 'instant' });
+  return () => {
+    const end = performance.now() + BLOCK_TIMING.duration + 50;
+    const step = () => {
+      follow();
+      if (performance.now() < end) requestAnimationFrame(step);
+    };
+    step();
+  };
+}
+
+/**
+ * Draw the rows' final layout at once, then glide each row's height and the block that
  * stays from where they were. A block that comes back fades in once there is room for it.
  */
-function toggleBlock(flag, wod, idx, dismissed) {
-  const item = wod?.items?.[idx];
+function changeBlocks(wod, indexes, change) {
   const listEl = getListEl();
-  const rowEl = listEl && getRowEl(listEl, idx);
-  if (!item || !rowEl || list.wod !== wod) return;
-
-  const blocks = () => [...rowEl.querySelectorAll(BLOCK_SELECTOR)];
-  const rowBefore = rowEl.getBoundingClientRect();
-  const before = new Map(blocks().map((el) => [el, el.getBoundingClientRect()]));
-  for (const animation of rowEl.getAnimations?.({ subtree: true }) ?? []) {
-    if (animation.id === BLOCK_TIMING.id) animation.cancel();
-  }
-
-  item[flag] = dismissed;
-  refreshRowTemplate(idx);
-  renderList(listEl);
-  for (const el of before.keys()) {
-    if (!el.isConnected) BiomechanicalStickAnimator.unregisterCanvasesIn(el);
-  }
-  drawChoicePoses(rowEl);
-
-  if (!rowEl.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  const rowAfter = rowEl.getBoundingClientRect();
-  // Measure every block before the first animation starts to move them.
-  const moves = blocks().map((el) => {
-    const from = before.get(el);
-    if (!from) return [el, { opacity: [0, 0, 0, 1] }];
-    const to = el.getBoundingClientRect();
-    const x = from.left - to.left;
-    const y = from.top - rowBefore.top - (to.top - rowAfter.top);
-    return [
+  if (!listEl || list.wod !== wod) return;
+  const blocksIn = (rowEl) => [...rowEl.querySelectorAll(BLOCK_SELECTOR)];
+  const rows = indexes
+    .map((idx) => getRowEl(listEl, idx))
+    .filter(Boolean)
+    .map((el) => ({
       el,
-      {
-        width: [`${from.width}px`, `${to.width}px`],
-        transform: [`translate(${x}px, ${y}px)`, 'none']
-      }
+      from: el.getBoundingClientRect(),
+      blocks: new Map(blocksIn(el).map((block) => [block, block.getBoundingClientRect()]))
+    }));
+  for (const { el } of rows) {
+    for (const animation of el.getAnimations?.({ subtree: true }) ?? []) {
+      if (animation.id === BLOCK_TIMING.id) animation.cancel();
+    }
+  }
+
+  change();
+  indexes.forEach(refreshRowTemplate);
+  renderList(listEl);
+  for (const { el, blocks } of rows) {
+    for (const block of blocks.keys()) {
+      if (!block.isConnected) BiomechanicalStickAnimator.unregisterCanvasesIn(block);
+    }
+    drawChoicePoses(el);
+  }
+
+  if (!listEl.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  // Measure every row and block before the first animation starts to move them.
+  const moves = rows.flatMap(({ el, from: rowBefore, blocks }) => {
+    const rowAfter = el.getBoundingClientRect();
+    if (rowBefore.height === rowAfter.height && blocks.size === blocksIn(el).length) return [];
+    const row = {
+      height: [`${rowBefore.height}px`, `${rowAfter.height}px`],
+      overflow: ['hidden', 'hidden']
+    };
+    return [
+      [el, row],
+      ...blocksIn(el).map((block) => {
+        const from = blocks.get(block);
+        if (!from) return [block, { opacity: [0, 0, 0, 1] }];
+        const to = block.getBoundingClientRect();
+        const x = from.left - to.left;
+        const y = from.top - rowBefore.top - (to.top - rowAfter.top);
+        return [
+          block,
+          {
+            width: [`${from.width}px`, `${to.width}px`],
+            transform: [`translate(${x}px, ${y}px)`, 'none']
+          }
+        ];
+      })
     ];
   });
-  rowEl.animate(
-    { height: [`${rowBefore.height}px`, `${rowAfter.height}px`], overflow: ['hidden', 'hidden'] },
-    BLOCK_TIMING
-  );
   for (const [el, keyframes] of moves) el.animate(keyframes, BLOCK_TIMING);
 }
 
@@ -695,17 +768,20 @@ export function updateWodRow(wod, idx, { onUpdated } = {}) {
   }, 140);
 }
 
-/** Closing a block was about the old movement, so a new one starts with both open. */
-function reopenBlocks(item) {
-  delete item.altDismissed;
-  delete item.scaleDismissed;
+/**
+ * Closing a block was about the old movement, so a new one starts with both open.
+ * "Hide options" was about the whole workout, so then a new one starts closed.
+ */
+function resetBlocks(wod, item) {
+  item.altDismissed = Boolean(wod.optionsHidden);
+  item.scaleDismissed = Boolean(wod.optionsHidden);
 }
 
 /** Swap row `idx` to another movement and refresh the workout metadata. */
 function swapRowMovement(wod, idx, movement, repVal) {
   const item = wod.items[idx];
   item.movement = movement;
-  reopenBlocks(item);
+  resetBlocks(wod, item);
   if (repVal !== undefined) item.customScheme = repVal;
   delete item.benchmarkCustomLabel;
   WorkoutGenerator.refreshWodCollisionFreeMetadata(wod);
@@ -736,7 +812,7 @@ export function applyLadderMovementToWod(wod, idx, targetMovId) {
   }
 
   currentItem.movement = targetMov;
-  reopenBlocks(currentItem);
+  resetBlocks(wod, currentItem);
   currentItem.customScheme = nextCustomScheme;
   delete currentItem.benchmarkCustomLabel;
 
@@ -761,6 +837,11 @@ export function bindWorkoutCard({ getWod, ui }) {
       ui.applyWodIntensity(choiceBtn.dataset.wodIntensity);
     });
   }
+
+  getOptionsBarEl()?.addEventListener('click', (e) => {
+    const toggleBtn = e.target.closest('[data-toggle-options]');
+    if (toggleBtn && getWod()) ui.toggleWodOptions(toggleBtn.dataset.toggleOptions === 'hide');
+  });
 
   // Swap, scale down, or open the movement demo.
   getListEl().addEventListener('click', (e) => {

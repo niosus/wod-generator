@@ -15,6 +15,7 @@ import {
   renderWodIntensityControl,
   renderWorkoutCard,
   toggleWodAltBar,
+  toggleWodOptions,
   toggleWodScaleBar,
   updateWodRow
 } from './workout-card.js';
@@ -412,6 +413,10 @@ const UI = {
 
   toggleWodScaleBar(idx, dismissed) {
     toggleWodScaleBar(AppState.currentWod, idx, dismissed);
+  },
+
+  toggleWodOptions(hidden) {
+    toggleWodOptions(AppState.currentWod, hidden);
   },
 
   updateWodRow(idx) {
