@@ -271,3 +271,27 @@ test('the card shows the name in title case and leaves the workout alone', () =>
   assert.equal(document.getElementById('wodTitle').textContent, 'Cindy');
   assert.equal(wod.title, 'CINDY');
 });
+
+test('after a swap the page is not pulled back once the user has moved it', async (t) => {
+  const scrolls = t.mock.method(window.HTMLElement.prototype, 'scrollIntoView', () => {});
+  // Every row is above the window.
+  t.mock.method(window.Element.prototype, 'getBoundingClientRect', () => ({
+    top: -100,
+    bottom: -50,
+    left: 0,
+    height: 50
+  }));
+  const swapAndCount = async (event) => {
+    wod = cindy();
+    show();
+    swap(0);
+    const atOnce = scrolls.mock.callCount();
+    if (event) window.dispatchEvent(new window.Event(event));
+    await wait(0);
+    return scrolls.mock.callCount() - atOnce;
+  };
+  assert.equal(await swapAndCount(), 1);
+  for (const event of ['wheel', 'touchmove', 'pointerdown']) {
+    assert.equal(await swapAndCount(event), 0, event);
+  }
+});

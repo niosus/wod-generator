@@ -312,6 +312,26 @@ export function openRowQuestion(wod, idx, question = 'scale') {
   );
 }
 
+/** What says that the user moves the page. */
+const USER_MOVES = ['wheel', 'touchmove', 'pointerdown'];
+
+/**
+ * Once the row has closed, bring it back if it is out of the window: Safari gives up on the
+ * scrolling when the page gets shorter under it. Not if the user has moved the page since.
+ */
+function showAgain(rowEl, closed) {
+  let moved = false;
+  const note = () => {
+    moved = true;
+  };
+  for (const type of USER_MOVES) window.addEventListener(type, note, { passive: true });
+  closed.then(() => {
+    for (const type of USER_MOVES) window.removeEventListener(type, note);
+    const { top, bottom } = rowEl.getBoundingClientRect();
+    if (!moved && (bottom < 0 || top > window.innerHeight)) showRow(rowEl);
+  });
+}
+
 /**
  * Re-render one row after its movement changed (swap, scale, ladder), and the other rows
  * with it: a swap can change their reps and what they offer. Everything is there at once;
@@ -341,13 +361,7 @@ export function updateWodRow(wod, idx, { onUpdated } = {}) {
     closed = moveHeights([rowEl], draw);
   });
   dropLeaving(listEl, [idx], closed);
-  if (wasOpen) {
-    // Safari gives up on the scrolling when the page gets shorter under it.
-    closed.then(() => {
-      const { top, bottom } = rowEl.getBoundingClientRect();
-      if (bottom < 0 || top > window.innerHeight) showRow(rowEl);
-    });
-  }
+  if (wasOpen) showAgain(rowEl, closed);
 
   const comeIn = [
     { opacity: 0, transform: 'translateY(8px)' },
