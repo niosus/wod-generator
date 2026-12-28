@@ -181,7 +181,7 @@ Only things that float have a shadow: the top and bottom buttons, dialogs, menus
 
 ### Intensity chart
 
-- The Movements dialog switches between cards and this chart. The filters above work on both.
+- Movements switches between cards and this chart. The filters above work on both.
 - At the top, one line turns the intensity of a rep (log scale) into reps. Small grey dots show where each movement is.
 - There is one line, because a movement has one number of reps for all formats. A movement set by hand sits off the line, and its name shows both counts.
 - Under the line, on the same scale, each movement type has a lane with a dot per movement. Dashed guides lead from the picked dot to its place on the line and to its reps.
@@ -190,18 +190,24 @@ Only things that float have a shadow: the top and bottom buttons, dialogs, menus
 
 ### Dialogs
 
-| Content                       | Width                    |
-| ----------------------------- | ------------------------ |
-| Confirmation, share           | `max-w-sm`               |
-| Movement details, timer focus | `max-w-xl`               |
-| Setup, benchmarks             | `max-w-4xl`              |
-| Progressions graph            | `max-w-6xl xl:max-w-7xl` |
+| Content                       | Phone        | Wide                                             |
+| ----------------------------- | ------------ | ------------------------------------------------ |
+| Confirmation                  | Small dialog | Dialog, `max-w-sm`                               |
+| Share                         | Sheet        | Dialog, `max-w-sm`                               |
+| Movement details, timer focus | Sheet        | Dialog, `max-w-xl`                               |
+| Benchmarks                    | Sheet        | Dialog, `max-w-4xl`                              |
+| Setup                         | Sheet        | The column on the left                           |
+| Movements                     | Sheet        | Panel beside Setup, 47rem, 72px of the page stay |
+| Progressions graph            | Full screen  | Dialog, `max-w-6xl xl:max-w-7xl`                 |
 
-Show one dialog at a time. To open another, close the first **[HIG]**. The timer reset confirmation is the only exception. Build dialogs on `src/ui/modals/modal-base.js`.
+- On a phone a sheet that opens from another sheet stacks on it, as in iOS. The lower one stays open, 10px of it are seen above the new one, and it is 16px narrower on each side and darker. Dragging the upper one down brings it forward. In the dark the upper sheet is a shade lighter (`--over-sheet`, `--over-card`, `--over-fill`).
+- On a wide screen Movements slides out from under Setup and is not modal: Setup stays in use, its row is marked, and the page behind is dimmed.
+- Only movement details and the timer reset confirmation open over another dialog on a wide screen. For anything else, close the first **[HIG]**.
+- Build all of them on `src/ui/modals/modal-base.js`.
 
 ### Motion
 
-Use motion to show what changed, not as decoration. Keep it under 350ms, and respect `prefers-reduced-motion` through the rules in `css/styles.css`.
+Use motion to show what changed, not as decoration. Keep it under 350ms, or 400ms for sheets and the panel, and respect `prefers-reduced-motion` through the rules in `css/styles.css`.
 
 ## Hierarchy
 
@@ -231,7 +237,6 @@ Use motion to show what changed, not as decoration. Keep it under 350ms, and res
 ## Known gaps
 
 - Colors are written as `zinc` classes in most places, while `css/styles.css` defines a second, partly unused set of variables.
-- Movement details open on top of setup and the progressions graph instead of replacing them.
 
 Remove an item here once it is fixed.
 
