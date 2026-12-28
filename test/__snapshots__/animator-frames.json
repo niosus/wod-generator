@@ -160,12 +160,12 @@
     "left": "f87322d0417fce499980dd800ababb97"
   },
   "chest_to_bar_front": {
-    "right": "19ffce17f1cbfc37618cc44be0595b9d",
-    "left": "19ffce17f1cbfc37618cc44be0595b9d"
+    "right": "8249c389ceffbfd89fa7524188a04f68",
+    "left": "8249c389ceffbfd89fa7524188a04f68"
   },
   "chin_up_front": {
-    "right": "d063e3a81969baae859aabe131ac74a5",
-    "left": "d063e3a81969baae859aabe131ac74a5"
+    "right": "f45048ba5376a8a64baa4bfdf2b330d4",
+    "left": "f45048ba5376a8a64baa4bfdf2b330d4"
   },
   "clean_snatch": {
     "right": "582b98266524b51ee9643aa2c1ec0400",
@@ -324,8 +324,8 @@
     "left": "81cbe5d48a7268575073ad1483fc85ef"
   },
   "hanging_leg_raise": {
-    "right": "bf79056eb89535debe63475e84c5d12f",
-    "left": "bf79056eb89535debe63475e84c5d12f"
+    "right": "9ea15dec63a44feb06ef9a37dbb70a97",
+    "left": "9ea15dec63a44feb06ef9a37dbb70a97"
   },
   "high_knees": {
     "right": "99577fa75a20142f5b62a8b9bd811d99",
@@ -464,8 +464,8 @@
     "left": "456c5e4ca0ceef043a369c39a72168b2"
   },
   "knee_raise_side": {
-    "right": "c0df1086f9dbe7c78e22a2e140bc49bc",
-    "left": "c0df1086f9dbe7c78e22a2e140bc49bc"
+    "right": "3740ff768d61e86af4862fd22012433c",
+    "left": "3740ff768d61e86af4862fd22012433c"
   },
   "knees_to_elbows_side": {
     "right": "8679312808ae299a5134cef5c2f279ab",
@@ -504,8 +504,8 @@
     "left": "3facea3346949b8740bb570c06d4a870"
   },
   "muscle_up_front": {
-    "right": "6410f6b7759ccc4f24ba392fcec68c0c",
-    "left": "6410f6b7759ccc4f24ba392fcec68c0c"
+    "right": "b3a7845965a143156cdfcc9178534c3e",
+    "left": "b3a7845965a143156cdfcc9178534c3e"
   },
   "overhead_press": {
     "right": "9b83c07503f29c1dcfa79ffa95383cb1",
@@ -556,8 +556,8 @@
     "left": "b31b7e9354f237264650ddbbfd6f32a9"
   },
   "pullup_front": {
-    "right": "86b7ec8f7c51078848c66d1cbc3fbac7",
-    "left": "86b7ec8f7c51078848c66d1cbc3fbac7"
+    "right": "384c4c5e4a850005771928968cbcdd72",
+    "left": "384c4c5e4a850005771928968cbcdd72"
   },
   "push_jerk": {
     "right": "a6b1c12cae3b227460f8e16cf5ccc0b9",
@@ -580,20 +580,20 @@
     "left": "ee3c2c42fa059a7520fc41badd56a38b"
   },
   "ring_knee_raise": {
-    "right": "1ac5bc86e547ccb3036482dc119895cc",
-    "left": "1ac5bc86e547ccb3036482dc119895cc"
+    "right": "6dfb9f2ecde1b5c15f608ba38036e264",
+    "left": "6dfb9f2ecde1b5c15f608ba38036e264"
   },
   "ring_leg_raise": {
-    "right": "2a3f4b1983440632aa2935d6a57f3b80",
-    "left": "2a3f4b1983440632aa2935d6a57f3b80"
+    "right": "963bc2b8b8b17248fa644e71307c4c93",
+    "left": "963bc2b8b8b17248fa644e71307c4c93"
   },
   "ring_muscle_up_front": {
-    "right": "fec86b84b84523995c691cb8e9be581f",
-    "left": "fec86b84b84523995c691cb8e9be581f"
+    "right": "2ed877d6160f8e225c6316e1d81866d5",
+    "left": "2ed877d6160f8e225c6316e1d81866d5"
   },
   "ring_pullup": {
-    "right": "20b2a7a7de124adc0571d5a537dd6006",
-    "left": "20b2a7a7de124adc0571d5a537dd6006"
+    "right": "b2a7a99e9b9ceacfc39582074b5450ed",
+    "left": "b2a7a99e9b9ceacfc39582074b5450ed"
   },
   "ring_pushup": {
     "right": "a29a560327e2b6ef719601d22b6e6e0b",

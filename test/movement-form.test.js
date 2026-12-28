@@ -391,3 +391,59 @@ for (const poseType of ['bar_hang', 'active_bar_hang', 'straight_arm_plank']) {
     }
   });
 }
+
+// ---- Moves that hang start from straight arms ----
+const armReaches = (poseType, ms) =>
+  frames(poseType, ms).map((f) => {
+    const l = limb(f, 'arm');
+    return Math.hypot(l.x2 - l.x1, l.y2 - l.y1);
+  });
+
+for (const poseType of [
+  ...['pullup_front', 'chest_to_bar_front', 'chin_up_front', 'ring_pullup'],
+  ...['muscle_up_front', 'ring_muscle_up_front']
+]) {
+  test(`${poseType}: the arms are straight at the bottom`, () => {
+    const longest = Math.max(...armReaches(poseType));
+    // Chin-ups grip narrower than the shoulders, so their arms can't quite line up
+    assert.ok(longest > ARM - 0.4, `the arms reach only ${longest.toFixed(1)} of ${ARM}px`);
+  });
+}
+
+for (const poseType of [
+  ...['knee_raise_side', 'hanging_leg_raise', 'ring_knee_raise', 'ring_leg_raise'],
+  ...['knees_to_elbows_side', 'toes_to_bar_side']
+]) {
+  test(`${poseType}: the arms stay straight for the whole rep`, () => {
+    const shortest = Math.min(...armReaches(poseType));
+    assert.ok(shortest > ARM - 0.1, `the arms reach only ${shortest.toFixed(1)} of ${ARM}px`);
+  });
+}
+
+for (const poseType of ['muscle_up_front', 'ring_muscle_up_front']) {
+  const MUSCLE_UP_MS = 2350;
+  const shoulders = () => frames(poseType, MUSCLE_UP_MS).map((f) => f.torso);
+
+  test(`${poseType}: only stops at the top`, () => {
+    const all = shoulders();
+    const speed = (ms) => {
+      const [a, b] = [all[ms / STEP_MS], all[ms / STEP_MS + 1]];
+      return Math.hypot(b.shoulderX - a.shoulderX, b.shoulderY - a.shoulderY) / (STEP_MS / 1000);
+    };
+    // From the swing up to the lockout, then from the lockout down to the hang
+    for (const [from, to] of [
+      [330, 1320],
+      [1530, 2320]
+    ]) {
+      for (let ms = from; ms <= to; ms += STEP_MS) {
+        assert.ok(speed(ms) > 40, `slows to ${speed(ms).toFixed(0)}px/s at ${ms}ms`);
+      }
+    }
+  });
+
+  test(`${poseType}: locks the arms out above the bar`, () => {
+    const highest = shoulders().reduce((a, b) => (b.shoulderY < a.shoulderY ? b : a));
+    const bar = limb(animator.computePose(poseType, 0), 'arm').y2;
+    assert.ok(bar - highest.shoulderY > ARM - 0.2);
+  });
+}

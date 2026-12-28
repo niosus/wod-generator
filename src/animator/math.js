@@ -230,7 +230,7 @@ function solveFrontArm(sx, sy, hx, hy, isLeft) {
   let dy = hy - sy;
   let dist = Math.hypot(dx, dy);
   const minDist = Math.abs(L_UPPER_ARM - L_FOREARM) + 2.0;
-  const maxDist = L_UPPER_ARM + L_FOREARM - 0.8;
+  const maxDist = L_UPPER_ARM + L_FOREARM - 0.02;
 
   if (dist < 0.001) {
     dx = isLeft ? -minDist : minDist;
