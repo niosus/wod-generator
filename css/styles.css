@@ -1347,8 +1347,11 @@ body {
       visibility var(--ms-move);
   }
 
+  /* The padding and margin even out. They leave room for focus rings, which would be cut. */
   .fold > * {
     min-height: 0;
+    margin: -2px;
+    padding: 2px;
     overflow: hidden;
   }
 

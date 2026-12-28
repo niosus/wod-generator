@@ -1842,3 +1842,25 @@ test.describe('the row of Movements gets the focus back', () => {
     });
   });
 });
+
+test('the focus ring of an intensity option is not cut off', async ({ page }) => {
+  await gotoApp(page);
+  const cut = await page.locator('#wodIntensityPanel').evaluate((panel) => {
+    return [...panel.querySelectorAll('.wod-intensity-choice-btn')].flatMap((button) => {
+      button.focus({ focusVisible: true });
+      // Measured after the focus, which can scroll.
+      const clip = panel.firstElementChild.getBoundingClientRect();
+      const { outlineWidth, outlineOffset } = getComputedStyle(button);
+      const ring = Number.parseFloat(outlineWidth) + Number.parseFloat(outlineOffset);
+      const rect = button.getBoundingClientRect();
+      const out = Math.max(
+        clip.left - (rect.left - ring),
+        clip.top - (rect.top - ring),
+        rect.right + ring - clip.right,
+        rect.bottom + ring - clip.bottom
+      );
+      return out > 0.5 ? [`${button.textContent.trim()}: ${out}px`] : [];
+    });
+  });
+  expect(cut).toEqual([]);
+});
