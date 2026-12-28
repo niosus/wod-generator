@@ -60,8 +60,9 @@ dialog.
 
 A surface stops being modal the moment it starts to close: focus, taps and
 scrolling go back to the page (or the dialog below) at once, and what is still
-moving out is `inert`. Over another dialog it becomes a `popover` for that time,
-to stay in the top layer. Opening it again takes over from where it is.
+moving out is `inert`. It becomes a `popover` for that time, to stay in the top layer,
+and `--window-top` follows the page, so it leaves from where it was seen even when the
+page moves. Opening it again takes over from where it is.
 
 On a phone a `sheet` is not fixed: it is `absolute`, part of the page, at the place
 where the window is (`--window-top`), and it goes on `--sheet-overhang` below the
@@ -76,8 +77,9 @@ Safari colors the area behind its status bar like the fixed element at that edge
 ignores one as large as the window, such as the dialog. So there are 8px strips,
 `.page-edge`: at the top of a sheet, and at both ends of `dialog`, in the color of the
 dimmed page (a tap on them counts as one on the backdrop); and in the card of `full`, in
-its color. When light or dark changes they are taken out for a moment (`.recoloring`,
-`shell/header.js`), else Safari keeps the old color. The iPhone app doesn't need them.
+its color. Safari takes their color once, as soon as they are there. So they don't fade
+in, and when light or dark changes they are taken out for a moment (`.recoloring`,
+`shell/header.js`). The iPhone app doesn't need them.
 
 `openModalEl` still takes elements without `data-surface`: the full-screen timer
 and the iOS wrapper's plain divs. They fade by CSS classes and close after the
