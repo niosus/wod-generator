@@ -164,8 +164,11 @@ markup in `index.html`, because it finds no `<i data-lucide>` in lit subtrees.
 ## Living with code outside lit
 
 - Never set `textContent` or `innerHTML` on an element whose content lit
-  renders. That deletes lit's markers. To animate a change, re-render, then add
-  a class (see `applyWodIntensity`).
+  renders. That deletes lit's markers. To animate a change, re-render, then
+  call `play` from `motion.js` on the element (see `refreshAllRows`).
+- A number that changes rolls: give an empty element the `rolling(text)`
+  directive from `rolling-number.js`, or call `setRollingText` on an element
+  lit doesn't draw into.
 - Adding classes, inline styles or extra child elements to lit-owned nodes is
   fine (the timer's row highlights do this). For a `class` attribute that has a
   binding, use `classMap` so lit leaves classes it didn't set alone.
