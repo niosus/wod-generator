@@ -202,7 +202,7 @@ test.describe('with a finger', () => {
         };
       });
       expect(seen.fixed, selector).toEqual([]);
-      expect(seen.top, selector).toBe(0);
+      expect(seen.top, selector).toBe(-16); // see the test about the keyboard
       expect(seen.below, selector).toBe(110);
       expect(seen.room, selector).toBeGreaterThanOrEqual(11.5);
       if (seen.hasRoll) expect(seen.room).toBeLessThanOrEqual(13);
@@ -266,9 +266,13 @@ test.describe('with a finger', () => {
     });
     await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
     expect(await scrollY(page)).toBe(100);
-    // The browser may move the page to show a field over the keyboard.
+    // The browser may move the page to show a field over the keyboard. The dimming still
+    // begins above the window.
     await page.locator('#benchmarksSearchInput').tap();
-    await page.evaluate(() => window.scrollBy(0, 30));
+    await page.evaluate(() => window.scrollBy(0, -9));
+    expect(await scrollY(page)).toBe(91);
+    const dimmed = await page.locator('#benchmarksModal').boundingBox();
+    expect(dimmed.y).toBeLessThanOrEqual(0);
     await page.locator('#closeBenchmarksModalBtn').tap();
     await expect(page.locator('#benchmarksModal')).toBeHidden();
     expect(await scrollY(page)).toBe(100);
@@ -289,7 +293,7 @@ test.describe('with a finger', () => {
     await MODALS.demo.open(page);
     for (const size of [LANDSCAPE, { width: 390, height: 600 }]) {
       await page.setViewportSize(size);
-      expect(await place('#movementDemoModal')).toEqual([0, 0, 0, 110]);
+      expect(await place('#movementDemoModal')).toEqual([0, -16, 0, 110]);
     }
     await page.locator('#demoToAllProgressionsBtn').tap();
     expect(await place('#scaleModal')).toEqual([0, 0, 0, 0]);
@@ -300,11 +304,92 @@ test.describe('with a finger', () => {
     await MODALS.scale.open(page);
     await place('#scaleModal');
     await page.locator('[data-graph-node]').first().click();
-    expect(await place('#movementDemoModal')).toEqual([0, 0, 0, 110]);
+    expect(await place('#movementDemoModal')).toEqual([0, -16, 0, 110]);
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
     await expect(page.locator('dialog[open]')).toHaveCount(0);
     expect(await scrollY(page)).toBe(100);
+  });
+
+  /**
+   * On every frame until it is hidden, how far the sheet `selector` is from its place in the
+   * window, without the distance that its own movement adds.
+   */
+  const watchPlace = (page, selector) =>
+    page.locator(`${selector} > .surface`).evaluate((card) => {
+      const away = () =>
+        card.getBoundingClientRect().top - new DOMMatrix(getComputedStyle(card).transform).m42;
+      const place = away();
+      window.shifts = [];
+      window.travel = 0;
+      const look = () => {
+        if (card.offsetHeight === 0) return;
+        window.shifts.push(Math.round(away() - place));
+        window.travel = card.getBoundingClientRect().top - place;
+        requestAnimationFrame(look);
+      };
+      look();
+    });
+  const expectNoJump = async (page, selector) => {
+    await expect(page.locator(selector)).toBeHidden();
+    const { shifts, travel } = await page.evaluate(() => ({
+      shifts: window.shifts,
+      travel: window.travel
+    }));
+    expect(travel).toBeGreaterThan(50); // the frames of its way out were seen
+    expect(shifts.filter((shift) => shift !== 0)).toEqual([]);
+  };
+  /** Open a modal as the iPhone app does it: a plain element, without data-surface. */
+  const openAppModal = (page) =>
+    page.evaluate(async () => {
+      const { UI } = await new Promise((onInit) => {
+        globalThis.WodrollExtensions.register({ id: 'layout-test', onInit });
+      });
+      const modal = document.createElement('div');
+      modal.id = 'appModal';
+      modal.className = 'hidden fixed inset-0 z-50';
+      modal.innerHTML = '<div>Logbook</div>';
+      document.body.append(modal);
+      window.closeAppModal = () => UI._closeModalEl(modal, modal.firstElementChild);
+      window.closeSheet = (id) =>
+        UI._closeModalEl(document.getElementById(id), document.querySelector(`#${id} > .surface`));
+      window.openSheet = (id) =>
+        UI._openModalEl(document.getElementById(id), document.querySelector(`#${id} > .surface`));
+      UI._openModalEl(modal, modal.firstElementChild);
+    });
+
+  test('a closing sheet stays where it is when the page moves', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 500 });
+    await loaded(page);
+    await page.evaluate(() => window.scrollTo(0, 300));
+    await openSetup(page);
+    await watchPlace(page, '#setupSheet');
+    await page.locator('#generateWodBtn').tap(); // shows the new workout from its start
+    await expectNoJump(page, '#setupSheet');
+    expect(await scrollY(page)).toBe(0);
+  });
+
+  test('a sheet closing over or after a modal of the iPhone app stays where it is', async ({
+    page
+  }) => {
+    await page.setViewportSize({ width: 390, height: 500 });
+    await loaded(page);
+    await page.evaluate(() => window.scrollTo(0, 300));
+    await openAppModal(page);
+    await page.evaluate(() => window.openSheet('shareModal'));
+    await atRest(page.locator('#shareModalCard'));
+    await watchPlace(page, '#shareModal');
+    await page.evaluate(() => window.closeSheet('shareModal'));
+    await expectNoJump(page, '#shareModal');
+
+    await page.evaluate(() => window.openSheet('benchmarksModal'));
+    await atRest(page.locator('#benchmarksModalCard'));
+    await page.evaluate(() => window.closeAppModal());
+    await expect(page.locator('#appModal')).toBeHidden();
+    await watchPlace(page, '#benchmarksModal');
+    await page.evaluate(() => window.closeSheet('benchmarksModal'));
+    await expectNoJump(page, '#benchmarksModal');
+    expect(await scrollY(page)).toBe(300);
   });
 
   test('a dialog leaves the column and the top buttons where they are', async ({ page }) => {

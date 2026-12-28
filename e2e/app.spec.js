@@ -820,6 +820,41 @@ test('over another sheet, in a dialog and in one that fills the screen, the edge
   await expect.poll(() => edges(page)).toEqual([LIGHT_DIMMED, LIGHT_DIMMED]);
 });
 
+// Safari takes the color once, as soon as the strip is there.
+test('the strips have their final color from the first frame on', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.setViewportSize(PHONE);
+  await gotoApp(page);
+  await expect(page.locator('#appLoadingPlaceholder')).toHaveCount(0);
+  for (const [button, selector] of [
+    ['#shareWodBtn', '#shareModal'],
+    ['#openScaleModalBtn', '#scaleModal']
+  ]) {
+    const first = await page.evaluate(
+      ([opener, id]) =>
+        new Promise((resolve) => {
+          document.querySelector(opener).click();
+          requestAnimationFrame(() =>
+            resolve(
+              [...document.querySelectorAll(`${id} .page-edge`)].map(
+                (el) => getComputedStyle(el).backgroundColor
+              )
+            )
+          );
+        }),
+      [button, selector]
+    );
+    await restingBox(page, selector);
+    const last = await page
+      .locator(`${selector} .page-edge`)
+      .evaluateAll((all) => all.map((el) => getComputedStyle(el).backgroundColor));
+    expect(first.length, selector).toBeGreaterThan(0);
+    expect(first, selector).toEqual(last);
+    await page.keyboard.press('Escape');
+    await expect(page.locator(selector)).toBeHidden();
+  }
+});
+
 test('the strips leave for a moment when the appearance changes, for Safari to see the new color', async ({
   page
 }) => {
