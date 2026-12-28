@@ -1,30 +1,28 @@
+@import "./tokens.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* The names older screens use. Each follows its token in both themes. */
 :root {
-  --bg-app: #f8fafc;
-  --bg-card: #ffffff;
+  --bg-app: var(--page);
+  --bg-card: var(--card);
   --bg-subtle: #f1f5f9;
   --bg-canvas: #f1f5f9;
-  --border-subtle: #e2e8f0;
+  --border-subtle: var(--sep);
   --border-strong: #cbd5e1;
-  --text-main: #09090b;
-  --text-muted: #64748b;
+  --text-main: var(--ink);
+  --text-muted: var(--sub);
   --accent-primary: #09090b;
   --accent-volt: #0284c7;
   color-scheme: light;
 }
 
 html.dark {
-  --bg-app: #09090b;
-  --bg-card: #121215;
   --bg-subtle: #18181b;
   --bg-canvas: #09090b;
-  --border-subtle: #27272a;
   --border-strong: #3f3f46;
-  --text-main: #fafafa;
-  --text-muted: #a1a1aa;
   --accent-primary: #38bdf8;
   --accent-volt: #38bdf8;
   color-scheme: dark;
@@ -138,8 +136,19 @@ body {
   transform: translate(-50%, -50%);
 }
 
-.bg-page {
-  background-color: var(--bg-app);
+/* Parts for only the web page or only the iPhone app. The head script in
+   index.html sets .native-app. */
+.native-app .web-only,
+html:not(.native-app) .app-only {
+  display: none !important;
+}
+
+.press {
+  transition: transform var(--ms-quick) var(--ease);
+}
+
+.press:active {
+  transform: scale(0.975);
 }
 
 /* Deliberate & Smooth Workout Reveal Animation */
