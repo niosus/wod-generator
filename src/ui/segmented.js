@@ -120,14 +120,20 @@ export function bindSegmentedDrag(root) {
   let endGesture = null;
 
   root.addEventListener('pointerdown', (down) => {
-    endGesture?.();
+    // A second finger is not primary and leaves the first one's drag alone.
     if (!down.isPrimary || down.button !== 0) return;
+    endGesture?.();
     const control = down.target.closest('[data-segmented]');
     if (!control || control.querySelector('button:disabled')) return;
     let dragging = false;
 
     const move = (event) => {
       if (event.pointerId !== down.pointerId) return;
+      // The release went elsewhere (a context menu, another app).
+      if (event.pointerType === 'mouse' && event.buttons === 0) {
+        end();
+        return;
+      }
       if (!dragging) {
         const x = Math.abs(event.clientX - down.clientX);
         const y = Math.abs(event.clientY - down.clientY);

@@ -54,8 +54,9 @@ modal's timer display) is passed in as callbacks from the facade.
 
 ## Shared classes and labels
 
-`control-classes.js` holds the classes of segmented controls, filters and page
-toggles, sized and colored as in `DESIGN.md`. `labels.js` turns generated
+New segmented controls use `segmented()` (see "Segmented controls").
+`control-classes.js` is only for the older ones, filters and page toggles, sized
+and colored as in `DESIGN.md`. `labels.js` turns generated
 workout text into display text (sentence case, reps without the interval). The
 shared image in `src/sharing/` uses it too, so it must not import `core/index.js`.
 

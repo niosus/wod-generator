@@ -48,8 +48,8 @@ const centerOf = (el) => {
   return box.left + box.width / 2;
 };
 
-/** A pointer event over the middle of `el`, or at `x`. */
-function pointer(type, el, { x = centerOf(el), y = 10 } = {}) {
+/** A pointer event over the middle of `el`, or at `x`; `init` changes the rest. */
+function pointer(type, el, { x = centerOf(el), y = 10, ...init } = {}) {
   el.dispatchEvent(
     new window.PointerEvent(`pointer${type}`, {
       bubbles: true,
@@ -58,7 +58,8 @@ function pointer(type, el, { x = centerOf(el), y = 10 } = {}) {
       isPrimary: true,
       button: 0,
       clientX: x,
-      clientY: y
+      clientY: y,
+      ...init
     })
   );
 }
@@ -204,4 +205,28 @@ test('after a drag, a keyboard or script click still counts', () => {
   pointer('up', button('c'));
   button('optional').click();
   assert.deepEqual(clicks, ['c', 'optional']);
+});
+
+test('a second finger on the page leaves the drag alone', () => {
+  draw({}, { fresh: true });
+  pointer('down', button('a'));
+  pointer('move', button('optional'));
+  pointer('down', document.body, { x: 0, pointerId: 2, isPrimary: false });
+  pointer('move', button('c'));
+  pointer('up', button('c'));
+  assert.deepEqual(clicks, ['c']);
+});
+
+test('a mouse moving with no button held ends the drag without a click', () => {
+  const mouse = { pointerType: 'mouse', buttons: 1 };
+  draw({}, { fresh: true });
+  pointer('down', button('a'), mouse);
+  pointer('move', button('optional'), mouse);
+  assert.equal(root.hasAttribute('data-dragging'), true);
+  // The release never arrived: a context menu or another app took it.
+  pointer('move', button('c'), { ...mouse, buttons: 0 });
+  assert.equal(root.hasAttribute('data-dragging'), false);
+  assert.equal(root.style.getPropertyValue('--drag'), '');
+  pointer('up', button('c'), mouse);
+  assert.deepEqual(clicks, []);
 });
