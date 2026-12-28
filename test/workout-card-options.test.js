@@ -143,3 +143,20 @@ test('missing gear without a swap still says so after hiding', () => {
   assert.match(row.textContent, /Not in your gear/);
   assert.equal(row.querySelector('[data-restore-alt-index]'), null);
 });
+
+test('the card says what kind of workout it is', () => {
+  const kind = document.getElementById('wodBadgeType');
+  const kindOf = (next) => {
+    wod = next;
+    show();
+    return kind.classList.contains('hidden') ? null : kind.textContent;
+  };
+  const benchmark = (id) =>
+    WorkoutGenerator.formatBenchmarkWod(CLASSICAL_BENCHMARKS.find((b) => b.id === id));
+  assert.equal(kindOf(benchmark('cindy')), 'Girls benchmark');
+  assert.equal(kindOf(benchmark('murph')), 'Hero benchmark');
+  for (const format of ['AMRAP', 'EMOM', 'FOR_TIME', 'INTERVALS']) {
+    assert.equal(kindOf(rollMany(core, 'full', 1, 21, { format })[0]), 'Generated workout');
+  }
+  assert.equal(kindOf({ ...wod, items: [] }), null, 'nothing was generated');
+});

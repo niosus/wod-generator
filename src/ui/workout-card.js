@@ -13,12 +13,12 @@ import {
 import { segmentClass } from './control-classes.js';
 import { icon } from './icon.js';
 import {
-  benchmarkCategoryLabel,
   plainPrescription,
   rowReps,
   sentenceCase,
   unnamedGear,
-  withoutInterval
+  withoutInterval,
+  workoutKindLabel
 } from './labels.js';
 
 // Render state of the movement list. `generation` changes on every new workout so
@@ -265,7 +265,7 @@ function optionsButtonTemplate(items) {
   return html`<button
       type="button"
       data-toggle-options=${open ? 'hide' : 'show'}
-      class="h-11 inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 active:opacity-70 transition"
+      class="touch-target h-5 inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 active:opacity-70 transition"
       title="${open ? 'Hide' : 'Show'} all easier versions and swaps"
     >
       ${icon(open ? 'eye-off' : 'eye', 'w-4 h-4 shrink-0')}
@@ -443,7 +443,7 @@ export function renderWorkoutCard(wod, { animate = true, playPreview = true } = 
     cardContainer.classList.add('wod-card-refresh');
   }
 
-  const category = benchmarkCategoryLabel(wod);
+  const category = workoutKindLabel(wod);
   const categoryEl = document.getElementById('wodBadgeType');
   categoryEl.textContent = category;
   categoryEl.classList.toggle('hidden', !category);

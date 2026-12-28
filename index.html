@@ -306,7 +306,11 @@
             <h1 id="wodTitle"
               class="text-2xl sm:text-3xl font-black tracking-tight text-zinc-950 dark:text-zinc-50 break-words">
             </h1>
-            <p id="wodBadgeType" class="hidden mt-1 text-sm text-zinc-600 dark:text-zinc-400"></p>
+            <!-- Where the workout comes from, and the button that hides every easier version and swap -->
+            <div class="mt-1 min-h-5 flex items-center justify-between sm:justify-start gap-x-4">
+              <p id="wodBadgeType" class="hidden text-sm text-zinc-600 dark:text-zinc-400"></p>
+              <div id="wodOptionsBar" class="flex ml-auto sm:ml-0 empty:hidden"></div>
+            </div>
           </div>
 
           <!-- Action Buttons: Share (opens the share sheet) & Re-roll -->
@@ -362,9 +366,6 @@
               </div>
             </div>
           </div>
-
-          <!-- Hide or show every easier version and swap, filled by JS -->
-          <div id="wodOptionsBar" class="mt-2 -mb-3 flex justify-end empty:hidden"></div>
 
           <!-- Movements Prescription List (Primary Visual Focus) -->
           <div id="wodMovementsList" class="mt-4 space-y-3">

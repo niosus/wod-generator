@@ -252,6 +252,16 @@ test('the "Too hard?" and "No gear?" blocks close, come back and change the move
   await expect(page.locator('dialog[open]')).toHaveCount(0);
 });
 
+test('"Hide options" shares the line under the title', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await gotoApp(page);
+  const box = (locator) => locator.boundingBox();
+  const kind = await box(page.locator('#wodBadgeType'));
+  const button = await box(page.getByRole('button', { name: 'Hide options' }));
+  expect(Math.abs(kind.y - button.y)).toBeLessThanOrEqual(2);
+  expect(button.x).toBeGreaterThan(kind.x + kind.width);
+});
+
 test('"Hide options" closes every block at once and brings them back', async ({ page }) => {
   await gotoApp(page);
   await page.locator('#openBenchmarksModalBtn').click();
@@ -263,8 +273,13 @@ test('"Hide options" closes every block at once and brings them back', async ({ 
   await expect(blocks).toHaveCount(0);
   const show = page.getByRole('button', { name: 'Show options' });
   await expect(show).toBeFocused();
-  const { height } = await show.boundingBox();
-  expect(height).toBeGreaterThanOrEqual(44);
+  // The text is one line high; the area that reacts to a finger is 44px.
+  const hitByFinger = await show.evaluate((el) => {
+    const { left, top, width, height } = el.getBoundingClientRect();
+    const at = (dy) => document.elementFromPoint(left + width / 2, top + height / 2 + dy);
+    return [-21, 21].every((dy) => el.contains(at(dy)));
+  });
+  expect(hitByFinger).toBe(true);
 
   await show.click();
   await expect(blocks).toHaveCount(3);
