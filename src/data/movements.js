@@ -2890,7 +2890,7 @@ const MOVEMENTS_DB = [
     pattern: 'FULL_BODY',
     difficulty: 'hard',
     intensity: 7.5,
-    repSec: 4.5,
+    repSec: 5.5,
     muscleFocus: ['full_body_plyo', 'upper_push', 'upper_pull'],
     poseType: 'man_maker',
     unit: 'reps',
