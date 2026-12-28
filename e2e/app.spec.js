@@ -33,7 +33,7 @@ test('the same seed always rolls the same first workout', async ({ page, freshPa
   const first = await readWorkout(page);
   // The workout in the screenshot baselines. If this changes, the seeded sequence
   // shifted (see LIBRARY_LOAD_RANDOM_CALLS in fixtures/test.js).
-  expect(first.title).toBe('DEATH BY PULL-UPS');
+  expect(first.title).toBe('Death By Pull-Ups');
   const second = await freshPage();
   await gotoApp(second);
   expect(await readWorkout(second)).toEqual(first);
@@ -130,12 +130,13 @@ test('swapping the move a name is about renames the workout, also in the copied 
   // Pull-ups, air squats and sit-ups, named after the pull-ups.
   await gotoApp(page, '?wod=QtkPAA8fNgEMAPQ');
   const title = page.locator('#wodTitle');
-  await expect(title).toHaveText('PULL YOURSELF TOGETHER');
+  await expect(title).toHaveText('Pull Yourself Together');
 
+  await page.locator('[data-ask="gear"][data-ask-index="0"]').click();
   await page
     .locator('#wodCardBody [data-swap-item-index="0"][data-swap-mov-id="table_rows"]')
     .click();
-  await expect(title).not.toHaveText('PULL YOURSELF TOGETHER');
+  await expect(title).not.toHaveText('Pull Yourself Together');
   await expect.poll(async () => (await readWorkout(page)).movementIds[0]).toBe('table_rows');
   const swapped = await readWorkout(page);
   await expect(page.locator('#timerFocusWodTitle')).toHaveText(swapped.title);
@@ -173,13 +174,19 @@ test.describe('saved share links keep opening the same workout', () => {
         const interval = / \((\d+s Work \/ \d+s Rest)\)$/;
         const { prescriptions } = link.expected;
         // The saved prescriptions hold the reps.
-        const { reps: _reps, ...shown } = await readWorkout(p);
+        const { reps: _reps, title, ...shown } = await readWorkout(p);
+        const { title: name, ...expected } = link.expected;
+        // The generator writes names in capitals, the card shows them in title case.
+        expect(title.toUpperCase()).toBe(name.toUpperCase());
         expect(shown).toEqual({
-          ...link.expected,
+          ...expected,
           prescriptions: prescriptions.map((text) => text.replace(interval, ''))
         });
         const [, shared] = prescriptions.join('\n').match(new RegExp(interval, 'm')) ?? [];
-        if (shared) await expect(p.locator('#wodPrescriptionHeader')).toContainText(shared);
+        if (shared)
+          await expect(p.locator('#wodPrescriptionHeader')).toContainText(shared, {
+            ignoreCase: true
+          });
         await expect(p.locator('#sharedWodNotice')).toBeVisible();
       }
     });
@@ -239,88 +246,103 @@ test('light/dark theme toggle persists across reload', async ({ page }) => {
   await expect(html).toHaveClass(/\bdark\b/);
 });
 
-test('the "Too hard?" and "No gear?" blocks close, come back and change the movement', async ({
-  page
-}) => {
+/** Cindy opens with pull-ups; Minimal, the gear at the start, has the pull-up bar as optional. */
+async function loadCindy(page) {
   await gotoApp(page);
+  await expect(page.locator('#appLoadingPlaceholder')).toHaveCount(0);
   await page.locator('#openBenchmarksModalBtn').click();
   await page.locator('#benchmarksModal').getByText('Cindy').first().click();
-  // Cindy opens with pull-ups; Minimal has the pull-up bar as optional.
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await atRest(page.locator('#wodCardContainer'));
+}
+
+test('a question opens its row, and an option changes the movement', async ({ page }) => {
+  await loadCindy(page);
   const row = page.locator('[data-wod-row-index="0"]');
   const name = row.locator('[data-wod-prescription-text]');
-  const scale = row.locator('[data-wod-scale-section]');
-  const alt = row.locator('[data-wod-alt-section]');
-  await expect(name).toContainText('Pull-Ups');
-  await expect(scale).toBeVisible();
-  await expect(alt).toBeVisible();
+  const tooHard = row.getByRole('button', { name: 'Too hard?' });
+  const noBar = row.getByRole('button', { name: 'No pull-up bar?' });
+  const options = row.getByRole('group').getByRole('button');
+  const closed = (await row.boundingBox()).height;
+  await expect(name).toHaveText('Pull-Ups');
+  await expect(options).toHaveCount(0);
 
-  await scale.getByRole('button', { name: 'Hide the easier version' }).click();
-  await expect(scale).toHaveCount(0);
-  await expect(alt).toBeVisible();
-  await alt.getByRole('button', { name: /Hide swaps/ }).click();
-  await expect(alt).toHaveCount(0);
+  await noBar.click();
+  await expect(noBar).toHaveAttribute('aria-expanded', 'true');
+  await expect(options).toHaveCount(2);
+  await tooHard.click();
+  await expect(noBar).toHaveAttribute('aria-expanded', 'false');
+  await expect(options).toHaveCount(1);
+  await expect(options).toContainText('Bar Inverted Rows');
 
-  await row.locator('[data-restore-scale-index]').click();
-  await row.locator('[data-restore-alt-index]').click();
-  await expect(alt).toBeVisible();
-  await scale.locator('[data-scale-item-index]').click();
-  await expect(name).toContainText('Bar Inverted Rows');
+  await options.click();
+  await expect(name).toHaveText('Bar Inverted Rows');
+  await expect(options).toHaveCount(0);
   await expect(page.locator('dialog[open]')).toHaveCount(0);
+  // The new movement has questions of its own.
+  await expect(tooHard).toHaveAttribute('aria-expanded', 'false');
+  await expect(row.getByRole('button', { name: 'No dip bars?' })).toBeVisible();
+  await expect(noBar).toHaveCount(0);
+  await expect.poll(async () => (await row.boundingBox()).height).toBe(closed);
 });
 
-test('"Hide options" shares the line of the coach\'s notes and stays under the finger', async ({
+test('with the keyboard: a question, an option, and the focus is on that row', async ({ page }) => {
+  await loadCindy(page);
+  const row = page.locator('[data-wod-row-index="0"]');
+  const question = row.getByRole('button', { name: 'No pull-up bar?' });
+  await question.focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(row.locator('[data-swap-item-index]').first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(question).toBeFocused();
+  await expect(question).toHaveAttribute('aria-expanded', 'false');
+
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(row.locator('[data-wod-prescription-text]')).toHaveText('Ring Pull-Ups');
+  const top = row.locator('[data-demo-mov]');
+  await expect(top).toBeFocused();
+  expect(await top.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#movementDemoModal')).toBeVisible();
+});
+
+test('a row that opens at the end of the screen comes up above the bottom bar', async ({
   page
 }) => {
   await page.setViewportSize({ width: 375, height: 600 });
-  await gotoApp(page);
-  await page.locator('#openBenchmarksModalBtn').click();
-  await page.locator('#benchmarksModal').getByText('Cindy').first().click();
-  const button = page.locator('[data-toggle-options]');
-  const notes = page.locator('#wodCoachNotesDetails summary');
-  const middle = async (locator) => {
-    const { y, height } = await locator.boundingBox();
-    return y + height / 2;
-  };
-  await expect(button).toHaveCount(1);
-  expect(Math.abs((await middle(notes)) - (await middle(button)))).toBeLessThanOrEqual(1);
-
-  // The rows above it lose hundreds of pixels, but the button does not run away.
-  await button.scrollIntoViewIfNeeded();
-  for (const name of ['Show options', 'Hide options']) {
-    const before = await middle(button);
-    await button.click();
-    await expect(button).toHaveText(name);
-    await page.waitForTimeout(400);
-    expect(Math.abs((await middle(button)) - before)).toBeLessThanOrEqual(2);
-  }
-
-  // It is still beside the notes' title when they are open.
-  await notes.click();
-  await expect(page.locator('#wodStimulusText')).toBeVisible();
-  expect(Math.abs((await middle(notes)) - (await middle(button)))).toBeLessThanOrEqual(1);
+  await loadCindy(page);
+  const question = page.locator('[data-ask-index="1"]').first();
+  const bar = await page.locator('#rerollWodBtn').boundingBox();
+  // The question is in view just above the bar, but its options would not be.
+  await question.evaluate((el, limit) => {
+    window.scrollBy({ top: el.getBoundingClientRect().bottom - limit, behavior: 'instant' });
+  }, bar.y - 8);
+  await question.click();
+  const row = page.locator('[data-wod-row-index="1"]');
+  await expect(row.locator('[data-scale-item-index]')).toBeVisible();
+  await expect
+    .poll(async () => {
+      const { y, height } = await row.boundingBox();
+      return y + height;
+    })
+    .toBeLessThanOrEqual(bar.y);
 });
 
-test('"Hide options" closes every block at once and brings them back', async ({ page }) => {
+test("the coach's notes unfold and fold", async ({ page }) => {
   await gotoApp(page);
-  await page.locator('#openBenchmarksModalBtn').click();
-  await page.locator('#benchmarksModal').getByText('Cindy').first().click();
-  const blocks = page.locator('[data-wod-scale-section], [data-wod-alt-section]');
-  await expect(blocks).toHaveCount(3);
-
-  await page.getByRole('button', { name: 'Hide options' }).click();
-  await expect(blocks).toHaveCount(0);
-  const show = page.getByRole('button', { name: 'Show options' });
-  await expect(show).toBeFocused();
-  // The text is one line high; the area that reacts to a finger is 44px.
-  const hitByFinger = await show.evaluate((el) => {
-    const { left, top, width, height } = el.getBoundingClientRect();
-    const at = (dy) => document.elementFromPoint(left + width / 2, top + height / 2 + dy);
-    return [-21, 21].every((dy) => el.contains(at(dy)));
-  });
-  expect(hitByFinger).toBe(true);
-
-  await show.click();
-  await expect(blocks).toHaveCount(3);
+  const button = page.getByRole('button', { name: "Coach's notes" });
+  const text = page.locator('#wodStimulusText');
+  await expect(text).toBeHidden();
+  await button.click();
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  await expect(text).toBeVisible();
+  await expect(text).toBeInViewport({ ratio: 1 });
+  await button.click();
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+  await expect(text).toBeHidden();
 });
 
 test('opening and closing a movement leaves the scrolled page where it was', async ({ page }) => {
