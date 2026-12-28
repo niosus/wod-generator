@@ -22,7 +22,7 @@ People use it in a gym, often with the phone on the floor or a box, while out of
 
 Apple's guidelines fit because the same UI runs as an iOS app. They set text, contrast, and touch sizes, but give no web breakpoints or spacing scale, so those come from Tailwind, which the project already uses.
 
-Don't use Material components, colors, elevation, or breakpoints. Use the frosted `.glass` only for buttons that float over the workout, always with `--ink` for text and icons.
+Don't use Material components, colors, elevation, or breakpoints. Use the frosted `.glass` only for what floats over the workout: the top buttons, the bottom bar, menus and the phone's timer bar. Text and icons on it are always `--ink`.
 
 ## Source of truth
 
@@ -34,13 +34,13 @@ If no class fits, propose a new token in `tailwind.config.js` and add it here in
 
 The workout comes first at every size. On a phone it scrolls between two bars that float over it. On a wide screen Setup has its own column on the left.
 
-| Part         | Phone, below `lg`                                                      | Wide, from `lg` (1024px)                                      |
-| ------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Workout      | Up to 640px wide, 16px margins                                         | Up to 640px wide, centered in the space beside the column     |
-| Top          | Wordmark, a glass capsule with Benchmarks and Progressions, and theme  | The same buttons with their names, Sponsor and theme          |
-| Setup        | A sheet, opened from the bottom bar                                    | A 340px column with the wordmark at the top and Roll at the end |
-| Roll, start  | In the bottom bar, 56px high                                           | Roll is in the column, start is beside the workout's title     |
-| Timer        | Above the workout, stays below the top buttons                         | Above the workout                                             |
+| Part        | Phone, below `lg`                                                     | Wide, from `lg` (1024px)                                        |
+| ----------- | --------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Workout     | Up to 640px wide, 16px margins                                        | Up to 640px wide, centered in the space beside the column       |
+| Top         | Wordmark, a glass capsule with Benchmarks and Progressions, and theme | The same buttons with their names, Sponsor and theme            |
+| Setup       | A sheet, opened from the bottom bar                                   | A 340px column with the wordmark at the top and Roll at the end |
+| Roll, start | In the bottom bar, 56px high                                          | Roll is in the column, start is beside the workout's title      |
+| Timer       | Above the workout, stays below the top buttons                        | Above the workout                                               |
 
 Classes for these are in `css/styles.css` ("The page frame"): `.page-header`, `.page-content`, `.page-main`, `.page-margin`, `.bottom-bar` and `.setup-column`. The bars, the workout and the footer share `--page-margin`, so their edges line up.
 
@@ -132,11 +132,11 @@ Status colors mark the timer and the movement choices:
 
 ## Shape
 
-| Class          | Size | Use                                                   |
-| -------------- | ---- | ----------------------------------------------------- |
-| `rounded-lg`   | 8px  | Buttons, fields, segmented controls, figures in tiles |
-| `rounded-xl`   | 12px | Movement rows, tiles, thumbnails, tinted areas        |
-| `rounded-2xl`  | 16px | Cards and dialogs                                     |
+| Class          | Size | Use                                                    |
+| -------------- | ---- | ------------------------------------------------------ |
+| `rounded-lg`   | 8px  | Buttons, fields, segmented controls, figures in tiles  |
+| `rounded-xl`   | 12px | Movement rows, tiles, thumbnails, tinted areas         |
+| `rounded-2xl`  | 16px | Cards and dialogs                                      |
 | `rounded-full` |      | Floating buttons, Roll, start, switches, bars and dots |
 
 Only things that float have a shadow: the top and bottom buttons, dialogs, menus, and the toast.
@@ -159,7 +159,7 @@ Only things that float have a shadow: the top and bottom buttons, dialogs, menus
 
 - Buttons that sit together have the same height. Show priority with style, not size **[HIG]**.
 - One filled primary button per view: Roll in the bottom bar and in Setup, start or pause in the timer. Give Roll the class `.roll-button`.
-- Each custom button has hover, pressed, and keyboard focus states. Use the global focus ring in `css/styles.css`.
+- Each custom button has hover, pressed, and keyboard focus states. Use the global focus ring in `css/styles.css`. `.float-button`, `.roll-button` and `.hover-layer` share one hover state, a faint layer over the background.
 - Draw segmented controls with `segmented()` from `src/ui/segmented.js`, and take the classes of filters from `src/ui/control-classes.js`. A selected "Optional" gear button has an orange background. Its text matches the other options. Use `touch-target` to extend a hit area.
 - A button that floats is a `.float-button`, and `.float-icon` when it has only an icon.
 - An icon-only button needs an `aria-label`. Use Lucide icons through `icon()`, at `w-4 h-4`.
