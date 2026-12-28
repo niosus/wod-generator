@@ -4,7 +4,7 @@
  * the kinematic math context, mutates `ctx.frame` and returns it.
  */
 import { L_TORSO, L_THIGH, L_SHIN, L_UPPER_ARM, L_FOREARM } from '../constants.js';
-import { breathWave } from './limbs.js';
+import { breathWave, cyc, track } from './limbs.js';
 
 // ===========================================================================
 // 1. BAR & RING PULLING / MUSCLE-UP EXERCISES
@@ -26,7 +26,13 @@ export function barPull(ctx) {
   // Pull-ups and chin-ups hang from a slightly lower bar so the head stays in view above it.
   const drop = isBarHang || isChestToBar ? 0 : 8;
   const barY = isChestToBar ? 38 : 16 + drop;
-  frame.floorY = drop ? 196 : 192;
+  frame.floorY = isChestToBar ? 199 : drop ? 196 : 192;
+  if (isChestToBar) {
+    // The longest way from hang to top: drawn a little smaller to fit
+    frame.scale = 0.96;
+    frame.originX = 100;
+    frame.originY = 2;
+  }
   frame.props.push({ type: 'rig_uprights', barY, floorY: frame.floorY });
 
   // Bar hangs: straight arms from a grip just outside the shoulders. A passive hang sways a
@@ -38,12 +44,12 @@ export function barPull(ctx) {
   const gripX = isActiveHang ? 26 : 22; // from the middle of the bar
   const shoulderX = isActiveHang ? 14 : 16;
   const armSplay = Math.asin((gripX - shoulderX) / L_ARM);
-  // Vertical range: pull/chin clears chin; chest-to-bar pulls sternum clearly to bar (shoulders high above bar)
+  // Vertical range: from a full hang on straight arms; pull/chin clears chin; chest-to-bar pulls sternum clearly to bar (shoulders high above bar)
   const shoulderY = isBarHang
     ? barY + L_ARM * Math.cos(armSplay)
     : isChestToBar
-      ? this.lerp(80, 24, p)
-      : this.lerp(62, 20, p) + drop;
+      ? this.lerp(86.1, 24, p)
+      : this.lerp(isChinUp ? 64.45 : 64.1, 20, p) + drop;
   const hipY = shoulderY + L_TORSO - pullUp;
   const swing = (x, y) => [
     100 + (x - 100) * Math.cos(sway) - (y - barY) * Math.sin(sway),
@@ -188,7 +194,7 @@ export function barPull(ctx) {
       let dy = hy - sy;
       let dist = Math.hypot(dx, dy);
       const minDist = Math.abs(L_UPPER_ARM - L_FOREARM) + 2.0;
-      const maxDist = L_UPPER_ARM + L_FOREARM - 0.8;
+      const maxDist = L_UPPER_ARM + L_FOREARM - 0.02;
       if (dist > maxDist) {
         dx = (dx / dist) * maxDist;
         dy = (dy / dist) * maxDist;
@@ -377,7 +383,7 @@ export function ringPull(ctx) {
     ...(isSupport ? { rx: 4.2, tilt: 0.14 } : { rx: 4.5, tilt: 0.22, midground: true })
   });
 
-  const shoulderY = isSupport ? 58.2 + breath * 0.25 : this.lerp(81, 39, p);
+  const shoulderY = isSupport ? 58.2 + breath * 0.25 : this.lerp(82.1, 39, p);
   const hipY = shoulderY + L_TORSO;
   const leftShoulderX = isSupport ? 86 : this.lerp(85, 87, p);
   const rightShoulderX = isSupport ? 114 : this.lerp(115, 113, p);
@@ -438,7 +444,7 @@ export function ringPull(ctx) {
       let dy = hy - sy;
       let dist = Math.hypot(dx, dy);
       const minDist = Math.abs(L_UPPER_ARM - L_FOREARM) + 2.0;
-      const maxDist = L_UPPER_ARM + L_FOREARM - 0.8;
+      const maxDist = L_UPPER_ARM + L_FOREARM - 0.02;
       if (dist > maxDist) {
         dx = (dx / dist) * maxDist;
         dy = (dy / dist) * maxDist;
@@ -540,8 +546,36 @@ export function ringPull(ctx) {
   return frame;
 }
 
+/**
+ * One muscle-up: `[ms, shoulder angle around the bar, shoulder to bar, spine, thigh, shin, neck]`.
+ * Angle 0 hangs below the bar, 90 degrees is level behind it, 180 is above it.
+ */
+const MUSCLE_UP_MS = 2350;
+const DEG = Math.PI / 180;
+const MUSCLE_UP_REP = [
+  [0, 0, 48.96, -1.55, 1.66, 1.78, 0.05], // hang, swinging forward
+  [230, -8, 48.96, -1.43, 1.94, 2.24, 0.02], // arch: chest through, legs back
+  [610, 18, 48.96, -1.78, 0.96, 1.08, 0.12], // straight arms press, legs swing forward
+  [770, 38, 42, -1.94, 0.84, 1.3, 0.2], // burst: the hips drive to the bar
+  [880, 76, 27, -1.6, 1.02, 1.72, 0.2],
+  [970, 122, 21.5, -1.2, 1.32, 1.94, 0.15], // snap the chest over
+  [1080, 154, 23, -1.12, 1.58, 1.94, 0.14], // bottom of the dip
+  [1380, 179, 48.9, -1.54, 1.57, 1.6, 0.06], // lockout
+  [1500, 179, 48.9, -1.54, 1.57, 1.6, 0.06],
+  [1690, 160, 31, -1.26, 1.52, 1.68, 0.1], // back down over the bar without stopping
+  [1800, 126, 25, -1.24, 1.42, 1.72, 0.13],
+  [1910, 86, 27.5, -1.46, 1.36, 1.68, 0.14],
+  [2070, 42, 39.5, -1.6, 1.44, 1.64, 0.1] // drop into the next swing
+].map(([ms, angle, ...rest]) => [ms / MUSCLE_UP_MS, angle * DEG, ...rest]);
+// The rep before and after, so the swing carries through the loop
+const MUSCLE_UP_KEYS = [
+  ...MUSCLE_UP_REP.slice(-2).map(([t, ...pose]) => [t - 1, ...pose]),
+  ...MUSCLE_UP_REP,
+  ...MUSCLE_UP_REP.slice(0, 2).map(([t, ...pose]) => [t + 1, ...pose])
+];
+
 export function muscleUp(ctx) {
-  const { poseType, normT, frame, addLimb } = ctx;
+  const { poseType, timestamp, frame, addLimb } = ctx;
   const isRingMU = poseType === 'ring_muscle_up_front';
   const barX = 104;
   const barY = 74; // 100% stationary bar & rings inside a static environment!
@@ -550,24 +584,12 @@ export function muscleUp(ctx) {
   frame.originY = 4;
   frame.floorY = 246; // Stationary floor below full dead hang (footY=231 < 246)
 
-  // 6-stage Muscle-Up in Side View with 100% stationary barY = 74:
-  // Keeping relSX < 0 (shoulder slightly behind bar/ring center while head/chest transition over it)
-  // guarantees dx = barX - shoulderX > 0 across all phases so solveIK(bendSide=1) never flips or crosses!
-  const muKF = [
-    // 0: Full straight-arm, straight-leg dead hang well above stationary floor
-    { relSX: -2, relSY: 47, spine: -1.56, thigh: 1.56, shin: 1.58, neck: 0.05 },
-    // 1: Kip swing & lat press (arms straight pressing down on bar/rings, hips load & drive forward)
-    { relSX: -14, relSY: 44, spine: -1.32, thigh: 0.92, shin: 1.06, neck: 0.1 },
-    // 2: Explosive hip-to-bar pull (elbows drive back behind ribs)
-    { relSX: -18, relSY: 14, spine: -1.16, thigh: 0.62, shin: 0.88, neck: 0.16 },
-    // 3: Fast forward turnover into bottom of dip above bar/rings (shoulders above hands, elbows back!)
-    { relSX: -10, relSY: -10, spine: -1.24, thigh: 1.42, shin: 1.62, neck: 0.18 },
-    // 4: Locked-out top support press above bar/rings (arms fully extended 46.5px above stationary bar/rings!)
-    { relSX: -3, relSY: -46, spine: -1.52, thigh: 1.52, shin: 1.56, neck: 0.08 },
-    // 5: Controlled eccentric return to hang
-    { relSX: -14, relSY: 20, spine: -1.42, thigh: 1.48, shin: 1.56, neck: 0.08 }
-  ];
-  const st = this.sampleKeyframes(muKF, normT);
+  // One flowing rep: the shoulders travel around the bar, from the hang up behind it and over
+  // the top. Only the lockout stands still.
+  const [lean, reach, spine, thigh, shin, neck] = track(
+    MUSCLE_UP_KEYS,
+    cyc(timestamp, MUSCLE_UP_MS)
+  );
 
   if (isRingMU) {
     frame.props.push({ type: 'overhead_beam', x1: 48, y1: 6, x2: 160, y2: 6 });
@@ -576,14 +598,14 @@ export function muscleUp(ctx) {
     frame.props.push({ type: 'side_rig', postX: 38, barX, barY, floorY: frame.floorY });
   }
 
-  const shoulderX = barX + st.relSX;
-  const shoulderY = barY + st.relSY;
-  frame.torso = this.torsoFromShoulder(shoulderX, shoulderY, st.spine, 1, st.neck);
+  const shoulderX = barX - reach * Math.sin(lean);
+  const shoulderY = barY + reach * Math.cos(lean);
+  frame.torso = this.torsoFromShoulder(shoulderX, shoulderY, spine, 1, neck);
   const { hipX, hipY } = frame.torso;
 
   const arm = this.solveIK(shoulderX, shoulderY, barX, barY, L_UPPER_ARM, L_FOREARM, 1);
-  const legBack = this.solveFK(hipX - 2, hipY, st.thigh, st.shin, L_THIGH, L_SHIN);
-  const legFront = this.solveFK(hipX, hipY, st.thigh, st.shin, L_THIGH, L_SHIN);
+  const legBack = this.solveFK(hipX - 2, hipY, thigh, shin, L_THIGH, L_SHIN);
+  const legFront = this.solveFK(hipX, hipY, thigh, shin, L_THIGH, L_SHIN);
 
   addLimb(
     'legB',
@@ -637,6 +659,9 @@ export function muscleUp(ctx) {
 // ===========================================================================
 // 1B. SIDE-VIEW HANGING KNEE / LEG RAISES & TOES-TO-BAR (T2B)
 // ===========================================================================
+/** How far below the bar the shoulders hang on straight arms, `dx` away from it sideways. */
+const straightArmDrop = (dx) => Math.sqrt((L_UPPER_ARM + L_FOREARM - 0.02) ** 2 - dx ** 2);
+
 export function hangingLegRaise(ctx) {
   const { poseType, p, frame, addLimb } = ctx;
   frame.floorY = 188;
@@ -786,9 +811,9 @@ export function hangingLegRaise(ctx) {
       200
     );
   } else if (poseType === 'hanging_leg_raise' || poseType === 'ring_leg_raise') {
-    // Straight-Leg Hanging Raise: active hang, straight legs raise cleanly to horizontal/above hip level
+    // Straight-Leg Hanging Raise: active hang on straight arms, straight legs raise cleanly to horizontal/above hip level
     const shoulderX = this.lerp(95, 84, p);
-    const shoulderY = this.lerp(66, 62, p);
+    const shoulderY = barY + straightArmDrop(barX - shoulderX);
     const spineAngle = this.lerp(-1.55, -1.8, p);
     frame.torso = this.torsoFromShoulder(shoulderX, shoulderY, spineAngle, 1, 0.06);
     const { hipX, hipY } = frame.torso;
@@ -847,9 +872,9 @@ export function hangingLegRaise(ctx) {
       200
     );
   } else {
-    // Hanging Knee Raise: active hang from bar, knees tuck smoothly above hip crease with exact 32+32=64px segments
+    // Hanging Knee Raise: active hang from bar on straight arms, knees tuck smoothly above hip crease with exact 32+32=64px segments
     const shoulderX = this.lerp(95, 86, p);
-    const shoulderY = this.lerp(66, 62, p);
+    const shoulderY = barY + straightArmDrop(barX - shoulderX);
     const spineAngle = this.lerp(-1.55, -1.72, p);
     frame.torso = this.torsoFromShoulder(shoulderX, shoulderY, spineAngle, 1, 0.08);
     const { hipX, hipY } = frame.torso;
