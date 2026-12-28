@@ -72,7 +72,7 @@ From top to bottom: shared-workout notice when there is one, title with a round 
 
 - The line under the title carries everything today's prescription and type lines say, such as "Tabata, 20s work / 10s rest" and "Girls benchmark".
 - Workout names are in title case. The wordmark stays in capitals.
-- Changing the intensity makes the changed reps bounce slightly.
+- Changing the intensity rolls the changed reps to their new value.
 
 ### Movement row
 
@@ -168,25 +168,27 @@ The mockup holds the values. They become shared tokens for light and dark, not o
 
 ## Motion
 
-Every action that changes what is on screen moves, briefly and in one style. Movement shows where something came from or went. Nothing moves for decoration, apart from the figures. It should be felt more than noticed: short distances, almost no scaling, no bounce beyond the reps.
+Every action that changes what is on screen moves, briefly and in one style. Movement shows where something came from or went. Nothing moves for decoration, apart from the figures. It should be felt more than noticed: short distances, almost no scaling, no bounce.
 
-| Action                       | What moves                                                                                                      |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Start on a phone             | The start pill grows into the timer bar while Setup and Roll fade away. End plays it backwards.                 |
-| Start on a wide screen       | The timer card drops in under the title and the movements slide down to make room. Close plays it backwards.    |
-| Full-screen timer            | Slides up from the bottom and follows the finger.                                                               |
-| Roll, or loading a benchmark | The Roll icon makes a half turn, the old workout fades out, and the new rows fade in one shortly after another. |
-| Too hard?, No kettlebell?    | The row grows and the options drop in. Changing question changes the height smoothly.                           |
-| Swap and undo                | The new figure and name come in, the row changes height smoothly, and it is tinted lightly for a moment.        |
-| Segmented control, switch    | The thumb slides.                                                                                               |
-| Intensity                    | The changed reps bounce slightly, softer than today.                                                            |
-| Setup to Equipment and back  | The two pages slide sideways.                                                                                   |
-| Sheets, dialogs, menus       | Sheets slide up and dialogs scale in. Menus grow from their button. All of them also animate on closing.        |
-| Coach's notes                | Unfold and fold.                                                                                                |
-| Pause, play, sound           | The icons change with a small pop.                                                                              |
-| Any press                    | The control shrinks slightly under the finger.                                                                  |
+| Action                       | What moves                                                                                                                                                  |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Start on a phone             | The start pill grows into the timer bar while Setup and Roll fade away. End plays it backwards.                                                             |
+| Start on a wide screen       | The timer card drops in under the title and the movements slide down to make room. Close plays it backwards.                                                |
+| Full-screen timer            | Slides up from the bottom and follows the finger.                                                                                                           |
+| Roll, or loading a benchmark | The Roll icon makes a half turn, the old workout fades out, and the new rows fade in one shortly after another.                                             |
+| Too hard?, No kettlebell?    | The row grows and the options drop in. Changing question changes the height smoothly.                                                                       |
+| Swap and undo                | The new figure and name come in, the row changes height smoothly, and it is tinted lightly for a moment.                                                    |
+| Segmented control, switch    | The thumb slides.                                                                                                                                           |
+| A number changes             | Reps, reps per side and rounds roll to the new value: up when it rises, down when it falls. Only the digits that change move. This replaces today's bounce. |
+| Setup to Equipment and back  | The two pages slide sideways.                                                                                                                               |
+| Sheets, dialogs, menus       | Sheets slide up and dialogs scale in. Menus grow from their button. All of them also animate on closing.                                                    |
+| Coach's notes                | Unfold and fold.                                                                                                                                            |
+| Pause, play, sound           | The icons change with a small pop.                                                                                                                          |
+| Any press                    | The control shrinks slightly under the finger.                                                                                                              |
 
 - About 0.2s for small changes, and 0.3 to 0.4s for things that travel. Content moves by 8px at most, and scales by a few percent at most. Only sheets, sliding pages, the growing timer bar and rows making room travel further. All of it uses the mockup's curve. These become shared tokens.
+- When a swap changes the reps of other rows, those numbers roll too.
+- Screen readers get the new number at once, never the digits in between.
 - An animation never blocks the next tap. A new action takes over from one that is still running.
 - The clock's digits change without animation.
 - With reduced motion, things change at once or fade.
