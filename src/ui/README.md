@@ -28,9 +28,9 @@ the rest.
 `modals/modal-base.js` owns what every modal shares: the open/close animation
 (`openModalEl` / `closeModalEl`, which the iOS wrapper reaches as
 `UI._openModalEl` / `UI._closeModalEl`), the body scroll lock with its
-open-modal counter (touch devices pin the body; with a mouse the page keeps its
-scroll bar and only the scrolling is blocked, so the layout never moves), backdrop clicks (`bindBackdropClose`) and a single Escape
-listener. Each modal module registers itself with `registerEscapeClose(id,
+open-modal counter (touch devices pin the body, but not for a surface, see below; with
+a mouse the page keeps its scroll bar and only the scrolling is blocked, so the layout
+never moves), backdrop clicks (`bindBackdropClose`) and a single Escape listener. Each modal module registers itself with `registerEscapeClose(id,
 ESCAPE_PRIORITY.x, close)`; Escape closes the shown modal with the lowest
 priority number. To add a modal, give it a slot in `ESCAPE_PRIORITY`. The
 timer-reset `<dialog>` catches Escape before all of them, in the capture phase.
@@ -45,11 +45,11 @@ per-modal close.
 
 `data-surface` says what the card is (`css/styles.css`, "Sheets and dialogs"):
 
-| Value    | Below 1024px                          | From 1024px     |
-| -------- | ------------------------------------- | --------------- |
-| `sheet`  | comes up from the bottom, 8px margins | centered dialog |
-| `full`   | comes up and fills the screen         | centered dialog |
-| `dialog` | centered dialog                       | centered dialog |
+| Value    | Below 1024px                    | From 1024px     |
+| -------- | ------------------------------- | --------------- |
+| `sheet`  | comes up out of the bottom edge | centered dialog |
+| `full`   | comes up and fills the screen   | centered dialog |
+| `dialog` | centered dialog                 | centered dialog |
 
 Build the card from `.surface`, `.surface-handle` (grabber and header),
 `.surface-title`, `.surface-close`, `.surface-body` (the part that scrolls) and
@@ -62,6 +62,22 @@ A surface stops being modal the moment it starts to close: focus, taps and
 scrolling go back to the page (or the dialog below) at once, and what is still
 moving out is `inert`. Over another dialog it becomes a `popover` for that time,
 to stay in the top layer. Opening it again takes over from where it is.
+
+On a phone a `sheet` is not fixed: it is `absolute`, part of the page, at the place
+where the window is (`--window-top`), and it goes on `--sheet-overhang` below the
+window. iOS Safari draws only what is part of the scrolling page under its toolbar.
+Everything fixed, or in something fixed, it cuts off at the edge of the window, and
+fills the rest with one color. So `lockBodyScroll` does not pin the body for a surface
+either: it hides the root's overflow, puts the page back when it moves, and
+`touch-action` keeps swipes on the lists. The end padding of what scrolls in a sheet is
+`--sheet-end`, so that its last line can be scrolled clear of the toolbar.
+
+Safari colors the area behind its status bar like the fixed element at that edge, but
+ignores one as large as the window, such as the dialog. So there are 8px strips,
+`.page-edge`: at the top of a sheet, and at both ends of `dialog`, in the color of the
+dimmed page (a tap on them counts as one on the backdrop); and in the card of `full`, in
+its color. When light or dark changes they are taken out for a moment (`.recoloring`,
+`shell/header.js`), else Safari keeps the old color. The iPhone app doesn't need them.
 
 `openModalEl` still takes elements without `data-surface`: the full-screen timer
 and the iOS wrapper's plain divs. They fade by CSS classes and close after the
@@ -127,6 +143,14 @@ did. An icon whose class changes with state is wrapped in `keyed(class, …)`.
 lit would update a detached node.
 
 ## App shell
+
+On a phone the logo scrolls away with the page. Only the glass buttons stay, and the
+workout runs under them and under the status bar. iOS Safari blurs it there itself, but
+only while nothing fixed reaches the top or bottom edge of the window, so `.page-header`
+and `.bottom-bar` are no larger than their buttons. The edges would also cut off a shadow
+larger than `--float-shadow`. In the iPhone app and from the home screen nobody blurs the
+status bar, so `body::before` does. After a change check both edges in Safari on iOS: at
+rest, scrolled and with a sheet open.
 
 `shell/` holds the page-level pieces:
 

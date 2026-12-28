@@ -40,7 +40,7 @@ The page itself keeps scrolling, so today's scroll lock and scroll restoring sti
 
 ### Phone
 
-- **Top:** the wordmark, one glass capsule with the Benchmarks and Progressions icons, and a light/dark button (website only). The workout scrolls underneath.
+- **Top:** the wordmark, one glass capsule with the Benchmarks and Progressions icons, and a light/dark button (website only). The logo scrolls away with the page. Only the glass buttons stay, and the workout runs under them and under the status bar.
 - **Workout:** see below.
 - **Bottom bar:** Setup (icon), Roll (the filled button), and a start pill with a play icon and the length, such as "16:00".
 - While the timer is open, the timer bar replaces the bottom bar.
@@ -154,7 +154,7 @@ Work, rest, countdown, last seconds and finished keep today's colors, each with 
 | Progressions                                   | Full screen  | Large dialog, as today |
 | Timer reset question                           | Small alert  | Small alert            |
 
-Their content and behavior don't change, only their look. Movement details keep the figure, Form, Scaling, the Harder, Similar and Easier lists with their "Use" buttons, and the way to the progression graph. Movement details still open on top of Movements and Progressions, so closing them returns to the same place **(call)**. Sheets close by dragging down, tapping outside, the close button or Escape. Messages that pop up sit above the bottom bar.
+Their content and behavior don't change, only their look. Movement details keep the figure, Form, Scaling, the Harder, Similar and Easier lists with their "Use" buttons, and the way to the progression graph. Movement details still open on top of Movements and Progressions, so closing them returns to the same place **(call)**. On a phone, sheets touch the left, right and bottom edges of the screen, and only their top corners are round. They are part of the page, so that Safari shows their content under its toolbar. For the same reason the page behind them is not pinned, only kept from scrolling. In Setup, Roll floats over the list. Sheets close by dragging down, tapping outside, the close button or Escape. Messages that pop up sit above the bottom bar.
 
 ## Look
 

@@ -34,13 +34,15 @@ If no class fits, propose a new token in `tailwind.config.js` and add it here in
 
 The workout comes first at every size. On a phone it scrolls between two bars that float over it. On a wide screen Setup has its own column on the left.
 
-| Part        | Phone, below `lg`                                                     | Wide, from `lg` (1024px)                                        |
-| ----------- | --------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Workout     | Up to 640px wide, 16px margins                                        | Up to 640px wide, centered in the space beside the column       |
-| Top         | Wordmark, a glass capsule with Benchmarks and Progressions, and theme | The same buttons with their names, Sponsor and theme            |
-| Setup       | A sheet, opened from the bottom bar                                   | A 340px column with the wordmark at the top and Roll at the end |
-| Roll, start | In the bottom bar, 56px high                                          | Roll is in the column, start is beside the workout's title      |
-| Timer       | Above the workout, stays below the top buttons                        | Above the workout                                               |
+| Part        | Phone, below `lg`                                           | Wide, from `lg` (1024px)                                        |
+| ----------- | ----------------------------------------------------------- | --------------------------------------------------------------- |
+| Workout     | Up to 640px wide, 16px margins                              | Up to 640px wide, centered in the space beside the column       |
+| Top         | A glass capsule with Benchmarks and Progressions, and theme | The same buttons with their names, Sponsor and theme            |
+| Setup       | A sheet, opened from the bottom bar                         | A 340px column with the wordmark at the top and Roll at the end |
+| Roll, start | In the bottom bar, 56px high                                | Roll is in the column, start is beside the workout's title      |
+| Timer       | Above the workout, stays below the top buttons              | Above the workout                                               |
+
+On a phone the logo scrolls away with the page. Only the glass buttons stay, and the workout runs under them and under the status bar. Sheets come straight out of the bottom edge: they touch the left, right and bottom edges of the screen, and only their top corners are round. Their content goes on under Safari's toolbar, and Roll floats over the list in Setup as it does over the workout.
 
 Classes for these are in `css/styles.css` ("The page frame"): `.page-header`, `.page-content`, `.page-main`, `.page-margin`, `.bottom-bar` and `.setup-column`. The bars, the workout and the footer share `--page-margin`, so their edges line up.
 
