@@ -1,8 +1,17 @@
 // The Setup panel: its menus, the equipment page and what its rows do. Its state
 // and markup are covered in test/setup-panel.test.js and test/menu.test.js.
-import { test, expect, gotoApp, pickFromMenu, setupChoice } from './fixtures/test.js';
+import {
+  test,
+  expect,
+  gotoApp,
+  pickFromMenu,
+  setupChoice,
+  rollBtn,
+  openSetup,
+  PHONE,
+  WIDE
+} from './fixtures/test.js';
 
-const PHONE = { width: 390, height: 844 };
 const row = (page, name) => page.locator(`[data-setup-row="${name}"]`);
 const value = (page, name) => row(page, name).locator('.setup-value');
 const menu = (page) => page.getByRole('menu');
@@ -11,24 +20,26 @@ test.use({ viewport: PHONE });
 
 test.beforeEach(async ({ page }) => {
   await gotoApp(page);
+  await openSetup(page);
 });
 
 test('a menu opens at its row and stays inside the window', async ({ page }) => {
-  // While it fades out, the placeholder takes the click, and Playwright scrolls the page to try again.
-  await expect(page.locator('#appLoadingPlaceholder')).toHaveCount(0);
-  for (const viewport of [PHONE, { width: 320, height: 568 }, { width: 1440, height: 900 }]) {
+  for (const [viewport, opensUp] of [
+    [PHONE, false],
+    [{ width: 320, height: 568 }, true],
+    [{ width: 1440, height: 900 }, false],
+    [{ width: 1440, height: 480 }, true]
+  ]) {
     await page.setViewportSize(viewport);
-    // The row at the bottom edge leaves room only above it.
-    await row(page, 'format').evaluate((el) => {
-      window.scrollTo(0, window.scrollY + el.getBoundingClientRect().bottom - innerHeight + 10);
-    });
     await row(page, 'format').click();
     await expect(menu(page)).toHaveCSS('opacity', '1');
     const box = await menu(page).boundingBox();
     const anchor = await row(page, 'format').boundingBox();
     expect(box.y).toBeGreaterThanOrEqual(8);
     expect(box.x).toBeGreaterThanOrEqual(8);
-    expect(box.y + box.height).toBeLessThanOrEqual(anchor.y + 8);
+    expect(box.y + box.height).toBeLessThanOrEqual(viewport.height - 8);
+    if (opensUp) expect(box.y + box.height).toBeLessThanOrEqual(anchor.y + 8);
+    else expect(box.y).toBeGreaterThanOrEqual(anchor.y + anchor.height - 8);
     expect(Math.abs(box.x + box.width - anchor.x - anchor.width)).toBeLessThanOrEqual(1);
     await page.keyboard.press('Escape');
     await expect(menu(page)).toHaveCount(0);
@@ -56,17 +67,14 @@ test('a menu works with the keyboard and goes away on a tap elsewhere', async ({
   await expect(page.locator('#setupPoolText')).toHaveText(/^\d+ benchmarks?$/);
 });
 
-for (const place of ['the page', 'a dialog']) {
+for (const [place, viewport] of [
+  ['the column', WIDE],
+  ['the sheet', PHONE]
+]) {
   test(`in ${place}, a press beside the options leaves the keyboard in the menu`, async ({
     page
   }) => {
-    const dialog = page.locator('#advancedModal');
-    if (place === 'a dialog') {
-      await row(page, 'movements').click();
-      await page.evaluate(() => {
-        document.getElementById('advancedModalBody').prepend(document.getElementById('setupPanel'));
-      });
-    }
+    await page.setViewportSize(viewport);
     await row(page, 'format').click();
     await expect(menu(page)).toHaveCSS('opacity', '1');
     await menu(page).click({ position: { x: 90, y: 3 } });
@@ -75,7 +83,7 @@ for (const place of ['the page', 'a dialog']) {
     await page.keyboard.press('Escape');
     await expect(menu(page)).toHaveCount(0);
     await expect(row(page, 'format')).toBeFocused();
-    if (place === 'a dialog') await expect(dialog).toBeVisible();
+    await expect(page.locator('#setupPanel')).toBeVisible();
   });
 }
 
@@ -86,7 +94,7 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
     test('the equipment page takes the focus, and only the page in view can be reached', async ({
       page
     }) => {
-      const back = page.getByRole('button', { name: 'Setup', exact: true });
+      const back = page.locator('#setupPanel').getByRole('button', { name: 'Setup', exact: true });
       await row(page, 'equipment').click();
       await expect(back).toBeFocused();
       // Back again before it has arrived.
@@ -132,7 +140,7 @@ test('a change marks the workout as outdated until the next roll', async ({ page
   await expect(roll).toHaveText(/Roll/);
   await page.locator('#toggleHardSwitch').click();
   await expect(roll).toHaveText(/Update/);
-  await expect(page.locator('#rerollWodBtn')).toHaveText(/Update/);
+  await expect(rollBtn(page)).toHaveText(/Update/);
   await roll.click();
   await expect(roll).toHaveText(/Roll/);
   await expect(page.locator('#wodTitle')).toBeInViewport();
@@ -146,7 +154,8 @@ test('with every movement off, the way to turn them on leads to the equipment pa
   await page.locator('#disableAllMovementsBtn').click();
   await page.keyboard.press('Escape');
   await expect(page.locator('#setupPoolText')).toHaveText(/No movements are turned on/);
-  await page.locator('#rerollWodBtn').click();
+  await page.locator('#closeSetupSheetBtn').click();
+  await rollBtn(page).click();
   await page.locator('[data-open-adv-from-empty]').click();
   await expect(page.locator('[data-setup-back]')).toBeFocused();
   await expect(page.locator('[data-setup-back]')).toBeInViewport();
@@ -157,11 +166,11 @@ test('the appearance is in Setup in the iPhone app, and at the top on the web', 
 }) => {
   await expect(row(page, 'theme')).toBeHidden();
   await expect(page.locator('#themeToggleBtn')).toBeVisible();
-  await expect(page.locator('a[href*="github.com/sponsors"]')).toBeVisible();
+  await expect(page.locator('a[href*="github.com/sponsors"]:visible')).toHaveCount(1);
 
   await page.evaluate(() => document.documentElement.classList.add('native-app'));
   await expect(page.locator('#themeToggleBtn')).toBeHidden();
-  await expect(page.locator('a[href*="github.com/sponsors"]')).toBeHidden();
+  await expect(page.locator('a[href*="github.com/sponsors"]:visible')).toHaveCount(0);
   await pickFromMenu(page, 'theme', 'dark');
   await expect(value(page, 'theme')).toHaveText('Dark');
   await expect(page.locator('html')).toHaveClass(/\bdark\b/);

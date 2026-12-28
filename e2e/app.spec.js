@@ -1,12 +1,17 @@
 import fs from 'node:fs';
 import {
+  atRest,
   test,
   expect,
   gotoApp,
   readWorkout,
   MODALS,
   openIntensityChart,
-  showToast
+  showToast,
+  PHONE,
+  WIDE,
+  rollBtn,
+  startBtn
 } from './fixtures/test.js';
 
 const SHARE_LINKS = JSON.parse(
@@ -14,7 +19,7 @@ const SHARE_LINKS = JSON.parse(
 );
 const PREFS_KEY = 'wodroll_local_prefs_v3';
 
-test.use({ viewport: { width: 1280, height: 800 } });
+test.use({ viewport: WIDE });
 
 test('page loads with no console errors', async ({ page }) => {
   // The fixture fails the test on any console error / page error.
@@ -50,7 +55,7 @@ test('one roll saves the preferences exactly once and records the workout once',
     (k) => JSON.parse(localStorage.getItem(k)).recentWorkoutSignatures.length,
     PREFS_KEY
   );
-  await page.locator('#rerollWodBtn').click();
+  await rollBtn(page).click();
   const after = await page.evaluate(
     (k) => ({
       writes: window.__prefWrites,
@@ -65,7 +70,7 @@ test('one roll saves the preferences exactly once and records the workout once',
 test('re-roll renders a workout card with movement rows', async ({ page }) => {
   await gotoApp(page);
   const before = await readWorkout(page);
-  await page.locator('#rerollWodBtn').click();
+  await rollBtn(page).click();
   await expect.poll(async () => (await readWorkout(page)).title).not.toBe(before.title);
   const after = await readWorkout(page);
   expect(after.movementIds.length).toBeGreaterThan(0);
@@ -94,7 +99,7 @@ for (const [name, m] of Object.entries(MODALS)) {
 test('share round trip opens the same workout in a new page', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await gotoApp(page);
-  await page.locator('#rerollWodBtn').click(); // share something other than the first roll
+  await rollBtn(page).click(); // share something other than the first roll
   await expect(page.locator('#wodCardBody [data-wod-prescription-text]').first()).toBeVisible();
   const original = await readWorkout(page);
 
@@ -184,7 +189,7 @@ test.describe('saved share links keep opening the same workout', () => {
 test('timer starts, advances, pauses and resumes', async ({ page }) => {
   test.setTimeout(45_000);
   await gotoApp(page);
-  await page.locator('#wodTimeCapBadge').click();
+  await startBtn(page).click();
   const toggle = page.locator('[data-timer-action="toggle"]:visible').first();
   const clock = page.locator('[data-timer-clock]:visible').first();
   const phase = page.locator('[data-timer-phase]:visible').first();
@@ -213,22 +218,25 @@ test('light/dark theme toggle persists across reload', async ({ page }) => {
   await gotoApp(page);
   const html = page.locator('html');
   await expect(html).not.toHaveClass(/\bdark\b/);
-  await expect(page.locator('#themeToggleLabel')).toHaveText('Auto');
+  const button = page.locator('#themeToggleBtn');
+  await expect(button).toHaveAccessibleName('Switch to dark theme');
 
-  await page.locator('#themeToggleBtn').click();
+  await button.click();
   await expect(html).toHaveClass(/\bdark\b/);
-  await expect(page.locator('#themeToggleLabel')).toHaveText('Dark');
+  await expect(button).toHaveAccessibleName('Switch to light theme');
   await page.reload();
   await gotoApp(page);
   await expect(html).toHaveClass(/\bdark\b/);
-  await expect(page.locator('#themeToggleLabel')).toHaveText('Dark');
+  await expect(button).toHaveAccessibleName('Switch to light theme');
 
-  await page.locator('#themeToggleBtn').click();
+  await button.click();
   await expect(html).not.toHaveClass(/\bdark\b/);
   await page.reload();
   await gotoApp(page);
   await expect(html).not.toHaveClass(/\bdark\b/);
-  await expect(page.locator('#themeToggleLabel')).toHaveText('Light');
+  // That is what the device shows too, so the page follows it from now on.
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(html).toHaveClass(/\bdark\b/);
 });
 
 test('the "Too hard?" and "No gear?" blocks close, come back and change the movement', async ({
@@ -477,15 +485,10 @@ test('arrow keys keep the picked dot in view, clear of its name', async ({ page 
 
 // --- Sheets on a phone, dialogs on a wide screen ---
 
-const PHONE = { width: 390, height: 844 };
-
 /** Where the card of the modal `sel` is, once it has stopped moving. */
 async function restingBox(page, sel) {
   const card = page.locator(`${sel} > .surface`);
-  await expect(card).toBeVisible();
-  await card.evaluate((el) =>
-    Promise.all(el.getAnimations().map((animation) => animation.finished))
-  );
+  await atRest(card);
   return card.boundingBox();
 }
 
@@ -549,6 +552,12 @@ test('on a phone sheets sit 8px from the edges and progressions fill the screen'
       expect(box.y, name).toBeGreaterThan(20);
       await page.keyboard.press('Escape');
       await expect(page.locator(modal)).toBeHidden();
+      if (name === 'advanced') {
+        // Back in Setup, which is a sheet as well.
+        expect((await restingBox(page, '#setupSheet')).x).toBe(8);
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#setupSheet')).toBeHidden();
+      }
     }
     await MODALS.scale.open(page);
     expect(await restingBox(page, '#scaleModal')).toEqual({ x: 0, y: 0, ...size });
@@ -622,18 +631,19 @@ test('a sheet closing over another dialog stays on top of it, and the dialog rea
   await expect(page.locator('#scaleModal')).toBeVisible();
 });
 
-test('messages are centered at the bottom', async ({ page }) => {
+test('messages are centered above the bottom bar', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await gotoApp(page);
   await showToast(page, 'Saved.');
   const toast = page.locator('#wodRollToast');
   await expect(toast).toHaveCSS('opacity', '1');
+  const barTop = (await page.locator('#openSetupBtn').boundingBox()).y;
   await expect
     .poll(async () => {
       const { y, height } = await toast.boundingBox();
       return Math.round(y + height);
     })
-    .toBe(PHONE.height - 12);
+    .toBe(barTop - 12);
   const { x, width } = await toast.boundingBox();
   expect(Math.abs(x * 2 + width - PHONE.width)).toBeLessThanOrEqual(1);
   // What it lies over takes the tap all the same.
@@ -703,7 +713,6 @@ test('a sheet reopened in the middle of its close over another dialog is modal a
 test('a sheet follows the window across 1024px while open, dragged or closing', async ({
   page
 }) => {
-  const WIDE = { width: 1280, height: 800 };
   await page.setViewportSize(PHONE);
   await gotoApp(page);
   const expectCentered = async () => {

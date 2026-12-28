@@ -97,6 +97,31 @@ export { expect };
 
 // --- helpers ---------------------------------------------------------------
 
+export const PHONE = { width: 390, height: 844 };
+export const WIDE = { width: 1280, height: 800 };
+
+/** Roll: in the phone's bottom bar, and under Setup on a wide screen. */
+export const rollBtn = (page) =>
+  page.locator('#bottomBar:visible #rerollWodBtn, #setupColumn #generateWodBtn');
+
+/** The start button: in the phone's bottom bar, and beside the title on a wide screen. */
+export const startBtn = (page) => page.locator('#wodTimeCapBadge:visible, #wodStartBtn:visible');
+
+/** Bring Setup into view. On a wide screen it always is. */
+export async function openSetup(page) {
+  if (!(await page.locator('#openSetupBtn').isVisible())) return;
+  await page.locator('#openSetupBtn').click();
+  await atRest(page.locator('#setupSheetCard'));
+}
+
+/** Wait until `card` has stopped moving. */
+export async function atRest(card) {
+  await expect(card).toBeVisible();
+  await card.evaluate((el) =>
+    Promise.all(el.getAnimations().map((animation) => animation.finished))
+  );
+}
+
 export async function gotoApp(page, path = '') {
   await page.goto(path);
   await expect(page.locator('#wodTitle')).not.toBeEmpty();
@@ -139,9 +164,15 @@ export async function pickFromMenu(page, row, value) {
   await page.locator(`[role="menu"] [data-value="${value}"]`).click();
 }
 
+/** Setup > Movements. */
+async function openMovements(page) {
+  await openSetup(page);
+  await page.locator('#openAdvancedModalBtn').click();
+}
+
 /** Setup > Movements > Intensity. */
 export async function openIntensityChart(page) {
-  await page.locator('#openAdvancedModalBtn').click();
+  await openMovements(page);
   await page.locator('[data-segmented="movement-view"] [data-value="intensity"]').click();
   await expect(page.locator('[data-intensity-chart]')).toBeVisible();
 }
@@ -149,7 +180,7 @@ export async function openIntensityChart(page) {
 export const MODALS = {
   advanced: {
     modal: '#advancedModal',
-    open: (page) => page.locator('#openAdvancedModalBtn').click(),
+    open: openMovements,
     close: '#closeAdvancedModalBtn'
   },
   demo: {
@@ -176,9 +207,9 @@ export const MODALS = {
   timerFocus: {
     modal: '#timerFocusModal',
     open: async (page) => {
-      // The time-cap badge toggles the timer panel; only open it if it is closed.
+      // The start button toggles the timer panel; only open it if it is closed.
       const focusBtn = page.locator('[data-timer-action="focus"]:visible').first();
-      if (!(await focusBtn.isVisible())) await page.locator('#wodTimeCapBadge').click();
+      if (!(await focusBtn.isVisible())) await startBtn(page).click();
       await focusBtn.click();
     },
     close: '#closeTimerFocusBtn'
