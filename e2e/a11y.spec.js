@@ -7,9 +7,11 @@ import {
   gotoApp,
   MODALS,
   openIntensityChart,
+  PHONE,
   showToast,
   rollBtn,
-  startBtn
+  startBtn,
+  WIDE
 } from './fixtures/test.js';
 
 // The equipment switches show "Opt" and are named "Optional", as designed: the
@@ -70,6 +72,23 @@ for (const colorScheme of ['light', 'dark']) {
       expect(await seriousViolations(page, '#advancedModal')).toEqual([]);
     });
 
+    for (const [name, viewport] of [
+      ['Setup with Movements beside it', WIDE],
+      ['Movements over Setup, details over both', PHONE]
+    ]) {
+      test(name, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await gotoApp(page);
+        await MODALS.advanced.open(page);
+        await expect(page.locator('#advancedModal')).toBeVisible();
+        await page.waitForTimeout(600);
+        expect(await seriousViolations(page)).toEqual([]);
+        await page.locator('#advancedModal [data-demo-mov]').first().click();
+        await page.waitForTimeout(600);
+        expect(await seriousViolations(page)).toEqual([]);
+      });
+    }
+
     test('timer reset question', async ({ page }) => {
       await gotoApp(page);
       await startBtn(page).click();
@@ -105,13 +124,18 @@ const DIALOG_NAMES = {
 };
 
 for (const [name, m] of Object.entries(MODALS)) {
-  test(`${name} modal is a named modal dialog; focus goes in and comes back`, async ({ page }) => {
+  // Movements beside Setup is no modal: the page behind is inert, Setup is not.
+  const isModal = name !== 'advanced';
+  test(`${name} is a named dialog; focus goes in and comes back`, async ({ page }) => {
     await gotoApp(page);
     await expect(page.locator('#wodCardContainer')).toBeVisible();
     await m.open(page);
     const dialog = page.getByRole('dialog', { name: DIALOG_NAMES[name] });
     await expect(dialog).toBeVisible();
-    expect(await page.locator(m.modal).evaluate((d) => d.matches(':modal'))).toBe(true);
+    expect(await page.locator(m.modal).evaluate((d) => d.matches(':modal'))).toBe(isModal);
+    expect(await page.locator('#appMain').evaluate((el) => Boolean(el.closest('[inert]')))).toBe(
+      !isModal
+    );
     expect(
       await page.evaluate(
         (sel) => document.querySelector(sel).contains(document.activeElement),
@@ -163,12 +187,12 @@ test('a toast shown over an open dialog is on top, and goes back to <body> after
 }) => {
   await gotoApp(page);
   await expect(page.locator('#wodCardContainer')).toBeVisible();
-  await page.locator('#openAdvancedModalBtn').click();
-  await expect(page.locator('#advancedModal')).toBeVisible();
+  await page.locator('#openBenchmarksModalBtn').click();
+  await expect(page.locator('#benchmarksModal')).toBeVisible();
   await showToast(page, 'Saved.');
   const toast = page.locator('#wodRollToast');
   await expect(toast).toBeVisible();
-  expect(await toast.evaluate((t) => t.parentElement.id)).toBe('advancedModal');
+  expect(await toast.evaluate((t) => t.parentElement.id)).toBe('benchmarksModal');
   // Topmost at its centre: nothing paints over it. Taps go through it, so it has
   // to take them for a moment to be found.
   expect(
@@ -184,7 +208,7 @@ test('a toast shown over an open dialog is on top, and goes back to <body> after
     })
   ).toEqual({ takesTaps: false, onTop: true });
   await page.keyboard.press('Escape');
-  await expect(page.locator('#advancedModal')).toBeHidden();
+  await expect(page.locator('#benchmarksModal')).toBeHidden();
   expect(await toast.evaluate((t) => t.parentElement === document.body)).toBe(true);
 });
 
