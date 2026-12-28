@@ -210,8 +210,8 @@ export const STACK_TREES = [
     pattern: 'FULL_BODY',
     columns: [
       { 0: 'bb_squat_snatch', 1: 'group:snatch', 2: 'group:sdhp' },
-      { 0: 'bb_squat_clean', 1: 'group:power_clean', 2: 'group:hang_power_clean' },
-      { 1: 'group:clean_and_jerk', 2: 'kb_swings' }
+      { 0: 'group:clean_and_jerk', 1: 'group:power_clean', 2: 'group:hang_power_clean' },
+      { 0: 'bb_squat_clean', 2: 'kb_swings' }
     ]
   },
   {
@@ -219,10 +219,10 @@ export const STACK_TREES = [
     label: 'Deadlift & Hinge',
     pattern: 'HINGE_CORE',
     columns: [
-      { 0: 'bb_hip_thrust', 1: 'rfe_rdl', 2: 'glute_bridges' },
-      { 0: 'group:rfe_rdl', 1: 'back_extensions', 2: 'single_leg_bridges' },
-      { 0: 'bb_good_morning', 1: 'group:rdl', 2: 'group:deadlift' },
-      { 1: 'bench_hip_thrusts' }
+      { 1: 'bench_hip_thrusts' },
+      { 0: 'bb_hip_thrust', 1: 'single_leg_bridges', 2: 'glute_bridges' },
+      { 0: 'group:rfe_rdl', 1: 'rfe_rdl', 2: 'back_extensions' },
+      { 0: 'bb_good_morning', 1: 'group:rdl', 2: 'group:deadlift' }
     ]
   },
   {

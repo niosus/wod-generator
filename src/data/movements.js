@@ -282,8 +282,7 @@ const MOVEMENTS_DB = [
     unit: 'reps',
     load: '24/16 kg',
     reps: { emom: 10, amrap: 12, forTime: 14 },
-    scaleDownId: 'kb_push_press',
-    scaleNote: 'Kettlebell Push Press',
+    scaleNote: 'Lighter Kettlebell',
     fallbackCandidates: ['db_push_jerk', 'kb_push_press', 'pike_pushups', 'pushups'],
     cues: 'Dip vertical from the front rack, drive hips forcefully, drop underneath into a partial quarter squat to lock arm overhead, and stand tall.',
     scaling: 'Use a lighter kettlebell or sub Pike Push-Ups without weights.'
@@ -301,8 +300,7 @@ const MOVEMENTS_DB = [
     unit: 'reps',
     load: '2x22.5/15 kg',
     reps: { emom: 10, amrap: 10, forTime: 12 },
-    scaleDownId: 'db_push_press',
-    scaleNote: 'Dumbbell Push Press',
+    scaleNote: 'Lighter Dumbbells',
     fallbackCandidates: ['bb_push_jerk', 'db_push_press', 'pike_pushups', 'pushups'],
     cues: 'Vertical dip and drive dumbbells off shoulders, snap rapidly under into a partial quarter squat with elbows locked overhead, then stand to full extension.',
     scaling: 'Use lighter dumbbells or sub Pike Push-Ups without weights.'
@@ -320,8 +318,7 @@ const MOVEMENTS_DB = [
     unit: 'reps',
     load: '50/35 kg',
     reps: { emom: 10, amrap: 10, forTime: 12 },
-    scaleDownId: 'bb_push_press',
-    scaleNote: 'Barbell Push Press',
+    scaleNote: 'Lighter Barbell',
     fallbackCandidates: [
       'db_push_jerk',
       'bb_push_press',
@@ -872,8 +869,7 @@ const MOVEMENTS_DB = [
     unit: 'reps',
     load: '2x15/10 kg',
     reps: { emom: 14, amrap: 14, forTime: 16 },
-    scaleDownId: 'db_bench_row',
-    scaleNote: 'Single-Arm Dumbbell Bench Row',
+    scaleNote: 'Lighter Dumbbells',
     fallbackCandidates: [
       'bb_bent_row',
       'kb_bent_row',
@@ -1035,7 +1031,7 @@ const MOVEMENTS_DB = [
   },
   {
     id: 'kb_clean',
-    name: 'Kettlebell Cleans (From Floor / Swing)',
+    name: 'Kettlebell Power Cleans (From Floor / Swing)',
     equipment: 'kettlebell',
     pattern: 'PULL',
     difficulty: 'normal',
@@ -2111,8 +2107,6 @@ const MOVEMENTS_DB = [
     poseType: 'back_extension',
     unit: 'reps',
     reps: { emom: 15, amrap: 18, forTime: 22 },
-    scaleDownId: 'glute_bridges',
-    scaleNote: 'Glute Bridges',
     fallbackCandidates: ['glute_bridges', 'kb_swings', 'bb_good_morning', 'situps'],
     cues: 'Lie prone with hands lightly by temples and legs straight. Squeeze glutes and spinal erectors to lift chest and thighs smoothly off the floor in a controlled arch, then lower softly.',
     scaling: 'Lift chest only (feet on floor) or sub Glute Bridges.'
@@ -2538,8 +2532,8 @@ const MOVEMENTS_DB = [
     unit: 'sec',
     load: '20/12 kg',
     reps: { emom: 30, amrap: 35, forTime: 45 },
-    scaleDownId: 'kb_suitcase_carry',
-    scaleNote: 'Kettlebell Suitcase Carry / March',
+    scaleDownId: 'kb_farmers_carry',
+    scaleNote: "Kettlebell Farmer's Carry / March",
     fallbackCandidates: [
       'db_overhead_carry',
       'straight_arm_plank',
@@ -2563,8 +2557,8 @@ const MOVEMENTS_DB = [
     unit: 'sec',
     load: '20/12.5 kg',
     reps: { emom: 30, amrap: 35, forTime: 45 },
-    scaleDownId: 'db_suitcase_carry',
-    scaleNote: 'Dumbbell Suitcase Carry / March',
+    scaleDownId: 'db_farmers_carry',
+    scaleNote: "Dumbbell Farmer's Carry / March",
     fallbackCandidates: [
       'kb_overhead_carry',
       'straight_arm_plank',
@@ -2941,8 +2935,7 @@ const MOVEMENTS_DB = [
     unit: 'reps',
     load: '24/16 kg',
     reps: { emom: 10, amrap: 12, forTime: 15 },
-    scaleDownId: 'goblet_squats',
-    scaleNote: 'Kettlebell Goblet Squats',
+    scaleNote: 'Lighter Kettlebell',
     fallbackCandidates: [
       'db_thrusters',
       'bb_thrusters',
@@ -2966,8 +2959,7 @@ const MOVEMENTS_DB = [
     unit: 'reps',
     load: '2x15/10 kg',
     reps: { emom: 10, amrap: 12, forTime: 15 },
-    scaleDownId: 'db_front_squats',
-    scaleNote: 'Dumbbell Front Squats',
+    scaleNote: 'Lighter Dumbbells',
     fallbackCandidates: [
       'bb_thrusters',
       'kb_thrusters',
@@ -2991,8 +2983,7 @@ const MOVEMENTS_DB = [
     unit: 'reps',
     load: '43/30 kg',
     reps: { emom: 10, amrap: 10, forTime: 12 },
-    scaleDownId: 'air_squats',
-    scaleNote: 'Air Squats',
+    scaleNote: 'Lighter Barbell',
     fallbackCandidates: [
       'db_thrusters',
       'kb_thrusters',
@@ -3276,7 +3267,7 @@ const MOVEMENTS_DB = [
     load: '24/16 kg',
     reps: { emom: 10, amrap: 10, forTime: 14 },
     scaleDownId: 'kb_clean',
-    scaleNote: 'Kettlebell Cleans (From Floor / Swing)',
+    scaleNote: 'Kettlebell Power Cleans (From Floor / Swing)',
     fallbackCandidates: [
       'db_clean_and_jerk',
       'bb_clean_and_jerk',
@@ -3292,7 +3283,7 @@ const MOVEMENTS_DB = [
     name: 'Barbell Power Snatches',
     equipment: 'barbell',
     pattern: 'FULL_BODY',
-    difficulty: 'normal',
+    difficulty: 'hard',
     intensity: 4.1,
     repSec: 2.7,
     muscleFocus: ['full_body_plyo', 'posterior_chain', 'shoulders'],

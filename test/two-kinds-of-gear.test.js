@@ -88,14 +88,6 @@ test('a swap for missing dumbbells never needs dumbbells', () => {
   for (const m of swaps) assert.ok(!gearOf(m).includes('dumbbell'), m.id);
 });
 
-test('the bench row is the easier bent-over row only when there is a bench', () => {
-  const easier = (bench) =>
-    withGear({ dumbbell: 'available', bench }).resolveScaleDown(byId('db_renegade_row')).movement
-      .id;
-  assert.equal(easier('available'), 'db_bench_row');
-  assert.equal(easier('off'), 'doorway_towel_rows');
-});
-
 test('push-ups get easier on a bench, or on the knees without one', () => {
   const easier = (gear) => withGear(gear).resolveScaleDown(byId('pushups')).movement.id;
   assert.equal(easier({ bench: 'available' }), 'incline_pushups');

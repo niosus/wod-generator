@@ -82,6 +82,8 @@ for (const setup of Object.keys(setups(core))) {
     await t.test('every move still comes up, a third to 2.5 times as often as before', () => {
       const now = moveShares(wods);
       for (const [id, before] of Object.entries(baseline.shares[setup])) {
+        // Moves that became Rx+ since then no longer come up unless Rx+ is on.
+        if (core.MOVEMENTS_DB.find((m) => m.id === id).difficulty === 'hard') continue;
         const ratio = (now[id] ?? 0) / before;
         assert.ok(ratio > 0.33 && ratio < 2.5, `${id}: ${ratio.toFixed(2)} times`);
       }

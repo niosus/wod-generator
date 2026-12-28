@@ -63,6 +63,10 @@ Knee Push-Ups.
 Bench Dips follow the box and couch dips: they are held back while Push-Ups or harder presses are on.
 All presses done lying down form one group, so they swap for each other and only one comes up per workout.
 
-Every weighted move gets an easier version, except nine where lighter weight is the only good
-answer: hang power clean, sumo deadlift high pull and power snatch with a barbell; dumbbell snatch; both
-suitcase carries; both Turkish get-ups; medicine ball slams.
+Every weighted move gets an easier version, except sixteen where lighter weight is the only good
+answer: push jerks, thrusters and Turkish get-ups with any weight; dumbbell bent-over rows; hang power
+clean, sumo deadlift high pull and power snatch with a barbell; dumbbell snatch; both suitcase carries;
+medicine ball slams. A different movement with the same weight is not an easier version.
+
+The progressions graph draws no arrow from a weighted move to one without weights. The label on the
+card names that move instead.
