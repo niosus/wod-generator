@@ -54,6 +54,29 @@ test('a menu works with the keyboard and goes away on a tap elsewhere', async ({
   await expect(page.locator('#setupPoolText')).toHaveText(/^\d+ benchmarks?$/);
 });
 
+for (const place of ['the page', 'a dialog']) {
+  test(`in ${place}, a press beside the options leaves the keyboard in the menu`, async ({
+    page
+  }) => {
+    const dialog = page.locator('#advancedModal');
+    if (place === 'a dialog') {
+      await row(page, 'movements').click();
+      await page.evaluate(() => {
+        document.getElementById('advancedModalBody').prepend(document.getElementById('setupPanel'));
+      });
+    }
+    await row(page, 'format').click();
+    await expect(menu(page)).toHaveCSS('opacity', '1');
+    await menu(page).click({ position: { x: 90, y: 3 } });
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('menuitemradio', { name: 'AMRAP' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(menu(page)).toHaveCount(0);
+    await expect(row(page, 'format')).toBeFocused();
+    if (place === 'a dialog') await expect(dialog).toBeVisible();
+  });
+}
+
 for (const reducedMotion of ['no-preference', 'reduce']) {
   test.describe(`motion: ${reducedMotion}`, () => {
     test.use({ reducedMotion });

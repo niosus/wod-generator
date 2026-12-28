@@ -137,7 +137,7 @@ Status colors mark the timer and the movement choices:
 | `rounded-2xl`  | 16px | Cards and dialogs                                     |
 | `rounded-full` |      | Progress bars, switches, and dots only                |
 
-Only things that float have a shadow: dialogs, the toast, and the floating re-roll bar.
+Only things that float have a shadow: dialogs, menus, and the toast.
 
 ## Components
 
@@ -155,9 +155,9 @@ Only things that float have a shadow: dialogs, the toast, and the floating re-ro
 | Secondary and icon buttons, segmented controls | `h-11`, or `h-9` (36px) with an extended hit area |
 
 - Buttons that sit together have the same height. Show priority with style, not size **[HIG]**.
-- One filled primary button per view: re-roll on the workout, start or pause in the timer.
+- One filled primary button per view: Roll on the workout and in Setup, start or pause in the timer.
 - Each custom button has hover, pressed, and keyboard focus states. Use the global focus ring in `css/styles.css`.
-- Take the classes of segmented controls and toggles from `src/ui/control-classes.js`. A selected "Optional" gear button has an orange background. Its text matches the other options. Use `touch-target` to extend a hit area.
+- Draw segmented controls with `segmented()` from `src/ui/segmented.js`, and take the classes of filters from `src/ui/control-classes.js`. A selected "Optional" gear button has an orange background. Its text matches the other options. Use `touch-target` to extend a hit area.
 - An icon-only button needs an `aria-label`. Use Lucide icons through `icon()`, at `w-4 h-4`.
 
 ### Movement row

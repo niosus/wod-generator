@@ -124,6 +124,8 @@ export function openMenu(anchor, { label, value, options, onPick }) {
   };
   menu.addEventListener('click', (event) => pick(event.target.closest('.menu-item')));
   menu.addEventListener('keydown', (event) => onKey(event, menu, pick));
+  // A press beside the options would take the focus, and the keys with it, out of the menu.
+  menu.addEventListener('mousedown', (event) => event.preventDefault());
 
   (anchor.closest('dialog') ?? anchor.ownerDocument.body).append(menu);
   anchor.setAttribute('aria-expanded', 'true');

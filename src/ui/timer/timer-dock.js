@@ -11,6 +11,7 @@ import {
   WorkoutTimer
 } from '../../core/index.js';
 import * as timerFocusModal from '../modals/timer-focus-modal.js';
+import { reducedMotion } from '../motion.js';
 import { renderOwned } from '../render-owned.js';
 import { RoundFeedback } from '../round-feedback.js';
 
@@ -637,7 +638,10 @@ export function syncTimerRowHighlights(ui, snap) {
     if (window.innerWidth < 1024 && (snap.status === 'running' || snap.status === 'countdown')) {
       const activeRow = rows[snap.activeItemIndex];
       if (activeRow && typeof activeRow.scrollIntoView === 'function') {
-        activeRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        activeRow.scrollIntoView({
+          behavior: reducedMotion() ? 'instant' : 'smooth',
+          block: 'nearest'
+        });
       }
     }
   } else if (!hasStationHighlight) {

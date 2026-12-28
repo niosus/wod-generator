@@ -304,7 +304,7 @@
             <p id="wodBadgeType" class="hidden mt-1 text-sm text-zinc-600 dark:text-zinc-400"></p>
           </div>
 
-          <!-- Action Buttons: Share (opens the share sheet) & Re-roll -->
+          <!-- Action Buttons: Share (opens the share sheet) & Roll -->
           <div class="flex items-center gap-2 w-full sm:w-auto sm:shrink-0">
             <button id="shareWodBtn" type="button"
               class="flex-1 sm:flex-none justify-center h-11 px-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm font-semibold text-zinc-950 dark:text-zinc-50 flex items-center gap-1.5 transition whitespace-nowrap"
@@ -381,8 +381,11 @@
       </div>
     </section>
 
-    <!-- SETUP: drawn by src/ui/settings/setup-panel.js, which brings its own side padding -->
-    <section id="setupPanel" aria-label="Setup" class="setup-panel -mx-4"></section>
+    <!-- SETUP: drawn by src/ui/settings/setup-panel.js. It brings its own side padding, so
+         here it reaches past the column's. The page goes on below it: no safe area. -->
+    <div class="-mx-4 [--setup-safe-bottom:0px]">
+      <section id="setupPanel" aria-label="Setup" class="setup-panel"></section>
+    </div>
       </div><!-- /#wodPrimaryColumn -->
 
       <!-- OPTIONAL WORKOUT TIMER (Sticky Top Bar on <lg, Sticky Right Dock on lg+) -->

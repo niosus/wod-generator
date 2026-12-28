@@ -1,4 +1,4 @@
-// Workout actions: share the setup link, generate / re-roll and reset preferences.
+// Workout actions: share the setup link, roll and reset preferences.
 // Sharing a workout lives in modals/share-modal.js.
 
 import {
@@ -28,7 +28,7 @@ export async function shareConfig(ui) {
 }
 
 /**
- * Wire share setup, generate / re-roll and reset preferences.
+ * Wire share setup, roll and reset preferences.
  * @param {object} deps
  * @param {object} deps.ui the UI facade
  */
@@ -36,7 +36,9 @@ export function bindWorkoutActions({ ui }) {
   document.getElementById('copyConfigModalBtn').addEventListener('click', () => ui.shareConfig());
 
   // Roll, in Setup and on the workout
-  document.getElementById('generateWodBtn').addEventListener('click', () => {
+  const generateBtn = document.getElementById('generateWodBtn');
+  generateBtn.addEventListener('click', () => {
+    if (ui._guardTimerFromWorkoutReplace(() => generateBtn.click())) return;
     ui.closeSetup();
     ui.generateAndDisplayWod();
   });

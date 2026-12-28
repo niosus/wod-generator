@@ -423,6 +423,7 @@ body {
     /* The sheet runs under the home indicator, its last line does not. */
     [data-surface="sheet"] :is(.surface-body, .surface-footer):last-child {
       padding-bottom: max(1rem, var(--safe-bottom));
+      --setup-safe-bottom: 0px;
     }
   }
 }
@@ -617,9 +618,11 @@ body {
     max-width: 100%;
   }
 
+  /* Clear of the home indicator. What holds the panel sets --setup-safe-bottom to
+     0px if it keeps clear of it already, or doesn't end at the screen's edge. */
   .setup-footer {
     flex-shrink: 0;
-    padding: 0.75rem 16px 1.25rem;
+    padding: 0.75rem 16px max(1.25rem, var(--setup-safe-bottom, env(safe-area-inset-bottom, 0px)));
   }
 
   .setup-roll {
