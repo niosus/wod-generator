@@ -1,7 +1,8 @@
 // Setup: every setting in one panel (#setupPanel). On a phone the equipment list is on a
-// second page that slides in, on a wide screen in a panel beside it (modals/equipment-panel.js). It also keeps whether the workout on screen still
-// matches the settings, and what the roll buttons say. The panel doesn't know
-// where it is: it fills its container, or is as tall as the page it shows.
+// second page that slides in, on a wide screen in a panel beside it
+// (modals/equipment-panel.js). It also keeps whether the workout on screen still matches the
+// settings, and what the roll buttons say. The panel doesn't know where it is: it fills its
+// container, or is as tall as the page it shows.
 import { html, nothing } from 'lit-html';
 import { BiomechanicalStickAnimator, MOVEMENTS_DB } from '../../core/index.js';
 import { icon } from '../icon.js';

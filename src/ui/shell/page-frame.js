@@ -91,8 +91,8 @@ export function placeSetupPanel(wide) {
 export function openSetup(page = 'root') {
   if (isWide()) {
     setSidebarOpen(true);
-    if (page === 'equipment')
-      openEquipment(); // takes the focus
+    // Equipment takes the focus itself.
+    if (page === 'equipment') openEquipment();
     else giveFocus(byId('hideSetupBtn'));
     return;
   }

@@ -87,7 +87,7 @@ for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
         await page.waitForTimeout(600); // the page or the panel slides in
         await expect(viewport === PHONE ? panel : page).toHaveScreenshot(
           `setup-equipment-${vpName}-${colorScheme}.png`,
-          shotOptions(page)
+          viewport === PHONE ? {} : shotOptions(page)
         );
       });
 
