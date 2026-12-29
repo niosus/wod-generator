@@ -37,21 +37,22 @@ The variables at the top of `css/styles.css`, such as `--bg-subtle` and `--accen
 
 ## Layout
 
-The workout comes first at every size. On a phone it scrolls between two bars that float over it. On a wide screen Setup has its own column on the left.
+The workout comes first at every size. It scrolls under buttons that float over it. On a wide screen Setup is a sidebar on the left that pushes the workout aside. It is closed at first, stays open until it is closed, and the browser remembers that.
 
 | Part        | Phone, below `lg`                                           | Wide, from `lg` (1024px)                                        |
 | ----------- | ----------------------------------------------------------- | --------------------------------------------------------------- |
-| Workout     | Up to 640px wide, 16px margins                              | Up to 640px wide, centered in the space beside the column       |
-| Top         | A glass capsule with Benchmarks and Progressions, and theme | The same buttons with their names, Sponsor and theme            |
-| Setup       | A sheet, opened from the bottom bar                         | A 340px column with the wordmark at the top and Roll at the end |
-| Roll, start | In the bottom bar, 56px high                                | Roll is in the column, start is beside the workout's title      |
+| Workout     | Up to 640px wide, 16px margins                              | Up to 640px wide, centered in the space beside Setup            |
+| Logo        | At the top left, in line with the top buttons               | Above the workout's title, in line with its left edge           |
+| Top         | A glass capsule with Benchmarks and Progressions, and theme | Setup at the left. The same buttons with their names, Sponsor and theme at the right |
+| Setup       | A sheet, opened from the bottom bar                         | A 340px sidebar, opened from the top left, closed with its button or Escape |
+| Roll, start | In the bottom bar, 56px high                                | Roll floats at the bottom, centered under the workout. Start is beside the workout's title |
 | Timer       | A glass bar in the place of the bottom bar                  | A card below the workout's title, stays below the top buttons   |
 
-On a phone the logo scrolls away with the page. Only the glass buttons stay, and the workout runs under them and under the status bar. Sheets come straight out of the bottom edge: they touch the left, right and bottom edges of the screen, and only their top corners are round. Their content goes on under Safari's toolbar, and Roll floats over the list in Setup as it does over the workout.
+The logo scrolls away with the page, and only the buttons that float stay. While the timer is open Roll is hidden at every size, because it would be in the way of a workout. On a phone the workout runs under the glass buttons and under the status bar. Sheets come straight out of the bottom edge: they touch the left, right and bottom edges of the screen, and only their top corners are round. Their content goes on under Safari's toolbar, and Roll floats over the list in Setup as it does over the workout.
 
 Classes for these are in `css/styles.css` ("The page frame"): `.page-header`, `.page-content`, `.page-main`, `.page-margin`, `.bottom-bar` and `.setup-column`. The bars, the workout and the footer share `--page-margin`, so their edges line up.
 
-Keep content inside the safe areas with `--safe-top`, `--safe-right`, `--safe-bottom` and `--safe-left` from `css/tokens.css` **[HIG]**. What must stay above the bottom bar, or the timer's bar in its place, uses `--bottom-inset`, which is 0 on a wide screen.
+Keep content inside the safe areas with `--safe-top`, `--safe-right`, `--safe-bottom` and `--safe-left` from `css/tokens.css` **[HIG]**. What must stay above the bottom bar, or the timer's bar in its place, uses `--bottom-inset`. On a wide screen that is 0 while the timer is open. What Setup takes from the page there is `--setup-width`.
 
 Bars are `position: fixed`. A sticky bar would jump when a dialog pins the page on a touch screen. Only the timer's card on a wide screen is sticky.
 
@@ -178,7 +179,7 @@ Only things that float have a shadow: the top and bottom buttons, the timer's ba
 | Segments, filters                    | 36px, 42px with the track, and a hit area of 44px |
 
 - Buttons that sit together have the same height. Show priority with style, not size **[HIG]**.
-- One filled primary button per view: Roll in the bottom bar and in Setup, start or pause in the timer. Give Roll the class `.roll-button`.
+- One filled primary button per view: Roll in the bottom bar and in the phone's Setup sheet, start or pause in the timer. Give Roll the class `.roll-button`.
 - Each custom button has hover, pressed, and keyboard focus states. With `.press` a control gets slightly smaller under the finger. Use the global focus ring in `css/styles.css`. `.float-button`, `.roll-button` and `.hover-layer` share one hover state, a faint layer over the background.
 - Draw segmented controls with `segmented()` from `src/ui/segmented.js`. The thumb slides to the choice and can be dragged. To the keyboard it is a radio group: Tab stops at it once, and the arrow keys move the choice. Where the words have no room beside each other, the options are below each other: no word is broken or cut off.
 - "Opt" has an orange thumb. "Off" has a dark one, and the gear's name is grey. Screen readers hear "Optional".
@@ -236,7 +237,7 @@ Only things that float have a shadow: the top and bottom buttons, the timer's ba
 | Share              | Sheet        | Dialog, 384px                                    |
 | Movement details   | Sheet        | Dialog, 520px                                    |
 | Benchmarks         | Sheet        | Dialog, 520px                                    |
-| Setup              | Sheet        | The column on the left                           |
+| Setup              | Sheet        | Sidebar on the left, 340px                       |
 | Movements          | Sheet        | Panel beside Setup, 752px, 72px of the page stay |
 | Full-screen timer  | Full screen  | Full screen, two columns                         |
 | Progressions graph | Full screen  | Dialog, up to 1280px                             |
@@ -245,7 +246,7 @@ Only things that float have a shadow: the top and bottom buttons, the timer's ba
 - On a phone a sheet that opens from another sheet stacks on it, as in iOS. The lower one stays open, 10px of it are seen above the new one, and it is 16px narrower on each side and darker. Dragging the upper one down brings it forward. In the dark the upper sheet is a shade lighter (`--over-sheet`, `--over-card`, `--over-fill`).
 - What covers the whole page doesn't dim it.
 - What fills a phone's screen has the color of the page (`--page`), which Safari's toolbar fades into. The graph is on a `--card` area there.
-- On a wide screen Movements slides out from under Setup and is not modal: Setup stays in use, its row is marked, and the page behind is dimmed.
+- On a wide screen Movements slides out from under Setup and is not modal: Setup and Roll stay in use, its row is marked, and the page behind is dimmed.
 - Only movement details and the timer reset confirmation open over another dialog on a wide screen. For anything else, close the first **[HIG]**.
 - Build all of them on `src/ui/modals/modal-base.js`.
 
@@ -257,11 +258,11 @@ Every action that changes what is on screen moves, briefly and in one style. The
 | ------------- | ----- | -------------------------------------------------------- |
 | `--ms-quick`  | 200ms | A press, a color, an icon that changes                   |
 | `--ms-dialog` | 300ms | Dialogs and menus                                        |
-| `--ms-move`   | 340ms | Thumbs, rows making room, rolling numbers, sliding pages |
+| `--ms-move`   | 340ms | Thumbs, rows making room, rolling numbers, sliding pages, the sidebar |
 | `--ms-sheet`  | 400ms | Sheets, the panel, the full-screen timer                 |
 
 - All of it uses the curve `--ease`. In scripts use `play` with `MS` from `src/ui/motion.js`.
-- Content moves by 8px at most and scales by a few percent. Only sheets, sliding pages, the growing timer bar and rows making room travel further. No bounce.
+- Content moves by 8px at most and scales by a few percent. Only sheets, sliding pages, the sidebar and what it pushes aside, the growing timer bar and rows making room travel further. No bounce.
 - A number that changes rolls: up when it rises, down when it falls. Only the digits that change move, and the text beside them stays still. The clock's digits change without motion.
 - An animation never blocks the next tap. A new action takes over from one that is still running.
 - With reduced motion things change at once. Colors may still fade.

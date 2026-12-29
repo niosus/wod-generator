@@ -100,9 +100,8 @@ export { expect };
 export const PHONE = { width: 390, height: 844 };
 export const WIDE = { width: 1280, height: 800 };
 
-/** Roll: in the phone's bottom bar, and under Setup on a wide screen. */
-export const rollBtn = (page) =>
-  page.locator('#bottomBar:visible #rerollWodBtn, #setupColumn #generateWodBtn');
+/** Roll, at the bottom of the page. The phone's Setup sheet has another one. */
+export const rollBtn = (page) => page.locator('#rerollWodBtn');
 
 /** The start button: in the phone's bottom bar, and beside the title on a wide screen. */
 export const startBtn = (page) => page.locator('#wodTimeCapBadge:visible, #wodStartBtn:visible');
@@ -172,8 +171,14 @@ export async function endTimer(page) {
   await expect(page.locator('dialog[open]')).toHaveCount(0);
 }
 
-/** Bring Setup into view. On a wide screen it always is. */
+/** Bring Setup into view: the phone's sheet, or the sidebar of a wide screen. */
 export async function openSetup(page) {
+  const toggle = page.locator('#showSetupBtn');
+  if (await toggle.isVisible()) {
+    await toggle.click();
+    await atRest(page.locator('#setupColumn'));
+    await atRest(page.locator('#wodPrimaryColumn')); // it has made room
+  }
   if (!(await page.locator('#openSetupBtn').isVisible())) return;
   await page.locator('#openSetupBtn').click();
   await atRest(page.locator('#setupSheetCard'));

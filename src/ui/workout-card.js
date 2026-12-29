@@ -451,6 +451,7 @@ export function bindWorkoutCard({ getWod, ui }) {
 
   listEl.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !list.open) return;
+    e.stopPropagation(); // not for Setup beside it, which would close as well
     const { idx, question } = list.open;
     openRowQuestion(list.wod, null);
     giveFocus(getRowEl(listEl, idx).querySelector(`[data-ask="${question}"]`));

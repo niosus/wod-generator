@@ -96,6 +96,14 @@
       }
     })();
   </script>
+  <!-- Whether Setup is open beside the workout on a wide screen (src/ui/shell/setup-sidebar.js) -->
+  <script id="setupOpenScript">
+    try {
+      if (localStorage.getItem('wodroll_setup_open') === '1') {
+        document.documentElement.classList.add('setup-open');
+      }
+    } catch (e) {}
+  </script>
   <style>
     /* App modals are <dialog>s that fill the window: the dialog itself is the
        dimmed page and its card is what people see, so undo the browser's own
@@ -152,8 +160,9 @@
   <div id="appLoadingPlaceholder" role="status" aria-live="polite" aria-label="Loading workout"
     class="fixed inset-0 z-[60] bg-page overflow-hidden">
     <div aria-hidden="true">
+      <span class="setup-toggle float-button glass"><span class="w-[18px]"></span><span class="invisible">Setup</span></span>
       <div class="setup-column">
-        <span class="wordmark">WOD<b>ROLL</b></span>
+        <div class="setup-column-head"></div>
         <div class="setup-panel">
           <div class="setup-viewport">
             <div class="setup-scroll">
@@ -164,9 +173,6 @@
               <div class="surface-group setup-group h-[9.75rem]"></div>
               <div class="surface-group setup-group h-[6.5rem]"></div>
             </div>
-          </div>
-          <div class="setup-footer">
-            <div data-shape="column-roll" class="h-14 rounded-full wod-skeleton-bar"></div>
           </div>
         </div>
       </div>
@@ -238,16 +244,28 @@
 
       <div class="bottom-bar">
         <span data-shape="setup" class="float-icon rounded-full glass"></span>
-        <span data-shape="roll" class="flex-[999_1_auto] rounded-full wod-skeleton-bar"></span>
+        <span data-shape="roll" class="roll-button wod-skeleton-bar"><span class="w-5"></span><span class="invisible">Roll</span></span>
         <span class="float-button glass"><span class="w-5"></span><span class="invisible">00:00</span></span>
       </div>
     </div>
   </div>
 
-  <!-- SETUP ON A WIDE SCREEN. src/ui/shell/page-frame.js moves #setupPanel between here and
-       #setupSheet, so that every id in it exists once. -->
+  <!-- SETUP ON A WIDE SCREEN: a sidebar that the button opens (src/ui/shell/setup-sidebar.js).
+       src/ui/shell/page-frame.js moves #setupPanel between here and #setupSheet, so that every
+       id in it exists once. -->
+  <button id="showSetupBtn" type="button" class="setup-toggle float-button press glass"
+    aria-expanded="false" aria-controls="setupColumn">
+    <i data-lucide="sliders-horizontal"></i>
+    Setup
+  </button>
   <div id="setupColumn" class="setup-column">
-    <span class="wordmark">WOD<b>ROLL</b></span>
+    <div class="setup-column-head">
+      <h2 class="surface-title">Setup</h2>
+      <button id="hideSetupBtn" type="button" aria-label="Close Setup" title="Close Setup"
+        class="surface-close press">
+        <i data-lucide="x" class="w-[20px] h-[20px]"></i>
+      </button>
+    </div>
     <!-- Drawn by src/ui/settings/setup-panel.js -->
     <section id="setupPanel" aria-label="Setup" class="setup-panel"></section>
   </div>
@@ -282,7 +300,8 @@
   </header>
 
   <div class="page-content">
-  <!-- On a phone it scrolls away with the page. A wide screen has it above Setup. -->
+  <!-- It scrolls away with the page. On a phone it is on a line with the top buttons, on a wide
+       screen below them. -->
   <span class="wordmark">WOD<b>ROLL</b></span>
   <main id="appMain" class="page-main flex-1">
     <div class="grid grid-cols-1 gap-4">
@@ -445,7 +464,7 @@
   </footer>
   </div><!-- /.page-content -->
 
-  <!-- BOTTOM BAR (phone) -->
+  <!-- BOTTOM BAR. On a wide screen it has only Roll: Setup and start are elsewhere there. -->
   <div id="bottomBar" class="bottom-bar">
     <button id="openSetupBtn" type="button" class="float-button float-icon press glass"
       aria-label="Setup" title="Setup" aria-haspopup="dialog" aria-controls="setupSheet">

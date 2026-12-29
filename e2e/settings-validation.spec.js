@@ -1,7 +1,15 @@
 // Corrupt saved settings and broken ?cfg= setup links must not break the app:
 // it still loads, rolls workouts, and saves clean settings, with no console errors.
 // Good ones, also from before 5.0.0, show in Setup.
-import { test, expect, gotoApp, readWorkout, setupChoice, rollBtn } from './fixtures/test.js';
+import {
+  test,
+  expect,
+  gotoApp,
+  openSetup,
+  readWorkout,
+  setupChoice,
+  rollBtn
+} from './fixtures/test.js';
 
 const PREFS_KEY = 'wodroll_local_prefs_v3';
 const LEGACY_PREFS_KEY = 'wodforge_local_prefs_v3';
@@ -131,6 +139,7 @@ test('Reset settings works when storage is blocked', async ({ page }) => {
     });
   });
   await gotoApp(page);
+  await openSetup(page);
   await setupChoice(page, 'duration', 'long').click();
   await page.locator('#resetPrefsBtn').click();
   await expect(page.getByText('Settings reset.')).toBeVisible();

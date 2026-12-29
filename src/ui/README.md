@@ -162,8 +162,8 @@ nothing changes behind Safari's status bar.
 
 Movements has `data-wide="panel"`: from 1024px it slides out from under `#setupColumn`. It
 is opened with `show()`, so it is not modal and not in the top layer, where it could not
-lie under the column. `modals/side-panel.js` makes `.page-content` and `#appHeader` inert instead,
-and the page doesn't scroll. Setup stays in use: what changes there is drawn in the panel
+lie under the sidebar. `modals/side-panel.js` makes `.page-content` and `#appHeader` inert instead,
+and the page doesn't scroll. Setup stays in use, and so does Roll, which floats over the panel: what changes there is drawn in the panel
 as well. The toast and a menu of Setup stay in `<body>` and are over it.
 
 When the window crosses 1024px, `reshapeModals()` (`modals/reshape-modals.js`) turns the panel
@@ -254,7 +254,7 @@ whether the workout on screen is out of date. Every `[data-roll-label]` then say
   Movements (`modals/advanced-modal.js`).
 
 `UI.openSetup(page)` and `UI.closeSetup()` go to the panel and back. A new workout
-(`UI.displayWod`) closes the sheet, and Movements. On a wide screen the panel stays as it is.
+(`UI.displayWod`) closes the sheet, and Movements. On a wide screen Setup stays as it is.
 Lit draws the panel again on each change, so what other code sets on it (`inert`,
 `aria-expanded`, the text of `#setupPoolText` and `[data-pool-warning]`) is not bound in the template. The Movements
 row has `aria-expanded` only on a wide screen, where it stays in view and also closes them.
@@ -274,7 +274,7 @@ lit would update a detached node.
 
 ## App shell
 
-On a phone the logo scrolls away with the page. Only the glass buttons stay, and the
+The logo scrolls away with the page. Only the buttons that float stay. On a phone the
 workout runs under them and under the status bar. iOS Safari blurs it there itself, but
 only while nothing fixed reaches the top or bottom edge of the window, so `.page-header`
 and `.bottom-bar` are no larger than their buttons. The edges would also cut off a shadow
@@ -285,10 +285,14 @@ rest, scrolled and with a sheet open.
 `shell/` holds the page-level pieces:
 
 - `loading-placeholder.js`: the initial placeholder's minimum time and fade.
-- `page-frame.js`: moves the one `#setupPanel` between `#setupColumn` (from
+- `setup-sidebar.js`: opens and closes Setup beside the workout on a wide screen. That is the
+  class `setup-open` on the root and `wodroll_setup_open` in local storage, which an inline
+  script in index.html reads before first paint. CSS turns the class into `--setup-width`. The
+  page, the bottom bar and the panel start there. On a phone the class does nothing.
+- `page-frame.js`: moves the one `#setupPanel` between `#setupColumn` (the sidebar, from
   1024px) and `#setupSheet`, keeping its page, scroll position and focus. An open
   sheet closes at once when the window gets wide (`closeModalAtOnce`; the width
-  is in `wide-screen.js`). When the user closes Movements, `focusMovementsRow` gives
+  is in `wide-screen.js`), and the sidebar is open in its place. When the user closes Movements, `focusMovementsRow` gives
   the focus to its row.
 - `bar-heights.js`: writes the heights of the bottom bar and of the timer's bar and card to
   `--bar-height`, `--timer-bar-height` and `--timer-card-height`. `--bottom-inset` and

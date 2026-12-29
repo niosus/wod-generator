@@ -1,4 +1,4 @@
-// The page frame: Setup is one element that moves between the column of a wide
+// The page frame: Setup is one element that moves between the sidebar of a wide
 // screen and the phone's sheet. The layout itself is checked in e2e/layout.spec.js.
 import './setup-globals.js';
 import { beforeEach, test } from 'node:test';
@@ -46,7 +46,7 @@ beforeEach(() => {
   turn(false);
 });
 
-test('Setup is in the column on a wide screen and in the sheet on a phone', () => {
+test('Setup is in the sidebar on a wide screen and in the sheet on a phone', () => {
   assert.equal(panel.parentElement.id, 'setupSheetCard');
   turn(true);
   assert.equal(panel.parentElement.id, 'setupColumn');

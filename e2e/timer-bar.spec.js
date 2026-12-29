@@ -6,6 +6,7 @@ import {
   endTimer,
   gotoApp,
   MODALS,
+  openSetup,
   PHONE,
   runningTimer,
   showWorkout,
@@ -299,6 +300,7 @@ test('the focus goes to the timer when what had it is gone', async ({ page }) =>
     await expect(toggle(page)).toBeFocused();
   }
   // Movements opened from Setup, whose button the timer's bar takes away on a phone.
+  await openSetup(page);
   await page.locator('#openAdvancedModalBtn').click();
   await expect(page.locator('#advancedModal')).toBeVisible();
   await page.setViewportSize(PHONE);

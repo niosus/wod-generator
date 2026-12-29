@@ -482,7 +482,8 @@ export const ESCAPE_PRIORITY = {
   benchmarks: 40,
   share: 45,
   advanced: 50,
-  setup: 60
+  setup: 60,
+  sidebar: 70
 };
 
 const escapeEntries = [];
@@ -496,9 +497,18 @@ function closeRegistered(modalId) {
 /**
  * Call `close()` on Escape while the modal with id `modalId` is the open dialog on top, or,
  * without one, while it is shown and no modal with a lower `priority` is.
+ * @param {string} modalId
+ * @param {number} priority from ESCAPE_PRIORITY
+ * @param {() => void} close
+ * @param {() => boolean} [isShown] for what is not a modal, and so has no `hidden` class
  */
-export function registerEscapeClose(modalId, priority, close) {
-  escapeEntries.push({ modalId, priority, close });
+export function registerEscapeClose(
+  modalId,
+  priority,
+  close,
+  isShown = () => isModalShown(document.getElementById(modalId))
+) {
+  escapeEntries.push({ modalId, priority, close, isShown });
   escapeEntries.sort((a, b) => a.priority - b.priority);
   if (escapeListenerBound || typeof window === 'undefined') return;
   escapeListenerBound = true;
@@ -507,7 +517,7 @@ export function registerEscapeClose(modalId, priority, close) {
     const top = dialogStack.at(-1)?.id;
     const entry =
       escapeEntries.find(({ modalId }) => modalId === top) ??
-      escapeEntries.find(({ modalId }) => isModalShown(document.getElementById(modalId)));
+      escapeEntries.find((candidate) => candidate.isShown());
     if (!entry) return;
     // Cancel the native close request, so the <dialog> closes animated.
     e.preventDefault();

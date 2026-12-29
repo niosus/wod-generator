@@ -1,5 +1,5 @@
 // The page frame at phone, wide, small and landscape sizes: the bars, the Setup
-// column and sheet, and what happens when the window changes between them.
+// sidebar and sheet, and what happens when the window changes between them.
 import { MOVEMENTS_DB } from '../src/data/movements.js';
 import {
   test,
@@ -83,7 +83,8 @@ test('phone: Setup, Roll and start are at the bottom and cover no text at the en
 test('wide: setup stays in place, Roll is in view and nothing overlaps', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 600 });
   await gotoApp(page);
-  const roll = page.locator('#generateWodBtn');
+  await openSetup(page);
+  const roll = rollBtn(page);
   const before = await roll.boundingBox();
   await page.evaluate(() => window.scrollTo(0, 400));
   expect(await roll.boundingBox()).toEqual(before);
@@ -93,11 +94,12 @@ test('wide: setup stays in place, Roll is in view and nothing overlaps', async (
   await page.evaluate(() => window.scrollTo(0, 0));
   expect(
     await overlaps(page, [
-      '#setupColumn > .wordmark',
+      '.setup-column-head',
       '#setupPanel .setup-viewport',
-      '#generateWodBtn',
+      '#rerollWodBtn',
       '#appHeader nav',
-      '#wodCardContainer'
+      '.page-content > .wordmark',
+      '.wod-head'
     ])
   ).toEqual([]);
 });
@@ -108,9 +110,11 @@ test('1023px is still a phone, 1024px is wide', async ({ page }) => {
   await expect(page.locator('#bottomBar')).toBeVisible();
   await expect(page.locator('#setupColumn')).toBeHidden();
   expect((await page.locator('#wodCardContainer').boundingBox()).width).toBe(640);
+  await expect(page.locator('#showSetupBtn')).toBeHidden();
   await page.setViewportSize({ width: 1024, height: 768 });
-  await expect(page.locator('#bottomBar')).toBeHidden();
-  await expect(page.locator('#setupColumn #setupPanel')).toBeVisible();
+  await expect(page.locator('#openSetupBtn')).toBeHidden();
+  await expect(page.locator('#showSetupBtn')).toBeVisible();
+  await expect(page.locator('#setupColumn #setupPanel')).toBeHidden(); // until it is opened
   await page.setViewportSize({ width: 1440, height: 900 });
   expect((await page.locator('#wodCardContainer').boundingBox()).width).toBe(640);
 });
@@ -667,7 +671,7 @@ test('the shadows of what floats end before the edges of the screen', async ({ p
   for (const [size, count] of [
     [PHONE, 5],
     [LANDSCAPE, 5],
-    [WIDE, 4]
+    [WIDE, 6]
   ]) {
     await page.setViewportSize(size);
     await loaded(page);
@@ -677,7 +681,7 @@ test('the shadows of what floats end before the edges of the screen', async ({ p
           .boxShadow.split(/,(?![^(]*\))/)
           .filter((shadow) => shadow !== 'none' && !shadow.includes('inset'))
           .map((shadow) => shadow.match(/-?[\d.]+px/g).map(parseFloat));
-      return [...document.querySelectorAll(':is(#appHeader, #bottomBar) *')]
+      return [...document.querySelectorAll(':is(#appHeader, #bottomBar) *, #showSetupBtn')]
         .filter((el) => el.checkVisibility() && outside(el).length > 0)
         .map((el) => {
           const { top, bottom } = el.getBoundingClientRect();
@@ -822,10 +826,12 @@ test('the bars and the column keep clear of the notch and the home indicator', a
 
   await page.setViewportSize({ width: 1180, height: 820 });
   await setInsets({ top: 24, bottom: 20 });
-  expect((await box('#setupColumn > .wordmark')).y).toBeGreaterThanOrEqual(24);
+  expect((await box('#showSetupBtn')).y).toBeGreaterThanOrEqual(24);
   expect((await box('#appHeader nav')).y).toBeGreaterThanOrEqual(24);
-  const wideRoll = await box('#generateWodBtn');
-  expect(wideRoll.y + wideRoll.height).toBeLessThanOrEqual(800);
+  await openSetup(page);
+  expect((await box('#hideSetupBtn')).y).toBeGreaterThanOrEqual(24);
+  const wideRoll = await box('#rerollWodBtn');
+  expect(wideRoll.y + wideRoll.height).toBe(820 - 16);
 });
 
 test('Roll closes Setup, rolls and shows the workout from its top', async ({ page }) => {
@@ -852,6 +858,7 @@ test('Roll closes Setup, rolls and shows the workout from its top', async ({ pag
 test('on a wide screen Setup stays on its page after a roll', async ({ page }) => {
   await page.setViewportSize(WIDE);
   await loaded(page);
+  await openSetup(page);
   await page.locator('[data-setup-row="equipment"]').click();
   await rollBtn(page).click();
   await expect(page.locator('[data-setup-back]')).toBeInViewport();
@@ -1023,12 +1030,26 @@ test('the loading page has the shapes of the loaded one', async ({ page }) => {
       '[data-shape="roll"]': '#rerollWodBtn'
     },
     wide: {
-      '.setup-column .wordmark': '#setupColumn > .wordmark',
-      '[data-shape="gear"]': '[data-segmented="gear"]',
-      '[data-shape="column-roll"]': '#generateWodBtn',
+      '.setup-toggle': '#showSetupBtn',
+      '.page-content > .wordmark': '.page-content > .wordmark',
       '[data-shape="card"]': '#wodCardContainer',
-      '[data-shape="theme"]': '#themeToggleBtn'
+      '[data-shape="theme"]': '#themeToggleBtn',
+      '[data-shape="roll"]': '#rerollWodBtn'
+    },
+    'wide, with Setup open': {
+      '[data-shape="gear"]': '[data-segmented="gear"]',
+      '.page-content > .wordmark': '.page-content > .wordmark',
+      '[data-shape="card"]': '#wodCardContainer',
+      '[data-shape="roll"]': '#rerollWodBtn'
     }
+  };
+  /** As after a reload with Setup open or closed. */
+  const showLayout = async (name) => {
+    await page.setViewportSize(name === 'phone' ? PHONE : WIDE);
+    await page.evaluate(
+      (open) => document.documentElement.classList.toggle('setup-open', open),
+      name.endsWith('open')
+    );
   };
   const place = async (selector) => {
     const element = page.locator(selector).first();
@@ -1060,8 +1081,8 @@ test('the loading page has the shapes of the loaded one', async ({ page }) => {
   for (const shape of Object.keys(BELOW_TITLE)) {
     below.push(await sideways(`#appLoadingPlaceholder ${shape}`));
   }
-  for (const [name, size] of Object.entries({ phone: PHONE, wide: WIDE })) {
-    await page.setViewportSize(size);
+  for (const name of Object.keys(PAIRS)) {
+    await showLayout(name);
     for (const shape of Object.keys(PAIRS[name])) {
       shapes[`${name} ${shape}`] = await place(`#appLoadingPlaceholder ${shape}`);
     }
@@ -1073,8 +1094,8 @@ test('the loading page has the shapes of the loaded one', async ({ page }) => {
   for (const [i, real] of Object.values(BELOW_TITLE).entries()) {
     expect(await sideways(real), real).toEqual(below[i]);
   }
-  for (const [name, size] of Object.entries({ phone: PHONE, wide: WIDE })) {
-    await page.setViewportSize(size);
+  for (const name of Object.keys(PAIRS)) {
+    await showLayout(name);
     for (const [shape, real] of Object.entries(PAIRS[name])) {
       expect(await place(real), `${name} ${shape}`).toEqual(shapes[`${name} ${shape}`]);
     }
@@ -1380,6 +1401,7 @@ test.describe('with a finger, in Safari', () => {
 const panel = (page) => page.locator('#advancedModal');
 const movementsRow = (page) => page.locator('#openAdvancedModalBtn');
 const openPanel = async (page) => {
+  await openSetup(page);
   await movementsRow(page).click();
   await atRest(page.locator(MOVEMENTS));
 };
@@ -1451,6 +1473,7 @@ test('the panel slides out from under Setup and back, and the page can be used a
       motion.play();
       return { places, duration, left };
     });
+  await openSetup(page);
   await movementsRow(page).click();
   const opening = await midway();
   expect(opening.duration).toBe(400);
@@ -1498,7 +1521,9 @@ test('its button, Escape, the dimmed page and its row close the panel', async ({
   await expect(page.locator('[data-setup-back]')).toBeFocused();
 });
 
-test('Tab goes from Setup into the panel and back, never to the page behind', async ({ page }) => {
+test('Tab goes from Setup to Roll, into the panel and back, never to the page behind', async ({
+  page
+}) => {
   await page.setViewportSize(WIDE);
   await loaded(page);
   await openPanel(page);
@@ -1509,19 +1534,21 @@ test('Tab goes from Setup into the panel and back, never to the page behind', as
       reached.add(
         await page.evaluate(() => {
           const el = document.activeElement;
-          return el === document.body ? 'browser' : el.closest('#setupColumn, dialog, body').id;
+          if (el === document.body) return 'browser';
+          return el.closest('#setupColumn, #bottomBar, dialog, body').id;
         })
       );
     }
     return [...reached];
   };
-  await page.locator('#generateWodBtn').focus();
-  expect(await press('Tab', 3)).toEqual(['advancedModal']);
-  expect(await press('Shift+Tab', 4)).toEqual(['advancedModal', 'setupColumn']);
+  await page.locator('#resetPrefsBtn').focus();
+  expect(await press('Tab', 3)).toEqual(['bottomBar', 'advancedModal']);
+  expect(await press('Shift+Tab', 4)).toEqual(['advancedModal', 'bottomBar', 'setupColumn']);
   const buttons = await page.locator('#advancedModal :is(button, input):visible').count();
   const all = await press('Tab', buttons + 25);
   expect(all).toContain('setupColumn');
-  expect(all.filter((id) => !['setupColumn', 'advancedModal', 'browser'].includes(id))).toEqual([]);
+  const inReach = ['setupColumn', 'bottomBar', 'advancedModal', 'browser'];
+  expect(all.filter((id) => !inReach.includes(id))).toEqual([]);
 });
 
 test('Escape closes a menu in Setup, then details, then the panel', async ({ page }) => {
@@ -1559,10 +1586,11 @@ test('only Setup and the panel scroll while it is open', async ({ page }) => {
   });
   await openPanel(page);
   await wheel(1240, 300); // the dimmed page
-  await wheel(100, 30); // the wordmark
+  await wheel(100, 30); // the header of Setup
+  await wheel(810, 380); // Roll
   await wheel(100, 200); // the settings, past their end
   await wheel(600, 300); // the cards
-  await page.locator('#generateWodBtn').focus();
+  await page.locator('#rerollWodBtn').focus();
   await page.keyboard.press('PageDown');
   await page.waitForTimeout(150);
   expect(await scrollY(page)).toBe(50);
@@ -1670,10 +1698,10 @@ test('the timer question works over the panel, and a roll closes the panel', asy
   expect(await isBehindInert(page)).toEqual([true, true]);
 
   const before = await readWorkout(page);
-  await page.locator('#generateWodBtn').click();
+  await rollBtn(page).click();
   await expect(panel(page)).toBeHidden();
   expect(await readWorkout(page)).not.toEqual(before);
-  await expect(page.locator('#generateWodBtn')).toBeFocused();
+  await expect(rollBtn(page)).toBeFocused();
   await expect(movementsRow(page)).toHaveAttribute('aria-expanded', 'false');
   await expectPageIsFree(page);
 
@@ -1854,6 +1882,7 @@ test.describe('reduced motion', () => {
     await expect(sheet(page)).toBeHidden({ timeout: 150 });
 
     await page.setViewportSize(WIDE);
+    await openSetup(page);
     await movementsRow(page).click();
     expect((await page.locator(MOVEMENTS).boundingBox()).x).toBe(340);
     await page.keyboard.press('Escape');
@@ -1882,7 +1911,10 @@ test('crossing 1024px with a question over Benchmarks leaves the strip as it was
   const asked = await edge(page, QUESTION);
   for (const size of [WIDE, PHONE, WIDE, PHONE]) {
     await page.setViewportSize(size);
-    await expect(page.locator('#bottomBar')).toHaveCSS('display', size === PHONE ? 'flex' : 'none');
+    await expect(page.locator('#openSetupBtn')).toHaveCSS(
+      'display',
+      size === PHONE ? 'flex' : 'none'
+    );
     expect(await edge(page, '#benchmarksModal')).toEqual(alone);
     expect(await edge(page, QUESTION)).toEqual(asked);
   }
@@ -1913,7 +1945,7 @@ test('the panel gets the strip of a single sheet, whatever is open over it', asy
     await expect(page.locator(upper)).toBeVisible();
     for (const size of [PHONE, WIDE, PHONE]) {
       await page.setViewportSize(size);
-      await expect(page.locator('#bottomBar')).toHaveCSS(
+      await expect(page.locator('#openSetupBtn')).toHaveCSS(
         'display',
         size === PHONE ? 'flex' : 'none'
       );
@@ -1975,7 +2007,7 @@ test.describe('the row of Movements gets the focus back', () => {
     for (const size of [PHONE, WIDE]) {
       await page.setViewportSize(size);
       await loaded(page);
-      if (size === PHONE) await openSetup(page);
+      await openSetup(page);
       // Opened by the keyboard: the sheet has the focus as the keyboard gives it, and what
       // gets it next would show the ring as well. In Safari every sheet has it that way.
       for (const [open, close, isShown] of [

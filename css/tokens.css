@@ -64,6 +64,9 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
 
+  /* What Setup takes from the page on a wide screen while it is open. */
+  --setup-width: 0px;
+
   /* The page: at most 640px wide, 16px from the edges and clear of the notch. */
   --page-margin: max(16px, var(--safe-left), var(--safe-right), calc(50% - 320px));
 
@@ -99,10 +102,13 @@
 
 @media (min-width: 1024px) {
   :root {
-    --page-margin: max(32px, var(--safe-right), calc(50% - 320px));
+    --page-margin: max(32px, var(--safe-left), var(--safe-right), calc(50% - 320px));
     --header-top: calc(var(--safe-top) + 12px);
     --top-buttons-height: 44px;
-    --bottom-inset: 0px;
+  }
+
+  .setup-open {
+    --setup-width: calc(340px + var(--safe-left));
   }
 }
 

@@ -488,6 +488,7 @@ const UI = {
       this.openSetup(tabId === 'equipment' ? 'equipment' : 'root');
       return;
     }
+    pageFrame.makeRoomForMovements();
     advancedModal.openAdvancedModal(() => this.renderMovementMatrix());
   },
 
