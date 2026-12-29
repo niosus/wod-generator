@@ -492,6 +492,41 @@ test('large text breaks no word of a segmented control or a movement, and cuts n
   }
 });
 
+for (const [name, open] of Object.entries({
+  Setup: openSetup,
+  Movements: MODALS.advanced.open,
+  Benchmarks: MODALS.benchmarks.open,
+  'Share workout': MODALS.share.open,
+  Progressions: MODALS.scale.open,
+  'a movement': MODALS.demo.open,
+  'Progressions, with Back beside it': async (page) => {
+    await MODALS.demo.open(page);
+    await page.locator('#demoToAllProgressionsBtn').click();
+    await expect(page.locator('#scaleModalBackBtn')).toBeVisible();
+  }
+})) {
+  test(`large text breaks no word of a sheet title: ${name}`, async ({ page }) => {
+    await page.setViewportSize(SMALL);
+    await loaded(page);
+    await setTextSize(page, '200%');
+    await open(page);
+    await atRest(page.locator('dialog[open] > .surface').last());
+    const title = page.locator('dialog[open] .surface-title').last();
+    if (name === 'a movement') {
+      await title.evaluate((el) => {
+        el.textContent = 'Alternating (Commandos) Kettlebell'; // the longest words there are
+      });
+    }
+    expect(await title.evaluate(brokenWords)).toEqual([]);
+    const handle = title.locator('..');
+    expect(await handle.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    const button = await handle.locator('.surface-close').boundingBox();
+    const box = await title.boundingBox();
+    expect(box.x + box.width, 'beside its close button').toBeLessThanOrEqual(button.x);
+    expect(box.y, 'beside its close button').toBeLessThan(button.y + button.height);
+  });
+}
+
 test('options below each other: the thumb is on the chosen one', async ({ page }) => {
   await page.setViewportSize(SMALL);
   await loaded(page);
