@@ -4,7 +4,7 @@ import { stop } from '../motion.js';
 import {
   dialogStack,
   hoistAboveModals,
-  prepareEdges,
+  prepareEdge,
   releaseHoisted,
   showDialog,
   steppingAside,
@@ -46,7 +46,7 @@ export function reshapeModals() {
     else for (const el of shownOver) hoistAboveModals(el);
   }
   for (const modal of dialogStack) {
-    if (modal.dataset.surface) prepareEdges(modal, modal.querySelector('.surface'));
+    if (modal.dataset.surface) prepareEdge(modal, modal.querySelector('.surface'));
   }
   arrangeSheets(dialogStack, { still: true });
 }

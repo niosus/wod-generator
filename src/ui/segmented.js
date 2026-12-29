@@ -4,6 +4,7 @@
 import { html, nothing } from 'lit-html';
 import { ref } from 'lit-html/directives/ref.js';
 import { styleMap } from 'lit-html/directives/style-map.js';
+import { giveFocus } from './focus.js';
 
 /** Sideways movement in px before a press becomes a drag. */
 const DRAG_START = 6;
@@ -20,8 +21,8 @@ const attributes = (attrs = {}) =>
 const hasLongWord = (options) => options.some(({ label }) => /\S{7}/.test(label));
 
 /**
- * One choice out of a few. The buttons fire normal `click` events, also at the
- * end of a drag; the caller re-renders with the new `value`.
+ * One choice out of a few: a radio group. The buttons fire normal `click` events, also at
+ * the end of a drag and for an arrow key; the caller re-renders with the new `value`.
  * @param {object} props
  * @param {string} props.name value of the container's data-segmented
  * @param {string} props.label accessible name of the control
@@ -29,32 +30,29 @@ const hasLongWord = (options) => options.some(({ label }) => /\S{7}/.test(label)
  * @param {{ value: string, label: string, fullLabel?: string, tone?: 'optional' | 'off',
  *   attrs?: Record<string, string> }[]} props.options `fullLabel` is read out
  *   instead of a short `label`; `tone` colors the chosen option
- * @param {'group' | 'radiogroup'} [props.role]
  * @param {boolean} [props.disabled]
  */
-export function segmented({ name, label, value, options, role = 'group', disabled = false }) {
+export function segmented({ name, label, value, options, disabled = false }) {
   const index = options.findIndex((o) => o.value === value);
-  const radio = role === 'radiogroup';
-  const checked = (o) => (o.value === value ? 'true' : 'false');
   return html`<div
     class="segmented"
     data-segmented=${name}
     data-tone=${options[index]?.tone ?? nothing}
     data-long=${hasLongWord(options) ? options.length : nothing}
-    role=${role}
+    role="radiogroup"
     aria-label=${label}
     style=${styleMap({ '--index': String(Math.max(index, 0)), '--count': String(options.length) })}
   >
     <span class="segmented-thumb" aria-hidden="true" ?hidden=${index < 0}></span>
     ${options.map(
-      (o) => html`<button
+      (o, i) => html`<button
         type="button"
         class="segmented-option touch-target ${o.attrs?.class ?? ''}"
         data-value=${o.value}
         data-tone=${o.tone ?? nothing}
-        role=${radio ? 'radio' : nothing}
-        aria-checked=${radio ? checked(o) : nothing}
-        aria-pressed=${radio ? nothing : checked(o)}
+        role="radio"
+        aria-checked=${i === index ? 'true' : 'false'}
+        tabindex=${i === Math.max(index, 0) ? '0' : '-1'}
         aria-label=${o.fullLabel ?? nothing}
         ?disabled=${disabled}
         ${attributes(o.attrs)}
@@ -63,14 +61,20 @@ export function segmented({ name, label, value, options, role = 'group', disable
   </div>`;
 }
 
+/** After a choice was taken back, the focus goes from the option tried to the chosen one. */
+export function focusChosen() {
+  const control = document.activeElement?.closest('[data-segmented]');
+  const chosen = control?.querySelector('[tabindex="0"]');
+  if (chosen && chosen !== document.activeElement) giveFocus(chosen);
+}
+
 /** Whether the options are below each other. A drag is for the page then. */
 const isStacked = (control) => {
   const [first, second] = control.querySelectorAll('button');
   return Boolean(second) && second.getBoundingClientRect().top > first.getBoundingClientRect().top;
 };
 
-const isChosen = (button) =>
-  button.getAttribute('aria-pressed') === 'true' || button.getAttribute('aria-checked') === 'true';
+const isChosen = (button) => button.getAttribute('aria-checked') === 'true';
 
 // Where the finger is, in columns from the first option's center.
 function positionAt(buttons, x) {
@@ -120,12 +124,32 @@ function dropNextPointerClick(doc) {
   doc.addEventListener('pointerdown', stop, true);
 }
 
+const ARROWS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+
+// Tab stops once at a radio group, and the arrow keys go through its options.
+function moveByKey(event) {
+  const button = event.target.closest('.segmented-option');
+  const step = ARROWS[event.key];
+  if (!button || !step || event.altKey || event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  const buttons = [...button.closest('[data-segmented]').querySelectorAll('button')];
+  const next = buttons.at((buttons.indexOf(button) + step) % buttons.length);
+  // First the focus: a question that the click opens gives it back to where it was.
+  next.focus();
+  next.click();
+}
+
 /**
- * Let every segmented control inside `root` be dragged. Call once per page.
- * A vertical swipe stays the page's: the browser cancels the pointer.
+ * Let every segmented control inside `root` be dragged and moved with the arrow keys. Call
+ * once per page. A vertical swipe stays the page's: the browser cancels the pointer.
  * @param {HTMLElement} root
  */
-export function bindSegmentedDrag(root) {
+export function bindSegmented(root) {
+  root.addEventListener('keydown', moveByKey);
+  bindDrag(root);
+}
+
+function bindDrag(root) {
   const doc = root.ownerDocument;
   let endGesture = null;
 

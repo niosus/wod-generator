@@ -7,11 +7,11 @@ import { giveFocus } from './focus.js';
 import { prescriptionLine, titleCase } from './labels.js';
 import { animateHeights, flip, MS, play, reducedMotion, stop } from './motion.js';
 import { renderOwned } from './render-owned.js';
-import { setRollingText } from './rolling-number.js';
 import { segmented } from './segmented.js';
 import { createSwapHistory } from './swap-history.js';
 import { changeWorkout } from './workout-change.js';
 import { emptyListTemplate, optionsOf, wodRowTemplate } from './workout-row.js';
+import { lineTemplate } from './wrapping.js';
 
 // Render state of the movement list. `generation` changes on every new workout so
 // lit draws new rows instead of patching the old ones, which fade out. `rowTemplates[i]`
@@ -34,6 +34,13 @@ const history = createSwapHistory();
 
 const getListEl = () => document.getElementById('wodMovementsList');
 const getRowEl = (listEl, idx) => listEl.querySelector(`[data-wod-row-index="${idx}"]`);
+
+/** Draw the line under the title. Its numbers roll, unless the workout is a new one. */
+const renderPrescription = (wod) =>
+  renderOwned(
+    keyed(list.generation, lineTemplate(prescriptionLine(wod))),
+    document.getElementById('wodPrescriptionHeader')
+  );
 
 /** Fade in the new text of an element whose text just changed. */
 const fadeIn = (el) => play(el, [{ opacity: 0.2 }, { opacity: 1 }], { ms: MS.quick, key: 'text' });
@@ -66,8 +73,7 @@ function refreshRowTemplate(idx) {
     list.open = options.length > 0 ? { ...list.open, options } : null;
   }
   const open = list.open?.idx === idx ? list.open : (list.leaving.get(idx) ?? null);
-  const undo = history.lastRow() === idx;
-  list.rowTemplates[idx] = wodRowTemplate(item, idx, { open, undo });
+  list.rowTemplates[idx] = wodRowTemplate(item, idx, { open, undo: history.has(idx) });
 }
 
 const INTENSITY_OPTIONS = [
@@ -114,7 +120,6 @@ export function renderWodIntensityControl(wod) {
       label: 'Workout intensity',
       value: shownTier,
       options: INTENSITY_OPTIONS,
-      role: 'radiogroup',
       disabled: shouldHide
     }),
     host
@@ -140,9 +145,8 @@ export function renderWorkoutCard(wod, { animate = true, playPreview = true } = 
 
 function drawWorkout(wod, playPreview) {
   document.getElementById('wodTitle').textContent = titleCase(wod.title);
-  setRollingText(document.getElementById('wodPrescriptionHeader'), prescriptionLine(wod), {
-    animate: false
-  });
+  list.generation += 1;
+  renderPrescription(wod);
 
   document.getElementById('wodStimulusText').textContent = wod.stimulus;
   document.getElementById('wodLogicText').textContent = wod.logic;
@@ -153,7 +157,6 @@ function drawWorkout(wod, playPreview) {
   BiomechanicalStickAnimator.unregisterCanvasesIn(listEl);
   list.wod = wod;
   history.clear();
-  list.generation += 1;
   list.open = null;
   list.leaving = new Map();
   list.rowTemplates = [];
@@ -213,7 +216,7 @@ export function applyWodIntensity(wod, tier) {
 
   WorkoutGenerator.rescaleWodIntensity(wod, normalized);
 
-  setRollingText(document.getElementById('wodPrescriptionHeader'), prescriptionLine(wod));
+  renderPrescription(wod);
 
   const listEl = getListEl();
   if (listEl && list.wod === wod) {
@@ -342,7 +345,7 @@ export function updateWodRow(wod, idx, { onUpdated } = {}) {
   const draw = () => {
     if (wasOpen) closeOpenRow();
     refreshAllRows(listEl, rowEl);
-    setRollingText(document.getElementById('wodPrescriptionHeader'), prescriptionLine(wod));
+    renderPrescription(wod);
     const canvas = rowEl.querySelector('canvas[data-ik-pose]');
     BiomechanicalStickAnimator.registerCanvas(canvas, canvas.dataset.ikPose, { mode: 'preview' });
     onUpdated?.();
@@ -368,25 +371,10 @@ export function updateWodRow(wod, idx, { onUpdated } = {}) {
   if (asks) play(asks, [{ opacity: 0 }, { opacity: 1 }], { key: 'asks' });
   // Else a second change starts from the faded tint.
   stop(rowEl, 'changed');
-  play(
-    rowEl,
-    [
-      { backgroundColor: 'var(--row-changed)' },
-      { backgroundColor: 'var(--row-rest, transparent)' }
-    ],
-    { ms: CHANGED_MS, key: 'changed' }
-  );
-}
-
-/** Swap row `idx` to another movement and refresh the workout metadata. */
-function swapRowMovement(wod, idx, movement, repVal) {
-  history.push(wod, idx);
-  const item = wod.items[idx];
-  item.movement = movement;
-  if (repVal !== undefined) item.customScheme = repVal;
-  delete item.benchmarkCustomLabel;
-  WorkoutGenerator.refreshWodCollisionFreeMetadata(wod);
-  WorkoutGenerator.renameAfterSwap(wod);
+  play(rowEl, [{ backgroundColor: 'var(--row-changed)' }, { backgroundColor: 'transparent' }], {
+    ms: CHANGED_MS,
+    key: 'changed'
+  });
 }
 
 /**
@@ -399,7 +387,6 @@ export function applyLadderMovementToWod(wod, idx, targetMovId) {
   const targetMov = MOVEMENTS_DB.find((m) => m.id === targetMovId);
   if (!targetMov) return false;
 
-  history.push(wod, idx);
   const currentItem = wod.items[idx];
   let nextCustomScheme = null;
   if (currentItem.customScheme !== null && currentItem.customScheme !== undefined) {
@@ -413,13 +400,14 @@ export function applyLadderMovementToWod(wod, idx, targetMovId) {
     );
   }
 
-  currentItem.movement = targetMov;
-  currentItem.customScheme = nextCustomScheme;
-  delete currentItem.benchmarkCustomLabel;
-
-  WorkoutGenerator.refreshWodCollisionFreeMetadata(wod);
-  WorkoutGenerator.renameAfterSwap(wod);
+  history.swap(wod, idx, { movement: targetMov, customScheme: nextCustomScheme });
   return true;
+}
+
+/** Give the focus to the movement's name at the top of row `idx`. */
+export function focusRow(idx) {
+  const top = getRowEl(getListEl(), idx)?.querySelector('[data-demo-mov]');
+  if (top) giveFocus(top);
 }
 
 /**
@@ -447,18 +435,16 @@ export function bindWorkoutCard({ getWod, ui }) {
 
   const listEl = getListEl();
   const pick = (idx, { movement, repVal }) => {
-    const wod = getWod();
-    swapRowMovement(wod, idx, movement, repVal);
+    history.swap(getWod(), idx, { movement, customScheme: repVal });
     ui.updateWodRow(idx);
     // The option is gone, and with it the focus.
-    giveFocus(getRowEl(listEl, idx).querySelector('[data-demo-mov]'));
+    focusRow(idx);
   };
 
-  const undo = () => {
-    const idx = history.undo(getWod());
-    if (idx === null) return;
+  const undo = (idx) => {
+    if (!history.undo(getWod(), idx)) return;
     ui.updateWodRow(idx);
-    // The button is gone or in another row.
+    // The button may be gone.
     const rowEl = getRowEl(listEl, idx);
     giveFocus(rowEl.querySelector('[data-ask]') ?? rowEl.querySelector('[data-demo-mov]'));
   };
@@ -479,8 +465,9 @@ export function bindWorkoutCard({ getWod, ui }) {
       return;
     }
 
-    if (e.target.closest('[data-undo-swap]') && wod) {
-      undo();
+    const undoBtn = e.target.closest('[data-undo-swap]');
+    if (undoBtn && wod) {
+      undo(Number(undoBtn.dataset.undoSwap));
       return;
     }
 

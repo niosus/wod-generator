@@ -368,6 +368,7 @@
             </div>
             <div class="timer-status">
               <span data-timer-phase class="timer-phase"></span>
+              <span data-timer-subphase hidden></span>
               <span data-timer-secondary class="tabular-nums"></span>
             </div>
             <div data-timer-part="now" hidden class="timer-now">
@@ -473,6 +474,8 @@
       <span class="sr-only">Full-screen timer</span>
     </button>
     <div class="timer-controls">
+      <button type="button" data-timer-action="end" data-timer-part="end" hidden title="Pause and hide the timer"
+        class="timer-end press hover-layer">End</button>
       <button type="button" data-timer-action="finish" data-timer-part="finish" hidden
         class="timer-finish press hover-layer">Finish</button>
       <button type="button" data-timer-action="round-plus" data-timer-context-btn data-timer-part="rounds" hidden
@@ -542,6 +545,8 @@
         <div id="movementAnimatedGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-[repeat(auto-fill,minmax(min(9.5rem,50%-0.375rem),1fr))] gap-3">
           <!-- Populated by JS -->
         </div>
+        <!-- On a wide screen Setup says it, right beside -->
+        <p data-pool-warning class="pool-warning lg:hidden" role="status"></p>
       </div>
     </div>
   </dialog>

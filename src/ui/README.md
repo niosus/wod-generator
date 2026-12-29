@@ -3,8 +3,7 @@
 `ui.js` is the `UI` facade: init, event wiring and methods that delegate to
 one module per feature. Features are rendered with
 [lit-html](https://lit.dev/docs/libraries/standalone-templates/) (the `lit-html`
-package only, not `lit`). `workout-card.js` is the first one and the model for
-the rest.
+package only, not `lit`). How things look is in [`DESIGN.md`](../../DESIGN.md).
 
 ## The rules
 
@@ -18,22 +17,64 @@ the rest.
    templates and draw it with `render(template, container)`. lit escapes every
    `${…}` in text and attribute values, so you don't call `escapeHtml` there.
 4. **`UI` stays the public facade.** Every `UI` method keeps its name and
-   signature and delegates to the module. The iOS wrapper
-   (`~/Code/wodroll-app`, `app-web/`) calls `UI.displayWod`, `UI.showToast`,
-   `UI._openModalEl` and `UI._closeModalEl` through `WodrollExtensions`.
-   Wiring that needs other features (timer, modals) stays in the facade.
+   signature and delegates to the module, because the iPhone app calls them, see
+   below. Wiring that needs other features (timer, modals) stays in the facade.
+
+## What the iPhone app relies on
+
+The iPhone app is a wrapper with its own repository (`wodroll-app`, `app-web/`). It
+registers through `WodrollExtensions` (`extensions.js`), adds its buttons to this page and
+opens its own screens over it. `test/ios-wrapper-contract.test.js` checks the places it needs.
+Keep these:
+
+| What                                                                                              | For                                       |
+| ------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `#appHeader nav` with the parent of `#themeToggleBtn` as its child                                | Logbook goes before the light/dark button |
+| `#shareWodBtn`, in a parent with room for one more button                                         | Log goes before it                        |
+| `#wodTimerCompactCard [data-timer-context-btn]` and `#timerFocusCard [data-timer-action="reset"]` | Log goes after them, in the same parent   |
+| `#wodTimerDesktopCard`                                                                            | Log goes at its end                       |
+| `UI.displayWod`, `showToast`, `showSharedNotice`, `applyTheme`, `_guardTimerFromWorkoutReplace`   | A workout from the logbook or a link      |
+| `UI.renderEquipmentGrid`, `renderParameterControls`, `renderMovementMatrix`                       | Settings from a link                      |
+| `UI._openModalEl`, `_closeModalEl` and `UI.close…Modal`                                           | Its screens, and going back               |
+| The variables at the top of `css/styles.css`                                                      | Colors of its screens                     |
+| The hooks `onInit`, `onWodDisplayed`, `onTimerSnapshot`, `onWorkoutFinished`                      | To start, and follow workout and timer    |
+| `AppState`, `UI`, `WorkoutTimer`, `WorkoutSharing` in what `onInit` gets                          | What it reads and calls                   |
+
+The script in the head of `index.html` sets `.native-app` on the root there, before the
+first paint. `.web-only` and `.app-only` hide what the other one shows.
+
+## Motion
+
+`motion.js` is the one way to animate from a script. It has the curve and the durations
+(`MS`), the same as in `css/tokens.css`.
+
+- `play(el, keyframes, { ms, delay, key })` animates. With a `key`, the next animation with
+  that key on the element takes over from where this one is. With reduced motion, or in a
+  hidden tab, it does nothing. The promise resolves at the end in every case.
+- `animateHeight(el, change)` runs a change, then moves the element from its old height to the
+  new one. `flip(els, change)` slides elements from where they were.
+- `pop(el)` is for an icon that has taken the place of another one.
+
+First bring the page to its final state, then animate towards it. That way a tap in the middle
+finds the finished page, and nothing depends on an animation ending. What is on its way out is
+`inert`. CSS transitions use `var(--ms-…)` and `var(--ease)`, and `.press` is the answer of a
+button to a finger.
 
 ## Modals
 
-`modals/modal-base.js` owns what every modal shares: the open/close animation
-(`openModalEl` / `closeModalEl`, which the iOS wrapper reaches as
-`UI._openModalEl` / `UI._closeModalEl`), the body scroll lock with its
-open-modal counter (touch devices pin the body, but not for a surface, see below; with
-a mouse the page keeps its scroll bar and only the scrolling is blocked, so the layout
-never moves), backdrop clicks (`bindBackdropClose`) and a single Escape listener. Each modal module registers itself with `registerEscapeClose(id,
-ESCAPE_PRIORITY.x, close)`; Escape closes the dialog on top, or without one the shown
-modal with the lowest priority number. To add a modal, give it a slot in `ESCAPE_PRIORITY`. The
-timer-reset `<dialog>` catches Escape before all of them, in the capture phase.
+`modals/modal-base.js` owns what every modal shares:
+
+- Opening and closing, with their motion: `openModalEl` and `closeModalEl`.
+- The scroll lock, with a counter of open modals. Touch devices pin the body, but not for a
+  surface, see below. With a mouse the page keeps its scroll bar and only the scrolling is
+  blocked, so the layout never moves.
+- Clicks on the backdrop: `bindBackdropClose`.
+- One Escape listener. Each modal registers with `registerEscapeClose(id, ESCAPE_PRIORITY.x,
+  close)`. Escape closes the dialog on top, or without one the shown modal with the lowest
+  priority number. The timer-reset `<dialog>` catches Escape before all of them, in the
+  capture phase.
+
+To add a modal, give it a slot in `ESCAPE_PRIORITY`.
 
 The app modals are native `<dialog class="app-modal">`s opened with
 `showModal()`, each with `aria-labelledby` on its title, `tabindex="-1"` and
@@ -57,11 +98,12 @@ What fills the screen has the color of the page (`--page`), because Safari's too
 into that.
 
 Build the card from `.surface`, `.surface-handle` (grabber and header),
-`.surface-title`, `.surface-close` and `.surface-body` (the part that scrolls); set the wide width with `--dialog-width`. `bindSheetDrag`
-(`modals/sheet-drag.js`) lets the header drag the card down to close it. It
-leaves buttons and fields alone, and does nothing where the card is a centered
-dialog. With `canDrag` a part that sometimes scrolls drags only while it does not. `bindSheetPull` lets a bar at the bottom pull a `full` one up. There a pull can
-start on a button too, and then does not press it. `data-moving` is on a card while it
+`.surface-title`, `.surface-close` and `.surface-body` (the part that scrolls). Set the
+width of the dialog with `--dialog-width`. `bindSheetDrag` (`modals/sheet-drag.js`) lets the
+header drag the card down to close it. It leaves buttons and fields alone, and does nothing
+where the card is a centered dialog. With `canDrag` a part that sometimes scrolls drags only
+while it does not. `bindSheetPull` lets a bar at the bottom pull a `full` one up. There a pull
+can start on a button too, and then does not press it. `data-moving` is on a card while it
 moves: what fills the screen has the corners of a sheet for that time.
 
 A surface stops being modal the moment it starts to close: focus, taps and
@@ -71,9 +113,9 @@ and `--window-top` follows the page, so it leaves from where it was seen even wh
 page moves. For that time it ends where the page does (`--overhang-out`), so that the page
 does not get longer. Opening it again takes over from where it is.
 
-On a phone `sheet` and `full` are not fixed: they are `absolute`, part of the page, at the place
+On a phone no surface is fixed: they are `absolute`, part of the page, at the place
 where the window is (`--window-top`), and they go on `--sheet-overhang` below the
-window. iOS Safari draws only what is part of the scrolling page under its toolbar.
+window. A `dialog` has as much padding there, so its card stays in the middle of the window. iOS Safari draws only what is part of the scrolling page under its toolbar.
 Everything fixed, or in something fixed, it cuts off at the edge of the window, and
 fills the rest with one color. So `lockBodyScroll` does not pin the body for a surface
 either: it hides the root's overflow, puts the page back when it moves, and
@@ -81,13 +123,17 @@ either: it hides the root's overflow, puts the page back when it moves, and
 `--sheet-end`, so that its last line can be scrolled clear of the toolbar.
 
 Safari colors the area behind its status bar like the fixed element at that edge, but
-ignores one as large as the window, such as the dialog. So there are 8px strips,
-`.page-edge`: at the top of a sheet, and at both ends of `dialog`, in the color of the
-dimmed page (a tap on them counts as one on the backdrop); and at the top of the card of
-`full`, in its color. Safari takes their color once, as soon as they are there. So they don't fade
-in, and when light or dark changes they are taken out for a moment (`.recoloring`,
-`shell/header.js`). They leave as soon as the surface starts to close, while it is a
-`popover`: Safari then brightens that area together with the page. The iPhone app doesn't need them.
+ignores one as large as the window, such as the dialog. So there is an 8px strip,
+`.page-edge`: at the top of a sheet and of a `dialog`, in the color of the
+dimmed page (a tap on it counts as one on the backdrop); and at the top of the card of
+`full`, in its color. There is none at the bottom: Safari would fill the area under its toolbar
+with that color, over the page. The toolbar itself fades into the color of the body, so behind a
+`dialog` the body has the dimmed color too (css/styles.css). Safari takes its color once, as soon as it is there. So it doesn't fade
+in, and when light or dark changes it is taken out for a moment (`.recoloring`,
+`shell/header.js`). It leaves as soon as the surface starts to close, while it is a
+`popover`: Safari then brightens that area together with the page. The iPhone app doesn't need it.
+
+What covers the whole page dims nothing. Its card has a shadow (`--cover-shadow`) while it moves.
 
 ### Sheets over sheets
 
@@ -139,26 +185,27 @@ A modal module keeps its own open state and exports `open*` / `close*` /
 
 ## The workout's rows
 
-`workout-row.js` has the templates of a row, its questions, "Undo" and its options.
+`workout-row.js` has the templates of a row, its questions, its minute, Undo and its options.
 `workout-card.js` draws them, keeps which question is open and moves what changed.
 
-`openRowQuestion(wod, idx, question)` opens "Too hard?" (`scale`) or "No kettlebell?"
+`openRowQuestion(wod, idx, question)` opens "Too hard?" (`scale`) or "No gear?"
 (`gear`) of one row and closes the one that was open; `null` closes it. `updateWodRow` draws
 the new movement at once and only then moves it into place, so the next tap always finds the
 finished row. Options that are still on their way out are `inert`.
 
-`swap-history.js` keeps the workout as it was before each swap. `workout-card.js` pushes to
-it before both kinds of swap (an option of a row, and one picked in the movement's details)
-and clears it when a new workout is drawn. "Undo", on the row changed last, takes one swap
-back in place and draws it through `updateWodRow`. The intensity picked last stays.
+`swap-history.js` makes both kinds of swap (an option of a row, and one picked in the
+movement's details) and keeps the workout as it was before each. `workout-card.js` clears it
+when a new workout is drawn. Undo, on every changed row, takes back the last swap of that row:
+the workout goes back to before it, and the swaps made since are made again. The intensity
+picked last stays. `updateWodRow` then draws the row.
+
+The options lie outside `.wod-row-main`, which is a grid on a wide card. While they close they
+are `position: absolute`, and a grid would put them at the top of the row.
 
 `workout-change.js` moves from the workout before to a new one: a roll, a benchmark. The new
 one is in the page first. The old rows, and a copy of the old title, lie over it as `.wod-old`
 and fade out, `inert` and without their ids and `data-*`, so nothing finds them. Another roll
 meanwhile takes over from what is seen.
-
-The iPhone app puts its Log button before `#shareWodBtn`, so that button needs a parent with
-room for one more.
 
 ## Shared classes and labels
 
@@ -166,11 +213,15 @@ room for one more.
 workout text into display text (title case for names, reps without the interval). The
 shared image in `src/sharing/` uses it too, so it must not import `core/index.js`.
 
+`wrapping.js` says where these texts may break into lines: use `nameTemplate(text)` for the name
+of a movement and `lineTemplate(line)` for the line under the title.
+
 ## Segmented controls
 
 `segmented.js` draws one choice out of a few, with a thumb that slides and can
 be dragged. Render it with the chosen `value` and handle the buttons' `click`;
-`bindSegmentedDrag`, bound once on `document.body`, turns a drag into a click.
+`bindSegmented`, bound once on `document.body`, turns a drag and the arrow keys into clicks.
+It is a radio group: Tab stops at the choice, and the arrow keys move it.
 Keep the same container between renders, or the thumb jumps instead of sliding.
 With long words (`data-long`) and too little room for them, as with large text on a small
 phone, the options are below each other. Then they are tapped, not dragged.
@@ -191,27 +242,27 @@ whether the workout on screen is out of date. Every `[data-roll-label]` then say
 "Update" instead of "Roll". The rest of `settings/`:
 
 - `equipment-grid.js`: the list with the Have / Opt / Off switches.
-- `pool-summary.js`: how many workouts match, or a warning that none do.
+- `pool-summary.js`: how many workouts match, or a warning that none do. The warning is also
+  at the end of the equipment list and, on a phone, of Movements (`[data-pool-warning]`).
 - `movement-matrix.js`: the filters, movement cards and intensity chart of
   Movements (`modals/advanced-modal.js`).
 
 `UI.openSetup(page)` and `UI.closeSetup()` go to the panel and back. A new workout
 (`UI.displayWod`) closes the sheet, and Movements. On a wide screen the panel stays as it is.
 Lit draws the panel again on each change, so what other code sets on it (`inert`,
-`aria-expanded`, the text of `#setupPoolText`) is not bound in the template. The Movements
+`aria-expanded`, the text of `#setupPoolText` and `[data-pool-warning]`) is not bound in the template. The Movements
 row has `aria-expanded` only on a wide screen, where it stays in view and also closes them.
 
-Their `render*` functions take `AppState` (or the part they draw) as an
+The modules' `render*` functions take `AppState` (or the part they draw) as an
 argument, and their `bind*({ ui, getState })` functions call back through the
 `UI` facade. That way the timer-reset guard in `UI.markWodOutdated` still runs
 on every settings change. `UI.renderEquipmentGrid`, `renderParameterControls` and
-`syncQuickBar` keep their names, which the iOS wrapper uses, and all draw the panel.
+`syncQuickBar` all draw the panel.
 
 Containers that index.html fills with placeholder markup go through
 `renderOwned()` (`render-owned.js`), which clears them before lit's
 first render. The movement grid is keyed on a render counter, so each render
-gets fresh canvases to register with the animator, like the old `innerHTML`
-did. An icon whose class changes with state is wrapped in `keyed(class, …)`.
+gets fresh canvases to register with the animator. An icon whose class changes with state is wrapped in `keyed(class, …)`.
 `createIcons()` swaps every `[data-lucide]` svg for a copy, so without the key
 lit would update a detached node.
 
@@ -245,9 +296,12 @@ rest, scrolled and with a sheet open.
   the shared-workout banner.
 - `toast.js`: the toast, centered above `--bottom-inset`. Its message is always
   text.
+- `footer-about.js`: the footer's About text. At the end of the page it goes up into view
+  while it unfolds, clear of the bottom bar, unless someone scrolls meanwhile.
 - `timer-reset-guard.js`: the running-timer guard and its `<dialog>`. Escape
   is caught first, in the capture phase, and Keep is the default. A timer that was
-  hidden with time left counts too.
+  hidden with time left counts too. Intensity asks too where it would
+  start the clock over, as with other Tabata intervals.
 
 `UI` keeps the private names (`_guardTimerFromSettingsChange`,
 `_acceptedSettings`, …) as delegating methods and accessors.
@@ -282,8 +336,7 @@ rest, scrolled and with a sheet open.
   point.
 - `canvas-hover.js`: hover on any movement card animates its stick figure.
 
-These moved modules still read `AppState` directly, as `ui.js` did. The
-render-state rule above applies to new code.
+These modules read `AppState` directly. The rule above about state applies to new code.
 
 ## Progression graph
 
@@ -339,7 +392,7 @@ markup in `index.html`, because it finds no `<i data-lucide>` in lit subtrees.
   directive from `rolling-number.js`, or call `setRollingText` on an element
   lit doesn't draw into.
 - Adding classes, inline styles or extra child elements to lit-owned nodes is
-  fine (the timer's row highlights do this). For a `class` attribute that has a
+  fine. For a `class` attribute that has a
   binding, use `classMap` so lit leaves classes it didn't set alone.
 - One container is owned by one `render()` call. Don't mix `render()` and
   `innerHTML` on the same container.
@@ -348,9 +401,9 @@ markup in `index.html`, because it finds no `<i data-lucide>` in lit subtrees.
 
 ## Tests
 
-`test/workout-card-dom.test.js`, `test/workout-card-rows.test.js`, `test/modals-dom.test.js`,
-`test/settings-dom.test.js`, `test/shell-dom.test.js` and
-`test/progression-graph-dom.test.js` render templates into
-[happy-dom](https://github.com/capricorn86/happy-dom) under `node:test`. Set
-`globalThis.document` before importing `lit-html`. Cover escaping of shared or
-user text, and re-render at least twice with `createIcons()` in between.
+The `test/*-dom.test.js` files and most others about the UI draw into
+[happy-dom](https://github.com/capricorn86/happy-dom) under `node:test`;
+`test/helpers/app-dom.js` loads `index.html` into it. Set `globalThis.document` before
+importing `lit-html`. Cover escaping of shared or user text, and re-render at least twice
+with `createIcons()` in between. What needs a real layout, such as sizes, gestures and focus,
+is in `e2e/`.

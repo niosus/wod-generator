@@ -76,10 +76,10 @@ Object.entries(GARBAGE).forEach(([name, entries], i) => {
 /** What Setup shows for: long, EMOM, generated, hard ones on, one move changed. */
 async function expectSetup(page) {
   const row = (name) => page.locator(`[data-setup-row="${name}"] .setup-value`);
-  await expect(setupChoice(page, 'duration', 'long')).toHaveAttribute('aria-pressed', 'true');
+  await expect(setupChoice(page, 'duration', 'long')).toHaveAttribute('aria-checked', 'true');
   // The gear is none of the presets.
   await expect(
-    page.locator('#setupPanel [data-segmented="gear"] [aria-pressed="true"]')
+    page.locator('#setupPanel [data-segmented="gear"] [aria-checked="true"]')
   ).toHaveCount(0);
   await expect(row('format')).toHaveText('EMOM');
   await expect(row('mode')).toHaveText('Generated');
@@ -120,4 +120,19 @@ test('settings saved in version 4 fill in Setup', async ({ page }) => {
   await gotoApp(page);
   await expectSetup(page);
   await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+});
+
+test('Reset settings works when storage is blocked', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('blocked', 'SecurityError');
+      }
+    });
+  });
+  await gotoApp(page);
+  await setupChoice(page, 'duration', 'long').click();
+  await page.locator('#resetPrefsBtn').click();
+  await expect(page.getByText('Settings reset.')).toBeVisible();
+  await expect(setupChoice(page, 'duration', 'medium')).toHaveAttribute('aria-checked', 'true');
 });

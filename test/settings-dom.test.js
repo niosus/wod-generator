@@ -46,7 +46,7 @@ test('equipment switches say Have, Opt and Off, and their thumb slides between r
   const thumb = control().querySelector('.segmented-thumb');
   const pressed = () =>
     buttons()
-      .filter((b) => b.getAttribute('aria-pressed') === 'true')
+      .filter((b) => b.getAttribute('aria-checked') === 'true')
       .map((b) => b.dataset.eqState);
   assert.deepEqual(
     buttons().map((b) => b.textContent.trim()),
@@ -159,8 +159,11 @@ test('movement matrix draws fresh cards per render and clears when hidden', () =
 });
 
 test('the pool summary says how many workouts match, or warns that none do', () => {
-  setBody('<p id="setupPoolText"></p>');
+  setBody('<p id="setupPoolText"></p><p data-pool-warning></p><p data-pool-warning></p>');
   const el = document.getElementById('setupPoolText');
+  // On the pages where the warning is caused.
+  const elsewhere = () =>
+    [...document.querySelectorAll('[data-pool-warning]')].map((p) => p.textContent);
   const isWarning = () => el.classList.contains('text-rose');
   const stats = {
     activeMovementCount: 12,
@@ -174,10 +177,12 @@ test('the pool summary says how many workouts match, or warns that none do', () 
   renderSelectionPoolSummary(stats);
   assert.equal(el.textContent, `${(12345).toLocaleString()} generated workouts and 1 benchmark`);
   assert.equal(isWarning(), false);
+  assert.deepEqual(elsewhere(), ['', '']);
 
   renderSelectionPoolSummary({ ...stats, activeMovementCount: 0 });
   assert.match(el.textContent, /No movements are turned on/);
   assert.equal(isWarning(), true);
+  assert.deepEqual(elsewhere(), [el.textContent, el.textContent]);
 
   renderSelectionPoolSummary({ ...stats, mode: 'benchmark', benchmarkCount: 0 });
   assert.match(el.textContent, /that may need other equipment/);
@@ -186,6 +191,7 @@ test('the pool summary says how many workouts match, or warns that none do', () 
   renderSelectionPoolSummary({ ...stats, mode: 'benchmark' });
   assert.equal(el.textContent, '1 benchmark');
   assert.equal(isWarning(), false);
+  assert.deepEqual(elsewhere(), ['', '']);
 });
 
 test('the Movements dialog switches between cards and the intensity chart', () => {

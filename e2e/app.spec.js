@@ -7,6 +7,7 @@ import {
   readWorkout,
   MODALS,
   openIntensityChart,
+  runningTimer,
   showToast,
   PHONE,
   WIDE,
@@ -307,6 +308,32 @@ test('timer starts, advances, pauses and resumes', async ({ page }) => {
   await expect(clock).not.toHaveText(paused, { timeout: 5_000 });
 });
 
+test('digits of numbers that roll, and of the clock, are equally wide', async ({ page }) => {
+  await gotoApp(page);
+  const expectTabular = async (selector) => {
+    const numbers = page.locator(selector);
+    await expect(numbers.first()).toBeVisible();
+    for (const number of await numbers.all()) {
+      await expect(number).toHaveCSS('font-variant-numeric', /tabular-nums/);
+    }
+  };
+  for (const [size, clock] of [
+    [PHONE, '#wodTimerCompactCard'],
+    [WIDE, '#wodTimerDesktopCard']
+  ]) {
+    await page.setViewportSize(size);
+    await runningTimer(page, 'AMRAP');
+    await expectTabular('.rolling-number:visible');
+    for (const number of ['[data-wod-reps-badge]', `${clock} [data-round-counter]`]) {
+      await expect(page.locator(number).first()).toHaveClass(/rolling-number/);
+    }
+    await expectTabular(`${clock} [data-timer-clock]`);
+  }
+  await page.locator('#wodTimerDesktopCard [data-timer-action="focus"]').click();
+  await expectTabular('#timerFocusModal [data-timer-clock]');
+  await expectTabular('#timerFocusModal [data-round-counter]');
+});
+
 test('light/dark theme toggle persists across reload', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await gotoApp(page);
@@ -348,7 +375,7 @@ test('a question opens its row, and an option changes the movement', async ({ pa
   const row = page.locator('[data-wod-row-index="0"]');
   const name = row.locator('[data-wod-prescription-text]');
   const tooHard = row.getByRole('button', { name: 'Too hard?' });
-  const noBar = row.getByRole('button', { name: 'No pull-up bar?' });
+  const noBar = row.getByRole('button', { name: 'No gear? Swap pull-up bar' });
   const options = row.getByRole('group').getByRole('button');
   const closed = (await row.boundingBox()).height;
   await expect(name).toHaveText('Pull-Ups');
@@ -368,15 +395,39 @@ test('a question opens its row, and an option changes the movement', async ({ pa
   await expect(page.locator('dialog[open]')).toHaveCount(0);
   // The new movement has questions of its own.
   await expect(tooHard).toHaveAttribute('aria-expanded', 'false');
-  await expect(row.getByRole('button', { name: 'No dip bars?' })).toBeVisible();
+  await expect(row.getByRole('button', { name: 'No gear? Swap dip bars' })).toBeVisible();
   await expect(noBar).toHaveCount(0);
   await expect.poll(async () => (await row.boundingBox()).height).toBeCloseTo(closed, 1);
 });
 
+for (const [place, viewport] of Object.entries({ 'a phone': PHONE, 'a wide screen': WIDE })) {
+  test(`the options of a row that closes fade where they are, on ${place}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await loadCindy(page);
+    const question = page.locator('[data-ask="scale"][data-ask-index="0"]');
+    await question.click();
+    await atRest(page.locator('#wodCardContainer'));
+    const placeOf = () =>
+      page.locator('[data-wod-row-index="0"]').evaluate((row) => {
+        const { top, height } = row.querySelector('.wod-options').getBoundingClientRect();
+        return [top - row.getBoundingClientRect().top, height].map(Math.round);
+      });
+    const open = await placeOf();
+    // Read in the same task as the tap: the options are still there then.
+    const closing = await question.evaluate((el) => {
+      el.click();
+      const row = el.closest('.wod-row');
+      const { top, height } = row.querySelector('.wod-options').getBoundingClientRect();
+      return [top - row.getBoundingClientRect().top, height].map(Math.round);
+    });
+    expect(closing).toEqual(open);
+  });
+}
+
 test('with the keyboard: a question, an option, and the focus is on that row', async ({ page }) => {
   await loadCindy(page);
   const row = page.locator('[data-wod-row-index="0"]');
-  const question = row.getByRole('button', { name: 'No pull-up bar?' });
+  const question = row.getByRole('button', { name: 'No gear? Swap pull-up bar' });
   await question.focus();
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
@@ -394,6 +445,76 @@ test('with the keyboard: a question, an option, and the focus is on that row', a
   expect(await top.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid');
   await page.keyboard.press('Enter');
   await expect(page.locator('#movementDemoModal')).toBeVisible();
+});
+
+test('everything works with the keyboard alone, from the length to the end of the timer', async ({
+  page
+}) => {
+  await gotoApp(page);
+  const focused = page.locator(':focus');
+  /** Press `key` until the focus is on `selector`. */
+  const goTo = async (selector, key = 'Tab') => {
+    for (let i = 0; i < 80; i++) {
+      if (await focused.evaluateAll(([el], wanted) => el?.matches(wanted), selector)) return;
+      await page.keyboard.press(key);
+    }
+    throw new Error(`${key} never reached ${selector}`);
+  };
+  const press = (key) => page.keyboard.press(key);
+
+  await goTo('[data-segmented="duration"] button');
+  await press('ArrowRight');
+  await expect(focused).toHaveText('25+ min');
+  await expect(focused).toHaveAttribute('aria-checked', 'true');
+
+  await goTo('[data-setup-row="format"]');
+  await press('Enter');
+  await expect(page.getByRole('menuitemradio', { name: 'Any' })).toBeFocused();
+  await press('ArrowDown');
+  await press('ArrowDown');
+  await press('Enter');
+  await expect(page.locator('[data-setup-row="format"]')).toBeFocused();
+  await expect(page.locator('[data-setup-row="format"]')).toHaveText(/EMOM/);
+
+  await goTo('[data-setup-row="equipment"]');
+  await press('Enter');
+  await goTo('[data-segmented="equipment-running_area"] button');
+  await press('ArrowRight');
+  await expect(focused).toHaveText('Off');
+  await expect(focused).toHaveAttribute('aria-checked', 'true');
+
+  await goTo('#generateWodBtn');
+  await expect(focused).toHaveText('Update');
+  await press('Enter');
+  await expect(focused).toHaveText('Roll');
+  await expect(page.locator('#wodPrescriptionHeader')).toHaveText(/EMOM/);
+
+  await goTo('[data-ask="gear"]');
+  const row = page.locator('.wod-row', { has: focused });
+  const index = await row.getAttribute('data-wod-row-index');
+  const movement = async () => (await readWorkout(page)).movementIds[index];
+  const before = await movement();
+  await press('Enter');
+  await expect(focused).toHaveAttribute('aria-expanded', 'true');
+  await goTo('.wod-option');
+  await press('Enter');
+  await expect.poll(movement).not.toBe(before);
+  await goTo('[data-undo-swap]');
+  await press('Enter');
+  await expect.poll(movement).toBe(before);
+
+  await goTo('#wodStartBtn', 'Shift+Tab');
+  await press('Enter');
+  await expect(focused).toHaveAccessibleName('Pause');
+  await goTo('#wodTimerDesktopCard [data-timer-action="focus"]');
+  await press('Enter');
+  await expect(page.locator('#timerFocusModal')).toBeVisible();
+  await goTo('#timerFocusModal [data-timer-action="end"]');
+  await press('Enter');
+  await expect(page.locator('#timerFocusModal')).toBeHidden();
+  await expect(page.locator('#wodTimerSection')).toBeHidden();
+  await expect(page.locator('#wodStartBtn')).toBeFocused();
+  await expect(page.locator('#wodStartBtn')).toHaveAccessibleName(/^Continue timer/);
 });
 
 test('a row that opens at the end of the screen comes up above the bottom bar', async ({
@@ -952,7 +1073,7 @@ test('over another sheet, in a dialog and in one that fills the screen, the edge
   await endTimer(page);
   await rollBtn(page).click();
   await restingBox(page, '#timerResetDialog');
-  await expect.poll(() => edges(page)).toEqual([LIGHT_DIMMED, LIGHT_DIMMED]);
+  await expect.poll(() => edges(page)).toEqual([LIGHT_DIMMED, null]);
 });
 
 // Safari takes the color once, as soon as the strip is there.
@@ -1054,7 +1175,7 @@ test('the strips leave as soon as the closing starts, and are back when it is op
   await endTimer(page);
   await rollBtn(page).click();
   await restingBox(page, '#timerResetDialog');
-  expect(await stripsAfter('#timerResetDialog', 'nothing')).toEqual({ isShown: true, strips: 2 });
+  expect(await stripsAfter('#timerResetDialog', 'nothing')).toEqual({ isShown: true, strips: 1 });
   expect(await stripsAfter('#timerResetDialog', 'escape')).toEqual({ isShown: true, strips: 0 });
 });
 
@@ -1142,9 +1263,7 @@ for (const reducedMotion of ['reduce', 'no-preference']) {
   });
 }
 
-test('Undo takes swaps back one by one, and the focus stays on the changed row', async ({
-  page
-}) => {
+test('each swapped row has its own Undo, and the focus stays on that row', async ({ page }) => {
   await loadCindy(page);
   const before = await readWorkout(page);
   const row = (idx) => page.locator(`[data-wod-row-index="${idx}"]`);
@@ -1154,18 +1273,20 @@ test('Undo takes swaps back one by one, and the focus stays on the changed row',
     await row(idx).getByRole('group').getByRole('button').click();
   };
   await expect(undo).toHaveCount(0);
-  await swap(0);
-  const between = await readWorkout(page);
   await swap(1);
+  const onlySecond = await readWorkout(page);
+  await swap(0);
+  await expect(undo).toHaveCount(2);
+  expect((await undo.first().boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await row(1).getByRole('button', { name: 'Undo swap' }).click();
   await expect(undo).toHaveCount(1);
-  await expect(row(1).getByRole('button', { name: 'Undo swap' })).toBeVisible();
-  expect((await undo.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await swap(1);
 
-  await undo.focus();
+  await row(0).getByRole('button', { name: 'Undo swap' }).focus();
   await page.keyboard.press('Enter');
-  await expect.poll(() => readWorkout(page)).toEqual(between);
-  await expect(row(1).getByRole('button', { name: 'Too hard?' })).toBeFocused();
-  await row(0).getByRole('button', { name: 'Undo swap' }).click();
+  await expect.poll(() => readWorkout(page)).toEqual(onlySecond);
+  await expect(row(0).getByRole('button', { name: 'Too hard?' })).toBeFocused();
+  await row(1).getByRole('button', { name: 'Undo swap' }).click();
   await expect.poll(() => readWorkout(page)).toEqual(before);
   await expect(undo).toHaveCount(0);
 
@@ -1182,4 +1303,19 @@ test('a swap made in the movement details can be undone', async ({ page }) => {
   await expect(page.locator('dialog[open]')).toHaveCount(0);
   await page.getByRole('button', { name: 'Undo swap' }).click();
   await expect.poll(() => readWorkout(page)).toEqual(before);
+});
+
+// Safari doesn't give the focus to a button that is tapped, so the sheet has nothing to give
+// it back to. A click by script does the same here.
+test('after a tap on Use in the details the focus is on the swapped row, with no ring', async ({
+  page
+}) => {
+  await loadCindy(page);
+  const top = page.locator('[data-wod-row-index="0"] [data-demo-mov]');
+  await page.evaluate(() => document.activeElement.blur());
+  await top.evaluate((button) => button.click());
+  await page.locator('#movementDemoModal [data-apply-ladder-mov]').first().click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await expect(top).toBeFocused();
+  expect(await top.evaluate((button) => button.matches(':focus-visible'))).toBe(false);
 });

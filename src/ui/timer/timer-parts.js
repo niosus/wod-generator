@@ -17,8 +17,18 @@ export function partsOf(snap) {
     // Counting only starts with the clock, not while it says "Get ready".
     rounds: format === 'AMRAP' && (isUnderWay || status === 'finished'),
     finish: format === 'FOR_TIME' && isUnderWay,
+    // Not beside a running clock, where a tap could miss the round or Finish.
+    end: status !== 'running' && status !== 'countdown',
     now: hasStations(snap) && (isUnderWay || status === 'countdown')
   };
+}
+
+/** Where in the workout the wide card is, '' where its "Now" line says it already. */
+export function placeOf(snap) {
+  // "First: ..." of the countdown, the target of a ladder, and all movements every minute.
+  const isRepeat =
+    snap.phaseTone === 'countdown' || snap.ascendingTarget || snap.activeItemIndex === 'all';
+  return isRepeat ? '' : snap.subPhaseLabel || '';
 }
 
 /** The current movement and the next one, '' where there is none. */

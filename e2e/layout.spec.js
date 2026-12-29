@@ -1,16 +1,17 @@
 // The page frame at phone, wide, small and landscape sizes: the bars, the Setup
 // column and sheet, and what happens when the window changes between them.
-import { EQUIPMENT_CATALOG } from '../src/data/equipment.js';
-import { gearInSentence } from '../src/ui/labels.js';
+import { MOVEMENTS_DB } from '../src/data/movements.js';
 import {
   test,
   expect,
   atRest,
   DEFAULT_SEED,
+  endTimer,
   gotoApp,
   MODALS,
   openSetup,
   PHONE,
+  showWorkout,
   readWorkout,
   rollBtn,
   setupChoice,
@@ -251,6 +252,38 @@ test.describe('with a finger', () => {
     }
   });
 
+  // Safari shows only what is part of the page under its toolbar, see above.
+  test('a dialog is centered in the window, and dims the page below it as well', async ({
+    page
+  }) => {
+    await loaded(page);
+    await startTimer(page);
+    await endTimer(page);
+    await page.evaluate(() => window.scrollTo(0, 60));
+    await rollBtn(page).click();
+    const card = page.locator('#timerResetCard');
+    await atRest(card);
+    const { height } = page.viewportSize();
+    const box = await card.boundingBox();
+    expect(box.y + box.height / 2).toBeCloseTo(height / 2, 0);
+    const modal = page.locator('#timerResetDialog');
+    await expect(modal).toHaveCSS('position', 'absolute');
+    const { bottom, scrollY: held } = await modal.evaluate((el) => ({
+      bottom: el.getBoundingClientRect().bottom - window.innerHeight,
+      scrollY: window.scrollY
+    }));
+    expect(bottom).toBe(110);
+    // Safari's toolbar fades into the color of the body.
+    const color = (selector) =>
+      page.locator(selector).evaluate((el) => getComputedStyle(el).backgroundColor);
+    const strip = await color('#timerResetDialog > .page-edge');
+    expect(await color('body')).toBe(strip);
+    expect(await color('.page-content')).not.toBe(strip);
+    await page.locator('#timerResetKeepBtn').click();
+    await expect(modal).toBeHidden();
+    expect(await scrollY(page)).toBe(held);
+  });
+
   test('Roll floats over Setup: it takes taps, and the list beside it as well', async ({
     page
   }) => {
@@ -311,7 +344,7 @@ test.describe('with a finger', () => {
     page
   }) => {
     await loaded(page);
-    await page.evaluate(() => window.scrollTo(0, 100));
+    await page.evaluate(() => window.scrollTo(0, 60));
     const place = async (selector) => {
       await atRest(page.locator(`${selector} > .surface`));
       return page.locator(selector).evaluate((el) => {
@@ -328,7 +361,7 @@ test.describe('with a finger', () => {
     expect(await place('#scaleModal')).toEqual([0, -16, 0, 110]);
     await page.keyboard.press('Escape');
     await expect(page.locator('dialog[open]')).toHaveCount(0);
-    expect(await scrollY(page)).toBe(100);
+    expect(await scrollY(page)).toBe(60);
 
     await MODALS.scale.open(page);
     await place('#scaleModal');
@@ -337,7 +370,7 @@ test.describe('with a finger', () => {
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
     await expect(page.locator('dialog[open]')).toHaveCount(0);
-    expect(await scrollY(page)).toBe(100);
+    expect(await scrollY(page)).toBe(60);
   });
 
   /**
@@ -491,6 +524,41 @@ test('large text breaks no word of a segmented control or a movement, and cuts n
     }
   }
 });
+
+for (const [name, open] of Object.entries({
+  Setup: openSetup,
+  Movements: MODALS.advanced.open,
+  Benchmarks: MODALS.benchmarks.open,
+  'Share workout': MODALS.share.open,
+  Progressions: MODALS.scale.open,
+  'a movement': MODALS.demo.open,
+  'Progressions, with Back beside it': async (page) => {
+    await MODALS.demo.open(page);
+    await page.locator('#demoToAllProgressionsBtn').click();
+    await expect(page.locator('#scaleModalBackBtn')).toBeVisible();
+  }
+})) {
+  test(`large text breaks no word of a sheet title: ${name}`, async ({ page }) => {
+    await page.setViewportSize(SMALL);
+    await loaded(page);
+    await setTextSize(page, '200%');
+    await open(page);
+    await atRest(page.locator('dialog[open] > .surface').last());
+    const title = page.locator('dialog[open] .surface-title').last();
+    if (name === 'a movement') {
+      await title.evaluate((el) => {
+        el.textContent = 'Alternating (Commandos) Kettlebell'; // the longest words there are
+      });
+    }
+    expect(await title.evaluate(brokenWords)).toEqual([]);
+    const handle = title.locator('..');
+    expect(await handle.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    const button = await handle.locator('.surface-close').boundingBox();
+    const box = await title.boundingBox();
+    expect(box.x + box.width, 'beside its close button').toBeLessThanOrEqual(button.x);
+    expect(box.y, 'beside its close button').toBeLessThan(button.y + button.height);
+  });
+}
 
 test('options below each other: the thumb is on the chosen one', async ({ page }) => {
   await page.setViewportSize(SMALL);
@@ -823,6 +891,92 @@ test('both start buttons follow the timer', async ({ page }) => {
   await expect(startBtn(page)).toHaveAccessibleName(`Continue timer, ${left} left`);
   await page.setViewportSize(PHONE);
   await expect(startBtn(page)).toHaveText(left);
+});
+
+for (const reducedMotion of ['no-preference', 'reduce']) {
+  test.describe(`motion: ${reducedMotion}`, () => {
+    test.use({ reducedMotion });
+
+    test('at the end of the page About opens in view, above the bottom bar', async ({ page }) => {
+      const button = page.locator('#appFooterAboutBtn');
+      const text = page.locator('#appFooterAboutPanel p');
+      for (const size of [PHONE, SMALL, LOW]) {
+        await page.setViewportSize(size);
+        await loaded(page);
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        // Where the page is in each frame: it moves up only, and with less motion at once.
+        await page.evaluate(() => {
+          window.places = [];
+          const note = () => {
+            const { scrollY } = window;
+            if (window.places.at(-1) !== scrollY) window.places.push(scrollY);
+            requestAnimationFrame(note);
+          };
+          note();
+        });
+        await button.click();
+        await expect(text).toBeInViewport({ ratio: 1 });
+        const bar = await page.locator('#bottomBar').boundingBox();
+        const { y, height } = await text.boundingBox();
+        expect(y + height).toBeLessThanOrEqual(bar?.y ?? size.height);
+        const places = await page.evaluate(() => window.places);
+        expect(places).toEqual([...places].sort((a, b) => a - b));
+        if (reducedMotion === 'reduce') expect(places.length).toBeLessThanOrEqual(2);
+        else expect(places.length).toBeGreaterThan(1);
+        await button.click();
+        await expect(text).toBeHidden();
+      }
+    });
+  });
+}
+
+// On the iPhone, `scrollIntoView` left the last lines behind the bar while the text unfolded.
+// Here it goes down to the end of the window, as it did there at its worst.
+test('About ends above the bar also where scrollIntoView pays the bar no heed', async ({
+  page
+}) => {
+  await page.addInitScript(() => {
+    Element.prototype.scrollIntoView = function () {
+      const over = this.getBoundingClientRect().bottom - window.innerHeight;
+      if (over > 0) window.scrollBy({ top: over, behavior: 'instant' });
+    };
+  });
+  await page.setViewportSize(PHONE);
+  await loaded(page);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.locator('#appFooterAboutBtn').click();
+  const text = page.locator('#appFooterAboutPanel p');
+  await expect
+    .poll(async () => {
+      const bar = await page.locator('#bottomBar').boundingBox();
+      const { y, height } = await text.boundingBox();
+      return y + height <= bar.y;
+    })
+    .toBe(true);
+});
+
+test('a scroll while About unfolds is not taken back', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await loaded(page);
+  // Slow enough for the wheel to come in the middle of it, on any machine.
+  await page.addStyleTag({
+    content: '#appFooterAboutPanel { transition-duration: 3s !important }'
+  });
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const before = await page.evaluate(() => window.scrollY);
+  await page.locator('#appFooterAboutBtn').click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
+  await page.mouse.move(200, 300);
+  await page.mouse.wheel(0, -600);
+  // Not all the way to 0: a browser scrolls before the page hears of the wheel, and the step
+  // the page takes in that frame comes on top. Taken back, it would be at the end again.
+  const scrolled = () => page.evaluate(() => window.scrollY);
+  await expect.poll(scrolled).toBeLessThan(before / 2);
+  await page
+    .locator('#appFooterAboutPanel')
+    .evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  await page.evaluate(() => new Promise((done) => setTimeout(done, 100)));
+  expect(await scrolled()).toBeLessThan(before / 2);
 });
 
 test('what gets the keyboard focus is not under a bar', async ({ page }) => {
@@ -1205,7 +1359,7 @@ test.describe('with a finger, in Safari', () => {
     const top = () =>
       page.evaluate(() =>
         [...document.querySelectorAll('dialog[open]')].map((dialog) => {
-          const edge = dialog.querySelector(':scope > .page-edge[data-edge="top"]');
+          const edge = dialog.querySelector(':scope > .page-edge');
           return getComputedStyle(edge).backgroundColor;
         })
       );
@@ -1508,7 +1662,7 @@ test('the timer question works over the panel, and a roll closes the panel', asy
   await expect(question).toBeHidden();
   await expect(panel(page)).toBeVisible();
   await expect(page.locator('#movementAnimatedGrid [data-mov-card]')).toHaveCount(minimal);
-  await expect(setupChoice(page, 'gear', 'full')).toBeFocused();
+  await expect(setupChoice(page, 'gear', 'minimal')).toBeFocused(); // the one that stays
   await setupChoice(page, 'gear', 'full').click();
   await page.locator('#timerResetConfirmBtn').click();
   await expect(question).toBeHidden();
@@ -1709,51 +1863,49 @@ test.describe('reduced motion', () => {
 
 // --- What the strips, a message and the focus ring do ---
 
-/** The colors of the strips at the top and bottom edge that `dialog` asks for. */
-const edges = (page, dialog) =>
-  page
-    .locator(dialog)
-    .evaluate((el) => ['top', 'bottom'].map((side) => el.style.getPropertyValue(`--edge-${side}`)));
+/** The color of the strip at the top edge that `dialog` asks for. */
+const edge = (page, dialog) =>
+  page.locator(dialog).evaluate((el) => el.style.getPropertyValue('--edge-top'));
 
 const QUESTION = '#timerResetDialog';
 
-test('crossing 1024px with a question over Benchmarks leaves the strips as they were', async ({
+test('crossing 1024px with a question over Benchmarks leaves the strip as it was', async ({
   page
 }) => {
   await page.setViewportSize(PHONE);
   await loaded(page);
   await startTimer(page);
   await MODALS.benchmarks.open(page);
-  const alone = await edges(page, '#benchmarksModal');
+  const alone = await edge(page, '#benchmarksModal');
   await page.locator('[data-load-benchmark]').first().click();
   await expect(page.locator(QUESTION)).toBeVisible();
-  const asked = await edges(page, QUESTION);
+  const asked = await edge(page, QUESTION);
   for (const size of [WIDE, PHONE, WIDE, PHONE]) {
     await page.setViewportSize(size);
     await expect(page.locator('#bottomBar')).toHaveCSS('display', size === PHONE ? 'flex' : 'none');
-    expect(await edges(page, '#benchmarksModal')).toEqual(alone);
-    expect(await edges(page, QUESTION)).toEqual(asked);
+    expect(await edge(page, '#benchmarksModal')).toEqual(alone);
+    expect(await edge(page, QUESTION)).toEqual(asked);
   }
   await page.keyboard.press('Escape');
   await expect(page.locator(QUESTION)).toBeHidden();
-  expect(await edges(page, '#benchmarksModal')).toEqual(alone);
+  expect(await edge(page, '#benchmarksModal')).toEqual(alone);
 });
 
-test('the panel gets the strips of a single sheet, whatever is open over it', async ({ page }) => {
+test('the panel gets the strip of a single sheet, whatever is open over it', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await loaded(page);
   await startTimer(page);
   await MODALS.benchmarks.open(page);
-  const single = await edges(page, '#benchmarksModal');
+  const single = await edge(page, '#benchmarksModal');
   await page.locator('[data-load-benchmark]').first().click();
   await expect(page.locator(QUESTION)).toBeVisible();
-  const asked = await edges(page, QUESTION);
+  const asked = await edge(page, QUESTION);
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
 
   for (const [upper, open, colors] of [
     [QUESTION, () => setupChoice(page, 'gear', 'full').click(), asked],
-    ['#scaleModal', () => callUI(page, 'openScaleModal'), ['var(--page)', 'var(--page)']]
+    ['#scaleModal', () => callUI(page, 'openScaleModal'), 'var(--page)']
   ]) {
     await page.setViewportSize(WIDE);
     await openPanel(page);
@@ -1765,12 +1917,12 @@ test('the panel gets the strips of a single sheet, whatever is open over it', as
         'display',
         size === PHONE ? 'flex' : 'none'
       );
-      if (size === PHONE) expect(await edges(page, '#advancedModal'), upper).toEqual(single);
-      if (size === PHONE) expect(await edges(page, upper), upper).toEqual(colors);
+      if (size === PHONE) expect(await edge(page, '#advancedModal'), upper).toEqual(single);
+      if (size === PHONE) expect(await edge(page, upper), upper).toEqual(colors);
     }
     await page.keyboard.press('Escape');
     await expect(page.locator(upper)).toBeHidden();
-    expect(await edges(page, '#advancedModal'), upper).toEqual(single);
+    expect(await edge(page, '#advancedModal'), upper).toEqual(single);
     await page.keyboard.press('Escape');
     await expectPageIsFree(page);
   }
@@ -1858,37 +2010,70 @@ test.describe('the row of Movements gets the focus back', () => {
   });
 });
 
-test('no question leaves its row, whatever gear it names', async ({ page }) => {
+test('the buttons of a row are on one line at its end, clear of the words', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await loaded(page);
-  await MODALS.benchmarks.open(page);
-  await page.locator('#benchmarksModal').getByText('Cindy').first().click();
-  await expect(page.locator('dialog[open]')).toHaveCount(0);
-  // A swap, so that the row has Undo too.
-  const row = page.locator('[data-wod-row-index="0"]');
-  await row.locator('[data-ask="scale"]').click();
-  await row.locator('[data-scale-item-index]').click();
-  await expect(row.locator('[data-undo-swap]')).toBeVisible();
-
-  for (const width of [320, 375, 402]) {
-    await page.setViewportSize({ width, height: 800 });
-    const names = [...EQUIPMENT_CATALOG.map(gearInSentence), 'rings'];
-    const outside = await row.evaluate((el, gear) => {
-      const style = getComputedStyle(el);
-      const box = el.getBoundingClientRect();
-      const left = box.left + Number.parseFloat(style.paddingLeft);
-      const right = box.right - Number.parseFloat(style.paddingRight);
-      const text = el.querySelector('[data-ask="gear"] > span').lastChild;
-      const asks = [...el.querySelectorAll('.wod-ask')];
-      return gear.filter((name) => {
-        text.textContent = `No ${name}?`;
-        return asks.some((ask) => {
-          const rect = ask.getBoundingClientRect();
-          return rect.left < left - 0.5 || rect.right > right + 0.5;
-        });
+  await showWorkout(page, 'EMOM');
+  // One row with all three buttons and the minute.
+  await page.evaluate(
+    async (pullups) => {
+      const { AppState, UI, WorkoutGenerator } = await new Promise((onInit) => {
+        globalThis.WodrollExtensions.register({ id: 'questions-test', onInit });
       });
-    }, names);
-    expect(outside, `${width}px`).toEqual([]);
+      const wod = AppState.currentWod;
+      wod.items[0].movement = pullups;
+      WorkoutGenerator.refreshWodCollisionFreeMetadata(wod);
+      UI.displayWod(wod, { animate: false });
+    },
+    MOVEMENTS_DB.find((m) => m.id === 'pullups')
+  );
+  const row = page
+    .locator('.wod-row', { has: page.locator('[data-ask="scale"]') })
+    .filter({ has: page.locator('[data-ask="gear"]') })
+    .first();
+  await expect(row).toBeVisible();
+  const index = await row.getAttribute('data-wod-row-index');
+  await page.evaluate(async (idx) => {
+    const { AppState, UI } = await new Promise((onInit) => {
+      globalThis.WodrollExtensions.register({ id: 'undo-test', onInit });
+    });
+    // To the same movement: it keeps its questions.
+    const { movement } = AppState.currentWod.items[idx];
+    UI.openMovementDemoModal(movement.id, { wodRowIndex: idx });
+    UI.applyLadderMovementToWod(movement.id);
+  }, Number(index));
+  await expect(page.locator(`[data-undo-swap="${index}"]`)).toBeVisible();
+
+  for (const [width, isBeside] of [
+    [320, false],
+    [375, false],
+    [402, false],
+    [1280, true]
+  ]) {
+    await page.setViewportSize({ width, height: 800 });
+    const found = await page.locator(`[data-wod-row-index="${index}"]`).evaluate((el) => {
+      const rectOf = (selector) => el.querySelector(selector).getBoundingClientRect();
+      const style = getComputedStyle(el);
+      const { left, right } = el.getBoundingClientRect();
+      const asks = [...el.querySelectorAll('.wod-ask')].map((ask) => ask.getBoundingClientRect());
+      const [text, figure, minute] = ['.wod-row-text', '.wod-figure', '.wod-minute'].map(rectOf);
+      return {
+        lines: new Set(asks.map(({ top }) => Math.round(top))).size,
+        isInside:
+          asks[0].left >= left + Number.parseFloat(style.paddingLeft) &&
+          asks.at(-1).right <= right - Number.parseFloat(style.paddingRight) + 0.5,
+        isBeside: asks[0].top < text.bottom && asks[0].left >= text.right,
+        isBelow: asks[0].top >= text.bottom - 1 && asks[0].left >= minute.right,
+        minuteIsUnderFigure: minute.top >= figure.bottom && minute.left === figure.left
+      };
+    });
+    expect(found, `${width}px`).toEqual({
+      lines: 1,
+      isInside: true,
+      isBeside,
+      isBelow: !isBeside,
+      minuteIsUnderFigure: true
+    });
   }
 });
 
@@ -1932,4 +2117,18 @@ test.describe('a workout of one movement', () => {
     await expect(sheet(page)).toBeHidden();
     expect(await scrollY(page)).toBe(30);
   });
+});
+
+// iPhones that stop at iOS 15, the app's deployment target, drop every block with a range
+// query (`width >= 640px`), which the build writes unless vite.config.js says otherwise.
+test('the built CSS has no range media queries', async ({ page, request }) => {
+  await gotoApp(page);
+  const sheets = await page.evaluate(() =>
+    [...document.querySelectorAll('link[rel="stylesheet"]')].map((link) => link.href)
+  );
+  expect(sheets.length).toBeGreaterThan(0);
+  for (const href of sheets) {
+    const css = await (await request.get(href)).text();
+    expect(css.match(/@media[^{]*[<>][^{]*/g)).toBeNull();
+  }
 });

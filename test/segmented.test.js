@@ -9,7 +9,7 @@ import { loadIndexHtml } from './helpers/app-dom.js';
 const window = loadIndexHtml();
 
 const { render } = await import('lit-html');
-const { segmented, bindSegmentedDrag } = await import('../src/ui/segmented.js');
+const { segmented, bindSegmented } = await import('../src/ui/segmented.js');
 
 const OPTIONS = [
   { value: 'a', label: 'A', attrs: { class: 'choice', 'data-choice': 'a' } },
@@ -17,7 +17,7 @@ const OPTIONS = [
   { value: 'c', label: 'C', tone: 'off' }
 ];
 
-bindSegmentedDrag(document.body);
+bindSegmented(document.body);
 
 let host;
 let root;
@@ -75,7 +75,7 @@ test('the thumb sits under the chosen option, and is hidden when none is', () =>
   assert.equal(thumb().hidden, false);
   draw({ value: 'custom' });
   assert.equal(thumb().hidden, true);
-  assert.equal(root.querySelectorAll('[aria-pressed="true"]').length, 0);
+  assert.equal(root.querySelectorAll('[aria-checked="true"]').length, 0);
 });
 
 test('a new choice moves the same thumb, so it slides instead of jumping', () => {
@@ -89,21 +89,60 @@ test('a new choice moves the same thumb, so it slides instead of jumping', () =>
   assert.equal(root.hasAttribute('data-tone'), false);
 });
 
-test('a group has pressed buttons, a radio group checked radios', () => {
+test('it is a radio group with one checked radio', () => {
   draw({}, { fresh: true });
-  assert.equal(root.getAttribute('role'), 'group');
-  assert.equal(root.getAttribute('aria-label'), 'Test');
-  assert.equal(button('a').getAttribute('aria-pressed'), 'true');
-  assert.equal(button('c').getAttribute('aria-pressed'), 'false');
-  assert.equal(button('a').hasAttribute('role'), false);
-  assert.equal(button('a').type, 'button');
-
-  draw({ role: 'radiogroup' }, { fresh: true });
   assert.equal(root.getAttribute('role'), 'radiogroup');
+  assert.equal(root.getAttribute('aria-label'), 'Test');
   assert.equal(button('a').getAttribute('role'), 'radio');
   assert.equal(button('a').getAttribute('aria-checked'), 'true');
   assert.equal(button('c').getAttribute('aria-checked'), 'false');
-  assert.equal(button('a').hasAttribute('aria-pressed'), false);
+  assert.equal(button('a').type, 'button');
+});
+
+const inTabOrder = () =>
+  [...root.querySelectorAll('button')].filter((b) => b.tabIndex === 0).map((b) => b.dataset.value);
+
+test('Tab stops once: at the choice, or at the first option without one', () => {
+  draw({ value: 'optional' }, { fresh: true });
+  assert.deepEqual(inTabOrder(), ['optional']);
+  draw({ value: 'c' });
+  assert.deepEqual(inTabOrder(), ['c']);
+  draw({ value: 'custom' });
+  assert.deepEqual(inTabOrder(), ['a']);
+});
+
+/** Press `key` on what has the focus. Returns whether the browser's own answer is left to it. */
+const press = (key, init = {}) =>
+  document.activeElement.dispatchEvent(
+    new window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init })
+  );
+
+test('arrow keys move the choice and the focus, and go round', () => {
+  draw({}, { fresh: true });
+  host.addEventListener('click', (e) => draw({ value: e.target.closest('button').dataset.value }));
+  button('a').focus();
+  for (const [key, value] of [
+    ['ArrowRight', 'optional'],
+    ['ArrowDown', 'c'],
+    ['ArrowRight', 'a'],
+    ['ArrowLeft', 'c'],
+    ['ArrowUp', 'optional']
+  ]) {
+    assert.equal(press(key), false, 'the page does not scroll');
+    assert.equal(document.activeElement.dataset.value, value);
+    assert.equal(button(value).getAttribute('aria-checked'), 'true');
+  }
+  assert.deepEqual(clicks, ['optional', 'c', 'a', 'c', 'optional']);
+});
+
+test('other keys, and arrows of a shortcut, are left to the browser', () => {
+  draw({}, { fresh: true });
+  button('a').focus();
+  assert.equal(press('Tab'), true);
+  assert.equal(press('a'), true);
+  assert.equal(press('ArrowLeft', { altKey: true }), true);
+  assert.equal(press('ArrowRight', { metaKey: true }), true);
+  assert.deepEqual(clicks, []);
 });
 
 test('options carry their extra attributes, and Opt is read out as Optional', () => {

@@ -1,5 +1,7 @@
 // How many workouts the current settings can roll, under the settings in Setup, or
-// a warning when nothing matches.
+// a warning when nothing matches. The warning is also on the equipment page and in Movements,
+// where it can be caused.
+import { MS, play } from '../motion.js';
 
 const plural = (count, singular, pluralWord = `${singular}s`) =>
   `${count.toLocaleString()} ${count === 1 ? singular : pluralWord}`;
@@ -39,4 +41,12 @@ export function renderSelectionPoolSummary(stats) {
   // Screen readers announce every write, so only write what is new.
   if (el.textContent !== text) el.textContent = text;
   el.classList.toggle('text-rose', isWarning);
+
+  const warning = isWarning ? text : '';
+  for (const place of document.querySelectorAll('[data-pool-warning]')) {
+    if (place.textContent === warning) continue;
+    const isNew = !place.textContent;
+    place.textContent = warning;
+    if (isNew) play(place, [{ opacity: 0 }, { opacity: 1 }], { ms: MS.quick, key: 'warning' });
+  }
 }

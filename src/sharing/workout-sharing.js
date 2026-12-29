@@ -6,9 +6,9 @@ import { REP_RULES } from '../generator/rep-rules.js';
 import { nameText } from '../generator/workout-names.js';
 import {
   benchmarkCategoryLabel,
+  minuteLabel,
   plainPrescription,
   rowReps,
-  sentenceCase,
   unnamedGear,
   withoutInterval
 } from '../ui/labels.js';
@@ -1821,7 +1821,7 @@ const WorkoutSharing = {
     const name = withoutInterval(item.prescriptionText || mov.name);
     // How much to do is in the accent color; when to do it and the name are not.
     const amounts = [
-      { text: sentenceCase(item.emomMinuteBadge), fill: theme.text },
+      { text: minuteLabel(item.emomMinuteBadge), fill: theme.text },
       { text: rowReps(item.repsDisplay), fill: theme.accent },
       { text: String(item.loadBadge ?? ''), fill: theme.accent }
     ].filter((part) => part.text);
@@ -1882,10 +1882,13 @@ const WorkoutSharing = {
   /** The selected movements as plain text, without swaps. `shareUrl` is omitted when empty. */
   buildWodText(wod, shareUrl = '') {
     const clockLabel = WorkoutGenerator.getClockBadgeLabel(wod);
+    // "Min N" says nothing before "3, 6, 9, ...", but explains "N Pull-Ups".
+    const line = (item) =>
+      (item.copyText || item.prescriptionText).replace(/^Min N: (?=\d+, )/, '');
     const parts = [
       `${wod.title} (${wod.badgeFormat}${clockLabel ? ' • ' + clockLabel : ''})`,
       WorkoutGenerator.formatBannerPrescriptionHeader(wod.prescriptionHeader, wod.format),
-      ...wod.items.map((i) => `- ${i.copyText || i.prescriptionText}`),
+      ...wod.items.map((item) => `- ${line(item)}`),
       `\nStimulus: ${wod.stimulus}`
     ];
     if (shareUrl) parts.push(`\nWorkout Link: ${shareUrl}`);

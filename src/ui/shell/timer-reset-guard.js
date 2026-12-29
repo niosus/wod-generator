@@ -85,19 +85,21 @@ export function guardSettingsChange({ timerInProgress, onReset, onKeep }) {
 }
 
 /**
- * For actions that replace the workout on purpose (roll, benchmark, reset
- * preferences). Call before the action changes anything. Returns true when the
+ * For actions that reset the timer on purpose (roll, benchmark, reset
+ * preferences, intensity). Call before the action changes anything. Returns true when the
  * action must stop; "Reset timer" re-runs it with the guard lifted.
  * @param {object} deps
  * @param {() => boolean} deps.timerInProgress
  * @param {() => void} deps.rerun
  * @param {string} deps.message
+ * @param {() => void} [deps.onKeep]
  */
-export function guardWorkoutReplace({ timerInProgress, rerun, message }) {
+export function guardWorkoutReplace({ timerInProgress, rerun, message, onKeep }) {
   if (resetAllowed || !timerInProgress()) return false;
   if (!pendingPrompt) {
     confirmTimerReset(message).then((reset) => {
       if (reset) runWithTimerResetAllowed(rerun);
+      else onKeep?.();
     });
   }
   return true;

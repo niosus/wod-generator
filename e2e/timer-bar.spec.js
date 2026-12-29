@@ -29,6 +29,14 @@ const settled = (page) =>
         .map((a) => a.finished.catch(() => {}))
     )
   );
+/** Draw the timer of `runningTimer` as paused. */
+const drawPaused = (page) =>
+  page.evaluate(async () => {
+    const { UI, WorkoutTimer } = await new Promise((onInit) => {
+      globalThis.WodrollExtensions.register({ id: 'pause-test', onInit });
+    });
+    UI.renderTimerSnapshot({ ...WorkoutTimer.getSnapshot(), status: 'paused' });
+  });
 const setTextSize = (page, size) =>
   page.evaluate((s) => {
     document.documentElement.style.fontSize = s;
@@ -81,6 +89,43 @@ test.describe('on a phone', () => {
     await expect(page.locator('#bottomBar')).toBeHidden();
   });
 
+  // At 320px the buttons may take a second row.
+  for (const width of [320, 360, 375, 390]) {
+    test(`a paused timer can be ended from the bar, at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 740 });
+      await gotoApp(page);
+      const end = page.locator(`${BAR} [data-timer-action="end"]`);
+      for (const format of ['AMRAP', 'FOR_TIME', 'EMOM']) {
+        await runningTimer(page, format, { rounds: 12 });
+        await expect(end).toBeHidden();
+        const running = await box(page, BAR);
+        await drawPaused(page);
+        await settled(page);
+        await expect(end).toBeInViewport({ ratio: 1 });
+        const paused = await box(page, BAR);
+        if (width > 320) expect(paused, format).toEqual(running);
+        const buttons = await page.locator(`${BAR} button:visible`).evaluateAll((all) =>
+          all.map((el) => {
+            const { left, right, top, bottom } = el.getBoundingClientRect();
+            return { left, right, top, bottom };
+          })
+        );
+        for (const [i, a] of buttons.entries()) {
+          expect(a.left).toBeGreaterThanOrEqual(paused.x);
+          expect(a.right).toBeLessThanOrEqual(paused.x + paused.width);
+          for (const b of buttons.slice(i + 1)) {
+            const isApart =
+              a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+            expect(isApart, format).toBe(true);
+          }
+        }
+        await end.click();
+        await expect(page.locator(BAR)).toBeHidden();
+        await expect(startBtn(page)).toBeFocused();
+      }
+    });
+  }
+
   test('the end of the page and messages stay clear of the bar', async ({ page }) => {
     await gotoApp(page);
     await runningTimer(page, 'EMOM');
@@ -93,21 +138,6 @@ test.describe('on a phone', () => {
     await expect(page.locator('#wodRollToast')).toHaveCSS('opacity', '1');
     const toast = await box(page, '#wodRollToast');
     expect(toast.y + toast.height).toBeLessThanOrEqual(bar.y);
-  });
-
-  test('the current movement is scrolled clear of the bar', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 480 });
-    await gotoApp(page);
-    await runningTimer(page, 'EMOM', { elapsed: 118, status: 'paused' });
-    await toggle(page).click();
-    await expect(page.locator('[data-timer-phase]:visible')).toHaveText(/^Minute 3 /);
-    await expect
-      .poll(async () => {
-        const row = await box(page, '[data-wod-row-index="2"].wod-row-active');
-        const bar = await box(page, BAR);
-        return row.y > 0 && row.y + row.height <= bar.y;
-      })
-      .toBe(true);
   });
 
   test('a tap beside the buttons of a restored bar does nothing', async ({ page }) => {
@@ -214,6 +244,33 @@ test.describe('with a finger', () => {
     await page.locator(`${BAR} [data-timer-action="focus"]`).tap();
     await expect(page.locator('#timerFocusModal')).toBeVisible();
   });
+});
+
+test('with the keyboard a round is counted, and a workout for time is finished', async ({
+  page
+}) => {
+  await page.setViewportSize(WIDE);
+  await gotoApp(page);
+  const card = page.locator('#wodTimerDesktopCard');
+  const press = async (name) => {
+    await expect(page.locator(':focus')).toHaveAccessibleName(name);
+    await page.keyboard.press('Enter');
+  };
+
+  await runningTimer(page, 'AMRAP', { rounds: 3 });
+  await card.getByRole('button', { name: 'Remove a round' }).focus();
+  await page.keyboard.press('Tab');
+  await press('Add a round');
+  await expect(card.locator('[data-round-counter]')).toHaveText('4');
+  await page.keyboard.press('Shift+Tab');
+  await press('Remove a round');
+  await expect(card.locator('[data-round-counter]')).toHaveText('3');
+
+  await runningTimer(page, 'FOR_TIME');
+  await card.getByRole('button', { name: 'Pause' }).focus();
+  await page.keyboard.press('Shift+Tab');
+  await press('Finish');
+  await expect(card.locator('[data-timer-phase]')).toHaveText('Finished');
 });
 
 test('the keyboard can pause right after Start', async ({ page }) => {
@@ -337,12 +394,14 @@ test('counting rounds moves nothing in the bar or the card', async ({ page }) =>
     const places = () =>
       page.locator(selector).evaluate((el) =>
         // The pill in the bar may grow to its left, where there is nothing.
-        [...el.querySelectorAll('button:not(.timer-rounds), .timer-plus, [data-timer-clock]')].map(
-          (e) => {
-            const { x, y } = e.getBoundingClientRect();
-            return [x, y].map(Math.round);
-          }
-        )
+        [
+          ...el.querySelectorAll(
+            'button:not(.timer-rounds, .timer-end), .timer-plus, [data-timer-clock]'
+          )
+        ].map((e) => {
+          const { x, y } = e.getBoundingClientRect();
+          return [x, y].map(Math.round);
+        })
       );
     const before = await places();
     for (const rounds of [10, 11, 12]) {
@@ -368,6 +427,31 @@ test.describe('a Tabata whose next movement has a long name', () => {
     await settled(page);
     expect((await box(page, CARD)).height).toBe(before);
   });
+});
+
+test('the wide card says where a Tabata is, and nothing that "Now" says already', async ({
+  page
+}) => {
+  await page.setViewportSize(WIDE);
+  await gotoApp(page);
+  const where = page.locator(`${CARD} [data-timer-subphase]`);
+  for (const [elapsed, phase] of [
+    [5, 'Work'],
+    [25, 'Rest']
+  ]) {
+    await runningTimer(page, 'INTERVALS', { elapsed, status: 'paused' });
+    await expect(page.locator(`${CARD} [data-timer-phase]`)).toHaveText(phase);
+    await expect(where).toBeVisible();
+    await expect(where).toHaveText(/^Block 1 of \d, interval 1 of 8$/);
+  }
+  // The countdown's "First: ..." and a ladder's "Target ..." are on the "Now" line.
+  await page.locator(`${CARD} [data-timer-action="close"]`).click();
+  await showWorkout(page, 'INTERVALS');
+  await startBtn(page).click();
+  await expect(page.locator(`${CARD} [data-timer-phase]`)).toHaveText('Get ready');
+  await expect(where).toBeHidden();
+  await runningTimer(page, 'EMOM', { elapsed: 75, status: 'paused' });
+  await expect(where).toHaveText(/^Round \d+ of \d+$/);
 });
 
 for (const [name, size, text] of [

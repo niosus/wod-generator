@@ -7,6 +7,7 @@ import {
   pickFromMenu,
   readWorkout,
   setupChoice,
+  showWorkout,
   rollBtn,
   startBtn,
   openSetup,
@@ -30,9 +31,9 @@ const duration = (page, d) => setupChoice(page, 'duration', d);
 const savedDuration = (page) =>
   page.evaluate((key) => JSON.parse(localStorage.getItem(key) || '{}').duration, PREFS_KEY);
 
-// The active length is marked as pressed in Setup.
+// The active length is the checked one in Setup.
 async function expectActiveDuration(page, d) {
-  await expect(duration(page, d)).toHaveAttribute('aria-pressed', 'true');
+  await expect(duration(page, d)).toHaveAttribute('aria-checked', 'true');
   expect(await savedDuration(page)).toBe(d);
 }
 
@@ -109,6 +110,61 @@ test('changing a setting with a running timer asks; Keep reverts it and leaves t
   expect(await readWorkout(page)).toEqual(workout);
 });
 
+test('Keep takes the thumb back to the old choice, also after a drag', async ({ page }) => {
+  await startTimer(page);
+  const control = page.locator('#setupPanel [data-segmented="duration"]');
+  const thumb = control.locator('.segmented-thumb');
+  const distance = async (value) => {
+    const [a, b] = [await thumb.boundingBox(), await duration(page, value).boundingBox()];
+    return Math.abs(a.x - b.x);
+  };
+  const center = async (value) => {
+    const box = await duration(page, value).boundingBox();
+    return [box.x + box.width / 2, box.y + box.height / 2];
+  };
+  for (const pick of [
+    () => duration(page, 'short').click(),
+    async () => {
+      await page.mouse.move(...(await center('medium')));
+      await page.mouse.down();
+      await page.mouse.move(...(await center('long')), { steps: 5 });
+      await page.mouse.up();
+    }
+  ]) {
+    await pick();
+    await expect(dialog(page)).toBeVisible();
+    await expect.poll(() => distance('medium')).toBeGreaterThan(20);
+    await dialog(page).getByRole('button', { name: 'Keep timer', exact: true }).click();
+    await expect.poll(() => distance('medium')).toBeLessThanOrEqual(1);
+    await expect(control).not.toHaveAttribute('data-dragging');
+  }
+});
+
+test('after Keep the focus is on the choice that stays, not on the one tried', async ({ page }) => {
+  await startTimer(page);
+  const control = page.locator('#setupPanel [data-segmented="duration"]');
+  const keep = dialog(page).getByRole('button', { name: 'Keep timer', exact: true });
+  for (const pick of [
+    async () => {
+      await duration(page, 'medium').focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(keep).toBeFocused();
+      await page.keyboard.press('Enter');
+    },
+    async () => {
+      await duration(page, 'short').click();
+      await keep.click();
+    }
+  ]) {
+    await pick();
+    await expect(dialog(page)).toBeHidden();
+    await expect(duration(page, 'medium')).toBeFocused();
+    // One Tab stop: the next key leaves the control.
+    await page.keyboard.press('Tab');
+    await expect(control.locator(':focus')).toHaveCount(0);
+  }
+});
+
 test('Reset applies the setting and closes the timer', async ({ page }) => {
   test.setTimeout(45_000);
   await runTimer(page);
@@ -160,7 +216,7 @@ test('Keep puts the old values back in Setup and leaves its page open', async ({
     await keep();
     await expect.poll(() => panel.innerText()).toBe(shown);
     await expect(page.locator('#toggleHardSwitch')).toHaveAttribute('aria-checked', 'false');
-    await expect(setupChoice(page, 'gear', 'minimal')).toHaveAttribute('aria-pressed', 'true');
+    await expect(setupChoice(page, 'gear', 'minimal')).toHaveAttribute('aria-checked', 'true');
     expect(await savedPrefs(page)).toEqual(before);
   }
 
@@ -171,7 +227,7 @@ test('Keep puts the old values back in Setup and leaves its page open', async ({
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toBeHidden();
   await expect(setupChoice(page, 'equipment-kettlebell', 'optional')).toHaveAttribute(
-    'aria-pressed',
+    'aria-checked',
     'true'
   );
   await expect(page.locator('[data-setup-page="equipment"]')).toBeInViewport();
@@ -196,7 +252,7 @@ test('a burst of changes asks once and Keep reverts all of them', async ({ page 
 
   await dialog(page).getByRole('button', { name: 'Keep timer', exact: true }).click();
   await expectActiveDuration(page, 'medium');
-  await expect(setupChoice(page, 'gear', 'minimal')).toHaveAttribute('aria-pressed', 'true');
+  await expect(setupChoice(page, 'gear', 'minimal')).toHaveAttribute('aria-checked', 'true');
   await expect(toggle(page)).toHaveText(/pause/i);
 });
 
@@ -286,4 +342,58 @@ test.describe('scrolled down', () => {
       expect(await page.evaluate(() => window.__timerPrompts)).toBe(2);
     });
   }
+});
+
+test.describe('intensity', () => {
+  const tier = (page, value) => page.locator(`[data-wod-intensity="${value}"]`);
+  const keep = (page) => dialog(page).getByRole('button', { name: 'Keep timer', exact: true });
+
+  test('that changes the intervals of a running Tabata asks first', async ({ page }) => {
+    await showWorkout(page, 'INTERVALS');
+    const workout = await readWorkout(page);
+    await startTimer(page);
+    const thumb = page.locator('#wodIntensityChoiceGrid .segmented-thumb');
+    const before = await thumb.boundingBox();
+
+    // By a tap, then by the arrow keys.
+    for (const pick of [
+      async () => {
+        await tier(page, 'high').click();
+        await keep(page).click();
+      },
+      async () => {
+        await tier(page, 'standard').focus();
+        await page.keyboard.press('ArrowRight');
+        await expect(keep(page)).toBeFocused();
+        await page.keyboard.press('Enter');
+      }
+    ]) {
+      await pick();
+      await expect(dialog(page)).toBeHidden();
+      await expect(tier(page, 'standard')).toHaveAttribute('aria-checked', 'true');
+      await expect(tier(page, 'standard')).toBeFocused();
+      await expect.poll(async () => (await thumb.boundingBox()).x).toBeCloseTo(before.x, 0);
+      await expect(toggle(page)).toHaveAccessibleName('Pause');
+      expect(await readWorkout(page)).toEqual(workout);
+    }
+
+    await tier(page, 'high').click();
+    await expect(dialog(page)).toHaveAccessibleDescription(
+      'Changing this will reset your running timer.'
+    );
+    await dialog(page).getByRole('button', { name: 'Reset timer', exact: true }).click();
+    await expect(tier(page, 'high')).toHaveAttribute('aria-checked', 'true');
+    await expect(timerSection(page).locator('[data-timer-action="toggle"]:visible')).not.toHaveText(
+      /pause/i
+    );
+  });
+
+  test('that leaves the clock as it is asks nothing', async ({ page }) => {
+    await showWorkout(page, 'AMRAP');
+    await startTimer(page);
+    await tier(page, 'high').click();
+    await expect(tier(page, 'high')).toHaveAttribute('aria-checked', 'true');
+    await expect(toggle(page)).toHaveAccessibleName('Pause');
+    expect(await page.evaluate(() => window.__timerPrompts)).toBe(0);
+  });
 });

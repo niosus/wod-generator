@@ -36,15 +36,11 @@ export const benchmarkCategoryLabel = (wod) => {
   return /^(girls|hero) /i.test(wod.badgeType) ? sentenceCase(wod.badgeType) : 'Benchmark';
 };
 
-/** What kind of workout it is: the benchmark's kind, or that it was generated. */
-export const workoutKindLabel = (wod) =>
-  benchmarkCategoryLabel(wod) || (wod.items?.length > 0 ? 'Generated workout' : '');
-
-/** The line under the title: "Tabata, 20s work / 10s rest, Generated workout". */
+/** The line under the title: "Tabata, 20s work / 10s rest". A benchmark also says its kind. */
 export const prescriptionLine = (wod) =>
   [
     plainPrescription(wod).replace(/\d+s (Work|Rest)\b/g, (interval) => interval.toLowerCase()),
-    workoutKindLabel(wod)
+    benchmarkCategoryLabel(wod)
   ]
     .filter(Boolean)
     .join(', ');
@@ -60,6 +56,9 @@ export const withoutInterval = (text) =>
     .replace(/ \(\d+s Work \/ \d+s Rest\)/, '')
     .replace(/ \(\d+s:\d+s\)/, '')
     .replace(/\(\d+s:\d+s — /, '(');
+
+/** The minute of an EMOM: "Min 2". '' for a "Death By" ladder's "MIN N", which says nothing. */
+export const minuteLabel = (badge) => (badge === 'MIN N' ? '' : sentenceCase(badge));
 
 const ALTERNATE_SIDES = 'Alternate sides';
 

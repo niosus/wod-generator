@@ -41,6 +41,8 @@
   /* Under what floats over the workout. It reaches 8px up and 16px down, as far as the
      edges of the screen are from the top and bottom buttons: they would cut off more. */
   --float-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+  /* Around what slides over the page from one side: the panel, and what fills the screen. */
+  --cover-shadow: 0 0 40px rgb(0 0 0 / 18%);
   /* How much the page behind a dialog is darkened. */
   --shade-amount: 28%;
   --shade: rgb(0 0 0 / var(--shade-amount));

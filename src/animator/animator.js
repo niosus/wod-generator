@@ -204,9 +204,7 @@ const BiomechanicalStickAnimator = {
 
   _isCanvasPaused(canvas) {
     return Boolean(
-      canvas &&
-        typeof canvas.closest === 'function' &&
-        canvas.closest('.wod-outdated, .wod-row-dimmed')
+      canvas && typeof canvas.closest === 'function' && canvas.closest('.wod-outdated')
     );
   },
 

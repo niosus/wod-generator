@@ -13,6 +13,7 @@ import {
   applyLadderMovementToWod,
   applyWodIntensity,
   bindWorkoutCard,
+  focusRow,
   renderWodIntensityControl,
   renderWorkoutCard,
   updateWodRow
@@ -24,7 +25,7 @@ import * as demoModal from './modals/movement-demo-modal.js';
 import * as scaleModal from './modals/scale-modal.js';
 import * as shareModal from './modals/share-modal.js';
 import * as timerFocusModal from './modals/timer-focus-modal.js';
-import { bindSegmentedDrag } from './segmented.js';
+import { bindSegmented, focusChosen } from './segmented.js';
 import { bindEquipmentGrid } from './settings/equipment-grid.js';
 import * as movementMatrix from './settings/movement-matrix.js';
 import { renderSelectionPoolSummary } from './settings/pool-summary.js';
@@ -57,7 +58,6 @@ const UI = {
     return movementMatrix.isMovementGridDirty();
   },
   _isTimerOpen: false,
-  _lastTimerActiveRow: null,
   _lastFocusKey: null,
   get _initialPlaceholderState() {
     return loadingPlaceholder.getPlaceholderState();
@@ -77,7 +77,6 @@ const UI = {
   get _timerResetPrompt() {
     return timerGuard.getPendingPrompt();
   },
-  _lastTimerHighlightKey: null,
 
   async init() {
     AppState.loadFromStorage();
@@ -275,19 +274,24 @@ const UI = {
     return timerGuard.guardSettingsChange({
       timerInProgress: () => this._hasTimerInProgress(),
       onReset: () => this.markWodOutdated(true),
-      onKeep: (accepted) => this._restoreGeneratorSettings(accepted)
+      onKeep: (accepted) => {
+        this._restoreGeneratorSettings(accepted);
+        focusChosen();
+      }
     });
   },
 
-  // For actions that replace the workout on purpose. Returns true when the
-  // action must stop; "Reset timer" re-runs it with the guard lifted.
+  // For actions that reset the timer on purpose. Returns true when the action
+  // must stop; "Reset timer" re-runs it with the guard lifted.
   _guardTimerFromWorkoutReplace(
     rerun,
-    message = 'Rolling a new workout will reset your running timer.'
+    message = 'Rolling a new workout will reset your running timer.',
+    onKeep
   ) {
     return timerGuard.guardWorkoutReplace({
       timerInProgress: () => this._hasTimerInProgress(),
       rerun,
+      onKeep,
       message
     });
   },
@@ -374,6 +378,18 @@ const UI = {
 
   applyWodIntensity(tier) {
     const wod = AppState.currentWod;
+    // Other intervals would start a running Tabata over.
+    const resets =
+      wod && this._hasTimerInProgress() && WorkoutTimer.wouldReset({ ...wod, intensity: tier });
+    if (
+      resets &&
+      this._guardTimerFromWorkoutReplace(
+        () => this.applyWodIntensity(tier),
+        'Changing this will reset your running timer.',
+        focusChosen
+      )
+    )
+      return;
     if (!applyWodIntensity(wod, tier)) return;
     WorkoutTimer.setWorkout(wod, { preserveIfSame: true });
   },
@@ -399,9 +415,7 @@ const UI = {
     // Static icons outside the card's lit-rendered parts; lit templates use icon().
     lucide.createIcons();
 
-    this._lastTimerActiveRow = null;
     this._lastFocusKey = null;
-    this._lastTimerHighlightKey = null;
     WorkoutTimer.setWorkout(wod);
     this.closeWorkoutTimer();
 
@@ -423,7 +437,6 @@ const UI = {
     updateWodRow(wod, idx, {
       onUpdated: () => {
         this._lastFocusKey = null;
-        this._lastTimerHighlightKey = null;
         WorkoutTimer.setWorkout(wod, { preserveIfSame: true });
       }
     });
@@ -434,6 +447,8 @@ const UI = {
     if (!applyLadderMovementToWod(AppState.currentWod, idx, targetMovId)) return;
     this.closeMovementDemoModal();
     this.updateWodRow(idx);
+    // Safari didn't focus the button that opened the sheet, so it can't give it back.
+    focusRow(idx);
   },
 
   // ===========================================================================
@@ -601,7 +616,7 @@ const UI = {
       onDismissed: pageFrame.focusMovementsRow
     });
     movementMatrix.bindMovementMatrix({ ui: this, getState });
-    bindSegmentedDrag(document.body);
+    bindSegmented(document.body);
 
     // Workout card: intensity switch, swaps, alternatives, movement demo
     bindWorkoutCard({ getWod: () => AppState.currentWod, ui: this });
@@ -667,10 +682,6 @@ const UI = {
 
   renderTimerSnapshot(snap) {
     return timerDock.renderTimerSnapshot(this, snap);
-  },
-
-  syncTimerRowHighlights(snap) {
-    return timerDock.syncTimerRowHighlights(this, snap);
   },
 
   renderTimerFocusMovements(snap) {

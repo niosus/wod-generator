@@ -2,11 +2,11 @@
 
 Two layers guard the app against regressions. Neither changes app behaviour.
 
-| Command                   | What it runs                                                                     | Speed    |
-| ------------------------- | -------------------------------------------------------------------------------- | -------- |
-| `npm test`                | Kinematics audit + all `node:test` unit and snapshot tests in `test/`            | ~1 s     |
-| `npm run test:e2e`        | Playwright (Chromium) against the **built** site (`vite build` + `vite preview`) | ~20 s    |
-| `npm run test:e2e:docker` | Same, inside the pinned Playwright Linux image, including screenshot comparisons | ~1–2 min |
+| Command                   | What it runs                                                                     | Speed     |
+| ------------------------- | -------------------------------------------------------------------------------- | --------- |
+| `npm test`                | Kinematics audit + all `node:test` unit and snapshot tests in `test/`            | ~30 s     |
+| `npm run test:e2e`        | Playwright (Chromium) against the **built** site (`vite build` + `vite preview`) | ~4 min    |
+| `npm run test:e2e:docker` | Same, inside the pinned Playwright Linux image, including screenshot comparisons | 10–20 min |
 
 ## Unit snapshots (`test/`)
 
@@ -28,20 +28,32 @@ A refactor that should change nothing must pass **without** updating snapshots.
 
 ## End-to-end (`e2e/`)
 
-- `e2e/app.spec.js` – page load without console errors, rolling, every modal
-  (button and Escape), share round trip, saved share links, timer
-  start/pause/resume, theme persistence, demo canvas drawing.
-- `e2e/a11y.spec.js` – axe-core (`@axe-core/playwright`) on the page and every
-  open modal, light and dark, failing on serious and critical violations
-  (color contrast included), plus the
+- `e2e/app.spec.js` – page load without console errors, rolling, the movement
+  rows with their questions, swaps and undo, every modal (button and Escape),
+  share round trip, saved share links, timer start/pause/resume, theme
+  persistence, demo canvas drawing, and the whole way with the keyboard alone.
+- `e2e/a11y.spec.js` – axe-core (`@axe-core/playwright`) on the page, Setup, a
+  menu, an open row, the timer and every modal, on a phone and wide, light and
+  dark, failing on serious and critical violations (color contrast included).
+  In the same states every control must have a hit area of 44×44px. Plus the
   `<dialog>` behaviour: names, focus in and back, Escape order, toasts and
   non-dialog overlays above an open dialog, the footer About control.
-- `e2e/layout.spec.js` – the bars, the Setup column and sheet from 320px to
-  1440px: large text, safe areas, turning the phone, the loading placeholder.
-- `e2e/timer-bar.spec.js` – the timer's bar on a phone and its card on a wide screen: what
-  they cover, and that they fit from 320px and with large text.
-- `e2e/screenshots.spec.js` – page, workout card, Setup, the running timer and each modal, light and dark,
-  390×844 and 1280×800.
+- `e2e/layout.spec.js` – the bars, the Setup column, sheets and the panel from
+  320px to 1440px: large text, safe areas, dragging, turning the phone, the
+  loading placeholder.
+- `e2e/setup.spec.js` – menus, the setup link, when the workout is out of date,
+  the warning when nothing matches, Appearance in the iPhone app.
+- `e2e/settings-validation.spec.js` – broken saved settings and links, and good
+  ones from version 4.
+- `e2e/timer-bar.spec.js`, `e2e/timer-full.spec.js` – the timer's bar on a
+  phone, its card on a wide screen and the full screen: what they cover, what
+  each format shows, counting rounds, and that they fit from 320px and with
+  large text.
+- `e2e/timer-guard.spec.js`, `e2e/timer-restore.spec.js` – the question before a
+  running timer is reset, and the timer after a reload.
+- `e2e/screenshots.spec.js` – page, workout card, an open row, Setup and its
+  equipment list, the intensity chart, the running timer and each modal, light
+  and dark, 390×844 and 1280×800.
 - `e2e/fixtures/share-links.json` – share links in every historic format
   (binary v2, `u.`, `z.`, `?cfg=`). These stand for links already shared in the
   wild: **never regenerate them**; only add new entries.

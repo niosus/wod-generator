@@ -59,7 +59,7 @@ test('a menu works with the keyboard and goes away on a tap elsewhere', async ({
   await row(page, 'mode').click();
   await setupChoice(page, 'duration', 'long').click();
   await expect(menu(page)).toHaveCount(0);
-  await expect(setupChoice(page, 'duration', 'long')).toHaveAttribute('aria-pressed', 'true');
+  await expect(setupChoice(page, 'duration', 'long')).toHaveAttribute('aria-checked', 'true');
   await expect(value(page, 'mode')).toHaveText('Mixed');
 
   await pickFromMenu(page, 'mode', 'benchmark');
@@ -160,6 +160,56 @@ test('with every movement off, the way to turn them on leads to the equipment pa
   await expect(page.locator('[data-setup-back]')).toBeFocused();
   await expect(page.locator('[data-setup-back]')).toBeInViewport();
 });
+
+for (const [place, viewport] of [
+  ['a phone', PHONE],
+  ['a wide screen', WIDE]
+]) {
+  test(`on ${place} the warning that nothing matches is where it is caused`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    /** In view, with nothing over it. */
+    const expectSeen = async (warning) => {
+      await expect(warning).toHaveCSS('opacity', '1');
+      await expect(warning).toBeInViewport({ ratio: 1 });
+      expect(
+        await warning.evaluate((el) => {
+          const { left, top, bottom } = el.getBoundingClientRect();
+          return [top + 2, bottom - 2].every((y) => document.elementFromPoint(left + 30, y) === el);
+        })
+      ).toBe(true);
+    };
+
+    await pickFromMenu(page, 'mode', 'benchmark');
+    await setupChoice(page, 'gear', 'bodyweight').click();
+    await row(page, 'equipment').click();
+    const inEquipment = page.locator('#setupPanel [data-pool-warning]');
+    await expect(inEquipment).toBeEmpty();
+    const list = page.locator('[data-setup-page="equipment"] .setup-scroll');
+    // No benchmark is for dumbbells alone.
+    await setupChoice(page, 'equipment-dumbbell', 'available').click();
+    await setupChoice(page, 'equipment-bodyweight', 'off').click();
+    await expect(inEquipment).toHaveText(/No benchmarks match/);
+    await expectSeen(inEquipment);
+    // At the end of the list it covers no gear.
+    await list.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+    const last = await page.locator('.gear-row').last().boundingBox();
+    expect(last.y + last.height).toBeLessThanOrEqual((await inEquipment.boundingBox()).y);
+    await expectSeen(inEquipment);
+
+    await page.locator('[data-setup-back]').click();
+    await setupChoice(page, 'gear', 'full').click();
+    await expect(inEquipment).toBeEmpty();
+    await row(page, 'movements').click();
+    const inMovements = page.locator('#advancedModal [data-pool-warning]');
+    await expect(inMovements).toBeEmpty();
+    await page.locator('#toggleShowAllMovementsBtn').click();
+    await page.locator('#disableAllMovementsBtn').click();
+    await expect(inMovements).toHaveText(/No movements are turned on/);
+    // On a wide screen Setup is beside it, and says the same.
+    await expectSeen(viewport === PHONE ? inMovements : page.locator('#setupPoolText'));
+    await expect(inMovements).toBeVisible({ visible: viewport === PHONE });
+  });
+}
 
 test('the appearance is in Setup in the iPhone app, and at the top on the web', async ({
   page

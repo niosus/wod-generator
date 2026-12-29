@@ -1,4 +1,4 @@
-// Movement rows: the questions "Too hard?" and "No kettlebell?", which open the row for its
+// Movement rows: the questions "Too hard?" and "No gear?", which open the row for its
 // options, and the swap that an option makes.
 import './setup-globals.js';
 import { test, beforeEach, mock } from 'node:test';
@@ -96,7 +96,7 @@ test('a question controls the options that answer it', () => {
     wod.items[0].alternativeOptions.map((o) => o.movement.id)
   );
   assert.equal(panel.querySelector('[data-scale-item-index]'), null);
-  assert.equal(panel.getAttribute('aria-label'), 'No pull-up bar?');
+  assert.equal(panel.getAttribute('aria-label'), 'No gear?');
 
   ask(0, 'scale').click();
   assert.equal(panel.querySelectorAll('button').length, 1);
@@ -157,17 +157,24 @@ test('missing gear without a swap still says so', () => {
   assert.equal(ask(0, 'gear'), null);
 });
 
-test('the gear question names the gear in plain words', () => {
+test('the gear question names the gear in plain words, to a screen reader', () => {
   const asks = (id) => {
     const movement = MOVEMENTS_DB.find((m) => m.equipment === id && !m.needs);
     wod.items[0].movement = movement;
     show();
-    return ask(0, 'gear').textContent.trim();
+    assert.equal(ask(0, 'gear').textContent.trim(), 'No gear?');
+    return ask(0, 'gear').getAttribute('aria-label');
   };
-  assert.equal(asks('kettlebell'), 'No kettlebell?');
-  assert.equal(asks('parallel_bars'), 'No dip bars?');
-  assert.equal(asks('bike_erg'), 'No BikeErg?');
-  assert.equal(asks('gym_rings'), 'No rings?');
+  assert.equal(asks('kettlebell'), 'No gear? Swap kettlebell');
+  assert.equal(asks('parallel_bars'), 'No gear? Swap dip bars');
+  assert.equal(asks('bike_erg'), 'No gear? Swap BikeErg');
+  assert.equal(asks('gym_rings'), 'No gear? Swap gymnastic rings');
+});
+
+test('a row says what gear it needs when the name does not', () => {
+  wod.items[0].movement = MOVEMENTS_DB.find((m) => m.name === 'Passive Bar Hang');
+  show();
+  assert.match(row(0).querySelector('[data-wod-row-meta]').textContent, /Pull-Up Bar/);
 });
 
 test('a second swap during the first one counts', () => {
@@ -240,7 +247,7 @@ test('a new workout starts with every row closed', () => {
 
 test('the line under the title says format, rules and kind', () => {
   const [tabata] = rollMany(core, 'full', 1, 3, { format: 'INTERVALS' });
-  assert.equal(prescriptionLine(tabata), 'Tabata, 20s work / 10s rest, Generated workout');
+  assert.equal(prescriptionLine(tabata), 'Tabata, 20s work / 10s rest');
   assert.equal(prescriptionLine(cindy()), 'AMRAP, Max Rounds & Reps, Girls benchmark');
   // Only the interval: here "Rest" begins a sentence of its own.
   assert.match(prescriptionLine(benchmark('barbara')), /\(Rest Exactly 3 Minutes/);
@@ -278,19 +285,21 @@ test('the card shows the name in title case and leaves the workout alone', () =>
 
 const undoButtons = () => [...listEl.querySelectorAll('[data-undo-swap]')];
 const undoRows = () => undoButtons().map((el) => Number(el.dataset.undoSwap));
-const questionTexts = (idx) =>
-  [...row(idx).querySelectorAll('.wod-row-asks > button')].map((el) => el.textContent.trim());
+const buttonNames = (idx) =>
+  [...row(idx).querySelectorAll('.wod-row-asks > button')].map(
+    (el) => el.getAttribute('aria-label') ?? el.textContent.trim()
+  );
 
-test('only the row changed last shows Undo, after its questions', () => {
+test('each changed row shows Undo, an icon after its questions', () => {
   assert.deepEqual(undoRows(), []);
   swap(0);
   assert.deepEqual(undoRows(), [0]);
   const button = undoButtons()[0];
-  assert.equal(button.getAttribute('aria-label'), 'Undo swap');
-  assert.equal(button.textContent.trim(), 'Undo');
-  assert.equal(questionTexts(0).at(-1), 'Undo');
+  assert.equal(button.textContent.trim(), '');
+  assert.equal(buttonNames(0)[0], 'Too hard?');
+  assert.equal(buttonNames(0).at(-1), 'Undo swap');
   swap(1);
-  assert.deepEqual(undoRows(), [1]);
+  assert.deepEqual(undoRows(), [0, 1]);
 });
 
 test('a new workout has no Undo', () => {
@@ -300,15 +309,15 @@ test('a new workout has no Undo', () => {
   assert.deepEqual(undoRows(), []);
 });
 
-test('undo draws the old movement again, and then the swap before it', () => {
+test('undo draws the old movement of its own row again', () => {
   const names = () => wod.items.map((_, i) => shownName(i));
   const start = names();
   swap(0);
-  const between = names();
   swap(1);
+  const [, second, third] = names();
   undoButtons()[0].click();
-  assert.deepEqual(names(), between);
-  assert.deepEqual(undoRows(), [0]);
+  assert.deepEqual(names(), [start[0], second, third]);
+  assert.deepEqual(undoRows(), [1]);
   undoButtons()[0].click();
   assert.deepEqual(names(), start);
   assert.deepEqual(undoRows(), []);
@@ -337,7 +346,7 @@ test('a swap from the details can be undone, also in a row without questions', (
   assert.deepEqual(undoRows(), [2]);
   Object.assign(wod.items[2], { scaleDown: null });
   card.updateWodRow(wod, 2);
-  assert.deepEqual(questionTexts(2), ['Undo']);
+  assert.deepEqual(buttonNames(2), ['Undo swap']);
   undoButtons()[0].click();
   assert.equal(wod.items[2].movement.id, before);
 });
