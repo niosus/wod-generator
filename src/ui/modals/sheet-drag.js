@@ -83,7 +83,10 @@ export function bindSheetDrag({ modal, card, handle, close }) {
       end();
       if (origin === null || !isModalShown(modal)) return;
       follow(event);
-      if (shouldDismiss({ dy, height: card.offsetHeight, velocity: velocity() })) close();
+      // A sheet goes on below the window; only what is seen of it counts.
+      const hidden = card.getBoundingClientRect().bottom - dy - window.innerHeight;
+      const height = card.offsetHeight - Math.max(0, hidden);
+      if (shouldDismiss({ dy, height, velocity: velocity() })) close();
       else putBack();
     };
     const cancel = (event) => {

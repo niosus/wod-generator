@@ -38,17 +38,20 @@ export function closeAdvancedModal(clearMovementGrid) {
  * Wire the close button, backdrop, dragging and Escape.
  * @param {object} deps
  * @param {object} deps.ui the UI facade
+ * @param {() => void} deps.onDismissed runs after the user has closed it, not after code has
  */
-export function bindAdvancedModal({ ui }) {
-  document
-    .getElementById('closeAdvancedModalBtn')
-    .addEventListener('click', () => ui.closeAdvancedModal());
-  bindBackdropClose('advancedModal', () => ui.closeAdvancedModal());
+export function bindAdvancedModal({ ui, onDismissed }) {
+  const close = () => {
+    ui.closeAdvancedModal();
+    onDismissed();
+  };
+  document.getElementById('closeAdvancedModalBtn').addEventListener('click', close);
+  bindBackdropClose('advancedModal', close);
   bindSheetDrag({
     modal: document.getElementById('advancedModal'),
     card: document.getElementById('advancedModalCard'),
     handle: document.querySelector('#advancedModal .surface-handle'),
-    close: () => ui.closeAdvancedModal()
+    close
   });
-  registerEscapeClose('advancedModal', ESCAPE_PRIORITY.advanced, () => ui.closeAdvancedModal());
+  registerEscapeClose('advancedModal', ESCAPE_PRIORITY.advanced, close);
 }

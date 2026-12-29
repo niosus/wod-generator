@@ -36,7 +36,9 @@ A refactor that should change nothing must pass **without** updating snapshots.
   (color contrast included), plus the
   `<dialog>` behaviour: names, focus in and back, Escape order, toasts and
   non-dialog overlays above an open dialog, the footer About control.
-- `e2e/screenshots.spec.js` – workout card and each modal, light and dark,
+- `e2e/layout.spec.js` – the bars, the Setup column and sheet from 320px to
+  1440px: large text, safe areas, turning the phone, the loading placeholder.
+- `e2e/screenshots.spec.js` – page, workout card, Setup and each modal, light and dark,
   390×844 and 1280×800.
 - `e2e/fixtures/share-links.json` – share links in every historic format
   (binary v2, `u.`, `z.`, `?cfg=`). These stand for links already shared in the

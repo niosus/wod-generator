@@ -1,7 +1,16 @@
 // Accessibility checks with axe-core: the main page and every modal, open.
 // Fails on serious and critical violations, color-contrast included.
 import AxeBuilder from '@axe-core/playwright';
-import { test, expect, gotoApp, MODALS, openIntensityChart, showToast } from './fixtures/test.js';
+import {
+  test,
+  expect,
+  gotoApp,
+  MODALS,
+  openIntensityChart,
+  showToast,
+  rollBtn,
+  startBtn
+} from './fixtures/test.js';
 
 // The equipment switches show "Opt" and are named "Optional", as designed: the
 // full word does not fit. axe only compares whole words, so it reports that.
@@ -63,9 +72,9 @@ for (const colorScheme of ['light', 'dark']) {
 
     test('timer reset question', async ({ page }) => {
       await gotoApp(page);
-      await page.locator('#wodTimeCapBadge').click();
+      await startBtn(page).click();
       await page.locator('[data-timer-action="toggle"]:visible').first().click();
-      await page.locator('#rerollWodBtn').click();
+      await rollBtn(page).click();
       await expect(page.locator('#timerResetDialog')).toBeVisible();
       await page.waitForTimeout(400);
       expect(await seriousViolations(page, '#timerResetDialog')).toEqual([]);

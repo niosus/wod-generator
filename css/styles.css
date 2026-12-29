@@ -36,7 +36,8 @@ html.dark {
 .surface-body,
 #scaleLaddersContainer,
 #timerFocusCard,
-#timerFocusMovementsArea {
+#timerFocusMovementsArea,
+.app-modal .setup-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
   overscroll-behavior: contain;
@@ -58,8 +59,8 @@ html {
   max-width: 100vw;
   width: 100%;
   scrollbar-gutter: stable;
-  /* What is scrolled to, or focused, stops below the sticky header. */
-  scroll-padding-top: calc(var(--header-height, 3.5rem) + 8px);
+  /* What is scrolled to, or focused, stays between the top buttons and the bottom bar. */
+  scroll-padding: calc(var(--header-height) + 8px) 0 calc(var(--bottom-inset) + 8px);
 }
 
 body {
@@ -81,9 +82,9 @@ body {
   }
 
   /* A dialog can't cover the strip that is kept for the scroll bar. That strip
-     shows the page's background, so dim it as much as --shade does. */
+     shows the page's background, so dim it as well. */
   html:not(.dark):has(> body > .app-modal[data-surface][open]) {
-    background-color: color-mix(in srgb, var(--page), #000 28%);
+    background-color: color-mix(in srgb, var(--page), #000 var(--shade-amount));
   }
 }
 
@@ -256,20 +257,353 @@ body {
   }
 }
 
+/* The page frame (src/ui/shell/page-frame.js). On a phone the page scrolls under the
+   top buttons and the bottom bar, which float over it. From 1024px Setup has a column of
+   its own. Everything here is also used by the loading placeholder in index.html. */
+@layer components {
+  .page-margin {
+    padding-inline: var(--page-margin);
+  }
+
+  /* svh: the browser's own bars come and go without changing the page's height. */
+  .page-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    padding-bottom: calc(var(--bottom-inset) + 8px);
+  }
+
+  .page-main {
+    padding: calc(var(--header-height) + 10px) var(--page-margin) 16px;
+  }
+
+  /* A logo: with large text it stops growing before it reaches the buttons. */
+  .wordmark {
+    font-size: min(1.1875rem, 7.5vw);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .wordmark > b {
+    font-weight: 900;
+    color: var(--tint);
+  }
+
+  /* On a line with the top buttons, but part of the page. */
+  .page-content > .wordmark {
+    position: absolute;
+    top: var(--header-top);
+    left: var(--page-margin);
+    display: flex;
+    align-items: center;
+    height: var(--top-buttons-height);
+  }
+
+  /* Only as large as its buttons, and only they take taps. At rest nothing fixed may
+     reach the top edge: Safari then lets the page run under its status bar and blurs it
+     there, else it paints a solid bar. */
+  .page-header {
+    position: fixed;
+    z-index: 30;
+    top: var(--header-top);
+    right: var(--page-margin);
+    pointer-events: none;
+  }
+
+  /* In the iPhone app and from the home screen the page itself lies under the status bar,
+     and nobody blurs it for us. In the browser this strip must not exist, see above, so
+     without --status-bar-strip it has no box at all. */
+  body::before {
+    content: var(--status-bar-strip, none);
+    position: fixed;
+    z-index: 29;
+    inset: 0 0 auto;
+    height: var(--safe-top);
+    background: color-mix(in srgb, var(--page) 60%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    -webkit-mask-image: linear-gradient(#000 70%, transparent);
+    mask-image: linear-gradient(#000 70%, transparent);
+    pointer-events: none;
+  }
+
+  .native-app {
+    --status-bar-strip: "";
+  }
+
+  @media (display-mode: standalone) {
+    :root {
+      --status-bar-strip: "";
+    }
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    body::before {
+      background: var(--page);
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    body::before {
+      background: var(--page);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+  }
+
+  .page-actions {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding-left: 2px;
+  }
+
+  /* Behind all buttons but the theme button, however many there are. */
+  .page-capsule {
+    position: absolute;
+    z-index: -1;
+    inset: 0 56px 0 0;
+    border-radius: 9999px;
+  }
+
+  .native-app .page-capsule {
+    right: 0;
+  }
+
+  .page-actions > button {
+    min-width: 46px;
+    min-height: 48px;
+    justify-content: center;
+    pointer-events: auto; /* also for the buttons that the iPhone app adds */
+  }
+
+  .page-actions > div {
+    margin-left: 10px;
+  }
+
+  .native-app .page-actions {
+    padding-right: 2px;
+  }
+
+  /* It ends above the lower edge, for the same reason as .page-header. */
+  .bottom-bar {
+    position: fixed;
+    z-index: 30;
+    inset: auto var(--page-margin) var(--bar-bottom);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    pointer-events: none;
+
+    /* Less on a narrow phone, so that all three fit in one row at 320px. */
+    --bar-button-padding: clamp(10px, 11.5vw - 26px, 20px);
+  }
+
+  .bottom-bar > * {
+    min-width: 56px;
+    min-height: 56px;
+  }
+
+  .float-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 9999px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: var(--ink);
+    pointer-events: auto;
+  }
+
+  .float-button svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .float-icon {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+  }
+
+  /* A layer over the background, which stays as it is. */
+  @media (hover: hover) {
+    :is(.float-button, .roll-button, .hover-layer):hover:not(:disabled) {
+      background-image: linear-gradient(rgba(120, 120, 128, 0.12), rgba(120, 120, 128, 0.12));
+    }
+  }
+
+  /* With large text the start button gets a row of its own and fills it. */
+  .bottom-bar > .float-button:not(.float-icon) {
+    flex: 1 1 auto;
+    padding: 4px var(--bar-button-padding);
+    font-size: 1.0625rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The app's main action, in the bottom bar and under Setup. */
+  .roll-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 56px;
+    padding: 8px 20px;
+    border-radius: 9999px;
+    background: var(--primary);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--on-primary);
+  }
+
+  .roll-button > svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .bottom-bar > .roll-button {
+    flex: 999 1 auto;
+    padding-inline: var(--bar-button-padding);
+    box-shadow: var(--float-shadow);
+    pointer-events: auto;
+  }
+
+  .setup-column {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    /* Fixed, not sticky: a dialog pins the page, and a sticky column would go with it. */
+    .setup-column {
+      position: fixed;
+      z-index: 20;
+      inset: 0 auto 0 0;
+      display: flex;
+      flex-direction: column;
+      width: calc(340px + var(--safe-left));
+      padding: var(--safe-top) 0 0 var(--safe-left);
+      border-right: 1px solid var(--sep);
+      background: var(--page);
+    }
+
+    .page-content > .wordmark {
+      display: none;
+    }
+
+    .setup-column > .wordmark {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      min-height: 72px;
+      padding: 0 20px;
+      font-size: 1.375rem;
+    }
+
+    .setup-column > .setup-panel {
+      flex: 1;
+    }
+
+    .page-content {
+      padding-left: calc(340px + var(--safe-left));
+    }
+
+    .page-main {
+      padding-block: calc(var(--header-height) + 32px) 48px;
+    }
+
+    .page-header {
+      right: max(16px, var(--safe-right));
+    }
+
+    .page-capsule,
+    .bottom-bar {
+      display: none;
+    }
+
+    .page-actions {
+      gap: 8px;
+      padding: 0;
+    }
+
+    .page-actions > button {
+      min-height: 44px;
+      padding: 4px 16px;
+      font-size: 0.9375rem;
+    }
+
+    .page-actions > button svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .page-actions > div {
+      margin: 0;
+    }
+
+    .page-actions .float-icon {
+      width: 44px;
+      height: 44px;
+    }
+  }
+}
+
 /* Sheets and dialogs (src/ui/modals/modal-base.js). The <dialog> fills the window
-   and dims the page, .surface is what people see. On a phone a sheet sits 8px from
-   the edges and `full` fills the screen; on a wide screen both are centered. */
+   and dims the page, .surface is what people see. On a phone a sheet comes
+   out of the bottom edge and `full` fills the screen; on a wide screen both are centered. */
 @layer components {
   .app-modal[data-surface] {
-    --safe-top: env(safe-area-inset-top, 0px);
-    --safe-bottom: env(safe-area-inset-bottom, 0px);
-    --safe-left: env(safe-area-inset-left, 0px);
-    --safe-right: env(safe-area-inset-right, 0px);
     align-items: center;
     justify-content: center;
     padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right))
       calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left));
     background: var(--shade);
+  }
+
+  .app-modal[data-surface]::backdrop {
+    display: none;
+  }
+
+  /* The page behind is not pinned (modal-base.js), so a swipe must not reach it. */
+  .app-modal:is([data-surface="sheet"], [data-surface="dialog"]) {
+    touch-action: pinch-zoom;
+  }
+
+  .app-modal:is([data-surface="sheet"], [data-surface="dialog"])
+    :is(.surface-body, .setup-scroll, .surface.overflow-y-auto) {
+    touch-action: pan-y pinch-zoom;
+  }
+
+  /* At the top and bottom edge of the screen (modal-base.js). Safari takes the color
+     behind its status bar and toolbar from a fixed element there, but not from one as
+     large as the window. Only there: not on a wide screen, not in the iPhone app.
+     `recoloring`: shell/header.js. */
+  .page-edge {
+    display: none;
+    position: fixed;
+    inset: 0 0 auto;
+    height: 8px;
+    background: var(--edge-top);
+  }
+
+  .page-edge[data-edge="bottom"] {
+    inset: auto 0 0;
+    background: var(--edge-bottom);
+  }
+
+  /* Part of the card: as wide, over its content, and moving with it. */
+  .surface > .page-edge {
+    z-index: 1;
+    max-width: inherit;
+    margin-inline: auto;
   }
 
   .surface {
@@ -372,16 +706,40 @@ body {
   }
 
   @media (max-width: 1023.98px) {
+    /* Not fixed, but part of the page, at the place where the window is. Only so does
+       Safari show the sheet's content under its toolbar, instead of one flat color. */
     .app-modal[data-surface="sheet"] {
+      --sheet-end: calc(var(--sheet-overhang) + max(1rem, var(--safe-bottom)));
+      /* It begins above the window: with the keyboard open Safari moves the page a little. */
+      --above: 16px;
+      position: absolute;
+      inset: calc(var(--window-top, 0px) - var(--above)) 0 auto;
+      height: calc(var(--above) + 100dvh + var(--sheet-overhang));
+      overflow: clip;
       align-items: flex-end;
-      padding: calc(clamp(8px, 5dvh, 44px) + var(--safe-top)) calc(8px + var(--safe-right)) 8px
-        calc(8px + var(--safe-left));
+      padding: calc(var(--above) + clamp(8px, 5dvh, 44px) + var(--safe-top)) 0 0;
     }
 
+    /* Beside the notch only when the screen is not wider than the sheet. */
     [data-surface="sheet"] > .surface {
+      --beside: max(0px, (100% - 40rem) / 2);
       max-width: 40rem;
       max-height: 100%;
-      border-radius: var(--radius-sheet);
+      padding-right: max(0px, var(--safe-right) - var(--beside));
+      padding-left: max(0px, var(--safe-left) - var(--beside));
+      border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    }
+
+    @media (display-mode: browser) {
+      html:not(.native-app, .recoloring) .page-edge {
+        display: block;
+      }
+
+      /* On its way out a surface is a popover (modal-base.js). Without its strips Safari
+         brightens the area behind its status bar together with the page. */
+      .app-modal[popover] .page-edge {
+        display: none;
+      }
     }
 
     .app-modal[data-surface="full"] {
@@ -420,10 +778,41 @@ body {
       opacity: 0.5;
     }
 
-    /* The sheet runs under the home indicator, its last line does not. */
-    [data-surface="sheet"] :is(.surface-body, .surface-footer):last-child {
-      padding-bottom: max(1rem, var(--safe-bottom));
-      --setup-safe-bottom: 0px;
+    /* The sheet runs under the home indicator and Safari's toolbar. Its last line can be
+       scrolled clear of both, and what gets the focus is. */
+    [data-surface="sheet"] .surface-body {
+      padding-bottom: var(--sheet-end);
+      scroll-padding-bottom: var(--sheet-end);
+    }
+
+    /* Roll floats over the list, which can be scrolled clear of it as well. */
+    [data-surface="sheet"] .setup-panel {
+      --roll-end: max(1.25rem, var(--safe-bottom));
+      --sheet-end: calc(
+        var(--sheet-overhang) +
+        var(--roll-end) +
+        max(56px, 1.275rem + 16px) +
+        0.75rem
+      );
+      position: relative;
+    }
+
+    [data-surface="sheet"] .setup-scroll {
+      padding-bottom: var(--sheet-end);
+      scroll-padding-bottom: var(--sheet-end);
+    }
+
+    [data-surface="sheet"] .setup-footer {
+      position: absolute;
+      right: 0;
+      bottom: var(--sheet-overhang);
+      left: 0;
+      pointer-events: none;
+    }
+
+    [data-surface="sheet"] .roll-button {
+      box-shadow: var(--float-shadow);
+      pointer-events: auto;
     }
   }
 }
@@ -618,31 +1007,14 @@ body {
     max-width: 100%;
   }
 
-  /* Clear of the home indicator. What holds the panel sets --setup-safe-bottom to
-     0px if it keeps clear of it already, or doesn't end at the screen's edge. */
+  /* Clear of the home indicator, in the sheet and in the column. */
   .setup-footer {
     flex-shrink: 0;
-    padding: 0.75rem 16px max(1.25rem, var(--setup-safe-bottom, env(safe-area-inset-bottom, 0px)));
+    padding: 0.75rem 16px max(1.25rem, var(--safe-bottom));
   }
 
-  .setup-roll {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
+  .setup-footer > .roll-button {
     width: 100%;
-    min-height: 3.5rem;
-    padding: 0.5rem 1.25rem;
-    border-radius: 9999px;
-    background: var(--primary);
-    font-size: 1.0625rem;
-    font-weight: 600;
-    color: var(--on-primary);
-  }
-
-  .setup-roll > svg {
-    width: 1.25rem;
-    height: 1.25rem;
   }
 
   /* The state is on the button around it (role="switch"). */
@@ -1009,31 +1381,6 @@ summary,
   overflow: hidden;
 }
 
-@media (min-width: 640px) {
-  .intensity-panel-collapse {
-    grid-template-rows: 1fr;
-    grid-template-columns: 1fr;
-    transform: translateX(0);
-    transition:
-      grid-template-columns 0.32s cubic-bezier(0.16, 1, 0.3, 1),
-      opacity 0.22s ease,
-      transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
-      margin 0.32s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .intensity-panel-collapse.is-collapsed {
-    grid-template-rows: 1fr;
-    grid-template-columns: 0fr;
-    transform: translateX(6px);
-    margin-left: 0 !important;
-  }
-
-  .intensity-panel-inner {
-    min-width: 0;
-    white-space: nowrap;
-  }
-}
-
 /* Numbers that roll (src/ui/rolling-number.js). Digits are equally wide, also at
    rest, so the text next to a number stays where it is. */
 .rolling-number {
@@ -1116,19 +1463,6 @@ span.text-pulse {
   }
 }
 
-@media (min-width: 1024px) {
-  @keyframes timerDockEnter {
-    0% {
-      opacity: 0;
-      transform: translateX(18px) scale(0.985);
-    }
-    100% {
-      opacity: 1;
-      transform: translateX(0) scale(1);
-    }
-  }
-}
-
 .timer-dock-enter {
   animation: timerDockEnter 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -1141,19 +1475,6 @@ span.text-pulse {
   100% {
     opacity: 0;
     transform: translateY(-8px) scale(0.985);
-  }
-}
-
-@media (min-width: 1024px) {
-  @keyframes timerDockExit {
-    0% {
-      opacity: 1;
-      transform: translateX(0) scale(1);
-    }
-    100% {
-      opacity: 0;
-      transform: translateX(18px) scale(0.985);
-    }
   }
 }
 
@@ -1245,20 +1566,11 @@ canvas[data-demo-ladder-pose],
 
 /* Messages stay above whatever is fixed to the bottom of the page. */
 #wodRollToast {
-  bottom: calc(max(var(--bottom-inset), env(safe-area-inset-bottom, 0px)) + 12px);
+  bottom: calc(max(var(--bottom-inset), var(--safe-bottom)) + 12px);
 }
 
 /* Safe-area support for edge-to-edge native WebViews (iOS notch / home indicator) */
 @supports (padding: env(safe-area-inset-top)) {
-  #appHeader,
-  #appLoadingPlaceholder > div:first-child {
-    padding-top: env(safe-area-inset-top, 0px);
-  }
-
-  #appFooter {
-    padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
-  }
-
   #timerFocusModal {
     padding: calc(0.75rem + env(safe-area-inset-top, 0px))
       calc(0.75rem + env(safe-area-inset-right, 0px))

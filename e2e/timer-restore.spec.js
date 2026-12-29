@@ -1,7 +1,7 @@
 // A started workout timer survives a reload (and so a tab discard or the iOS
 // app being killed): it comes back on the same workout, PAUSED, no earlier
 // than it was. See src/ui/timer/timer-restore.js.
-import { test, expect, gotoApp, readWorkout } from './fixtures/test.js';
+import { test, expect, gotoApp, readWorkout, rollBtn, startBtn } from './fixtures/test.js';
 
 const SNAPSHOT_KEY = 'wodroll_timer_snapshot_v1';
 
@@ -22,7 +22,7 @@ const toSeconds = (text) => {
 const readClock = async (page) => toSeconds(await clock(page).textContent());
 
 async function startTimer(page) {
-  await page.locator('#wodTimeCapBadge').click();
+  await startBtn(page).click();
   await expect(timerSection(page)).toBeVisible();
   await toggle(page).click();
   await expect(toggle(page)).toHaveText(/pause/i);
@@ -89,7 +89,7 @@ test('the restored workout is the one the timer ran on, not a new roll', async (
   test.setTimeout(45_000);
   await gotoApp(page);
   const first = await readWorkout(page);
-  await page.locator('#rerollWodBtn').click();
+  await rollBtn(page).click();
   await expect.poll(() => readWorkout(page)).not.toEqual(first);
   const rolled = await readWorkout(page);
   await startTimer(page);
@@ -130,14 +130,14 @@ test('a restored timer counts as started: rolling asks, and Reset clears it', as
   const restored = await readWorkout(page);
 
   const dialog = page.locator('#timerResetDialog');
-  await page.locator('#rerollWodBtn').click();
+  await rollBtn(page).click();
   await expect(dialog).toBeVisible();
   await page.locator('#timerResetKeepBtn').click();
   await expect(dialog).toBeHidden();
   expect(await readWorkout(page)).toEqual(restored);
   expect((await stored(page))?.status).toBe('paused');
 
-  await page.locator('#rerollWodBtn').click();
+  await rollBtn(page).click();
   await page.locator('#timerResetConfirmBtn').click();
   await expect.poll(() => readWorkout(page)).not.toEqual(restored);
   expect(await stored(page)).toBeNull();

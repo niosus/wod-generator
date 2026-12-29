@@ -1,12 +1,17 @@
 import fs from 'node:fs';
 import {
+  atRest,
   test,
   expect,
   gotoApp,
   readWorkout,
   MODALS,
   openIntensityChart,
-  showToast
+  showToast,
+  PHONE,
+  WIDE,
+  rollBtn,
+  startBtn
 } from './fixtures/test.js';
 
 const SHARE_LINKS = JSON.parse(
@@ -14,7 +19,7 @@ const SHARE_LINKS = JSON.parse(
 );
 const PREFS_KEY = 'wodroll_local_prefs_v3';
 
-test.use({ viewport: { width: 1280, height: 800 } });
+test.use({ viewport: WIDE });
 
 test('page loads with no console errors', async ({ page }) => {
   // The fixture fails the test on any console error / page error.
@@ -50,7 +55,7 @@ test('one roll saves the preferences exactly once and records the workout once',
     (k) => JSON.parse(localStorage.getItem(k)).recentWorkoutSignatures.length,
     PREFS_KEY
   );
-  await page.locator('#rerollWodBtn').click();
+  await rollBtn(page).click();
   const after = await page.evaluate(
     (k) => ({
       writes: window.__prefWrites,
@@ -65,7 +70,7 @@ test('one roll saves the preferences exactly once and records the workout once',
 test('re-roll renders a workout card with movement rows', async ({ page }) => {
   await gotoApp(page);
   const before = await readWorkout(page);
-  await page.locator('#rerollWodBtn').click();
+  await rollBtn(page).click();
   await expect.poll(async () => (await readWorkout(page)).title).not.toBe(before.title);
   const after = await readWorkout(page);
   expect(after.movementIds.length).toBeGreaterThan(0);
@@ -94,7 +99,7 @@ for (const [name, m] of Object.entries(MODALS)) {
 test('share round trip opens the same workout in a new page', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await gotoApp(page);
-  await page.locator('#rerollWodBtn').click(); // share something other than the first roll
+  await rollBtn(page).click(); // share something other than the first roll
   await expect(page.locator('#wodCardBody [data-wod-prescription-text]').first()).toBeVisible();
   const original = await readWorkout(page);
 
@@ -184,7 +189,7 @@ test.describe('saved share links keep opening the same workout', () => {
 test('timer starts, advances, pauses and resumes', async ({ page }) => {
   test.setTimeout(45_000);
   await gotoApp(page);
-  await page.locator('#wodTimeCapBadge').click();
+  await startBtn(page).click();
   const toggle = page.locator('[data-timer-action="toggle"]:visible').first();
   const clock = page.locator('[data-timer-clock]:visible').first();
   const phase = page.locator('[data-timer-phase]:visible').first();
@@ -213,22 +218,25 @@ test('light/dark theme toggle persists across reload', async ({ page }) => {
   await gotoApp(page);
   const html = page.locator('html');
   await expect(html).not.toHaveClass(/\bdark\b/);
-  await expect(page.locator('#themeToggleLabel')).toHaveText('Auto');
+  const button = page.locator('#themeToggleBtn');
+  await expect(button).toHaveAccessibleName('Switch to dark theme');
 
-  await page.locator('#themeToggleBtn').click();
+  await button.click();
   await expect(html).toHaveClass(/\bdark\b/);
-  await expect(page.locator('#themeToggleLabel')).toHaveText('Dark');
+  await expect(button).toHaveAccessibleName('Switch to light theme');
   await page.reload();
   await gotoApp(page);
   await expect(html).toHaveClass(/\bdark\b/);
-  await expect(page.locator('#themeToggleLabel')).toHaveText('Dark');
+  await expect(button).toHaveAccessibleName('Switch to light theme');
 
-  await page.locator('#themeToggleBtn').click();
+  await button.click();
   await expect(html).not.toHaveClass(/\bdark\b/);
   await page.reload();
   await gotoApp(page);
   await expect(html).not.toHaveClass(/\bdark\b/);
-  await expect(page.locator('#themeToggleLabel')).toHaveText('Light');
+  // That is what the device shows too, so the page follows it from now on.
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(html).toHaveClass(/\bdark\b/);
 });
 
 test('the "Too hard?" and "No gear?" blocks close, come back and change the movement', async ({
@@ -477,15 +485,10 @@ test('arrow keys keep the picked dot in view, clear of its name', async ({ page 
 
 // --- Sheets on a phone, dialogs on a wide screen ---
 
-const PHONE = { width: 390, height: 844 };
-
 /** Where the card of the modal `sel` is, once it has stopped moving. */
 async function restingBox(page, sel) {
   const card = page.locator(`${sel} > .surface`);
-  await expect(card).toBeVisible();
-  await card.evaluate((el) =>
-    Promise.all(el.getAnimations().map((animation) => animation.finished))
-  );
+  await atRest(card);
   return card.boundingBox();
 }
 
@@ -533,27 +536,43 @@ test('a sheet dragged a little goes back, also when the mouse is let go above it
   await expect(page.locator('#shareModal')).toBeVisible();
 });
 
-test('on a phone sheets sit 8px from the edges and progressions fill the screen', async ({
-  page
-}) => {
-  for (const size of [PHONE, { width: 320, height: 568 }]) {
+for (const size of [PHONE, { width: 320, height: 568 }, { width: 844, height: 390 }]) {
+  test(`at ${size.width}x${size.height} sheets come out of the edges of the screen and progressions fill it`, async ({
+    page
+  }) => {
     await page.setViewportSize(size);
     await gotoApp(page);
     for (const name of ['advanced', 'demo', 'benchmarks', 'share']) {
       const { modal, open } = MODALS[name];
       await open(page);
       const box = await restingBox(page, modal);
-      expect(box.x, name).toBe(8);
-      expect(box.width, name).toBe(size.width - 16);
-      expect(box.y + box.height, name).toBe(size.height - 8);
-      expect(box.y, name).toBeGreaterThan(20);
+      const all = await page.locator(modal).boundingBox();
+      const width = Math.min(all.width, 640);
+      const x = (all.width - width) / 2;
+      expect(box.x, name).toBe(x);
+      expect(box.width, name).toBe(width);
+      expect(box.y + box.height, name).toBe(size.height);
+      expect(box.y, name).toBeGreaterThan(16);
+      await expect(page.locator(`${modal} > .surface`)).toHaveCSS(
+        'border-radius',
+        '44px 44px 0px 0px'
+      );
       await page.keyboard.press('Escape');
       await expect(page.locator(modal)).toBeHidden();
+      if (name === 'advanced') {
+        // Back in Setup, which is a sheet as well.
+        const setup = await restingBox(page, '#setupSheet');
+        expect([setup.x, setup.y + setup.height]).toEqual([x, size.height]);
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#setupSheet')).toBeHidden();
+      }
     }
     await MODALS.scale.open(page);
-    expect(await restingBox(page, '#scaleModal')).toEqual({ x: 0, y: 0, ...size });
-  }
-});
+    const card = await restingBox(page, '#scaleModal');
+    expect(card).toEqual(await page.locator('#scaleModal').boundingBox());
+    expect([card.x, card.y, card.height]).toEqual([0, 0, size.height]);
+  });
+}
 
 test('on a wide screen they are centered and cannot be dragged', async ({ page }) => {
   await gotoApp(page);
@@ -622,18 +641,19 @@ test('a sheet closing over another dialog stays on top of it, and the dialog rea
   await expect(page.locator('#scaleModal')).toBeVisible();
 });
 
-test('messages are centered at the bottom', async ({ page }) => {
+test('messages are centered above the bottom bar', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await gotoApp(page);
   await showToast(page, 'Saved.');
   const toast = page.locator('#wodRollToast');
   await expect(toast).toHaveCSS('opacity', '1');
+  const barTop = (await page.locator('#openSetupBtn').boundingBox()).y;
   await expect
     .poll(async () => {
       const { y, height } = await toast.boundingBox();
       return Math.round(y + height);
     })
-    .toBe(PHONE.height - 12);
+    .toBe(barTop - 12);
   const { x, width } = await toast.boundingBox();
   expect(Math.abs(x * 2 + width - PHONE.width)).toBeLessThanOrEqual(1);
   // What it lies over takes the tap all the same.
@@ -656,7 +676,7 @@ async function expectAllClosed(page) {
               el.inert ||
               el.hasAttribute('popover') ||
               !el.classList.contains('hidden') ||
-              el.firstElementChild.style.transform
+              [...el.children].some((child) => child.style.transform)
           )
           .map((el) => el.id),
         body: document.body.style.position
@@ -703,7 +723,6 @@ test('a sheet reopened in the middle of its close over another dialog is modal a
 test('a sheet follows the window across 1024px while open, dragged or closing', async ({
   page
 }) => {
-  const WIDE = { width: 1280, height: 800 };
   await page.setViewportSize(PHONE);
   await gotoApp(page);
   const expectCentered = async () => {
@@ -733,6 +752,233 @@ test('a sheet follows the window across 1024px while open, dragged or closing', 
   await page.keyboard.press('Escape');
   await page.setViewportSize(WIDE);
   await expectAllClosed(page);
+});
+
+// Safari colors the strips behind its status bar and toolbar like what is at the edge.
+/** The colors of the strips in the middle of the top and bottom edge, null where there is none. */
+const edges = (page) =>
+  page.evaluate(() => {
+    const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    return [1, window.innerHeight - 1].map((y) => {
+      const el = document.elementFromPoint(window.innerWidth / 2, y);
+      canvas.fillStyle = getComputedStyle(el).backgroundColor;
+      canvas.fillRect(0, 0, 1, 1);
+      const [r, g, b] = canvas.getImageData(0, 0, 1, 1).data;
+      return el.matches('.page-edge') ? [r, g, b] : null;
+    });
+  });
+const WHITE = [255, 255, 255];
+const LIGHT_DIMMED = [174, 174, 178]; // #f2f2f7 and 28% black
+
+test('behind a sheet the top edge has the color of the dimmed page, and the bottom is the sheet', async ({
+  page
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.setViewportSize(PHONE);
+  await gotoApp(page);
+  await expect(page.locator('#appLoadingPlaceholder')).toHaveCount(0);
+  await expect(page.locator('.page-edge:visible')).toHaveCount(0);
+
+  await MODALS.share.open(page);
+  await restingBox(page, '#shareModal');
+  await expect.poll(() => edges(page)).toEqual([LIGHT_DIMMED, null]);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect.poll(() => edges(page)).toEqual([[0, 0, 0], null]);
+  await page.mouse.click(PHONE.width / 2, PHONE.height - 2);
+  expect(await page.locator('#shareModal').evaluate((el) => el.open)).toBe(true);
+  await page.mouse.click(PHONE.width / 2, 2);
+  await expect(page.locator('#shareModal')).toBeHidden();
+  await expect(page.locator('.page-edge:visible')).toHaveCount(0);
+});
+
+test('over another sheet, in a dialog and in one that fills the screen, the edges match as well', async ({
+  page
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.setViewportSize(PHONE);
+  await gotoApp(page);
+  await MODALS.scale.open(page);
+  await restingBox(page, '#scaleModal');
+  expect(await edges(page)).toEqual([WHITE, WHITE]);
+  // A tap at the edge of the full screen is not one on the page behind it.
+  await page.mouse.click(PHONE.width / 2, 2);
+  await expect(page.locator('#scaleModal')).toBeVisible();
+
+  await page.locator('[data-graph-node]').first().click();
+  await restingBox(page, '#movementDemoModal');
+  await expect.poll(() => edges(page)).toEqual([[184, 184, 184], null]);
+  await page.mouse.click(PHONE.width / 2, 2);
+  await expect(page.locator('#movementDemoModal')).toBeHidden();
+  expect(await edges(page)).toEqual([WHITE, WHITE]);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#scaleModal')).toBeHidden();
+
+  await startBtn(page).click();
+  await page.locator('[data-timer-action="toggle"]:visible').first().click();
+  await rollBtn(page).click();
+  await restingBox(page, '#timerResetDialog');
+  await expect.poll(() => edges(page)).toEqual([LIGHT_DIMMED, LIGHT_DIMMED]);
+});
+
+// Safari takes the color once, as soon as the strip is there.
+test('the strips have their final color from the first frame on', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.setViewportSize(PHONE);
+  await gotoApp(page);
+  await expect(page.locator('#appLoadingPlaceholder')).toHaveCount(0);
+  for (const [button, selector] of [
+    ['#shareWodBtn', '#shareModal'],
+    ['#openScaleModalBtn', '#scaleModal']
+  ]) {
+    const first = await page.evaluate(
+      ([opener, id]) =>
+        new Promise((resolve) => {
+          document.querySelector(opener).click();
+          requestAnimationFrame(() =>
+            resolve(
+              [...document.querySelectorAll(`${id} .page-edge`)].map(
+                (el) => getComputedStyle(el).backgroundColor
+              )
+            )
+          );
+        }),
+      [button, selector]
+    );
+    await restingBox(page, selector);
+    const last = await page
+      .locator(`${selector} .page-edge`)
+      .evaluateAll((all) => all.map((el) => getComputedStyle(el).backgroundColor));
+    expect(first.length, selector).toBeGreaterThan(0);
+    expect(first, selector).toEqual(last);
+    await page.keyboard.press('Escape');
+    await expect(page.locator(selector)).toBeHidden();
+  }
+});
+
+// Safari then fades the area behind its status bar together with the page.
+test('the strips leave as soon as the closing starts, and are back when it is opened again', async ({
+  page
+}) => {
+  await page.setViewportSize(PHONE);
+  await gotoApp(page);
+  await expect(page.locator('#appLoadingPlaceholder')).toHaveCount(0);
+  /** How many strips of `id` have a box, one frame after `action` in the page. */
+  const stripsAfter = (id, action) =>
+    page.evaluate(
+      ([selector, name]) =>
+        new Promise((resolve) => {
+          const act = {
+            escape: () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })),
+            openShare: () => document.getElementById('shareWodBtn').click(),
+            nothing: () => {}
+          };
+          act[name]();
+          requestAnimationFrame(() => {
+            const modal = document.querySelector(selector);
+            const strips = [...modal.querySelectorAll('.page-edge')];
+            resolve({
+              isShown: modal.offsetHeight > 0,
+              strips: strips.filter((el) => el.offsetHeight > 0).length
+            });
+          });
+        }),
+      [id, action]
+    );
+
+  await MODALS.share.open(page);
+  await restingBox(page, '#shareModal');
+  expect(await stripsAfter('#shareModal', 'nothing')).toEqual({ isShown: true, strips: 1 });
+  expect(await stripsAfter('#shareModal', 'escape')).toEqual({ isShown: true, strips: 0 });
+  expect(await stripsAfter('#shareModal', 'openShare')).toEqual({ isShown: true, strips: 1 });
+  await restingBox(page, '#shareModal');
+  await dragHeader(page, '#shareModal', 250);
+  await page.evaluate(() => {
+    document.addEventListener('pointerup', () =>
+      requestAnimationFrame(() => {
+        const strip = document.querySelector('#shareModal > .page-edge');
+        window.afterDrag = [strip.parentElement.offsetHeight > 0, strip.offsetHeight];
+      })
+    );
+  });
+  await page.mouse.up();
+  await expect(page.locator('#shareModal')).toBeHidden();
+  expect(await page.evaluate(() => window.afterDrag)).toEqual([true, 0]);
+
+  // Over Progressions, whose own strips stay.
+  await MODALS.scale.open(page);
+  await restingBox(page, '#scaleModal');
+  await page.locator('[data-graph-node]').first().click();
+  await restingBox(page, '#movementDemoModal');
+  expect(await stripsAfter('#movementDemoModal', 'escape')).toEqual({ isShown: true, strips: 0 });
+  expect(await stripsAfter('#scaleModal', 'nothing')).toEqual({ isShown: true, strips: 2 });
+  await expect(page.locator('#movementDemoModal')).toBeHidden();
+  expect(await stripsAfter('#scaleModal', 'escape')).toEqual({ isShown: true, strips: 0 });
+  await expect(page.locator('#scaleModal')).toBeHidden();
+
+  await startBtn(page).click();
+  await page.locator('[data-timer-action="toggle"]:visible').first().click();
+  await rollBtn(page).click();
+  await restingBox(page, '#timerResetDialog');
+  expect(await stripsAfter('#timerResetDialog', 'nothing')).toEqual({ isShown: true, strips: 2 });
+  expect(await stripsAfter('#timerResetDialog', 'escape')).toEqual({ isShown: true, strips: 0 });
+});
+
+test('the strips leave for a moment when the appearance changes, for Safari to see the new color', async ({
+  page
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.setViewportSize(PHONE);
+  await gotoApp(page);
+  await MODALS.share.open(page);
+  await restingBox(page, '#shareModal');
+  await page.evaluate(() => {
+    const strip = document.querySelector('#shareModal > .page-edge');
+    window.stripWas = [];
+    const look = () => {
+      const { display } = getComputedStyle(strip);
+      if (window.stripWas.at(-1)?.display !== display) {
+        window.stripWas.push({ display, at: performance.now() });
+      }
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect.poll(() => page.evaluate(() => window.stripWas.length)).toBe(3);
+  const [, gone, back] = await page.evaluate(() => window.stripWas);
+  expect([gone.display, back.display]).toEqual(['none', 'block']);
+  expect(back.at - gone.at).toBeGreaterThan(300);
+});
+
+test('a sheet that moves never leaves a gap below it', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await gotoApp(page);
+  await page.evaluate(() => {
+    const card = document.getElementById('benchmarksModalCard');
+    window.seenFrames = [];
+    const look = () => {
+      if (card.offsetHeight > 0) {
+        const { left, right, top, bottom } = card.getBoundingClientRect();
+        window.seenFrames.push({
+          covers: left === 0 && right === window.innerWidth && bottom >= window.innerHeight - 0.01,
+          isMoving: top > 60
+        });
+      }
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await MODALS.benchmarks.open(page);
+  await restingBox(page, '#benchmarksModal');
+  await dragHeader(page, '#benchmarksModal', 100);
+  await page.mouse.move(100, 5, { steps: 5 }); // above its place
+  await page.mouse.up();
+  await restingBox(page, '#benchmarksModal');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#benchmarksModal')).toBeHidden();
+  const seen = await page.evaluate(() => window.seenFrames);
+  expect(seen.filter(({ isMoving }) => isMoving).length).toBeGreaterThan(3);
+  expect(seen.filter(({ covers }) => !covers)).toEqual([]);
 });
 
 for (const reducedMotion of ['reduce', 'no-preference']) {

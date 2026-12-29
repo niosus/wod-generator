@@ -88,7 +88,7 @@ test('every app modal is a sheet or dialog, which keep clear of the safe areas',
     assert.match(tag, /data-surface="(sheet|full|dialog)"/, id);
     assert.match(tag, /class="app-modal /, id);
   }
-  const css = read('css/styles.css');
+  const css = read('css/tokens.css');
   for (const side of ['top', 'right', 'bottom', 'left']) {
     assert.ok(css.includes(`--safe-${side}: env(safe-area-inset-${side}, 0px)`), side);
   }

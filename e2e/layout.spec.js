@@ -1,0 +1,848 @@
+// The page frame at phone, wide, small and landscape sizes: the bars, the Setup
+// column and sheet, and what happens when the window changes between them.
+import {
+  test,
+  expect,
+  atRest,
+  gotoApp,
+  MODALS,
+  openSetup,
+  PHONE,
+  readWorkout,
+  rollBtn,
+  setupChoice,
+  startBtn,
+  WIDE
+} from './fixtures/test.js';
+
+const SMALL = { width: 320, height: 568 };
+const LANDSCAPE = { width: 844, height: 390 };
+/** Low enough for any workout to scroll. */
+const LOW = { ...WIDE, height: 400 };
+
+const sheet = (page) => page.locator('#setupSheet');
+const scrollY = (page) => page.evaluate(() => window.scrollY);
+const setTextSize = (page, size) =>
+  page.evaluate((s) => {
+    document.documentElement.style.fontSize = s;
+  }, size);
+const asNativeApp = (page) =>
+  page.addInitScript(() => {
+    window.Capacitor = { isNativePlatform: () => true };
+  });
+/** The loading placeholder covers the page and takes its taps until it has faded. */
+const loaded = async (page) => {
+  await gotoApp(page);
+  await expect(page.locator('#appLoadingPlaceholder')).toHaveCount(0);
+};
+
+/** Which of the elements lie over each other. */
+async function overlaps(page, selectors) {
+  const boxes = [];
+  for (const selector of selectors) {
+    boxes.push({ selector, ...(await page.locator(selector).boundingBox()) });
+  }
+  return boxes.flatMap((a, i) =>
+    boxes
+      .slice(i + 1)
+      .filter(
+        (b) =>
+          a.x < b.x + b.width - 0.5 &&
+          b.x < a.x + a.width - 0.5 &&
+          a.y < b.y + b.height - 0.5 &&
+          b.y < a.y + a.height - 0.5
+      )
+      .map((b) => `${a.selector} and ${b.selector}`)
+  );
+}
+
+test('phone: Setup, Roll and start are at the bottom and cover no text at the end', async ({
+  page
+}) => {
+  await page.setViewportSize(PHONE);
+  await gotoApp(page);
+  for (const id of ['#openSetupBtn', '#rerollWodBtn', '#wodTimeCapBadge']) {
+    const box = await page.locator(id).boundingBox();
+    expect(box.y).toBeGreaterThan(PHONE.height - 110);
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  }
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const footer = await page.locator('#appFooter').boundingBox();
+  const bar = await page.locator('#bottomBar').boundingBox();
+  expect(footer.y + footer.height).toBeLessThanOrEqual(bar.y);
+});
+
+test('wide: setup stays in place, Roll is in view and nothing overlaps', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 600 });
+  await gotoApp(page);
+  const roll = page.locator('#generateWodBtn');
+  const before = await roll.boundingBox();
+  await page.evaluate(() => window.scrollTo(0, 400));
+  expect(await roll.boundingBox()).toEqual(before);
+  expect(before.y + before.height).toBeLessThanOrEqual(600);
+  expect((await page.locator('#setupColumn').boundingBox()).width).toBe(340);
+  expect(await page.locator('#setupColumn').isVisible()).toBe(true);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  expect(
+    await overlaps(page, [
+      '#setupColumn > .wordmark',
+      '#setupPanel .setup-viewport',
+      '#generateWodBtn',
+      '#appHeader nav',
+      '#wodCardContainer'
+    ])
+  ).toEqual([]);
+});
+
+test('1023px is still a phone, 1024px is wide', async ({ page }) => {
+  await page.setViewportSize({ width: 1023, height: 768 });
+  await gotoApp(page);
+  await expect(page.locator('#bottomBar')).toBeVisible();
+  await expect(page.locator('#setupColumn')).toBeHidden();
+  expect((await page.locator('#wodCardContainer').boundingBox()).width).toBe(640);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(page.locator('#bottomBar')).toBeHidden();
+  await expect(page.locator('#setupColumn #setupPanel')).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  expect((await page.locator('#wodCardContainer').boundingBox()).width).toBe(640);
+});
+
+test('turning the phone with Setup open leaves nothing behind', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await gotoApp(page);
+  await openSetup(page);
+  await page.setViewportSize(LOW);
+  await expect(page.locator('#setupSheet')).toBeHidden();
+  await expect(page.locator('#setupColumn #setupPanel')).toBeVisible();
+  await expect(page.locator('#setupPanel')).toHaveCount(1);
+  await page.mouse.wheel(0, 200);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+});
+
+/**
+ * Move a finger `by` px, down if positive. Not with `Input.synthesizeScrollGesture`: on
+ * Linux, where CI runs, its finger doesn't move.
+ */
+async function swipe(page, { from, by }) {
+  const client = await page.context().newCDPSession(page);
+  const touch = (type, touchPoints) =>
+    client.send('Input.dispatchTouchEvent', { type, touchPoints });
+  await touch('touchStart', [{ x: 150, y: from }]);
+  for (let step = 1; step <= 10; step++) {
+    await touch('touchMove', [{ x: 150, y: from + (by * step) / 10 }]);
+  }
+  await touch('touchEnd', []);
+  await client.detach();
+}
+
+/** Wait until `list` no longer glides on after a swipe. */
+const glidedOut = (list) =>
+  list.evaluate(async (el) => {
+    let last;
+    for (let still = 0; still < 10; last = el.scrollTop) {
+      await new Promise(requestAnimationFrame);
+      still = el.scrollTop === last ? still + 1 : 0;
+    }
+  });
+
+test.describe('with a finger', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 600 } });
+
+  test('turning with the equipment page open keeps the page and lets go of the scrolling', async ({
+    page
+  }) => {
+    await loaded(page);
+    await page.evaluate(() => window.scrollTo(0, 100));
+    await openSetup(page);
+    await page.locator('[data-setup-row="equipment"]').click();
+    await page.setViewportSize(LOW);
+    await expect(sheet(page)).toBeHidden();
+    await expect(page.locator('#setupColumn [data-setup-back]')).toBeInViewport();
+    expect(await page.evaluate(() => document.body.style.position)).toBe('');
+    expect(await scrollY(page)).toBe(100);
+    // Back on the phone it is in the sheet, which is closed.
+    await page.setViewportSize(PHONE);
+    await expect(sheet(page)).toBeHidden();
+    await openSetup(page);
+    await expect(setupChoice(page, 'gear', 'minimal')).toBeInViewport();
+  });
+
+  test('turning with Setup open and the timer running keeps the timer running', async ({
+    page
+  }) => {
+    test.setTimeout(45_000);
+    await loaded(page);
+    await startBtn(page).click();
+    await page.locator('#wodTimerCompactCard [data-timer-action="toggle"]').click();
+    const phase = page.locator('#wodTimerCompactCard [data-timer-phase]');
+    await expect(phase).not.toHaveText(/get ready/i, { timeout: 10_000 });
+    await openSetup(page);
+    for (const size of [LOW, PHONE]) {
+      const left = await startBtn(page).textContent();
+      await page.setViewportSize(size);
+      await expect(page.locator('dialog[open]')).toHaveCount(0);
+      expect(await page.evaluate(() => document.body.style.position)).toBe('');
+      await expect(page.locator('#wodTimerSection')).toBeVisible();
+      await expect(startBtn(page)).not.toHaveText(left);
+      await expect(startBtn(page)).toHaveAccessibleName(/^Timer, \d+:\d\d left$/);
+    }
+  });
+
+  // Safari draws under its toolbar only what is part of the scrolling page.
+  test('a sheet is part of the page and goes on below the window', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await loaded(page);
+    await page.evaluate(() => window.scrollTo(0, 40));
+    const open = {
+      '#setupSheet': () => openSetup(page),
+      '#benchmarksModal': () => MODALS.benchmarks.open(page),
+      '#movementDemoModal': () => MODALS.demo.open(page),
+      '#shareModal': () => MODALS.share.open(page),
+      '#advancedModal': () => MODALS.advanced.open(page)
+    };
+    for (const [selector, openIt] of Object.entries(open)) {
+      await openIt();
+      await atRest(page.locator(`${selector} > .surface`));
+      const held = await scrollY(page); // a tap may have moved the page to its button
+      expect(held, selector).toBeGreaterThan(0);
+      const seen = await page.locator(selector).evaluate((modal) => {
+        const fixed = [];
+        for (let el = modal; el; el = el.parentElement) {
+          if (getComputedStyle(el).position === 'fixed') fixed.push(el.tagName);
+        }
+        const scroller = modal.querySelector(
+          '.setup-page:not([inert]) .setup-scroll, .surface-body'
+        );
+        scroller.scrollTop = scroller.scrollHeight;
+        const roll = modal.querySelector('#generateWodBtn');
+        const last = [...scroller.children].filter((el) => el.offsetHeight > 0).at(-1);
+        return {
+          fixed,
+          top: modal.getBoundingClientRect().top,
+          below: scroller.getBoundingClientRect().bottom - window.innerHeight,
+          // How far the end of the content is above Roll, or above the window's edge.
+          room:
+            (roll?.getBoundingClientRect().top ?? window.innerHeight) -
+            last.getBoundingClientRect().bottom,
+          hasRoll: Boolean(roll)
+        };
+      });
+      expect(seen.fixed, selector).toEqual([]);
+      expect(seen.top, selector).toBe(-16); // see the test about the keyboard
+      expect(seen.below, selector).toBe(110);
+      expect(seen.room, selector).toBeGreaterThanOrEqual(11.5);
+      if (seen.hasRoll) expect(seen.room).toBeLessThanOrEqual(13);
+      expect(await fixedAtEdges(page), selector).toEqual(['page-edge']); // the dimmed one at the top
+      await page.keyboard.press('Escape');
+      await expect(page.locator(selector)).toBeHidden();
+      if (selector === '#advancedModal') await page.keyboard.press('Escape'); // back in Setup
+      await expect(page.locator('dialog[open]')).toHaveCount(0);
+      expect(await scrollY(page), selector).toBe(held);
+    }
+  });
+
+  test('Roll floats over Setup: it takes taps, and the list beside it as well', async ({
+    page
+  }) => {
+    await loaded(page);
+    await openSetup(page);
+    const roll = page.locator('#generateWodBtn');
+    await expect(roll).toBeInViewport({ ratio: 1 });
+    const { x, y, height } = await roll.boundingBox();
+    const beside = await page.evaluate(
+      (point) => Boolean(document.elementFromPoint(...point).closest('.setup-scroll')),
+      [x / 2, y + height / 2]
+    );
+    expect(beside).toBe(true);
+    // What gets the focus is not under Roll.
+    const rows = page.locator('#setupSheet .setup-page:not([inert]) button:visible');
+    for (const row of await rows.all()) {
+      await row.focus();
+      const box = await row.boundingBox();
+      expect(box.y + box.height).toBeLessThanOrEqual(y);
+    }
+    const title = await page.locator('#wodTitle').textContent();
+    await roll.tap();
+    await expect(sheet(page)).toBeHidden();
+    await expect(page.locator('#wodTitle')).not.toHaveText(title);
+  });
+
+  test('swiping on a sheet scrolls only its list', async ({ page }) => {
+    await loaded(page);
+    await page.evaluate(() => window.scrollTo(0, 100));
+    await MODALS.benchmarks.open(page);
+    const card = page.locator('#benchmarksModalCard');
+    await atRest(card);
+    const rest = await card.boundingBox();
+    await swipe(page, { from: rest.y + 40, by: -60 }); // the title
+    await swipe(page, { from: 10, by: 200 }); // the dimmed page
+    expect(await scrollY(page)).toBe(100);
+    expect(await card.boundingBox()).toEqual(rest);
+    const list = page.locator('#benchmarksListContainer');
+    expect(await list.evaluate((el) => el.scrollTop)).toBe(0);
+    await swipe(page, { from: 500, by: -200 });
+    await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
+    expect(await scrollY(page)).toBe(100);
+    // The browser may move the page to show a field over the keyboard. The dimming still
+    // begins above the window.
+    await glidedOut(list); // a tap on a gliding list only stops it
+    await page.locator('#benchmarksSearchInput').tap();
+    await expect(page.locator('#benchmarksSearchInput')).toBeFocused();
+    await page.evaluate(() => window.scrollBy(0, -9));
+    expect(await scrollY(page)).toBe(91);
+    const dimmed = await page.locator('#benchmarksModal').boundingBox();
+    expect(dimmed.y).toBeLessThanOrEqual(0);
+    await page.locator('#closeBenchmarksModalBtn').tap();
+    await expect(page.locator('#benchmarksModal')).toBeHidden();
+    expect(await scrollY(page)).toBe(100);
+  });
+
+  test('a sheet stays in place when the phone is turned, and over and under Progressions', async ({
+    page
+  }) => {
+    await loaded(page);
+    await page.evaluate(() => window.scrollTo(0, 100));
+    const place = async (selector) => {
+      await atRest(page.locator(`${selector} > .surface`));
+      return page.locator(selector).evaluate((el) => {
+        const { left, top, right, bottom } = el.getBoundingClientRect();
+        return [left, top, right - window.innerWidth, bottom - window.innerHeight];
+      });
+    };
+    await MODALS.demo.open(page);
+    for (const size of [LANDSCAPE, { width: 390, height: 600 }]) {
+      await page.setViewportSize(size);
+      expect(await place('#movementDemoModal')).toEqual([0, -16, 0, 110]);
+    }
+    await page.locator('#demoToAllProgressionsBtn').tap();
+    expect(await place('#scaleModal')).toEqual([0, 0, 0, 0]);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    expect(await scrollY(page)).toBe(100);
+
+    await MODALS.scale.open(page);
+    await place('#scaleModal');
+    await page.locator('[data-graph-node]').first().click();
+    expect(await place('#movementDemoModal')).toEqual([0, -16, 0, 110]);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    expect(await scrollY(page)).toBe(100);
+  });
+
+  /**
+   * On every frame until it is hidden, how far the sheet `selector` is from its place in the
+   * window, without the distance that its own movement adds.
+   */
+  const watchPlace = (page, selector) =>
+    page.locator(`${selector} > .surface`).evaluate((card) => {
+      const away = () =>
+        card.getBoundingClientRect().top - new DOMMatrix(getComputedStyle(card).transform).m42;
+      const place = away();
+      window.shifts = [];
+      window.travel = 0;
+      const look = () => {
+        if (card.offsetHeight === 0) return;
+        window.shifts.push(Math.round(away() - place));
+        window.travel = card.getBoundingClientRect().top - place;
+        requestAnimationFrame(look);
+      };
+      look();
+    });
+  const expectNoJump = async (page, selector) => {
+    await expect(page.locator(selector)).toBeHidden();
+    const { shifts, travel } = await page.evaluate(() => ({
+      shifts: window.shifts,
+      travel: window.travel
+    }));
+    expect(travel).toBeGreaterThan(50); // the frames of its way out were seen
+    expect(shifts.filter((shift) => shift !== 0)).toEqual([]);
+  };
+  /** Open a modal as the iPhone app does it: a plain element, without data-surface. */
+  const openAppModal = (page) =>
+    page.evaluate(async () => {
+      const { UI } = await new Promise((onInit) => {
+        globalThis.WodrollExtensions.register({ id: 'layout-test', onInit });
+      });
+      const modal = document.createElement('div');
+      modal.id = 'appModal';
+      modal.className = 'hidden fixed inset-0 z-50';
+      modal.innerHTML = '<div>Logbook</div>';
+      document.body.append(modal);
+      window.closeAppModal = () => UI._closeModalEl(modal, modal.firstElementChild);
+      window.closeSheet = (id) =>
+        UI._closeModalEl(document.getElementById(id), document.querySelector(`#${id} > .surface`));
+      window.openSheet = (id) =>
+        UI._openModalEl(document.getElementById(id), document.querySelector(`#${id} > .surface`));
+      UI._openModalEl(modal, modal.firstElementChild);
+    });
+
+  test('a closing sheet stays where it is when the page moves', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 500 });
+    await loaded(page);
+    await page.evaluate(() => window.scrollTo(0, 300));
+    await openSetup(page);
+    await watchPlace(page, '#setupSheet');
+    await page.locator('#generateWodBtn').tap(); // shows the new workout from its start
+    await expectNoJump(page, '#setupSheet');
+    expect(await scrollY(page)).toBe(0);
+  });
+
+  test('a sheet closing over or after a modal of the iPhone app stays where it is', async ({
+    page
+  }) => {
+    await page.setViewportSize({ width: 390, height: 500 });
+    await loaded(page);
+    await page.evaluate(() => window.scrollTo(0, 300));
+    await openAppModal(page);
+    await page.evaluate(() => window.openSheet('shareModal'));
+    await atRest(page.locator('#shareModalCard'));
+    await watchPlace(page, '#shareModal');
+    await page.evaluate(() => window.closeSheet('shareModal'));
+    await expectNoJump(page, '#shareModal');
+
+    await page.evaluate(() => window.openSheet('benchmarksModal'));
+    await atRest(page.locator('#benchmarksModalCard'));
+    await page.evaluate(() => window.closeAppModal());
+    await expect(page.locator('#appModal')).toBeHidden();
+    await watchPlace(page, '#benchmarksModal');
+    await page.evaluate(() => window.closeSheet('benchmarksModal'));
+    await expectNoJump(page, '#benchmarksModal');
+    expect(await scrollY(page)).toBe(300);
+  });
+
+  test('a dialog leaves the column and the top buttons where they are', async ({ page }) => {
+    await page.setViewportSize({ width: 1180, height: 600 });
+    await loaded(page);
+    await page.evaluate(() => window.scrollTo(0, 120));
+    const places = () =>
+      page.evaluate(() =>
+        ['#setupColumn', '#appHeader', '#wodTitle'].map(
+          (selector) => document.querySelector(selector).getBoundingClientRect().top
+        )
+      );
+    const before = await places();
+    await MODALS.benchmarks.open(page);
+    expect(await places()).toEqual(before);
+  });
+});
+
+test('no sideways scrolling at 320px, also with text at 200%', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await gotoApp(page);
+  for (const size of ['100%', '200%']) {
+    await page.evaluate((s) => {
+      document.documentElement.style.fontSize = s;
+    }, size);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  }
+});
+
+const TOP = [
+  '.page-content > .wordmark',
+  '#openBenchmarksModalBtn',
+  '#openScaleModalBtn',
+  '#themeToggleBtn'
+];
+const BOTTOM = ['#openSetupBtn', '#rerollWodBtn', '#wodTimeCapBadge'];
+
+/** What stays in place while the page scrolls and covers the middle of the top or bottom edge. */
+const fixedAtEdges = (page) =>
+  page.evaluate(() => {
+    const at = window.innerWidth / 2;
+    const end = window.innerHeight;
+    return [...document.body.querySelectorAll('*')]
+      .filter((el) => {
+        const { left, right, top, bottom } = el.getBoundingClientRect();
+        const touches = (top <= 1 && bottom > 1) || (top < end && bottom >= end - 1);
+        const covers = left <= at && right >= at && touches;
+        return covers && /fixed|sticky/.test(getComputedStyle(el).position);
+      })
+      .map((el) => el.id || el.className);
+  });
+const topStrip = (page) =>
+  page.evaluate(() => {
+    const { content, display, height, pointerEvents, position, backdropFilter, maskImage } =
+      getComputedStyle(document.body, '::before');
+    if (content === 'none' || display === 'none') return null;
+    return {
+      ...{ height, pointerEvents, position },
+      isFrosted: backdropFilter.includes('blur') && maskImage.includes('gradient')
+    };
+  });
+
+test('the workout runs to the edges of the screen, the wordmark scrolls away, the buttons stay', async ({
+  page
+}) => {
+  for (const { size, distance } of [
+    { size: { ...PHONE, height: 400 }, distance: 400 },
+    { size: LANDSCAPE, distance: 300 },
+    { size: LOW, distance: 200 }
+  ]) {
+    await page.setViewportSize(size);
+    await loaded(page);
+    await expect(page.locator('.wordmark:visible')).toHaveCount(1);
+    const button = await page.locator('#openBenchmarksModalBtn').boundingBox();
+    for (const top of [0, distance]) {
+      await page.evaluate((y) => window.scrollTo(0, y), top);
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(top);
+      expect(await fixedAtEdges(page)).toEqual([]);
+      expect(await topStrip(page)).toBeNull();
+      expect(await page.locator('#openBenchmarksModalBtn').boundingBox()).toEqual(button);
+      if (size !== LOW) {
+        const wordmark = expect(page.locator('.page-content > .wordmark'));
+        await (top === 0 ? wordmark.toBeInViewport({ ratio: 1 }) : wordmark.not.toBeInViewport());
+      }
+    }
+    // The workout is seen, and takes taps, beside the buttons and above them.
+    const reached = await page.evaluate(
+      ([x, y]) =>
+        [
+          [x, y],
+          [x, 1]
+        ].map((point) => Boolean(document.elementFromPoint(...point).closest('#appMain'))),
+      [size === LOW ? button.x - 40 : size.width / 2 - 20, button.y + button.height / 2]
+    );
+    expect(reached).toEqual([true, true]);
+  }
+});
+
+test('the shadows of what floats end before the edges of the screen', async ({ page }) => {
+  for (const [size, count] of [
+    [PHONE, 5],
+    [LANDSCAPE, 5],
+    [WIDE, 4]
+  ]) {
+    await page.setViewportSize(size);
+    await loaded(page);
+    const floating = await page.evaluate(() => {
+      const outside = (el) =>
+        getComputedStyle(el)
+          .boxShadow.split(/,(?![^(]*\))/)
+          .filter((shadow) => shadow !== 'none' && !shadow.includes('inset'))
+          .map((shadow) => shadow.match(/-?[\d.]+px/g).map(parseFloat));
+      return [...document.querySelectorAll(':is(#appHeader, #bottomBar) *')]
+        .filter((el) => el.checkVisibility() && outside(el).length > 0)
+        .map((el) => {
+          const { top, bottom } = el.getBoundingClientRect();
+          const shadows = outside(el);
+          return {
+            name: el.id || el.className,
+            above: top - Math.max(...shadows.map(([, y, blur, spread]) => blur + spread - y)),
+            below:
+              window.innerHeight -
+              bottom -
+              Math.max(...shadows.map(([, y, blur, spread]) => blur + spread + y))
+          };
+        });
+    });
+    expect(floating).toHaveLength(count);
+    expect(floating.filter(({ above, below }) => above < 0 || below < 0)).toEqual([]);
+  }
+});
+
+test('in the iPhone app a frosted strip keeps the status bar readable', async ({ page }) => {
+  const client = await page.context().newCDPSession(page);
+  await client.send('Emulation.setSafeAreaInsetsOverride', {
+    insets: { top: 59, right: 0, bottom: 34, left: 0 }
+  });
+  await asNativeApp(page);
+  for (const size of [PHONE, WIDE]) {
+    await page.setViewportSize(size);
+    await loaded(page);
+    expect(await topStrip(page)).toEqual({
+      height: '59px',
+      pointerEvents: 'none',
+      position: 'fixed',
+      isFrosted: true
+    });
+  }
+  // Nor does a sheet need strips for Safari there.
+  await page.setViewportSize(PHONE);
+  await page.locator('#openScaleModalBtn').click();
+  await expect(page.locator('#scaleModal')).toBeVisible();
+  await expect(page.locator('.page-edge:visible')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await client.send('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }]
+  });
+  expect((await topStrip(page)).isFrosted).toBe(false);
+});
+
+test('with text at 200% the bars overlap nothing and stay on the screen', async ({ page }) => {
+  for (const size of [PHONE, SMALL]) {
+    await page.setViewportSize(size);
+    await loaded(page);
+    await page.locator('#toggleHardSwitch').evaluate((el) => el.click()); // Roll says Update
+    await setTextSize(page, '200%');
+    expect(await overlaps(page, TOP)).toEqual([]);
+    expect(await overlaps(page, BOTTOM)).toEqual([]);
+    for (const selector of [...TOP, ...BOTTOM]) {
+      await expect(page.locator(selector)).toBeInViewport({ ratio: 1 });
+      const fits = await page
+        .locator(selector)
+        .evaluate((el) => el.scrollWidth <= el.clientWidth || el.matches('.wordmark'));
+      expect(fits, selector).toBe(true);
+    }
+    // The end of the page still comes clear of the bar, which is two rows high here.
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const footer = await page.locator('#appFooter').boundingBox();
+    const setup = await page.locator('#openSetupBtn').boundingBox();
+    expect(footer.y + footer.height).toBeLessThanOrEqual(setup.y);
+  }
+});
+
+test('the iPhone app shows Appearance instead of the theme button and Sponsor', async ({
+  page
+}) => {
+  await page.addInitScript(() => {
+    window.Capacitor = { isNativePlatform: () => true };
+  });
+  await page.setViewportSize(PHONE);
+  await gotoApp(page);
+  await expect(page.locator('#themeToggleBtn')).toBeHidden();
+  await expect(page.locator('a[href*="sponsors"]:visible')).toHaveCount(0);
+  await openSetup(page);
+  await expect(page.getByRole('button', { name: /Appearance/ })).toBeVisible();
+});
+
+test('the iPhone app has room for a third icon at the top', async ({ page }) => {
+  await asNativeApp(page);
+  await page.setViewportSize(SMALL);
+  await loaded(page);
+  // As wodroll-app does it.
+  await page.evaluate(() => {
+    const button = document.createElement('button');
+    button.id = 'logbookBtn';
+    button.innerHTML = '<svg width="20" height="20"></svg>';
+    button.addEventListener('click', () => {
+      window.logbookTaps = (window.logbookTaps ?? 0) + 1;
+    });
+    const themeContainer = document.getElementById('themeToggleBtn').parentElement;
+    document.querySelector('#appHeader nav').insertBefore(button, themeContainer);
+  });
+  const top = [...TOP.slice(0, 3), '#logbookBtn'];
+  expect(await overlaps(page, top)).toEqual([]);
+  const button = await page.locator('#logbookBtn').boundingBox();
+  const capsule = await page.locator('#appHeader .page-capsule').boundingBox();
+  expect(Math.min(button.width, button.height)).toBeGreaterThanOrEqual(44);
+  expect(button.x).toBeGreaterThanOrEqual(capsule.x);
+  expect(button.x + button.width).toBeLessThanOrEqual(capsule.x + capsule.width);
+  expect(capsule.x + capsule.width).toBe(SMALL.width - 16);
+
+  // The header lets taps through to the workout, but not on this button.
+  for (const [i, size] of [SMALL, PHONE, WIDE].entries()) {
+    await page.setViewportSize(size);
+    await page.locator('#logbookBtn').click({ timeout: 3_000 });
+    expect(await page.evaluate(() => window.logbookTaps)).toBe(i + 1);
+  }
+});
+
+test('the bars and the column keep clear of the notch and the home indicator', async ({ page }) => {
+  const client = await page.context().newCDPSession(page);
+  const setInsets = (insets) =>
+    client.send('Emulation.setSafeAreaInsetsOverride', {
+      insets: { top: 0, right: 0, bottom: 0, left: 0, ...insets }
+    });
+  await page.setViewportSize(PHONE);
+  await gotoApp(page);
+  await setInsets({ top: 59, bottom: 34 }); // also when they change later
+  const box = (selector) => page.locator(selector).boundingBox();
+  const nav = await box('#appHeader nav');
+  expect(nav.y).toBe(63);
+  expect((await box('#appMain > *')).y).toBeGreaterThanOrEqual(nav.y + nav.height);
+  const roll = await box('#rerollWodBtn');
+  expect(roll.y + roll.height).toBe(PHONE.height - 26);
+  await openSetup(page);
+  const sheetRoll = await box('#generateWodBtn');
+  expect(sheetRoll.y + sheetRoll.height).toBeLessThanOrEqual(PHONE.height - 34);
+  await page.keyboard.press('Escape');
+
+  await page.setViewportSize({ width: 667, height: 375 });
+  await setInsets({ left: 59, right: 59, bottom: 21 });
+  expect((await box('#openSetupBtn')).x).toBeGreaterThanOrEqual(59);
+  expect((await box('.page-content > .wordmark')).x).toBeGreaterThanOrEqual(59);
+  expect((await box('#wodCardContainer')).x).toBeGreaterThanOrEqual(59);
+
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await setInsets({ top: 24, bottom: 20 });
+  expect((await box('#setupColumn > .wordmark')).y).toBeGreaterThanOrEqual(24);
+  expect((await box('#appHeader nav')).y).toBeGreaterThanOrEqual(24);
+  const wideRoll = await box('#generateWodBtn');
+  expect(wideRoll.y + wideRoll.height).toBeLessThanOrEqual(800);
+});
+
+test('Movements takes the place of the Setup sheet and leads back to the same spot', async ({
+  page
+}) => {
+  await page.setViewportSize(SMALL);
+  await loaded(page);
+  await openSetup(page);
+  const list = page.locator('[data-setup-page="root"] .setup-scroll');
+  await page.locator('#openAdvancedModalBtn').scrollIntoViewIfNeeded();
+  const before = await list.evaluate((el) => el.scrollTop);
+  expect(before).toBeGreaterThan(0);
+  for (const close of [
+    () => page.keyboard.press('Escape'),
+    () => page.locator('#closeAdvancedModalBtn').click()
+  ]) {
+    await page.locator('#openAdvancedModalBtn').click();
+    await atRest(page.locator('#advancedModalCard'));
+    await expect(sheet(page)).toBeHidden();
+    await close();
+    await expect(page.locator('#advancedModal')).toBeHidden();
+    await atRest(page.locator('#setupSheetCard'));
+    expect(await list.evaluate((el) => el.scrollTop)).toBe(before);
+    await expect(page.locator('#openAdvancedModalBtn')).toBeFocused();
+  }
+  await page.keyboard.press('Escape');
+  await expect(sheet(page)).toBeHidden();
+  await expect(page.locator('#openSetupBtn')).toBeFocused();
+});
+
+test('turning with Movements open from Setup opens no sheet over the wide page', async ({
+  page
+}) => {
+  await page.setViewportSize(PHONE);
+  await loaded(page);
+  await MODALS.advanced.open(page);
+  await atRest(page.locator('#advancedModalCard'));
+  await page.setViewportSize(WIDE);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await expect(page.locator('#setupColumn #openAdvancedModalBtn')).toBeFocused();
+});
+
+test('Roll closes Setup, rolls and shows the workout from its top', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await loaded(page);
+  const first = await readWorkout(page);
+  await page.evaluate(() => window.scrollTo(0, 200));
+  await openSetup(page);
+  await setupChoice(page, 'duration', 'short').click();
+  await expect(startBtn(page)).toBeDisabled();
+  await page.locator('#generateWodBtn').click();
+  await expect(sheet(page)).toBeHidden();
+  const second = await readWorkout(page);
+  expect(second).not.toEqual(first);
+  expect(await scrollY(page)).toBe(0);
+  await expect(startBtn(page)).toBeEnabled();
+
+  await page.evaluate(() => window.scrollTo(0, 200));
+  await rollBtn(page).click();
+  expect(await readWorkout(page)).not.toEqual(second);
+  expect(await scrollY(page)).toBe(0);
+});
+
+test('on a wide screen Setup stays on its page after a roll', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  await loaded(page);
+  await page.locator('[data-setup-row="equipment"]').click();
+  await rollBtn(page).click();
+  await expect(page.locator('[data-setup-back]')).toBeInViewport();
+});
+
+test('both start buttons follow the timer', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await loaded(page);
+  await expect(startBtn(page)).toHaveText(/^\s*\d+:00\s*$/);
+  await expect(startBtn(page)).toHaveAccessibleName(/^Start timer, \d+:00( cap)?$/);
+  await page.setViewportSize(WIDE);
+  await expect(startBtn(page)).toHaveText('Start');
+  await startBtn(page).click();
+  const toggle = page.locator('#wodTimerDesktopCard [data-timer-action="toggle"]');
+  await toggle.click();
+  await expect(page.locator('#wodTimerDesktopCard [data-timer-phase]')).not.toHaveText(
+    /get ready/i,
+    { timeout: 10_000 }
+  );
+  await page.waitForTimeout(1100);
+  await page.locator('#wodTimerDesktopCard [data-timer-action="close"]').click();
+  await expect(startBtn(page)).toHaveText(/^\s*\d+:[0-5]\d\s*$/);
+  const left = (await startBtn(page).textContent()).trim();
+  expect(left).not.toMatch(/:00$/);
+  await expect(startBtn(page)).toHaveAccessibleName(`Continue timer, ${left} left`);
+  await page.setViewportSize(PHONE);
+  await expect(startBtn(page)).toHaveText(left);
+});
+
+test('what gets the keyboard focus is not under a bar', async ({ page }) => {
+  for (const size of [PHONE, LANDSCAPE]) {
+    await page.setViewportSize(size);
+    await loaded(page);
+    await page.locator('#themeToggleBtn').focus();
+    const covered = [];
+    for (let i = 0; i < 40; i++) {
+      await page.keyboard.press('Tab');
+      const seen = await page.evaluate(() => {
+        const el = document.activeElement;
+        if (!el.closest('main, footer')) return null;
+        const { top, bottom } = el.getBoundingClientRect();
+        const header = document.querySelector('#appHeader nav').getBoundingClientRect();
+        const bar = document.getElementById('openSetupBtn').getBoundingClientRect();
+        // A row taller than the room between the bars can't fit.
+        if (bottom - top > bar.top - header.bottom) return null;
+        return top < header.bottom || bottom > bar.top ? el.outerHTML.slice(0, 80) : null;
+      });
+      if (seen) covered.push(seen);
+    }
+    expect(covered).toEqual([]);
+  }
+});
+
+test('the loading page has the shapes of the loaded one', async ({ page }) => {
+  // Hold the app's script back, to look at the page before it runs.
+  let release;
+  const held = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/*.js', async (route) => {
+    await held;
+    await route.continue();
+  });
+  const PAIRS = {
+    phone: {
+      '.page-content > .wordmark': '.page-content > .wordmark',
+      '.page-capsule': '#appHeader .page-capsule',
+      '[data-shape="theme"]': '#themeToggleBtn',
+      '[data-shape="card"]': '#wodCardContainer',
+      '[data-shape="setup"]': '#openSetupBtn',
+      '[data-shape="roll"]': '#rerollWodBtn'
+    },
+    wide: {
+      '.setup-column .wordmark': '#setupColumn > .wordmark',
+      '[data-shape="gear"]': '[data-segmented="gear"]',
+      '[data-shape="column-roll"]': '#generateWodBtn',
+      '[data-shape="card"]': '#wodCardContainer',
+      '[data-shape="theme"]': '#themeToggleBtn'
+    }
+  };
+  const place = async (selector) => {
+    const { x, y, width } = await page.locator(selector).first().boundingBox();
+    return [x, y, width].map(Math.round);
+  };
+  await page.setViewportSize(PHONE);
+  await page.goto('', { waitUntil: 'commit' });
+  await expect(page.locator('#appLoadingPlaceholder')).toBeVisible();
+  // Its inline styles show it before the stylesheet and the rest of the page are there.
+  await page.waitForFunction(
+    () =>
+      document.readyState !== 'loading' &&
+      [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet)
+  );
+  const shapes = {};
+  for (const [name, size] of Object.entries({ phone: PHONE, wide: WIDE })) {
+    await page.setViewportSize(size);
+    for (const shape of Object.keys(PAIRS[name])) {
+      shapes[`${name} ${shape}`] = await place(`#appLoadingPlaceholder ${shape}`);
+    }
+  }
+  release();
+  await expect(page.locator('#appLoadingPlaceholder')).toHaveCount(0);
+  for (const [name, size] of Object.entries({ phone: PHONE, wide: WIDE })) {
+    await page.setViewportSize(size);
+    for (const [shape, real] of Object.entries(PAIRS[name])) {
+      expect(await place(real), `${name} ${shape}`).toEqual(shapes[`${name} ${shape}`]);
+    }
+  }
+});

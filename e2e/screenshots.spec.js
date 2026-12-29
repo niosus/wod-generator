@@ -1,14 +1,23 @@
-// Visual regression screenshots of the workout card, Setup and every modal, in
+// Visual regression screenshots of the page, the workout card, Setup and every modal, in
 // light and dark, at phone and desktop sizes.
 //
 // Baselines are Linux-only (rendered in CI or the Playwright Docker image), so
 // this file is skipped on other platforms unless PW_SCREENSHOTS=1. See
 // e2e/README.md for how to update them.
-import { test, expect, gotoApp, MODALS, openIntensityChart } from './fixtures/test.js';
+import {
+  test,
+  expect,
+  gotoApp,
+  MODALS,
+  openIntensityChart,
+  openSetup,
+  PHONE,
+  WIDE
+} from './fixtures/test.js';
 
 const VIEWPORTS = {
-  phone: { width: 390, height: 844 },
-  desktop: { width: 1280, height: 800 }
+  phone: PHONE,
+  desktop: WIDE
 };
 
 test.skip(
@@ -44,6 +53,11 @@ for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
     test.describe(`${vpName} ${colorScheme}`, () => {
       test.use({ viewport, colorScheme });
 
+      test('page', async ({ page }) => {
+        await prepare(page);
+        await expect(page).toHaveScreenshot(`page-${vpName}-${colorScheme}.png`, shotOptions(page));
+      });
+
       test('workout card', async ({ page }) => {
         await prepare(page);
         await expect(page.locator('#wodCardContainer')).toHaveScreenshot(
@@ -54,7 +68,8 @@ for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
 
       test('Setup', async ({ page }) => {
         await prepare(page);
-        const panel = page.locator('#setupPanel');
+        await openSetup(page);
+        const panel = page.locator(viewport === PHONE ? '#setupSheetCard' : '#setupColumn');
         await expect(panel).toHaveScreenshot(`setup-${vpName}-${colorScheme}.png`);
         await page.locator('[data-setup-row="equipment"]').click();
         await page.waitForTimeout(600); // the page slides in

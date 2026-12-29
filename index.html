@@ -145,135 +145,137 @@
   <!-- Application Styles & Entry Module (bundled via Vite) -->
 </head>
 
-<body
-  class="bg-page min-h-screen flex flex-col text-ink selection:bg-volt selection:text-zinc-950">
+<body class="bg-page text-ink selection:bg-volt selection:text-zinc-950">
 
-  <!-- FULL-PAGE INITIAL LOADING PLACEHOLDER (Covers all UI & workout steps, fades out once ready) -->
+  <!-- LOADING PLACEHOLDER: the page's shapes, over everything until the first workout is ready.
+       It uses the page's own layout classes, so nothing moves when it fades. -->
   <div id="appLoadingPlaceholder" role="status" aria-live="polite" aria-label="Loading workout"
-    class="fixed inset-0 z-[60] bg-page overflow-hidden flex flex-col">
-    <div class="border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
-      <div class="max-w-3xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></span>
-          <span class="h-5 w-24 rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></span>
+    class="fixed inset-0 z-[60] bg-page overflow-hidden">
+    <div aria-hidden="true">
+      <div class="setup-column">
+        <span class="wordmark">WOD<b>ROLL</b></span>
+        <div class="setup-panel">
+          <div class="setup-viewport">
+            <div class="setup-scroll">
+              <p class="setup-heading">Gear</p>
+              <div data-shape="gear" class="h-[42px] rounded-full wod-skeleton-bar"></div>
+              <p class="setup-heading">Length</p>
+              <div class="h-[42px] rounded-full wod-skeleton-bar"></div>
+              <div class="surface-group setup-group h-[9.75rem]"></div>
+              <div class="surface-group setup-group h-[6.5rem]"></div>
+            </div>
+          </div>
+          <div class="setup-footer">
+            <div data-shape="column-roll" class="h-14 rounded-full wod-skeleton-bar"></div>
+          </div>
         </div>
-        <span class="h-7 w-32 sm:w-96 rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></span>
       </div>
-    </div>
 
-    <div class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col gap-4 sm:gap-6" aria-hidden="true">
-      <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-6">
-        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-          <div class="h-8 sm:h-9 w-48 sm:w-64 max-w-full rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
-          <div class="flex items-center gap-2">
-            <span class="flex-1 sm:flex-none h-11 sm:w-24 rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></span>
-            <span class="flex-1 sm:flex-none h-11 sm:w-24 rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></span>
-          </div>
+      <div class="page-header">
+        <div class="page-actions">
+          <span class="page-capsule glass"></span>
+          <span class="w-[92px] h-11 lg:w-[9.25rem] rounded-full lg:glass"></span>
+          <span class="max-lg:hidden w-[9.5rem] h-11 rounded-full glass"></span>
+          <span class="web-only max-lg:hidden float-icon rounded-full glass"></span>
+          <div class="web-only"><div data-shape="theme" class="float-icon rounded-full glass"></div></div>
         </div>
-        <div class="mt-4 h-6 w-48 rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
-        <div class="mt-2 h-11 w-full rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
-        <div class="mt-4 space-y-3">
+      </div>
+
+      <div class="page-content">
+        <span class="wordmark">WOD<b>ROLL</b></span>
+        <div class="page-main">
+          <div data-shape="card" class="bg-card rounded-2xl p-4 sm:p-6">
+            <div class="flex items-start justify-between gap-3">
+              <div class="h-8 sm:h-9 w-48 sm:w-64 max-w-full rounded-lg wod-skeleton-bar"></div>
+              <div class="h-11 w-11 sm:w-24 rounded-lg wod-skeleton-bar"></div>
+            </div>
+            <div class="mt-4 h-6 w-48 rounded-lg wod-skeleton-bar"></div>
+            <div class="mt-2 h-11 w-full rounded-lg wod-skeleton-bar"></div>
+            <div class="mt-4 space-y-3">
           <div class="flex items-center gap-3 p-3 rounded-xl bg-zinc-100 dark:bg-zinc-800/50">
-            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl shrink-0 bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></span>
+            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl shrink-0 wod-skeleton-bar"></span>
             <div class="flex-1 space-y-2">
-              <div class="h-4 w-20 rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
-              <div class="h-5 w-44 sm:w-56 max-w-full rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
+              <div class="h-4 w-20 rounded-lg wod-skeleton-bar"></div>
+              <div class="h-5 w-44 sm:w-56 max-w-full rounded-lg wod-skeleton-bar"></div>
             </div>
           </div>
           <div class="flex items-center gap-3 p-3 rounded-xl bg-zinc-100 dark:bg-zinc-800/50">
-            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl shrink-0 bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></span>
+            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl shrink-0 wod-skeleton-bar"></span>
             <div class="flex-1 space-y-2">
-              <div class="h-4 w-20 rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
-              <div class="h-5 w-44 sm:w-56 max-w-full rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
+              <div class="h-4 w-20 rounded-lg wod-skeleton-bar"></div>
+              <div class="h-5 w-44 sm:w-56 max-w-full rounded-lg wod-skeleton-bar"></div>
             </div>
           </div>
           <div class="flex items-center gap-3 p-3 rounded-xl bg-zinc-100 dark:bg-zinc-800/50">
-            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl shrink-0 bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></span>
+            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl shrink-0 wod-skeleton-bar"></span>
             <div class="flex-1 space-y-2">
-              <div class="h-4 w-20 rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
-              <div class="h-5 w-44 sm:w-56 max-w-full rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
+              <div class="h-4 w-20 rounded-lg wod-skeleton-bar"></div>
+              <div class="h-5 w-44 sm:w-56 max-w-full rounded-lg wod-skeleton-bar"></div>
             </div>
           </div>
           <div class="flex items-center gap-3 p-3 rounded-xl bg-zinc-100 dark:bg-zinc-800/50">
-            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl shrink-0 bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></span>
+            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl shrink-0 wod-skeleton-bar"></span>
             <div class="flex-1 space-y-2">
-              <div class="h-4 w-20 rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
-              <div class="h-5 w-44 sm:w-56 max-w-full rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
+              <div class="h-4 w-20 rounded-lg wod-skeleton-bar"></div>
+              <div class="h-5 w-44 sm:w-56 max-w-full rounded-lg wod-skeleton-bar"></div>
+            </div>
+          </div>
             </div>
           </div>
         </div>
       </div>
-      <div class="flex flex-col gap-2">
-        <div class="h-11 w-full rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
-        <div class="h-11 w-full rounded-lg bg-zinc-200/80 dark:bg-zinc-800 wod-skeleton-bar"></div>
+
+      <div class="bottom-bar">
+        <span data-shape="setup" class="float-icon rounded-full glass"></span>
+        <span data-shape="roll" class="flex-[999_1_auto] rounded-full wod-skeleton-bar"></span>
+        <span class="float-button glass"><span class="w-5"></span><span class="invisible">00:00</span></span>
       </div>
     </div>
   </div>
 
-  <!-- TOP NAVIGATION BAR -->
-  <header id="appHeader"
-    class="sticky top-0 z-30 bg-white dark:bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800">
-    <div id="headerInner" class="max-w-3xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2 transition-[max-width] duration-300">
-      <!-- Brand Identity -->
-      <div class="flex items-center gap-2 shrink-0">
-        <div
-          class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-zinc-950 dark:bg-volt flex items-center justify-center text-white dark:text-zinc-950 shrink-0">
-          <i data-lucide="zap" class="w-4 h-4 stroke-[2.5]"></i>
-        </div>
-        <span class="font-black tracking-tight text-base sm:text-lg text-zinc-950 dark:text-zinc-50">
-          WOD<span class="text-volt-700 dark:text-volt">ROLL</span>
-        </span>
+  <!-- SETUP ON A WIDE SCREEN. src/ui/shell/page-frame.js moves #setupPanel between here and
+       #setupSheet, so that every id in it exists once. -->
+  <div id="setupColumn" class="setup-column">
+    <span class="wordmark">WOD<b>ROLL</b></span>
+    <!-- Drawn by src/ui/settings/setup-panel.js -->
+    <section id="setupPanel" aria-label="Setup" class="setup-panel"></section>
+  </div>
+
+  <!-- TOP BUTTONS: they float over the workout. The iPhone app adds its Logbook button to the
+       nav, before the theme button's parent, so on a phone the capsule is drawn behind them. -->
+  <header id="appHeader" class="page-header">
+    <nav class="page-actions">
+      <span class="page-capsule glass" aria-hidden="true"></span>
+      <button id="openBenchmarksModalBtn" type="button" class="float-button press lg:glass"
+        title="Benchmarks" aria-label="Benchmarks">
+        <i data-lucide="trophy"></i>
+        <span class="max-lg:hidden">Benchmarks</span>
+      </button>
+      <button id="openScaleModalBtn" type="button" class="float-button press lg:glass"
+        title="Progressions" aria-label="Progressions">
+        <i data-lucide="git-merge"></i>
+        <span class="max-lg:hidden">Progressions</span>
+      </button>
+      <a href="https://github.com/sponsors/niosus" target="_blank" rel="noopener noreferrer"
+        class="web-only max-lg:hidden float-button float-icon press glass"
+        title="Sponsor on GitHub" aria-label="Sponsor on GitHub">
+        <i data-lucide="heart"></i>
+      </a>
+      <div class="web-only">
+        <button id="themeToggleBtn" type="button" class="float-button float-icon press glass"
+          title="Switch between light and dark" aria-label="Switch between light and dark">
+          <i id="themeToggleIcon" data-lucide="sun"></i>
+        </button>
       </div>
-
-      <!-- Minimal Header Actions -->
-      <nav class="flex flex-1 items-center justify-end min-w-0 -mr-3 sm:-mr-2 lg:-mr-3">
-        <!-- Benchmark Library -->
-        <button id="openBenchmarksModalBtn"
-          class="flex items-center justify-center gap-1.5 h-11 w-11 sm:w-auto sm:px-2 lg:px-3 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 transition"
-          title="Benchmarks" aria-label="Benchmarks">
-          <i data-lucide="trophy" class="w-4 h-4"></i>
-          <span class="hidden sm:inline">Benchmarks</span>
-        </button>
-
-        <!-- Progressions Graph Library -->
-        <button id="openScaleModalBtn"
-          class="flex items-center justify-center gap-1.5 h-11 w-11 sm:w-auto sm:px-2 lg:px-3 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 transition"
-          title="Progressions" aria-label="Progressions">
-          <i data-lucide="git-merge" class="w-4 h-4"></i>
-          <span class="hidden sm:inline">Progressions</span>
-        </button>
-
-        <!-- GitHub Sponsors -->
-        <a href="https://github.com/sponsors/niosus" target="_blank" rel="noopener noreferrer"
-          class="web-only flex items-center justify-center gap-1.5 h-11 w-11 sm:w-auto sm:px-2 lg:px-3 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 transition"
-          title="Sponsor on GitHub" aria-label="Sponsor on GitHub">
-          <i data-lucide="heart" class="w-4 h-4 text-rose-600 dark:text-rose-400"></i>
-          <span class="hidden sm:inline">Sponsor</span>
-        </a>
-
-        <!-- Theme Toggle (Immediate Flip + Auto Reset) -->
-        <div
-          class="web-only inline-flex items-center min-w-0">
-          <button id="themeToggleBtn" type="button"
-            class="flex items-center justify-center gap-1.5 h-11 w-11 sm:w-auto sm:px-2 lg:px-3 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 transition"
-            title="Toggle Light / Dark Theme">
-            <i id="themeToggleIcon" data-lucide="sun" class="w-4 h-4"></i>
-            <span id="themeToggleLabel" class="hidden sm:inline">Auto</span>
-          </button>
-          <button id="themeAutoResetBtn" type="button"
-            class="hidden items-center h-11 px-2 lg:px-3 rounded-lg text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
-            title="Use the system theme">
-            Auto
-          </button>
-        </div>
-      </nav>
-    </div>
+    </nav>
   </header>
 
-  <!-- MAIN WORKSPACE: SINGLE-COLUMN CENTERED (EXPANDS WHEN TIMER OPENS) -->
-  <main id="appMain" class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6">
-    <div id="wodWorkspaceGrid" class="grid grid-cols-1 gap-4">
-      <div id="wodPrimaryColumn" class="flex flex-col gap-4 sm:gap-6 min-w-0 lg:col-start-1">
+  <div class="page-content">
+  <!-- On a phone it scrolls away with the page. A wide screen has it above Setup. -->
+  <span class="wordmark">WOD<b>ROLL</b></span>
+  <main id="appMain" class="page-main flex-1">
+    <div class="grid grid-cols-1 gap-4">
+      <div id="wodPrimaryColumn" class="flex flex-col gap-4 min-w-0">
 
     <!-- HERO SECTION: FRONT & CENTRAL GENERATED WOD BOARD -->
     <section id="heroWodSection" class="w-full relative">
@@ -296,50 +298,44 @@
       <div id="wodCardContainer"
         class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-6 relative overflow-hidden transition-colors duration-200">
         <!-- WOD Header -->
-        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-          <div id="wodTitleSection" class="min-w-0 flex-1 transition-all duration-300">
+        <!-- With large text the buttons go below the title before a word of it breaks -->
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div id="wodTitleSection" class="min-w-0 grow basis-[min-content] transition-all duration-300">
             <h1 id="wodTitle"
               class="text-2xl sm:text-3xl font-black tracking-tight text-zinc-950 dark:text-zinc-50 break-words">
             </h1>
             <p id="wodBadgeType" class="hidden mt-1 text-sm text-zinc-600 dark:text-zinc-400"></p>
           </div>
 
-          <!-- Action Buttons: Share (opens the share sheet) & Roll -->
-          <div class="flex items-center gap-2 w-full sm:w-auto sm:shrink-0">
-            <button id="shareWodBtn" type="button"
-              class="flex-1 sm:flex-none justify-center h-11 px-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm font-semibold text-zinc-950 dark:text-zinc-50 flex items-center gap-1.5 transition whitespace-nowrap"
+          <!-- Action Buttons: Start (on a phone it is in the bottom bar) & Share (opens the share sheet) -->
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="wodStartBtn" type="button" data-start-timer
+              class="max-lg:hidden press hover-layer disabled:opacity-40 min-h-11 px-4 rounded-full bg-fill text-base font-semibold text-ink tabular-nums flex items-center gap-1.5 whitespace-nowrap"
+              aria-expanded="false" aria-controls="wodTimerSection">
+              <span data-cap-icon="play" class="inline-flex"><i data-lucide="play" class="w-4 h-4 fill-current"></i></span>
+              <span data-cap-icon="timer" class="hidden"><i data-lucide="timer" class="w-4 h-4"></i></span>
+              <span data-cap-icon="pause" class="hidden"><i data-lucide="pause" class="w-4 h-4"></i></span>
+              <span data-start-text>Start</span>
+            </button>
+            <button id="shareWodBtn" type="button" aria-label="Share"
+              class="justify-center h-11 min-w-11 px-3 sm:px-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm font-semibold text-zinc-950 dark:text-zinc-50 flex items-center gap-1.5 transition whitespace-nowrap"
               aria-haspopup="dialog" aria-controls="shareModal">
               <i data-lucide="share-2" class="w-4 h-4 shrink-0"></i>
-              <span>Share</span>
-            </button>
-            <button id="rerollWodBtn"
-              class="flex-1 sm:flex-none justify-center h-11 px-4 rounded-lg bg-zinc-950 hover:bg-zinc-800 dark:bg-volt dark:hover:bg-volt-400 active:scale-[0.98] text-white dark:text-zinc-950 font-semibold text-sm flex items-center gap-1.5 transition whitespace-nowrap">
-              <i data-lucide="refresh-cw" class="w-4 h-4 shrink-0"></i>
-              <span data-roll-label>Roll</span>
+              <span class="hidden sm:inline">Share</span>
             </button>
           </div>
         </div>
 
         <!-- Outdated-Muted Card Body Wrapper -->
         <div id="wodCardBody" class="transition-opacity duration-300">
-          <!-- Workout Prescription + Clock + Intensity -->
-          <div class="mt-4 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2">
-            <div class="flex items-center justify-between gap-3 sm:contents">
-              <p id="wodPrescriptionHeader"
-                class="text-base font-bold text-zinc-950 dark:text-zinc-50 leading-snug min-w-0 sm:basis-full">
-              </p>
-              <button type="button" id="wodTimeCapBadge"
-                class="inline-flex items-center gap-1.5 text-sm font-semibold tabular-nums text-zinc-950 dark:text-zinc-50 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 h-11 px-4 rounded-lg whitespace-nowrap shrink-0 transition cursor-pointer"
-                title="Open workout timer" aria-expanded="false" aria-controls="wodTimerSection">
-                <span data-cap-icon="play" class="inline-flex items-center"><i data-lucide="play" class="w-4 h-4 fill-current shrink-0"></i></span>
-                <span data-cap-icon="timer" class="hidden items-center"><i data-lucide="timer" class="w-4 h-4 shrink-0"></i></span>
-                <span data-cap-icon="pause" class="hidden items-center"><i data-lucide="pause" class="w-4 h-4 shrink-0"></i></span>
-                <span id="wodTimeCapText"></span>
-              </button>
-            </div>
+          <!-- Workout Prescription + Intensity -->
+          <div class="mt-4 flex flex-col gap-2">
+            <p id="wodPrescriptionHeader"
+              class="text-base font-bold text-zinc-950 dark:text-zinc-50 leading-snug min-w-0">
+            </p>
 
             <!-- Post-Generation Workout Intensity Choice -->
-            <div id="wodIntensityPanel" class="intensity-panel-collapse sm:shrink-0">
+            <div id="wodIntensityPanel" class="intensity-panel-collapse">
               <div class="intensity-panel-inner">
                 <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:w-max">
                   <span class="text-sm font-semibold text-zinc-600 dark:text-zinc-400">Intensity</span>
@@ -381,16 +377,17 @@
       </div>
     </section>
 
-    <!-- SETUP: drawn by src/ui/settings/setup-panel.js. It brings its own side padding, so
-         here it reaches past the column's. The page goes on below it: no safe area. -->
-    <div class="-mx-4 [--setup-safe-bottom:0px]">
-      <section id="setupPanel" aria-label="Setup" class="setup-panel"></section>
-    </div>
+    <!-- On a wide screen Sponsor is one of the top buttons -->
+    <a href="https://github.com/sponsors/niosus" target="_blank" rel="noopener noreferrer"
+      class="web-only lg:hidden surface-group surface-tap press flex items-center gap-2.5 min-h-[3.25rem] px-4 text-base">
+      <i data-lucide="heart" class="w-[18px] h-[18px] text-rose-600"></i>
+      Sponsor
+    </a>
       </div><!-- /#wodPrimaryColumn -->
 
-      <!-- OPTIONAL WORKOUT TIMER (Sticky Top Bar on <lg, Sticky Right Dock on lg+) -->
+      <!-- OPTIONAL WORKOUT TIMER, above the workout. On a phone it stays below the top buttons. -->
       <aside id="wodTimerSection" aria-label="Workout Timer"
-        class="hidden order-first lg:order-last lg:col-start-2 sticky top-[calc(var(--header-height,49px)+8px)] lg:top-[72px] z-20 min-w-0">
+        class="hidden order-first max-lg:sticky top-[calc(var(--header-height)+8px)] z-20 min-w-0">
 
         <!-- COMPACT TOP STICKY BAR (Mobile / Tablet < lg) -->
         <div id="wodTimerCompactCard"
@@ -468,7 +465,7 @@
           </div>
         </div>
 
-        <!-- FULL SIDE DOCK CARD (Wide Screen lg+) -->
+        <!-- CARD (Wide Screen lg+) -->
         <div id="wodTimerDesktopCard"
           class="hidden lg:flex flex-col bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 relative overflow-hidden transition-colors">
           <div data-round-glow class="round-glow" aria-hidden="true"></div>
@@ -577,11 +574,11 @@
           </div>
         </div>
       </aside>
-    </div><!-- /#wodWorkspaceGrid -->
+    </div>
   </main>
 
   <!-- MINIMAL FOOTER & INDEXABLE OVERVIEW -->
-  <footer id="appFooter" class="max-w-3xl w-full mx-auto px-4 sm:px-6 pb-20 pt-1 text-xs text-zinc-600 dark:text-zinc-400">
+  <footer id="appFooter" class="page-margin text-xs text-sub">
     <div id="appFooterAbout" class="group">
       <div id="appFooterAboutRow" class="flex items-center gap-4 cursor-pointer select-none">
         <span>WODROLL <span id="appVersionBadge" class="hidden tabular-nums"></span></span>
@@ -603,6 +600,39 @@
       </div>
     </div>
   </footer>
+  </div><!-- /.page-content -->
+
+  <!-- BOTTOM BAR (phone) -->
+  <div id="bottomBar" class="bottom-bar">
+    <button id="openSetupBtn" type="button" class="float-button float-icon press glass"
+      aria-label="Setup" title="Setup" aria-haspopup="dialog" aria-controls="setupSheet">
+      <i data-lucide="sliders-horizontal"></i>
+    </button>
+    <button id="rerollWodBtn" type="button" class="roll-button press">
+      <i data-lucide="refresh-cw"></i>
+      <span data-roll-label>Roll</span>
+    </button>
+    <button id="wodTimeCapBadge" type="button" data-start-timer class="float-button press glass disabled:opacity-40"
+      aria-expanded="false" aria-controls="wodTimerSection">
+      <span data-cap-icon="play" class="inline-flex"><i data-lucide="play" class="fill-current"></i></span>
+      <span data-cap-icon="timer" class="hidden"><i data-lucide="timer"></i></span>
+      <span data-cap-icon="pause" class="hidden"><i data-lucide="pause"></i></span>
+      <span data-start-text></span>
+    </button>
+  </div>
+
+  <!-- SETUP ON A PHONE. #setupPanel moves in here -->
+  <dialog id="setupSheet" aria-labelledby="setupSheetTitle" tabindex="-1" autofocus
+    data-surface="sheet" class="app-modal fixed inset-0 z-50 hidden">
+    <div id="setupSheetCard" class="surface">
+      <div class="surface-handle">
+        <h2 id="setupSheetTitle" class="surface-title">Setup</h2>
+        <button id="closeSetupSheetBtn" type="button" aria-label="Close" class="surface-close press">
+          <i data-lucide="x" class="w-[20px] h-[20px]"></i>
+        </button>
+      </div>
+    </div>
+  </dialog>
 
   <!-- MOVEMENTS: WHICH ONES WORKOUTS MAY USE -->
   <dialog id="advancedModal" aria-labelledby="advancedModalTitle" tabindex="-1" autofocus

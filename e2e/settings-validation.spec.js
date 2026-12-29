@@ -1,7 +1,7 @@
 // Corrupt saved settings and broken ?cfg= setup links must not break the app:
 // it still loads, rolls workouts, and saves clean settings, with no console errors.
 // Good ones, also from before 5.0.0, show in Setup.
-import { test, expect, gotoApp, readWorkout, setupChoice } from './fixtures/test.js';
+import { test, expect, gotoApp, readWorkout, setupChoice, rollBtn } from './fixtures/test.js';
 
 const PREFS_KEY = 'wodroll_local_prefs_v3';
 const LEGACY_PREFS_KEY = 'wodforge_local_prefs_v3';
@@ -46,7 +46,7 @@ Object.entries(GARBAGE).forEach(([name, entries], i) => {
     const first = await readWorkout(page);
     expect(first.movementIds.length).toBeGreaterThan(0);
 
-    await page.locator('#rerollWodBtn').click();
+    await rollBtn(page).click();
     await expect.poll(async () => (await readWorkout(page)).title).not.toBe(first.title);
     const after = await readWorkout(page);
     expect(after.movementIds.length).toBeGreaterThan(0);

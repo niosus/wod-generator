@@ -22,7 +22,7 @@ People use it in a gym, often with the phone on the floor or a box, while out of
 
 Apple's guidelines fit because the same UI runs as an iOS app. They set text, contrast, and touch sizes, but give no web breakpoints or spacing scale, so those come from Tailwind, which the project already uses.
 
-Don't use Material components, colors, elevation, or breakpoints. Don't imitate Liquid Glass with CSS blur.
+Don't use Material components, colors, elevation, or breakpoints. Use the frosted `.glass` only for what floats over the workout: the top buttons, the bottom bar, menus and the phone's timer bar. Text and icons on it are always `--ink`.
 
 ## Source of truth
 
@@ -32,30 +32,34 @@ If no class fits, propose a new token in `tailwind.config.js` and add it here in
 
 ## Layout
 
-One centered column. The workout card comes first, and setup comes below it.
+The workout comes first at every size. On a phone it scrolls between two bars that float over it. On a wide screen Setup has its own column on the left.
 
-| Part                           | Value                                                                                      |
-| ------------------------------ | ------------------------------------------------------------------------------------------ |
-| Page container                 | `max-w-3xl mx-auto` (768px)                                                                |
-| Page margin                    | `px-4`, `sm:px-6`                                                                          |
-| Card padding                   | `p-4`, `sm:p-6`                                                                            |
-| Workout and timer side by side | From `lg`: container `max-w-6xl` (1152px), timer column 340px. From `xl`: 1164px and 376px |
+| Part        | Phone, below `lg`                                           | Wide, from `lg` (1024px)                                        |
+| ----------- | ----------------------------------------------------------- | --------------------------------------------------------------- |
+| Workout     | Up to 640px wide, 16px margins                              | Up to 640px wide, centered in the space beside the column       |
+| Top         | A glass capsule with Benchmarks and Progressions, and theme | The same buttons with their names, Sponsor and theme            |
+| Setup       | A sheet, opened from the bottom bar                         | A 340px column with the wordmark at the top and Roll at the end |
+| Roll, start | In the bottom bar, 56px high                                | Roll is in the column, start is beside the workout's title      |
+| Timer       | Above the workout, stays below the top buttons              | Above the workout                                               |
 
-The header, main column, and footer share the same container and margin, so their edges line up.
+On a phone the logo scrolls away with the page. Only the glass buttons stay, and the workout runs under them and under the status bar. Sheets come straight out of the bottom edge: they touch the left, right and bottom edges of the screen, and only their top corners are round. Their content goes on under Safari's toolbar, and Roll floats over the list in Setup as it does over the workout.
 
-Keep content inside the safe areas, using the `env(safe-area-inset-*)` rules in `css/styles.css` **[HIG]**. A new fixed bar or full-screen dialog needs its own rule there.
+Classes for these are in `css/styles.css` ("The page frame"): `.page-header`, `.page-content`, `.page-main`, `.page-margin`, `.bottom-bar` and `.setup-column`. The bars, the workout and the footer share `--page-margin`, so their edges line up.
+
+Keep content inside the safe areas with `--safe-top`, `--safe-right`, `--safe-bottom` and `--safe-left` from `css/tokens.css` **[HIG]**. What must stay above the bottom bar uses `--bottom-inset`, which is 0 on a wide screen.
+
+Bars are `position: fixed`. A sticky bar would jump when a dialog pins the page on a touch screen.
 
 ### Breakpoints
 
 Lay out for the space available, not for a device or orientation **[HIG]**. Write the phone layout first.
 
-| Condition               | What changes                                                               |
-| ----------------------- | -------------------------------------------------------------------------- |
-| Base, tested from 375px | One column. Header actions are icons. Card actions share the full width    |
-| `sm`, 640px             | Wider margins. Header actions gain text. Card actions sit beside the title |
-| `lg`, 1024px            | An open timer sits beside the workout and stays in view                    |
-| `xl`, 1280px            | Wider timer column. No other change                                        |
-| Height up to 540px      | Phone in landscape. Dialogs fill the height and drop secondary text        |
+| Condition               | What changes                                                        |
+| ----------------------- | ------------------------------------------------------------------- |
+| Base, tested from 320px | The phone layout                                                    |
+| `sm`, 640px             | More padding in cards. Share shows its name                         |
+| `lg`, 1024px            | The wide layout                                                     |
+| Height up to 540px      | Phone in landscape. Dialogs fill the height and drop secondary text |
 
 Avoid adding new `md` rules. Features stay the same at every size; only their arrangement changes **[HIG]**.
 
@@ -130,14 +134,14 @@ Status colors mark the timer and the movement choices:
 
 ## Shape
 
-| Class          | Size | Use                                                   |
-| -------------- | ---- | ----------------------------------------------------- |
-| `rounded-lg`   | 8px  | Buttons, fields, segmented controls, figures in tiles |
-| `rounded-xl`   | 12px | Movement rows, tiles, thumbnails, tinted areas        |
-| `rounded-2xl`  | 16px | Cards and dialogs                                     |
-| `rounded-full` |      | Progress bars, switches, and dots only                |
+| Class          | Size | Use                                                    |
+| -------------- | ---- | ------------------------------------------------------ |
+| `rounded-lg`   | 8px  | Buttons, fields, segmented controls, figures in tiles  |
+| `rounded-xl`   | 12px | Movement rows, tiles, thumbnails, tinted areas         |
+| `rounded-2xl`  | 16px | Cards and dialogs                                      |
+| `rounded-full` |      | Floating buttons, Roll, start, switches, bars and dots |
 
-Only things that float have a shadow: dialogs, menus, and the toast.
+Only things that float have a shadow: the top and bottom buttons, dialogs, menus, and the toast.
 
 ## Components
 
@@ -151,13 +155,15 @@ Only things that float have a shadow: dialogs, menus, and the toast.
 
 | Control                                        | Height                                            |
 | ---------------------------------------------- | ------------------------------------------------- |
-| Primary button, timer controls, text fields    | `h-11` (44px)                                     |
+| Bottom bar, Roll                               | 56px                                              |
+| Timer controls, text fields                    | `h-11` (44px)                                     |
 | Secondary and icon buttons, segmented controls | `h-11`, or `h-9` (36px) with an extended hit area |
 
 - Buttons that sit together have the same height. Show priority with style, not size **[HIG]**.
-- One filled primary button per view: Roll on the workout and in Setup, start or pause in the timer.
-- Each custom button has hover, pressed, and keyboard focus states. Use the global focus ring in `css/styles.css`.
+- One filled primary button per view: Roll in the bottom bar and in Setup, start or pause in the timer. Give Roll the class `.roll-button`.
+- Each custom button has hover, pressed, and keyboard focus states. Use the global focus ring in `css/styles.css`. `.float-button`, `.roll-button` and `.hover-layer` share one hover state, a faint layer over the background.
 - Draw segmented controls with `segmented()` from `src/ui/segmented.js`, and take the classes of filters from `src/ui/control-classes.js`. A selected "Optional" gear button has an orange background. Its text matches the other options. Use `touch-target` to extend a hit area.
+- A button that floats is a `.float-button`, and `.float-icon` when it has only an icon.
 - An icon-only button needs an `aria-label`. Use Lucide icons through `icon()`, at `w-4 h-4`.
 
 ### Movement row

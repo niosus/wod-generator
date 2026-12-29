@@ -35,16 +35,10 @@ export async function shareConfig(ui) {
 export function bindWorkoutActions({ ui }) {
   document.getElementById('copyConfigModalBtn').addEventListener('click', () => ui.shareConfig());
 
-  // Roll, in Setup and on the workout
-  const generateBtn = document.getElementById('generateWodBtn');
-  generateBtn.addEventListener('click', () => {
-    if (ui._guardTimerFromWorkoutReplace(() => generateBtn.click())) return;
-    ui.closeSetup();
-    ui.generateAndDisplayWod();
-  });
-  document.getElementById('rerollWodBtn').addEventListener('click', () => {
-    ui.generateAndDisplayWod();
-  });
+  // Roll, in Setup and in the bottom bar. The new workout closes Setup.
+  for (const id of ['generateWodBtn', 'rerollWodBtn']) {
+    document.getElementById(id).addEventListener('click', () => ui.generateAndDisplayWod());
+  }
   // Reset Preferences Button
   const resetPrefsBtn = document.getElementById('resetPrefsBtn');
   resetPrefsBtn.addEventListener('click', () => {
@@ -69,7 +63,6 @@ export function bindWorkoutActions({ ui }) {
     ui.renderEquipmentGrid();
     ui.renderMovementMatrix();
     ui.renderParameterControls();
-    ui.closeSetup();
     ui.generateAndDisplayWod();
     ui.showToast('Settings reset.');
   });

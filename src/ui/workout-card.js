@@ -459,20 +459,6 @@ export function renderWorkoutCard(wod, { animate = true, playPreview = true } = 
   document.getElementById('wodTitle').textContent = wod.title;
   document.getElementById('wodPrescriptionHeader').textContent = plainPrescription(wod);
 
-  const clockLabel = WorkoutGenerator.getClockBadgeLabel(wod);
-  const timeCapBadgeEl = document.getElementById('wodTimeCapBadge');
-  const timeCapTextEl = document.getElementById('wodTimeCapText');
-  if (timeCapTextEl) {
-    if (animate) {
-      animateTextUpdate(timeCapTextEl, clockLabel);
-    } else {
-      timeCapTextEl.textContent = clockLabel;
-    }
-  }
-  if (timeCapBadgeEl) {
-    timeCapBadgeEl.classList.toggle('hidden', !clockLabel);
-  }
-
   document.getElementById('wodStimulusText').textContent = wod.stimulus;
   document.getElementById('wodLogicText').textContent = wod.logic;
 

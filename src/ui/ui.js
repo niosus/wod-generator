@@ -27,7 +27,6 @@ import * as scaleModal from './modals/scale-modal.js';
 import * as shareModal from './modals/share-modal.js';
 import * as timerFocusModal from './modals/timer-focus-modal.js';
 import { bindSegmentedDrag } from './segmented.js';
-import { closeMenu } from './menu.js';
 import { bindEquipmentGrid } from './settings/equipment-grid.js';
 import * as movementMatrix from './settings/movement-matrix.js';
 import { renderSelectionPoolSummary } from './settings/pool-summary.js';
@@ -40,6 +39,7 @@ import * as timerRestore from './timer/timer-restore.js';
 import { bindFooterAbout } from './shell/footer-about.js';
 import * as header from './shell/header.js';
 import * as loadingPlaceholder from './shell/loading-placeholder.js';
+import * as pageFrame from './shell/page-frame.js';
 import * as timerGuard from './shell/timer-reset-guard.js';
 import { showToast } from './shell/toast.js';
 import * as urlNotices from './shell/url-notices.js';
@@ -326,18 +326,12 @@ const UI = {
     this.renderSelectionPoolSummary();
   },
 
-  // Setup is below the workout, so opening it scrolls there and closing it back.
   openSetup(page = 'root') {
-    const panel = document.getElementById('setupPanel');
-    setupPanel.showSetupPage(page);
-    panel.querySelector('.setup-page:not([inert]) button').focus({ preventScroll: true });
-    panel.scrollIntoView();
+    pageFrame.openSetup(page);
   },
 
   closeSetup() {
-    closeMenu();
-    setupPanel.showSetupPage('root');
-    window.scrollTo(0, 0);
+    pageFrame.closeSetup();
   },
 
   renderSelectionPoolSummary() {
@@ -392,6 +386,7 @@ const UI = {
     this.clearSharedUrl();
     const wod = WorkoutGenerator.generate();
     this.displayWod(wod);
+    window.scrollTo(0, 0);
   },
 
   displayWod(wod, { animate = true, playPreview = true } = {}) {
@@ -400,6 +395,7 @@ const UI = {
     // 'AMRAP:' is the empty "no movements enabled" placeholder, never recorded.
     if (sig && sig !== 'AMRAP:') AppState.addRecentWorkout(sig, wod.nameId);
     this.markWodOutdated(false);
+    this.closeSetup();
 
     renderWorkoutCard(wod, { animate, playPreview });
     // Static icons outside the card's lit-rendered parts; lit templates use icon().
@@ -491,8 +487,12 @@ const UI = {
 
   // 'movements' has a dialog; 'equipment' and 'rules' are in Setup.
   openAdvancedModal(tabId = 'equipment') {
-    if (tabId === 'movements') advancedModal.openAdvancedModal(() => this.renderMovementMatrix());
-    else this.openSetup(tabId === 'equipment' ? 'equipment' : 'root');
+    if (tabId !== 'movements') {
+      this.openSetup(tabId === 'equipment' ? 'equipment' : 'root');
+      return;
+    }
+    pageFrame.leaveForMovements();
+    advancedModal.openAdvancedModal(() => this.renderMovementMatrix());
   },
 
   closeAdvancedModal() {
@@ -617,10 +617,15 @@ const UI = {
     header.bindHeader({ ui: this });
     bindFooterAbout();
 
+    pageFrame.bindPageFrame({ ui: this });
+
     const getState = () => AppState;
     setupPanel.bindSetupPanel({ ui: this, getState });
     bindEquipmentGrid({ ui: this, getState });
-    advancedModal.bindAdvancedModal({ ui: this });
+    advancedModal.bindAdvancedModal({
+      ui: this,
+      onDismissed: pageFrame.returnFromMovements
+    });
     movementMatrix.bindMovementMatrix({ ui: this, getState });
     bindSegmentedDrag(document.body);
 
@@ -706,8 +711,8 @@ const UI = {
     return timerDock.setIconState(root, selector, activeKey);
   },
 
-  _updateTimeCapBadgeState(isOpen, status, liveClockText = null) {
-    return timerDock.updateTimeCapBadgeState(this, isOpen, status, liveClockText);
+  _updateTimeCapBadgeState(isOpen, snap) {
+    return timerDock.updateTimeCapBadgeState(this, isOpen, snap);
   },
 
   renderTimerSnapshot(snap) {

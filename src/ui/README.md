@@ -28,9 +28,9 @@ the rest.
 `modals/modal-base.js` owns what every modal shares: the open/close animation
 (`openModalEl` / `closeModalEl`, which the iOS wrapper reaches as
 `UI._openModalEl` / `UI._closeModalEl`), the body scroll lock with its
-open-modal counter (touch devices pin the body; with a mouse the page keeps its
-scroll bar and only the scrolling is blocked, so the layout never moves), backdrop clicks (`bindBackdropClose`) and a single Escape
-listener. Each modal module registers itself with `registerEscapeClose(id,
+open-modal counter (touch devices pin the body, but not for a surface, see below; with
+a mouse the page keeps its scroll bar and only the scrolling is blocked, so the layout
+never moves), backdrop clicks (`bindBackdropClose`) and a single Escape listener. Each modal module registers itself with `registerEscapeClose(id,
 ESCAPE_PRIORITY.x, close)`; Escape closes the shown modal with the lowest
 priority number. To add a modal, give it a slot in `ESCAPE_PRIORITY`. The
 timer-reset `<dialog>` catches Escape before all of them, in the capture phase.
@@ -45,11 +45,11 @@ per-modal close.
 
 `data-surface` says what the card is (`css/styles.css`, "Sheets and dialogs"):
 
-| Value    | Below 1024px                          | From 1024px     |
-| -------- | ------------------------------------- | --------------- |
-| `sheet`  | comes up from the bottom, 8px margins | centered dialog |
-| `full`   | comes up and fills the screen         | centered dialog |
-| `dialog` | centered dialog                       | centered dialog |
+| Value    | Below 1024px                    | From 1024px     |
+| -------- | ------------------------------- | --------------- |
+| `sheet`  | comes up out of the bottom edge | centered dialog |
+| `full`   | comes up and fills the screen   | centered dialog |
+| `dialog` | centered dialog                 | centered dialog |
 
 Build the card from `.surface`, `.surface-handle` (grabber and header),
 `.surface-title`, `.surface-close`, `.surface-body` (the part that scrolls) and
@@ -60,8 +60,27 @@ dialog.
 
 A surface stops being modal the moment it starts to close: focus, taps and
 scrolling go back to the page (or the dialog below) at once, and what is still
-moving out is `inert`. Over another dialog it becomes a `popover` for that time,
-to stay in the top layer. Opening it again takes over from where it is.
+moving out is `inert`. It becomes a `popover` for that time, to stay in the top layer,
+and `--window-top` follows the page, so it leaves from where it was seen even when the
+page moves. Opening it again takes over from where it is.
+
+On a phone a `sheet` is not fixed: it is `absolute`, part of the page, at the place
+where the window is (`--window-top`), and it goes on `--sheet-overhang` below the
+window. iOS Safari draws only what is part of the scrolling page under its toolbar.
+Everything fixed, or in something fixed, it cuts off at the edge of the window, and
+fills the rest with one color. So `lockBodyScroll` does not pin the body for a surface
+either: it hides the root's overflow, puts the page back when it moves, and
+`touch-action` keeps swipes on the lists. The end padding of what scrolls in a sheet is
+`--sheet-end`, so that its last line can be scrolled clear of the toolbar.
+
+Safari colors the area behind its status bar like the fixed element at that edge, but
+ignores one as large as the window, such as the dialog. So there are 8px strips,
+`.page-edge`: at the top of a sheet, and at both ends of `dialog`, in the color of the
+dimmed page (a tap on them counts as one on the backdrop); and in the card of `full`, in
+its color. Safari takes their color once, as soon as they are there. So they don't fade
+in, and when light or dark changes they are taken out for a moment (`.recoloring`,
+`shell/header.js`). They leave as soon as the surface starts to close, while it is a
+`popover`: Safari then brightens that area together with the page. The iPhone app doesn't need them.
 
 `openModalEl` still takes elements without `data-surface`: the full-screen timer
 and the iOS wrapper's plain divs. They fade by CSS classes and close after the
@@ -98,7 +117,7 @@ or a resize. That tap still does what it was meant for.
 
 `settings/setup-panel.js` draws every setting into `#setupPanel`: the first page
 and the equipment list that slides over it (`showSetupPage`). It doesn't know
-where the panel is, so the panel can be moved without changing it. It also keeps
+where the panel is: `shell/page-frame.js` moves it. It also keeps
 whether the workout on screen is out of date. Every `[data-roll-label]` then says
 "Update" instead of "Roll". The rest of `settings/`:
 
@@ -107,7 +126,8 @@ whether the workout on screen is out of date. Every `[data-roll-label]` then say
 - `movement-matrix.js`: the filters, movement cards and intensity chart of the
   Movements dialog (`modals/advanced-modal.js`).
 
-`UI.openSetup(page)` and `UI.closeSetup()` go to the panel and back. Lit draws the
+`UI.openSetup(page)` and `UI.closeSetup()` go to the panel and back. A new workout
+(`UI.displayWod`) closes the sheet. On a wide screen the panel stays as it is. Lit draws the
 panel again on each change, so what other code sets on it (`inert`,
 `aria-expanded`, the text of `#setupPoolText`) is not bound in the template.
 
@@ -127,10 +147,26 @@ lit would update a detached node.
 
 ## App shell
 
+On a phone the logo scrolls away with the page. Only the glass buttons stay, and the
+workout runs under them and under the status bar. iOS Safari blurs it there itself, but
+only while nothing fixed reaches the top or bottom edge of the window, so `.page-header`
+and `.bottom-bar` are no larger than their buttons. The edges would also cut off a shadow
+larger than `--float-shadow`. In the iPhone app and from the home screen nobody blurs the
+status bar, so `body::before` does. After a change check both edges in Safari on iOS: at
+rest, scrolled and with a sheet open.
+
 `shell/` holds the page-level pieces:
 
 - `loading-placeholder.js`: the initial placeholder's minimum time and fade.
-- `header.js`: the version badge, the theme toggle and `syncNativeStatusBar`.
+- `page-frame.js`: moves the one `#setupPanel` between `#setupColumn` (from
+  1024px) and `#setupSheet`, keeping its page, scroll position and focus. An open
+  sheet closes at once when the window gets wide (`closeModalAtOnce`; the width
+  is in `wide-screen.js`). Movements replaces the sheet: `leaveForMovements`
+  closes it, and when the user closes Movements `returnFromMovements` opens it
+  where it was. It also writes the bottom bar's height to `--bar-height`.
+- `header.js`: the version badge, the light/dark button and `syncNativeStatusBar`.
+  The button's result is saved as "follow the device" when the device shows the
+  same (`nextTheme`).
   In the iOS app, `syncNativeStatusBar` calls
   `Capacitor.Plugins.SystemBars.setStyle({ style: 'DARK' | 'LIGHT' })`.
 - `url-notices.js`: clearing `cfg` and shared-workout parts from the URL, and
@@ -145,7 +181,8 @@ lit would update a detached node.
 
 ## Timer, actions and extensions
 
-- `timer/timer-dock.js`: the timer dock, its focus-modal content and its cue
+- `timer/timer-dock.js`: the two start buttons (`#wodTimeCapBadge` in the bottom
+  bar, `#wodStartBtn` beside the title), the timer dock, its focus-modal content and its cue
   effects, plus `bindTimerDock`. The functions were moved from `ui.js` as they
   were. Those that need the facade take `ui` first and call back through it,
   and the timer's render keys (`_lastFocusKey`, …) stay on `UI`.

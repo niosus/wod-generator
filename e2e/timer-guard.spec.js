@@ -1,10 +1,22 @@
 // A started workout timer must not be thrown away by a settings change or a
 // new roll without asking first (see _guardTimerFromSettingsChange in ui.js).
-import { test, expect, gotoApp, pickFromMenu, readWorkout, setupChoice } from './fixtures/test.js';
+import {
+  test,
+  expect,
+  gotoApp,
+  pickFromMenu,
+  readWorkout,
+  setupChoice,
+  rollBtn,
+  startBtn,
+  openSetup,
+  PHONE,
+  WIDE
+} from './fixtures/test.js';
 
 const PREFS_KEY = 'wodroll_local_prefs_v3';
 
-test.use({ viewport: { width: 1280, height: 800 } });
+test.use({ viewport: WIDE });
 
 const dialog = (page) => page.locator('#timerResetDialog');
 const timerSection = (page) => page.locator('#wodTimerSection');
@@ -23,7 +35,7 @@ async function expectActiveDuration(page, d) {
 }
 
 async function openTimer(page) {
-  await page.locator('#wodTimeCapBadge').click();
+  await startBtn(page).click();
   await expect(timerSection(page)).toBeVisible();
   await expect(toggle(page)).toHaveText(/start/i);
 }
@@ -62,7 +74,7 @@ test('no prompt when the timer was never started', async ({ page }) => {
   await expectActiveDuration(page, 'short');
 
   // Open but idle (not started) timer: still no prompt; the timer closes as before.
-  await page.locator('#rerollWodBtn').click();
+  await rollBtn(page).click();
   await expect(page.locator('#wodCardContainer.wod-outdated')).toHaveCount(0);
   await openTimer(page);
   await duration(page, 'long').click();
@@ -195,7 +207,7 @@ test('rolling a new workout with a running timer asks first', async ({ page }) =
   const workout = await readWorkout(page);
   await startTimer(page);
 
-  await page.locator('#rerollWodBtn').click();
+  await rollBtn(page).click();
   await expect(dialog(page)).toBeVisible();
   await expect(dialog(page)).toHaveAccessibleDescription(
     'Rolling a new workout will reset your running timer.'
@@ -204,36 +216,41 @@ test('rolling a new workout with a running timer asks first', async ({ page }) =
   expect(await readWorkout(page)).toEqual(workout);
   await expect(toggle(page)).toHaveText(/pause/i);
 
-  await page.locator('#rerollWodBtn').click();
+  await rollBtn(page).click();
   await dialog(page).getByRole('button', { name: 'Reset timer', exact: true }).click();
   await expect.poll(async () => (await readWorkout(page)).title).not.toBe(workout.title);
   await expect(toggle(page)).toHaveText(/start/i);
   expect(await page.evaluate(() => window.__timerPrompts)).toBe(2);
 });
 
-test('Roll in Setup asks first, and Keep leaves you where you were', async ({ page }) => {
-  test.setTimeout(45_000);
-  const workout = await readWorkout(page);
-  await startTimer(page);
-  const equipment = page.locator('[data-setup-page="equipment"]');
-  await page.locator('[data-setup-row="equipment"]').click();
-  await page.locator('#generateWodBtn').scrollIntoViewIfNeeded();
-  const scrollY = await page.evaluate(() => window.scrollY);
-  expect(scrollY).toBeGreaterThan(0);
+for (const [place, viewport] of [
+  ['the column', { ...WIDE, height: 500 }],
+  ['the sheet', PHONE]
+]) {
+  test(`Roll in ${place} asks first, and Keep leaves you where you were`, async ({ page }) => {
+    test.setTimeout(45_000);
+    const workout = await readWorkout(page);
+    await startTimer(page);
+    await page.setViewportSize(viewport);
+    await page.evaluate(() => window.scrollTo(0, 100));
+    await openSetup(page);
+    const equipment = page.locator('[data-setup-page="equipment"]');
+    await page.locator('[data-setup-row="equipment"]').click();
 
-  await page.locator('#generateWodBtn').click();
-  await expect(dialog(page)).toBeVisible();
-  await dialog(page).getByRole('button', { name: 'Keep timer', exact: true }).click();
-  await expect(dialog(page)).toBeHidden();
-  await expect(equipment).toBeInViewport();
-  expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
-  await expect(page.locator('#generateWodBtn')).toBeFocused();
-  expect(await readWorkout(page)).toEqual(workout);
+    await page.locator('#generateWodBtn').click();
+    await expect(dialog(page)).toBeVisible();
+    await dialog(page).getByRole('button', { name: 'Keep timer', exact: true }).click();
+    await expect(dialog(page)).toBeHidden();
+    await expect(equipment).toBeInViewport();
+    expect(await page.evaluate(() => window.scrollY)).toBe(100);
+    await expect(page.locator('#generateWodBtn')).toBeFocused();
+    expect(await readWorkout(page)).toEqual(workout);
 
-  await page.locator('#generateWodBtn').click();
-  await dialog(page).getByRole('button', { name: 'Reset timer', exact: true }).click();
-  await expect.poll(async () => (await readWorkout(page)).title).not.toBe(workout.title);
-  await expect(equipment).not.toBeInViewport();
-  expect(await page.evaluate(() => window.scrollY)).toBe(0);
-  expect(await page.evaluate(() => window.__timerPrompts)).toBe(2);
-});
+    await page.locator('#generateWodBtn').click();
+    await dialog(page).getByRole('button', { name: 'Reset timer', exact: true }).click();
+    await expect.poll(async () => (await readWorkout(page)).title).not.toBe(workout.title);
+    if (viewport === PHONE) await expect(page.locator('#setupSheet')).toBeHidden();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    expect(await page.evaluate(() => window.__timerPrompts)).toBe(2);
+  });
+}
