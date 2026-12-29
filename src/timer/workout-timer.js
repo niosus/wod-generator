@@ -169,7 +169,8 @@ const WorkoutTimer = {
   setWorkout(wod, { preserveIfSame = false } = {}) {
     const nextPlan = this.buildPlan(wod);
     if (preserveIfSame && this._plan && nextPlan && this._isSamePlan(this._plan, nextPlan)) {
-      this._plan.wod = wod;
+      // The clock goes on, with what the new plan asks for (the targets of a "Death By").
+      this._plan = nextPlan;
       this._emitTick();
       return;
     }
@@ -192,6 +193,7 @@ const WorkoutTimer = {
     return !(this._plan && next && this._isSamePlan(this._plan, next));
   },
 
+  /** Whether both plans time alike. What they ask for (reps, targets) may differ. */
   _isSamePlan(a, b) {
     if (!a || !b || a.format !== b.format || a.totalSeconds !== b.totalSeconds) return false;
     if (a.format === 'INTERVALS') {

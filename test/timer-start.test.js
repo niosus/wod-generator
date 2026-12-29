@@ -16,7 +16,9 @@ window.matchMedia = (query) => ({
 });
 window.scrollTo = () => {};
 
-const { AppState, WorkoutGenerator, WorkoutTimer } = await import('../src/core/index.js');
+const { AppState, CLASSICAL_BENCHMARKS, WorkoutGenerator, WorkoutTimer } = await import(
+  '../src/core/index.js'
+);
 const { UI } = await import('../src/ui/ui.js');
 const { renderStartButtons, startButtonText } = await import('../src/ui/timer/timer-start.js');
 
@@ -151,4 +153,40 @@ test('a new workout closes the timer', () => {
   UI.displayWod(WorkoutGenerator.generate());
   assert.ok(!isOpen());
   assert.equal(WorkoutTimer.getStatus(), 'idle');
+});
+
+/** Show a "Death By" with its timer paused half a minute into the third minute. */
+function deathByInThirdMinute() {
+  const wod = WorkoutGenerator.formatBenchmarkWod(
+    CLASSICAL_BENCHMARKS.find((b) => b.id === 'death_by_calories')
+  );
+  UI.displayWod({ ...wod, isBenchmark: false }); // a benchmark's intensity is fixed
+  WorkoutTimer.restoreState({ elapsedMs: 150_000, countdownMs: 0, rounds: 0 });
+}
+
+/** What the timer asks for now and next, and where its clock is. */
+function deathByTimer() {
+  const snap = WorkoutTimer.getSnapshot();
+  const { status, elapsedSec, subPhaseLabel, ascendingTarget, liveTargetText, nextTargetText } =
+    snap;
+  assert.deepEqual([status, elapsedSec], ['paused', 150]);
+  assert.equal(subPhaseLabel, `Target ${ascendingTarget}`);
+  return [liveTargetText, nextTargetText];
+}
+
+test('a new intensity gives a "Death By" timer its new targets and keeps the clock', () => {
+  deathByInThirdMinute();
+  const name = AppState.currentWod.items[0].movement.name;
+  assert.deepEqual(deathByTimer(), [`7 Cal ${name}`, `8 Cal ${name}`]);
+  UI.applyWodIntensity('high');
+  assert.equal(AppState.currentWod.items[0].customScheme, '7, 8, 9, ...');
+  assert.deepEqual(deathByTimer(), [`9 Cal ${name}`, `10 Cal ${name}`]);
+});
+
+test('a swap gives a "Death By" timer its new targets and unit and keeps the clock', () => {
+  deathByInThirdMinute();
+  byId('wodMovementsList').querySelector('[data-ask="gear"]').click();
+  byId('wodMovementsList').querySelector('[data-swap-mov-id="run"]').click();
+  const { name } = AppState.currentWod.items[0].movement;
+  assert.deepEqual(deathByTimer(), [`120 m ${name}`, `140 m ${name}`]);
 });
