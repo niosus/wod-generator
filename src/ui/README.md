@@ -37,6 +37,8 @@ Keep these:
 | `UI.renderEquipmentGrid`, `renderParameterControls`, `renderMovementMatrix`                       | Settings from a link                      |
 | `UI._openModalEl`, `_closeModalEl` and `UI.close…Modal`                                           | Its screens, and going back               |
 | The variables at the top of `css/styles.css`                                                      | Colors of its screens                     |
+| The hooks `onInit`, `onWodDisplayed`, `onTimerSnapshot`, `onWorkoutFinished`                      | To start, and follow workout and timer    |
+| `AppState`, `UI`, `WorkoutTimer`, `WorkoutSharing` in what `onInit` gets                          | What it reads and calls                   |
 
 The script in the head of `index.html` sets `.native-app` on the root there, before the
 first paint. `.web-only` and `.app-only` hide what the other one shows; `isNativeApp()`
@@ -285,7 +287,7 @@ rest, scrolled and with a sheet open.
 - `toast.js`: the toast, centered above `--bottom-inset`. Its message is always
   text.
 - `footer-about.js`: the footer's About text. At the end of the page it goes up into view
-  while it unfolds.
+  while it unfolds, clear of the bottom bar, unless someone scrolls meanwhile.
 - `platform.js`: whether the page runs in the iPhone app.
 - `timer-reset-guard.js`: the running-timer guard and its `<dialog>`. Escape
   is caught first, in the capture phase, and Keep is the default. A timer that was
