@@ -9,7 +9,7 @@ import { shortTarget, titleCase } from '../labels.js';
 import * as timerFocusModal from '../modals/timer-focus-modal.js';
 import { animateHeight, MS, play, reducedMotion, stop } from '../motion.js';
 import { renderOwned } from '../render-owned.js';
-import { RoundFeedback } from '../round-feedback.js';
+import { RoundFeedback, tapOrigin } from '../round-feedback.js';
 import { measureBar } from '../shell/bar-heights.js';
 import { isWide, wideScreen } from '../wide-screen.js';
 import {
@@ -428,11 +428,14 @@ export function renderTimerFocusMovements(ui, snap) {
   renderOwned(keyed(focusRender, checklistTemplate(wod.items)), area);
 }
 
+/** Where the tap was that the timer answers now. The wave of a round starts there. */
+let tappedAt = null;
+
 export function handleTimerCue(ui, cue, snap) {
   if (!cue) return;
   if (cue.type === 'round') {
     // Round feedback has its own visuals; skip the generic card pulse below.
-    RoundFeedback.bump(cue.delta, cue.rounds);
+    RoundFeedback.bump(cue.delta, cue.rounds, tappedAt);
     return;
   }
   if (cue.type === 'countdown_pip') return; // the last seconds have their color
@@ -486,6 +489,11 @@ export function bindTimerDock({ ui }) {
   }
 
   const handleTimerContainerClick = (e) => {
+    tappedAt = tapOrigin(e);
+    act(e);
+    tappedAt = null;
+  };
+  const act = (e) => {
     const actionBtn = e.target.closest('[data-timer-action]');
     if (actionBtn) {
       ui.handleTimerAction(actionBtn.dataset.timerAction);
