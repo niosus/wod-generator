@@ -421,6 +421,12 @@ export function applyLadderMovementToWod(wod, idx, targetMovId) {
   return true;
 }
 
+/** Give the focus to the movement's name at the top of row `idx`. */
+export function focusRow(idx) {
+  const top = getRowEl(getListEl(), idx)?.querySelector('[data-demo-mov]');
+  if (top) giveFocus(top);
+}
+
 /**
  * Wire the card's clicks. `ui` is the UI facade: handlers go through its public
  * methods so the iOS wrapper and the rest of ui.js see the same behavior.
@@ -450,7 +456,7 @@ export function bindWorkoutCard({ getWod, ui }) {
     swapRowMovement(wod, idx, movement, repVal);
     ui.updateWodRow(idx);
     // The option is gone, and with it the focus.
-    giveFocus(getRowEl(listEl, idx).querySelector('[data-demo-mov]'));
+    focusRow(idx);
   };
 
   const undo = () => {

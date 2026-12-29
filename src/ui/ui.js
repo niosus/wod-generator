@@ -13,6 +13,7 @@ import {
   applyLadderMovementToWod,
   applyWodIntensity,
   bindWorkoutCard,
+  focusRow,
   renderWodIntensityControl,
   renderWorkoutCard,
   updateWodRow
@@ -437,6 +438,8 @@ const UI = {
     if (!applyLadderMovementToWod(AppState.currentWod, idx, targetMovId)) return;
     this.closeMovementDemoModal();
     this.updateWodRow(idx);
+    // Safari didn't focus the button that opened the sheet, so it can't give it back.
+    focusRow(idx);
   },
 
   // ===========================================================================

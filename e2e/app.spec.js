@@ -1280,3 +1280,18 @@ test('a swap made in the movement details can be undone', async ({ page }) => {
   await page.getByRole('button', { name: 'Undo swap' }).click();
   await expect.poll(() => readWorkout(page)).toEqual(before);
 });
+
+// Safari doesn't give the focus to a button that is tapped, so the sheet has nothing to give
+// it back to. A click by script does the same here.
+test('after a tap on Use in the details the focus is on the swapped row, with no ring', async ({
+  page
+}) => {
+  await loadCindy(page);
+  const top = page.locator('[data-wod-row-index="0"] [data-demo-mov]');
+  await page.evaluate(() => document.activeElement.blur());
+  await top.evaluate((button) => button.click());
+  await page.locator('#movementDemoModal [data-apply-ladder-mov]').first().click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await expect(top).toBeFocused();
+  expect(await top.evaluate((button) => button.matches(':focus-visible'))).toBe(false);
+});
