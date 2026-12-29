@@ -182,23 +182,27 @@ for (const [place, viewport] of [
     await pickFromMenu(page, 'mode', 'benchmark');
     await setupChoice(page, 'gear', 'bodyweight').click();
     await row(page, 'equipment').click();
-    const inEquipment = page.locator('#setupPanel [data-pool-warning]');
-    await expect(inEquipment).toBeEmpty();
-    const list = page.locator('[data-setup-page="equipment"] .setup-scroll');
+    // On a wide screen Setup is beside it, and says it there.
+    const inEquipment = page.locator(
+      viewport === PHONE ? '#setupPanel [data-pool-warning]' : '#setupPoolText'
+    );
+    await expect(inEquipment).not.toHaveText(/No benchmarks match/);
     // No benchmark is for dumbbells alone.
     await setupChoice(page, 'equipment-dumbbell', 'available').click();
     await setupChoice(page, 'equipment-bodyweight', 'off').click();
     await expect(inEquipment).toHaveText(/No benchmarks match/);
     await expectSeen(inEquipment);
-    // At the end of the list it covers no gear.
-    await list.evaluate((el) => el.scrollTo(0, el.scrollHeight));
-    const last = await page.locator('.gear-row').last().boundingBox();
-    expect(last.y + last.height).toBeLessThanOrEqual((await inEquipment.boundingBox()).y);
-    await expectSeen(inEquipment);
-
-    await page.locator('[data-setup-back]').click();
+    if (viewport === PHONE) {
+      // At the end of the list it covers no gear.
+      const list = page.locator('[data-setup-page="equipment"] .setup-scroll');
+      await list.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+      const last = await page.locator('.gear-row').last().boundingBox();
+      expect(last.y + last.height).toBeLessThanOrEqual((await inEquipment.boundingBox()).y);
+      await expectSeen(inEquipment);
+      await page.locator('[data-setup-back]').click();
+    }
     await setupChoice(page, 'gear', 'full').click();
-    await expect(inEquipment).toBeEmpty();
+    await expect(inEquipment).not.toHaveText(/No benchmarks match/);
     await row(page, 'movements').click();
     const inMovements = page.locator('#advancedModal [data-pool-warning]');
     await expect(inMovements).toBeEmpty();

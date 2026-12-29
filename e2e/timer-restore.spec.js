@@ -1,7 +1,15 @@
 // A started workout timer survives a reload (and so a tab discard or the iOS
 // app being killed): it comes back on the same workout, PAUSED, no earlier
 // than it was. See src/ui/timer/timer-restore.js.
-import { test, expect, gotoApp, readWorkout, rollBtn, startTimer } from './fixtures/test.js';
+import {
+  test,
+  expect,
+  endTimer,
+  gotoApp,
+  readWorkout,
+  rollBtn,
+  startTimer
+} from './fixtures/test.js';
 
 const SNAPSHOT_KEY = 'wodroll_timer_snapshot_v1';
 
@@ -128,6 +136,7 @@ test('a restored timer counts as started: rolling asks, and Reset clears it', as
   await expect(toggle(page)).toHaveText(/resume/i);
   const restored = await readWorkout(page);
 
+  await endTimer(page); // Roll is away while it is open
   const dialog = page.locator('#timerResetDialog');
   await rollBtn(page).click();
   await expect(dialog).toBeVisible();

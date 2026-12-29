@@ -482,7 +482,9 @@ export const ESCAPE_PRIORITY = {
   benchmarks: 40,
   share: 45,
   advanced: 50,
-  setup: 60
+  equipment: 55,
+  setup: 60,
+  sidebar: 70
 };
 
 const escapeEntries = [];
@@ -496,9 +498,14 @@ function closeRegistered(modalId) {
 /**
  * Call `close()` on Escape while the modal with id `modalId` is the open dialog on top, or,
  * without one, while it is shown and no modal with a lower `priority` is.
+ * @param {string} modalId
+ * @param {number} priority from ESCAPE_PRIORITY
+ * @param {() => void} close
+ * @param {() => boolean} [isShown] only for what is part of the page and no modal, such as
+ *   the sidebar: closeAllModals() leaves it open
  */
-export function registerEscapeClose(modalId, priority, close) {
-  escapeEntries.push({ modalId, priority, close });
+export function registerEscapeClose(modalId, priority, close, isShown) {
+  escapeEntries.push({ modalId, priority, close, isShown });
   escapeEntries.sort((a, b) => a.priority - b.priority);
   if (escapeListenerBound || typeof window === 'undefined') return;
   escapeListenerBound = true;
@@ -507,7 +514,9 @@ export function registerEscapeClose(modalId, priority, close) {
     const top = dialogStack.at(-1)?.id;
     const entry =
       escapeEntries.find(({ modalId }) => modalId === top) ??
-      escapeEntries.find(({ modalId }) => isModalShown(document.getElementById(modalId)));
+      escapeEntries.find(({ modalId, isShown }) =>
+        isShown ? isShown() : isModalShown(document.getElementById(modalId))
+      );
     if (!entry) return;
     // Cancel the native close request, so the <dialog> closes animated.
     e.preventDefault();
@@ -517,8 +526,8 @@ export function registerEscapeClose(modalId, priority, close) {
 
 /** Close every modal that is shown. The timer-reset question is not one: it needs its answer. */
 export function closeAllModals() {
-  for (const { modalId, close } of escapeEntries) {
-    if (isModalShown(document.getElementById(modalId))) close();
+  for (const { modalId, close, isShown } of escapeEntries) {
+    if (!isShown && isModalShown(document.getElementById(modalId))) close();
   }
 }
 

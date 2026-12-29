@@ -462,6 +462,9 @@ test('everything works with the keyboard alone, from the length to the end of th
   };
   const press = (key) => page.keyboard.press(key);
 
+  await goTo('#showSetupBtn');
+  await press('Enter');
+  await expect(focused).toHaveAccessibleName('Close Setup');
   await goTo('[data-segmented="duration"] button');
   await press('ArrowRight');
   await expect(focused).toHaveText('25+ min');
@@ -483,7 +486,7 @@ test('everything works with the keyboard alone, from the length to the end of th
   await expect(focused).toHaveText('Off');
   await expect(focused).toHaveAttribute('aria-checked', 'true');
 
-  await goTo('#generateWodBtn');
+  await goTo('#rerollWodBtn');
   await expect(focused).toHaveText('Update');
   await press('Enter');
   await expect(focused).toHaveText('Roll');

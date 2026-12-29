@@ -84,8 +84,11 @@ for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
         const panel = page.locator(viewport === PHONE ? '#setupSheetCard' : '#setupColumn');
         await expect(panel).toHaveScreenshot(`setup-${vpName}-${colorScheme}.png`);
         await page.locator('[data-setup-row="equipment"]').click();
-        await page.waitForTimeout(600); // the page slides in
-        await expect(panel).toHaveScreenshot(`setup-equipment-${vpName}-${colorScheme}.png`);
+        await page.waitForTimeout(600); // the page or the panel slides in
+        await expect(viewport === PHONE ? panel : page).toHaveScreenshot(
+          `setup-equipment-${vpName}-${colorScheme}.png`,
+          viewport === PHONE ? {} : shotOptions(page)
+        );
       });
 
       test('intensity chart', async ({ page }) => {

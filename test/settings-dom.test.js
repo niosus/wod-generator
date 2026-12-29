@@ -50,8 +50,9 @@ test('equipment switches say Have, Opt and Off, and their thumb slides between r
       .map((b) => b.dataset.eqState);
   assert.deepEqual(
     buttons().map((b) => b.textContent.trim()),
-    ['Have', 'Opt', 'Off']
+    ['Have', 'Optional', 'Off'] // CSS hides the end of it on a phone
   );
+  assert.equal(buttons()[1].querySelector('.segmented-rest').textContent, 'ional');
   assert.equal(buttons()[1].getAttribute('aria-label'), 'Optional');
   assert.equal(control().getAttribute('aria-label'), first.name);
   assert.deepEqual(pressed(), ['available']);

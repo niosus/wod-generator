@@ -160,7 +160,7 @@ test('it fills the screen as a part of the page, with the strip at the top on a 
   await page.locator('[data-timer-action="toggle"]:visible').click();
   for (const size of [
     { width: 390, height: 600 },
-    { width: 1280, height: 500 }
+    { width: 1280, height: 400 }
   ]) {
     await page.setViewportSize(size);
     await page.evaluate(() => window.scrollTo(0, 100));

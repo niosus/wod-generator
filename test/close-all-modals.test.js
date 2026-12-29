@@ -15,6 +15,7 @@ window.scrollTo = () => {};
 
 const { AppState, WorkoutTimer } = await import('../src/core/index.js');
 const { UI } = await import('../src/ui/ui.js');
+const { openEquipment } = await import('../src/ui/modals/equipment-panel.js');
 const { isModalShown } = await import('../src/ui/modals/modal-base.js');
 
 const byId = (id) => document.getElementById(id);
@@ -28,6 +29,7 @@ after(() => WorkoutTimer.stopLoop()); // the engine is real
 const openers = {
   setupSheet: () => UI.openSetup(),
   advancedModal: () => UI.openAdvancedModal('movements'),
+  equipmentModal: openEquipment,
   movementDemoModal: () => UI.openMovementDemoModal(AppState.currentWod.items[0].movement.id),
   benchmarksModal: () => UI.openBenchmarksModal(),
   shareModal: () => UI.openShareModal(),
@@ -71,4 +73,15 @@ test('an open menu is closed, also without a sheet around it', () => {
   UI.closeAllModals();
   const menu = document.querySelector('[role="menu"]');
   assert.ok(!menu || menu.inert);
+});
+
+test('Setup beside the workout covers nothing, so it stays open and the focus stays put', () => {
+  const root = document.documentElement;
+  root.classList.add('setup-open');
+  const opener = byId('openBenchmarksModalBtn');
+  opener.focus();
+  UI.closeAllModals();
+  assert.ok(root.classList.contains('setup-open'));
+  assert.equal(document.activeElement, opener);
+  root.classList.remove('setup-open');
 });

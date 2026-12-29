@@ -38,9 +38,11 @@ A refactor that should change nothing must pass **without** updating snapshots.
   In the same states every control must have a hit area of 44×44px. Plus the
   `<dialog>` behaviour: names, focus in and back, Escape order, toasts and
   non-dialog overlays above an open dialog, the footer About control.
-- `e2e/layout.spec.js` – the bars, the Setup column, sheets and the panel from
+- `e2e/layout.spec.js` – the bars, Setup, sheets and the panel from
   320px to 1440px: large text, safe areas, dragging, turning the phone, the
   loading placeholder.
+- `e2e/sidebar.spec.js` – Setup as a sidebar on a wide screen: what it pushes aside,
+  what closes it and what is remembered. The logo and the floating Roll there.
 - `e2e/setup.spec.js` – menus, the setup link, when the workout is out of date,
   the warning when nothing matches, Appearance in the iPhone app.
 - `e2e/settings-validation.spec.js` – broken saved settings and links, and good

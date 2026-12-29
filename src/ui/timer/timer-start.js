@@ -117,10 +117,11 @@ function moveCard(opens) {
   const below = [byId('wodCardBody'), byId('appFooter')];
   const shown = { opacity: 1, transform: 'none' };
   const away = { opacity: 0, transform: 'translateY(-8px)' };
+  const fadeRoll = (frames) => play(byId('rerollWodBtn'), frames, { ms: MS.quick, key: KEY });
 
   if (opens) {
     const made = flip(below, () => setShown(true));
-    return [made, play(dock, [away, shown], { key: KEY })];
+    return [made, play(dock, [away, shown], { key: KEY }), fadeRoll([SEEN, UNSEEN])];
   }
 
   // Out of the way of what moves up, and for the eyes only.
@@ -141,7 +142,7 @@ function moveCard(opens) {
   const left = play(dock, [shown, away], { ms: MS.quick, key: KEY }).then(() => {
     if (!isTimerShown()) dock.classList.remove(LEAVING);
   });
-  return [closed, left];
+  return [closed, left, fadeRoll([UNSEEN, SEEN])];
 }
 
 /**

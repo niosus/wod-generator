@@ -100,9 +100,8 @@ export { expect };
 export const PHONE = { width: 390, height: 844 };
 export const WIDE = { width: 1280, height: 800 };
 
-/** Roll: in the phone's bottom bar, and under Setup on a wide screen. */
-export const rollBtn = (page) =>
-  page.locator('#bottomBar:visible #rerollWodBtn, #setupColumn #generateWodBtn');
+/** Roll, at the bottom of the page. The phone's Setup sheet has another one. */
+export const rollBtn = (page) => page.locator('#rerollWodBtn');
 
 /** The start button: in the phone's bottom bar, and beside the title on a wide screen. */
 export const startBtn = (page) => page.locator('#wodTimeCapBadge:visible, #wodStartBtn:visible');
@@ -172,8 +171,14 @@ export async function endTimer(page) {
   await expect(page.locator('dialog[open]')).toHaveCount(0);
 }
 
-/** Bring Setup into view. On a wide screen it always is. */
+/** Bring Setup into view: the phone's sheet, or the sidebar of a wide screen. */
 export async function openSetup(page) {
+  const toggle = page.locator('#showSetupBtn');
+  if (await toggle.isVisible()) {
+    await toggle.click();
+    await atRest(page.locator('#setupColumn'));
+    await atRest(page.locator('#wodPrimaryColumn')); // it has made room
+  }
   if (!(await page.locator('#openSetupBtn').isVisible())) return;
   await page.locator('#openSetupBtn').click();
   await atRest(page.locator('#setupSheetCard'));
@@ -222,9 +227,11 @@ export function showToast(page, message) {
   }, message);
 }
 
-/** A choice of one of Setup's segmented controls. */
+/** A choice of one of Setup's segmented controls, also of the equipment beside it. */
 export const setupChoice = (page, name, value) =>
-  page.locator(`#setupPanel [data-segmented="${name}"] [data-value="${value}"]`);
+  page.locator(
+    `:is(#setupPanel, #equipmentModal) [data-segmented="${name}"] [data-value="${value}"]`
+  );
 
 /** Pick from the menu of one of Setup's rows. */
 export async function pickFromMenu(page, row, value) {
@@ -260,6 +267,10 @@ export async function openQuestion(page) {
   await expect(page.locator('.wod-options:not([hidden]) .wod-option').first()).toBeVisible();
   await page.waitForTimeout(600); // it has unfolded and scrolled into view
 }
+
+/** Setup > Equipment: a page of the phone's sheet, or a panel beside Setup. */
+export const equipmentView = (page) =>
+  page.locator('[data-setup-page="equipment"]:not([inert]), #equipmentModal:not(.hidden)');
 
 export const MODALS = {
   advanced: {

@@ -4,6 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import {
   test,
   expect,
+  endTimer,
   gotoApp,
   MODALS,
   openIntensityChart,
@@ -166,6 +167,7 @@ for (const colorScheme of ['light', 'dark']) {
     test('timer reset question', async ({ page }) => {
       await gotoApp(page);
       await startTimer(page);
+      await endTimer(page); // it has time left
       await rollBtn(page).click();
       await expect(page.locator('#timerResetDialog')).toBeVisible();
       await page.waitForTimeout(400);
@@ -231,6 +233,7 @@ test('keyboard: opening the Movements dialog with Enter returns focus to its but
 }) => {
   await gotoApp(page);
   await expect(page.locator('#wodCardContainer')).toBeVisible();
+  await openSetup(page);
   await page.locator('#openAdvancedModalBtn').focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('#advancedModal')).toBeVisible();
@@ -378,6 +381,7 @@ test('inside the native app (Capacitor) the head script turns zoom off', async (
 test('keyboard focus shows a ring, including on the hard movements switch', async ({ page }) => {
   await gotoApp(page);
   await expect(page.locator('#wodCardContainer')).toBeVisible();
+  await openSetup(page);
   const sw = page.locator('#toggleHardSwitch');
   await expect(sw).toBeVisible();
   // A key press first, so the browser treats the next focus as keyboard focus.
@@ -406,6 +410,7 @@ test.describe('reduced motion', () => {
   }) => {
     await gotoApp(page);
     await expect(page.locator('#wodCardContainer')).toBeVisible();
+    await openSetup(page);
     await page.locator('#openAdvancedModalBtn').click();
     const card = page.locator('#advancedModalCard');
     expect(
