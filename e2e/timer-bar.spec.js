@@ -90,7 +90,7 @@ test.describe('on a phone', () => {
   });
 
   // At 320px the buttons may take a second row.
-  for (const width of [320, 360, 375, 390]) {
+  for (const width of [320, 360, 375, 390, 440, 448]) {
     test(`a paused timer can be ended from the bar, at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 740 });
       await gotoApp(page);
