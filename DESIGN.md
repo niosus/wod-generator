@@ -33,7 +33,7 @@ Don't use Material components, colors, elevation, or breakpoints.
 
 A color is always a token. If none fits, add one to `css/tokens.css` for both themes, to `tailwind.config.js` and to this file in the same change.
 
-`--bg-subtle`, `--border-subtle`, `--border-strong`, `--accent-primary` and `--accent-volt` in `css/styles.css` are there for the iPhone app's own screens. Don't use them for new UI.
+The variables at the top of `css/styles.css`, such as `--bg-subtle` and `--accent-volt`, are there for the iPhone app's own screens. Don't use them for new UI.
 
 ## Layout
 
