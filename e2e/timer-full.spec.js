@@ -27,6 +27,30 @@ const openFull = async (page) => {
 };
 const closed = (page) => expect(page.locator(MODAL)).toBeHidden();
 
+/** Text the way someone sets it who needs it large. */
+const setTextSize = (page, size) =>
+  page.evaluate((s) => {
+    document.documentElement.style.fontSize = s;
+  }, size);
+
+/** What of each part that scrolls is still not in view at its end. */
+const hiddenAtTheEnd = (page) =>
+  page.locator(CARD).evaluate((card) => {
+    const bad = [];
+    const scrolls = (el) => ['auto', 'scroll'].includes(getComputedStyle(el).overflowY);
+    for (const el of card.querySelectorAll('*')) {
+      if (!el.checkVisibility() || !scrolls(el) || el.scrollHeight <= el.clientHeight + 1) continue;
+      el.scrollTop = el.scrollHeight;
+      const last = [...el.querySelectorAll('li, p')].filter((e) => e.checkVisibility()).at(-1);
+      const { bottom } = last.getBoundingClientRect();
+      const box = el.getBoundingClientRect();
+      const isIn = bottom > box.top && bottom <= box.bottom + 1 && bottom <= innerHeight;
+      if (!isIn) bad.push(`${el.className}: ${last.textContent.trim()}`);
+      el.scrollTop = 0;
+    }
+    return bad;
+  });
+
 /** What is cut off, too small, or over something else in the full-screen timer. */
 const problems = (page) =>
   page.locator(CARD).evaluate((card) => {
@@ -108,15 +132,14 @@ for (const [width, height, text] of [
   }) => {
     await page.setViewportSize({ width, height });
     await gotoApp(page);
-    await page.evaluate((size) => {
-      document.documentElement.style.fontSize = size;
-    }, text);
+    await setTextSize(page, text);
     for (const format of ['AMRAP', 'FOR_TIME', 'EMOM', 'INTERVALS']) {
       await runningTimer(page, format, { rounds: 12 });
       await openFull(page);
       for (const status of ['countdown', 'running', 'paused', 'finished']) {
         await drawTimerAs(page, status);
         expect(await problems(page), `${format} ${status}`).toEqual([]);
+        expect(await hiddenAtTheEnd(page), `${format} ${status}`).toEqual([]);
         for (const action of ['end', 'toggle', 'reset', 'mute']) {
           await expect(inFull(page, action)).toBeInViewport({ ratio: 1 });
         }
@@ -309,6 +332,191 @@ test.describe('with a finger', () => {
     await gotoApp(page);
     await expect(page.locator('#appLoadingPlaceholder')).toHaveCount(0);
   };
+
+  // The iPhone app adds its Log button while the timer is paused.
+  for (const [width, height, withLog] of [
+    [320, 568, false],
+    [320, 568, true],
+    [667, 375, false],
+    [844, 390, false]
+  ]) {
+    test(`with large text a finger reaches every movement at ${width}x${height}${withLog ? ', with the Log button' : ''}`, async ({
+      page
+    }) => {
+      await page.setViewportSize({ width, height });
+      await ready(page);
+      await setTextSize(page, '200%');
+      const touch = await finger(page);
+      const swipeUp = async (x, y) => {
+        await touch('touchStart', x, y);
+        for (let i = 1; i <= 8; i++) {
+          await touch('touchMove', x, y - i * 12);
+          await page.waitForTimeout(16);
+        }
+        await page.waitForTimeout(100); // no glide
+        await touch('touchEnd');
+      };
+      if (withLog) {
+        await page.evaluate(() => {
+          const log = document.createElement('button');
+          log.className = 'px-4 py-3 text-xs font-bold';
+          log.textContent = 'Log';
+          document
+            .querySelector('#timerFocusCard [data-timer-action="reset"]')
+            .parentElement.append(log);
+        });
+      }
+      for (const format of ['AMRAP', 'FOR_TIME', 'EMOM', 'INTERVALS']) {
+        await runningTimer(page, format);
+        await openFull(page);
+        if (!withLog) await drawTimerAs(page, 'running');
+        // Where the finger is put down: on the clock, and on the movements where they are.
+        for (const [from, last] of [
+          ['.timer-phase', '.timer-full-status'],
+          ['.timer-phase', '.timer-moves :is(li, p)'],
+          ['.timer-moves', '.timer-moves :is(li, p)']
+        ]) {
+          /** Px of the last line that are out of view, and whether the finger is on its scroller. */
+          const look = () =>
+            page.locator(CARD).evaluate(
+              (card, [start, end]) => {
+                let scroller = card.querySelector(start);
+                const isScroller = (el) =>
+                  ['auto', 'scroll'].includes(getComputedStyle(el).overflowY) &&
+                  el.scrollHeight > el.clientHeight + 1;
+                while (scroller !== card && !isScroller(scroller))
+                  scroller = scroller.parentElement;
+                const line = [...card.querySelectorAll(end)].at(-1);
+                const box = scroller.getBoundingClientRect();
+                return {
+                  isFor: scroller !== card && scroller.contains(line),
+                  isHidden: line.getBoundingClientRect().bottom > box.bottom + 1,
+                  x: box.left + box.width / 2,
+                  y: Math.min(box.bottom, innerHeight) - 12
+                };
+              },
+              [from, last]
+            );
+          let seen = await look();
+          for (let i = 0; i < 12 && seen.isFor && seen.isHidden; i++) {
+            await swipeUp(seen.x, seen.y);
+            seen = await look();
+          }
+          expect(seen.isFor && seen.isHidden, `${format}, ${last} from ${from}`).toBe(false);
+        }
+        expect((await page.locator(CARD).boundingBox()).y).toBe(0);
+        // The header still drags it away.
+        await page.waitForTimeout(300);
+        await (await dragBy(page, `${CARD} .timer-full-title`, 250))();
+        await closed(page);
+      }
+    });
+  }
+
+  test('a swipe on the clock scrolls when there is more, wherever it begins', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await ready(page);
+    await setTextSize(page, '200%');
+    await runningTimer(page, 'AMRAP');
+    await openFull(page);
+    await drawTimerAs(page, 'running');
+    const scrolled = () => page.locator('.timer-read').evaluate((el) => el.scrollTop);
+    for (const part of ['[data-timer-phase]', '[data-timer-clock]']) {
+      await page.locator('.timer-read').evaluate((el) => el.scrollTo(0, 0));
+      await (await dragBy(page, `${CARD} ${part}`, -60))();
+      expect(await scrolled(), part).toBeGreaterThan(20);
+      await page.waitForTimeout(400);
+      // Down again: it scrolls back and does not drag the sheet.
+      await (await dragBy(page, `${CARD} .timer-read`, 60))();
+      expect((await page.locator(CARD).boundingBox()).y, part).toBe(0);
+      await page.waitForTimeout(400);
+    }
+  });
+
+  test('taps that go on across the finish add no rounds, and later + does', async ({ page }) => {
+    await ready(page);
+    await showWorkout(page, 'AMRAP');
+    await page.evaluate(async () => {
+      const { UI, WorkoutTimer } = await new Promise((onInit) => {
+        globalThis.WodrollExtensions.register({ id: 'finish-test', onInit });
+      });
+      const { totalSeconds } = WorkoutTimer.getPlan();
+      WorkoutTimer.restoreState({
+        elapsedMs: (totalSeconds - 2) * 1000,
+        countdownMs: 0,
+        rounds: 3
+      });
+      UI.openWorkoutTimer();
+      UI.openTimerFocusModal();
+      WorkoutTimer.startOrPause();
+    });
+    await atRest(page.locator(CARD));
+    const box = await area(page).boundingBox();
+    const restart = await inFull(page, 'toggle').boundingBox();
+    const status = () => page.locator(CARD).getAttribute('data-status');
+    const [x, y] = [box.x + box.width - 40, box.y + box.height - 40]; // where + will be
+    let atFinish = null;
+    for (let i = 0; i < 20; i++) {
+      await page.touchscreen.tap(x, y);
+      if (atFinish === null && (await status()) === 'finished')
+        atFinish = await count(page).textContent();
+      await page.waitForTimeout(180);
+    }
+    expect(atFinish).not.toBeNull();
+    await expect(count(page)).toHaveText(atFinish);
+    expect(Number(atFinish)).toBeGreaterThan(3);
+    // A tap that lands lower does not throw the result away.
+    await page.touchscreen.tap(x - 60, restart.y + 8);
+    expect(await status()).toBe('finished');
+    await expect(count(page)).toHaveText(atFinish);
+
+    await page.waitForTimeout(1200);
+    await inFull(page, 'round-plus').tap();
+    await inFull(page, 'round-plus').tap();
+    await expect(count(page)).toHaveText(String(Number(atFinish) + 2));
+  });
+
+  test('after a pull the first key press on the bar works', async ({ page }) => {
+    await ready(page);
+    await runningTimer(page, 'AMRAP', { status: 'paused' });
+    const toggle = page.locator(`${BAR} [data-timer-action="toggle"]`);
+    await (await dragBy(page, `${BAR} [data-timer-action="toggle"]`, -250))();
+    await atRest(page.locator(CARD));
+    await page.keyboard.press('Escape');
+    await closed(page);
+    await expect(toggle).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(toggle).toHaveAccessibleName('Pause');
+  });
+
+  test('the page does not scroll past its end while a sheet leaves', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 600 });
+    await ready(page);
+    await runningTimer(page, 'AMRAP', { status: 'paused' });
+    const end = await page.evaluate(
+      () => document.documentElement.scrollHeight - document.documentElement.clientHeight
+    );
+    expect(end).toBeGreaterThan(20);
+    for (const [name, open, card, below] of [
+      ['timer', () => openFull(page), CARD, 'closeTimerFocusBtn'],
+      ['share', () => page.locator('#shareWodBtn').tap(), '#shareModalCard', 'closeShareModalBtn']
+    ]) {
+      await page.evaluate((y) => window.scrollTo(0, y), name === 'timer' ? end : 0);
+      await open();
+      await atRest(page.locator(card));
+      const furthest = await page.evaluate(async (id) => {
+        document.getElementById(id).click();
+        let most = 0;
+        for (let i = 0; i < 40; i++) {
+          window.scrollBy(0, 40);
+          most = Math.max(most, window.scrollY);
+          await new Promise(requestAnimationFrame);
+        }
+        return most;
+      }, below);
+      expect(furthest, name).toBe(end);
+    }
+  });
 
   for (const [part, selector] of [
     ['the clock', `${BAR} [data-timer-action="focus"]`],

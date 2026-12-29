@@ -174,7 +174,8 @@ Only things that float have a shadow: the top and bottom buttons, dialogs, menus
 - One tap on Start opens the timer and begins the countdown. Hidden with time left, the start button shows that time and continues.
 - The bar has the clock, the one control its format needs and pause. AMRAP: count a round. For time: Finish. EMOM and Tabata: the current movement on a line of its own, and the next one where there is room. The rest (sound, reset, End) is in the full-screen timer. A tap on the clock opens it, or pulling the bar up. The arrow, Escape or dragging it down closes it.
 - The full-screen timer is read from two meters away: the clock, then the round count or the current movement. The largest area is the one to tap, for a round or Finish. It is filled only while a tap counts, and outlined in the countdown and while paused. Then small + and − correct the count, and Finish is a button. When finished it shows the result, in green, or in rose at the time cap.
-- With large text the clock and the movements scroll. The area to tap and the buttons always stay in view.
+- With large text the clock gets smaller, and the clock and the movements scroll, wherever the swipe begins. Then only the header drags the sheet down. The area to tap and the buttons always stay in view.
+- Taps that go on when the time is over count nothing and don't start again, until the finger has paused for a second.
 - The phase is a word in a `.timer-phase` chip with its own background, so its color can be read on glass: `--tint` for work, orange for rest and the countdown, rose for the last seconds, green when finished. The clock stays `--ink`, and its digits change without motion.
 - A round more rolls the number, colors it blue for a second and sends a faint blue wave from the finger over the timer. A round less is amber, without a wave. With reduced motion only the color changes.
 - Nothing moves when a number changes: four digits in the clock, room for "rounds" also when it says "round", and "Next" on a line of its own.
@@ -215,6 +216,7 @@ Only things that float have a shadow: the top and bottom buttons, dialogs, menus
 | Progressions graph | Full screen  | Dialog, `max-w-6xl xl:max-w-7xl`                 |
 
 - On a phone a sheet that opens from another sheet stacks on it, as in iOS. The lower one stays open, 10px of it are seen above the new one, and it is 16px narrower on each side and darker. Dragging the upper one down brings it forward. In the dark the upper sheet is a shade lighter (`--over-sheet`, `--over-card`, `--over-fill`).
+- What fills a phone's screen has the color of the page (`--page`), which Safari's toolbar fades into. The graph is on a `--card` area there.
 - On a wide screen Movements slides out from under Setup and is not modal: Setup stays in use, its row is marked, and the page behind is dimmed.
 - Only movement details and the timer reset confirmation open over another dialog on a wide screen. For anything else, close the first **[HIG]**.
 - Build all of them on `src/ui/modals/modal-base.js`.

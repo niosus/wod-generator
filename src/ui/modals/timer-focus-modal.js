@@ -37,6 +37,21 @@ export function closeTimerFocusModal(onAfterClose) {
 }
 
 /**
+ * Mark `card` with `data-scrolls` while the clock and the movements don't fit, as with large
+ * text. Then all of that part scrolls (css/styles.css), and only the header drags the sheet.
+ * @returns {() => boolean} whether everything fits
+ */
+function watchScrolling(card) {
+  const read = card.querySelector('.timer-read');
+  const clock = card.querySelector('[data-timer-focus-clock]');
+  const isCut = (el) => el.scrollHeight > el.clientHeight + 1;
+  const look = () => card.toggleAttribute('data-scrolls', isCut(read) || isCut(clock));
+  const sizes = new ResizeObserver(look);
+  for (const el of [read, ...read.children, ...clock.children]) sizes.observe(el);
+  return () => !card.hasAttribute('data-scrolls');
+}
+
+/**
  * Wire the arrow button, dragging, the timer controls in the sheet and Escape.
  * @param {object} deps
  * @param {object} deps.ui the UI facade
@@ -49,9 +64,14 @@ export function bindTimerFocusModal({ ui, bar, onTimerClick }) {
   const close = () => ui.closeTimerFocusModal();
   byId('closeTimerFocusBtn').addEventListener('click', close);
   modal.addEventListener('click', onTimerClick);
-  for (const handle of card.querySelectorAll('.surface-handle, [data-timer-focus-clock]')) {
-    bindSheetDrag({ modal, card, handle, close });
-  }
+  bindSheetDrag({ modal, card, handle: card.querySelector('.surface-handle'), close });
+  bindSheetDrag({
+    modal,
+    card,
+    handle: card.querySelector('[data-timer-focus-clock]'),
+    close,
+    canDrag: watchScrolling(card)
+  });
   bindSheetPull({ modal, card, handle: bar, open, close });
   registerEscapeClose('timerFocusModal', ESCAPE_PRIORITY.timerFocus, close);
 }

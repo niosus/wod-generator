@@ -1847,6 +1847,8 @@ body {
      and they scroll when there is too little room, so that what is tapped stays in view. */
   .timer-full {
     --clock: 112px;
+    /* It gives way to large text, so that some of the movements are in view. */
+    --clock-room: calc(46dvh - 8rem);
     display: flex;
     gap: 12px;
     user-select: none;
@@ -1905,7 +1907,7 @@ body {
   /* As large as the width allows, also in a wider font, and not larger with large text. */
   .timer-full .timer-clock {
     margin: 6px 0 10px;
-    font-size: min(var(--clock), 31cqi);
+    font-size: max(60px, min(var(--clock), 31cqi, var(--clock-room)));
     letter-spacing: -0.045em;
     text-indent: -0.045em; /* what the last digit has too little */
   }
@@ -2033,6 +2035,16 @@ body {
 
   .timer-full[data-main="moves"] :is(.timer-read, .timer-moves) {
     flex: 1 1 auto;
+  }
+
+  /* Not everything fits (timer-focus-modal.js): a swipe scrolls all of it, also on the clock. */
+  .timer-full[data-scrolls] .timer-full-clock {
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .timer-full[data-scrolls] .timer-moves {
+    flex-shrink: 0;
+    overflow-y: visible;
   }
 
   .timer-tap {
@@ -2228,6 +2240,7 @@ body {
   @media (min-width: 1024px) {
     .timer-full {
       --clock: 210px;
+      --clock-room: calc(100dvh - 17rem);
       display: grid;
       grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1.25fr) minmax(0, 1fr);
       grid-template-areas:
@@ -2284,6 +2297,7 @@ body {
   @media (max-height: 540px) and (min-width: 560px), (max-height: 640px) and (min-width: 1024px) {
     .timer-full {
       --clock: 132px;
+      --clock-room: calc(100dvh - 15rem);
       display: grid;
       grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr);
       grid-template-areas:
@@ -2316,6 +2330,11 @@ body {
 
     .timer-moves {
       grid-area: moves;
+    }
+
+    /* Beside the clock it scrolls by itself. */
+    .timer-full[data-scrolls] .timer-moves {
+      overflow-y: auto;
     }
 
     .timer-tap {
@@ -2355,6 +2374,10 @@ body {
       min-height: 5rem;
       align-self: stretch;
       max-height: none;
+    }
+
+    .timer-full[data-main="tap"][data-scrolls] .timer-moves {
+      overflow-y: visible;
     }
   }
 }

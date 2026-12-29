@@ -53,14 +53,15 @@ per-modal close.
 
 With `data-wide="panel"` a sheet is a panel beside Setup from 1024px, see below. With
 `data-wide="full"` a `full` one fills a wide screen as well: the full-screen timer.
-`data-color="page"` gives a `full` one the color of the page instead of a card.
+What fills the screen has the color of the page (`--page`), because Safari's toolbar fades
+into that.
 
 Build the card from `.surface`, `.surface-handle` (grabber and header),
 `.surface-title`, `.surface-close`, `.surface-body` (the part that scrolls) and
 `.surface-footer`; set the wide width with `--dialog-width`. `bindSheetDrag`
 (`modals/sheet-drag.js`) lets the header drag the card down to close it. It
 leaves buttons and fields alone, and does nothing where the card is a centered
-dialog. `bindSheetPull` lets a bar at the bottom pull a `full` one up. There a pull can
+dialog. With `canDrag` a part that sometimes scrolls drags only while it does not. `bindSheetPull` lets a bar at the bottom pull a `full` one up. There a pull can
 start on a button too, and then does not press it. `data-moving` is on a card while it
 moves: what fills the screen has the corners of a sheet for that time.
 
@@ -68,7 +69,8 @@ A surface stops being modal the moment it starts to close: focus, taps and
 scrolling go back to the page (or the dialog below) at once, and what is still
 moving out is `inert`. It becomes a `popover` for that time, to stay in the top layer,
 and `--window-top` follows the page, so it leaves from where it was seen even when the
-page moves. Opening it again takes over from where it is.
+page moves. For that time it ends where the page does (`--overhang-out`), so that the page
+does not get longer. Opening it again takes over from where it is.
 
 On a phone `sheet` and `full` are not fixed: they are `absolute`, part of the page, at the place
 where the window is (`--window-top`), and they go on `--sheet-overhang` below the
@@ -264,7 +266,8 @@ rest, scrolled and with a sheet open.
   tap (`tapAreaOf`). All of that area counts only while the clock runs. While paused and when
   finished, + and − correct the count.
 - `timer/second-tap.js`: the second tap of a double tap does nothing where the first one
-  has just put another button under the finger.
+  has just put another button under the finger. Taps that count rounds and go on when the
+  time is over do nothing either.
 - `round-feedback.js`: what a counted round looks like. It writes every
   `[data-round-counter]`, and the wave spreads from the finger.
 - `actions/workout-actions.js`: share setup, roll, and reset
