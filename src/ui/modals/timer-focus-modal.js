@@ -45,7 +45,13 @@ function watchScrolling(card) {
   const read = card.querySelector('.timer-read');
   const clock = card.querySelector('[data-timer-focus-clock]');
   const isCut = (el) => el.scrollHeight > el.clientHeight + 1;
-  const look = () => card.toggleAttribute('data-scrolls', isCut(read) || isCut(clock));
+  const look = () => {
+    // The mark itself changes what fits, and without it the place in the list is lost.
+    const { scrollTop } = read;
+    card.removeAttribute('data-scrolls');
+    card.toggleAttribute('data-scrolls', isCut(read) || isCut(clock));
+    read.scrollTop = scrollTop;
+  };
   const sizes = new ResizeObserver(look);
   for (const el of [read, ...read.children, ...clock.children]) sizes.observe(el);
   return () => !card.hasAttribute('data-scrolls');

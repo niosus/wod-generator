@@ -385,8 +385,9 @@ export function bindTimerDock({ ui }) {
     const actionBtn = e.target.closest('[data-timer-action]');
     const area = e.target.closest('[data-timer-context-btn]');
     // Taps that go on when the time is over change neither the result nor start again.
+    const isAmrap = WorkoutTimer.getPlan()?.format === 'AMRAP';
     if (WorkoutTimer.getStatus() !== 'finished') {
-      if (area || actionBtn?.dataset.timerAction === 'round-plus') noteCountingTap(e);
+      if (isAmrap && (area || actionBtn?.dataset.timerAction === 'round-plus')) noteCountingTap(e);
     } else if (area || AFTER_COUNTING.includes(actionBtn?.dataset.timerAction)) {
       if (isStillCounting(e)) return;
     }
@@ -397,8 +398,12 @@ export function bindTimerDock({ ui }) {
       return;
     }
     if (!area || area.getAttribute('aria-disabled') === 'true') return;
-    if (WorkoutTimer.getPlan()?.format === 'AMRAP') WorkoutTimer.adjustRounds(1);
-    else WorkoutTimer.finishNow();
+    if (isAmrap) {
+      WorkoutTimer.adjustRounds(1);
+      return;
+    }
+    ignoreSecondTap(e);
+    WorkoutTimer.finishNow();
   };
 
   for (const card of timerCards()) card.addEventListener('click', handleTimerContainerClick);
