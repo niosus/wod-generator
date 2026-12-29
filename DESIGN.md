@@ -48,7 +48,7 @@ The workout comes first at every size. It scrolls under buttons that float over 
 | Roll, start | In the bottom bar, 56px high                                | Roll floats at the bottom, centered under the workout. Start is beside the workout's title |
 | Timer       | A glass bar in the place of the bottom bar                  | A card below the workout's title, stays below the top buttons                              |
 
-The logo scrolls away with the page, and only the buttons that float stay. While the timer is open Roll is hidden at every size, because it would be in the way of a workout. On a phone the workout runs under the glass buttons and under the status bar. Sheets come straight out of the bottom edge: they touch the left, right and bottom edges of the screen, and only their top corners are round. Their content goes on under Safari's toolbar, and Roll floats over the list in Setup as it does over the workout.
+The logo scrolls away with the page, and only the buttons that float stay. On a wide screen the end of the page puts the version and the footer's links on one line with Roll, left and right of it. Where they don't fit beside it, as with large text or while About is open, the footer ends above Roll. While the timer is open Roll is hidden at every size, because it would be in the way of a workout. On a phone the workout runs under the glass buttons and under the status bar. Sheets come straight out of the bottom edge: they touch the left, right and bottom edges of the screen, and only their top corners are round. Their content goes on under Safari's toolbar, and Roll floats over the list in Setup as it does over the workout.
 
 Classes for these are in `css/styles.css` ("The page frame"): `.page-header`, `.page-content`, `.page-main`, `.page-margin`, `.bottom-bar` and `.setup-column`. The bars, the workout and the footer share `--page-margin`, so their edges line up.
 
@@ -152,7 +152,8 @@ Status colors have a text color and a background that goes with it:
 | ------------------------------------------------ | ------------------------ |
 | Buttons, bars, chips, segmented controls, fields | round, `rounded-full`    |
 | Cards                                            | `--radius-card`, 24px    |
-| Dialogs, and the free edge of the panel          | `--radius-dialog`, 32px  |
+| Dialogs                                          | `--radius-dialog`, 32px  |
+| The Movements panel beside Setup                 | none                     |
 | Top corners of a phone's sheet                   | `--radius-sheet`, 44px   |
 | Menus                                            | 22px, their options 16px |
 | Figures and options in a row                     | 14 to 18px               |

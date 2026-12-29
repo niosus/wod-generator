@@ -142,7 +142,7 @@ test('a window that gets wide has it open when Setup or Movements was open', asy
 // --- The logo and Roll ---
 
 test('the logo is above the title, in line with it, and scrolls away', async ({ page }) => {
-  await page.setViewportSize({ width: 1024, height: 420 });
+  await page.setViewportSize({ width: 1024, height: 320 });
   await gotoApp(page);
   for (const isOpen of [false, true]) {
     if (isOpen) await openSidebar(page);
@@ -182,12 +182,71 @@ test('Roll is one button at the bottom, also over Movements', async ({ page }) =
   await expect(page.locator('#advancedModal')).toBeHidden();
 });
 
-test('Roll covers nothing at the end of the page', async ({ page }) => {
-  await page.setViewportSize({ width: 1024, height: 420 });
+const FOOTER_TEXTS = ['#appFooterAboutRow > span', '#appFooterAboutRow > a', '#appFooterAboutBtn'];
+
+/** Scroll to the end of the page, and see where the footer's texts and Roll are there. */
+async function endOfPage(page) {
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const roll = await box(page, '#rerollWodBtn');
+  const texts = await Promise.all(FOOTER_TEXTS.map((selector) => box(page, selector)));
+  return { roll, texts };
+}
+const level = ({ y, height }) => y + height / 2;
+
+test('Roll ends up on the line of the version, between its texts', async ({ page }) => {
+  // A page that fits the window, and one that scrolls, with the least room beside Setup.
+  for (const size of [WIDE, { width: 1024, height: 420 }]) {
+    await page.setViewportSize(size);
+    await gotoApp(page);
+    if (size !== WIDE) await openSidebar(page);
+    await page.locator('#toggleHardSwitch').evaluate((el) => el.click()); // the longer "Update"
+    await expect(rollBtn(page)).toHaveText('Update');
+    const { roll, texts } = await endOfPage(page);
+    for (const text of texts) expect(level(text)).toBeCloseTo(level(roll), 0);
+    const [version, github] = texts;
+    expect(version.x + version.width).toBeLessThan(roll.x - 8);
+    expect(github.x).toBeGreaterThan(roll.x + roll.width + 8);
+    const notes = await box(page, '#wodCoachNotesBtn');
+    expect(notes.y + notes.height).toBeLessThan(roll.y);
+  }
+});
+
+test('Roll is below the version when the texts leave no room for it', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
   await gotoApp(page);
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  const footer = await box(page, '#appFooter');
-  expect(footer.y + footer.height).toBeLessThanOrEqual((await box(page, '#rerollWodBtn')).y);
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  await expect
+    .poll(async () => {
+      const { roll, texts } = await endOfPage(page);
+      return texts.every((text) => text.y + text.height <= roll.y);
+    })
+    .toBe(true);
+});
+
+test('Roll is below the About text while that is open', async ({ page }) => {
+  await gotoApp(page);
+  const { roll, texts } = await endOfPage(page);
+  await page.locator('#appFooterAboutBtn').click();
+  const text = page.locator('#appFooterAboutPanel p');
+  await expect
+    .poll(async () => {
+      const { y, height } = await text.boundingBox();
+      return height > 20 && y + height <= roll.y;
+    })
+    .toBe(true);
+  await page.locator('#appFooterAboutBtn').click();
+  await expect(text).toBeHidden();
+  expect((await endOfPage(page)).texts).toEqual(texts);
+});
+
+test('Movements has straight edges and fills the height', async ({ page }) => {
+  await gotoApp(page);
+  await openSidebar(page);
+  await page.locator('#openAdvancedModalBtn').click();
+  await atRest(page.locator('#advancedModalCard'));
+  await expect(page.locator('#advancedModalCard')).toHaveCSS('border-radius', '0px');
+  const card = await box(page, '#advancedModalCard');
+  expect([card.x, card.y, card.height]).toEqual([340, 0, WIDE.height]);
 });
 
 test('Roll is away while the timer is open', async ({ page }) => {

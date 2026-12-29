@@ -15,7 +15,9 @@ alone on screen, as on a phone, with Setup one click away.
 - **Logo:** above the workout's title and in line with its left edge. It is part of the page and scrolls away.
   The top buttons stay.
 - **Roll** is one floating button at the bottom, centered under the workout. The sidebar has none. It says
-  "Update" after a change, and floats over Movements too.
+  "Update" after a change, and floats over Movements too. At the end of the page it is on the line of the
+  version, between the footer's texts. If it would cover one, the footer makes room and Roll is below it.
+- **Movements** has straight corners: it is a column beside Setup, not a card.
 - **Timer:** while its card is open Roll is hidden, as on a phone. It is back when the timer is closed or a
   setting was changed.
 - **Start** stays beside the title.

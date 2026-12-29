@@ -600,8 +600,33 @@ body {
       visibility: hidden;
     }
 
+    /* At the end of the page Roll is on the line of the version, between the footer's texts.
+       --below-roll is what the footer needs more to end above Roll instead. */
     .page-content {
+      --roll-line: calc(var(--bar-bottom) + (var(--bar-height) - 2.75rem) / 2);
+      --below-roll: max(0px, var(--bottom-inset) + 8px - var(--roll-line));
+
+      padding-bottom: var(--roll-line);
       padding-left: var(--setup-width);
+    }
+
+    .page-footer {
+      container: footer / inline-size;
+    }
+
+    .page-footer .footer-about-text {
+      margin-bottom: var(--below-roll);
+    }
+
+    /* The texts and "Update" don't fit side by side, as with large text. */
+    @container footer (width < calc(17rem + 180px)) {
+      .page-footer > * {
+        padding-bottom: var(--below-roll);
+      }
+
+      .page-footer .footer-about-text {
+        margin-bottom: 0;
+      }
     }
 
     /* On a line of its own, so it is clear of the buttons beside it. Over what hides the
@@ -1039,7 +1064,7 @@ body {
       max-width: none;
       max-height: none;
       padding: var(--safe-top) 0 var(--safe-bottom);
-      border-radius: 0 var(--radius-dialog) var(--radius-dialog) 0;
+      border-radius: 0;
       box-shadow: var(--cover-shadow);
     }
 
