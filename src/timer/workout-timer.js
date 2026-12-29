@@ -1043,12 +1043,18 @@ const WorkoutTimer = {
     }
     if (typeof navigator === 'undefined' || !navigator.wakeLock || this._wakeLock) return;
     try {
-      this._wakeLock = await navigator.wakeLock.request('screen');
-      this._wakeLock.addEventListener('release', () => {
-        this._wakeLock = null;
+      const lock = await navigator.wakeLock.request('screen');
+      // Paused before it was there, or a second request was faster.
+      if (!this.isActive() || this._wakeLock) {
+        await lock.release();
+        return;
+      }
+      this._wakeLock = lock;
+      lock.addEventListener('release', () => {
+        if (this._wakeLock === lock) this._wakeLock = null;
       });
     } catch {
-      this._wakeLock = null;
+      // Not allowed now, as on low battery: the timer works without it.
     }
   },
 
