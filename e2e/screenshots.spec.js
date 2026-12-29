@@ -11,6 +11,7 @@ import {
   gotoApp,
   MODALS,
   openIntensityChart,
+  openQuestion,
   openSetup,
   PHONE,
   runningTimer,
@@ -64,6 +65,15 @@ for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
         await prepare(page);
         await expect(page.locator('#wodCardContainer')).toHaveScreenshot(
           `card-${vpName}-${colorScheme}.png`,
+          shotOptions(page)
+        );
+      });
+
+      test('open row', async ({ page }) => {
+        await prepare(page);
+        await openQuestion(page);
+        await expect(page).toHaveScreenshot(
+          `open-row-${vpName}-${colorScheme}.png`,
           shotOptions(page)
         );
       });

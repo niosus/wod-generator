@@ -423,6 +423,76 @@ test('with the keyboard: a question, an option, and the focus is on that row', a
   await expect(page.locator('#movementDemoModal')).toBeVisible();
 });
 
+test('everything works with the keyboard alone, from the length to the end of the timer', async ({
+  page
+}) => {
+  await gotoApp(page);
+  const focused = page.locator(':focus');
+  /** Press `key` until the focus is on `selector`. */
+  const goTo = async (selector, key = 'Tab') => {
+    for (let i = 0; i < 80; i++) {
+      if (await focused.evaluateAll(([el], wanted) => el?.matches(wanted), selector)) return;
+      await page.keyboard.press(key);
+    }
+    throw new Error(`${key} never reached ${selector}`);
+  };
+  const press = (key) => page.keyboard.press(key);
+
+  await goTo('[data-segmented="duration"] button');
+  await press('ArrowRight');
+  await expect(focused).toHaveText('25+ min');
+  await expect(focused).toHaveAttribute('aria-checked', 'true');
+
+  await goTo('[data-setup-row="format"]');
+  await press('Enter');
+  await expect(page.getByRole('menuitemradio', { name: 'Any' })).toBeFocused();
+  await press('ArrowDown');
+  await press('ArrowDown');
+  await press('Enter');
+  await expect(page.locator('[data-setup-row="format"]')).toBeFocused();
+  await expect(page.locator('[data-setup-row="format"]')).toHaveText(/EMOM/);
+
+  await goTo('[data-setup-row="equipment"]');
+  await press('Enter');
+  await goTo('[data-segmented="equipment-running_area"] button');
+  await press('ArrowRight');
+  await expect(focused).toHaveText('Off');
+  await expect(focused).toHaveAttribute('aria-checked', 'true');
+
+  await goTo('#generateWodBtn');
+  await expect(focused).toHaveText('Update');
+  await press('Enter');
+  await expect(focused).toHaveText('Roll');
+  await expect(page.locator('#wodPrescriptionHeader')).toHaveText(/EMOM/);
+
+  await goTo('[data-ask="gear"]');
+  const row = page.locator('.wod-row', { has: focused });
+  const index = await row.getAttribute('data-wod-row-index');
+  const movement = async () => (await readWorkout(page)).movementIds[index];
+  const before = await movement();
+  await press('Enter');
+  await expect(focused).toHaveAttribute('aria-expanded', 'true');
+  await goTo('.wod-option');
+  await press('Enter');
+  await expect.poll(movement).not.toBe(before);
+  await goTo('[data-undo-swap]');
+  await press('Enter');
+  await expect.poll(movement).toBe(before);
+
+  await goTo('#wodStartBtn', 'Shift+Tab');
+  await press('Enter');
+  await expect(focused).toHaveAccessibleName('Pause');
+  await goTo('#wodTimerDesktopCard [data-timer-action="focus"]');
+  await press('Enter');
+  await expect(page.locator('#timerFocusModal')).toBeVisible();
+  await goTo('#timerFocusModal [data-timer-action="end"]');
+  await press('Enter');
+  await expect(page.locator('#timerFocusModal')).toBeHidden();
+  await expect(page.locator('#wodTimerSection')).toBeHidden();
+  await expect(page.locator('#wodStartBtn')).toBeFocused();
+  await expect(page.locator('#wodStartBtn')).toHaveAccessibleName(/^Continue timer/);
+});
+
 test('a row that opens at the end of the screen comes up above the bottom bar', async ({
   page
 }) => {
