@@ -2052,3 +2052,17 @@ test.describe('a workout of one movement', () => {
     expect(await scrollY(page)).toBe(30);
   });
 });
+
+// iPhones that stop at iOS 15, the app's deployment target, drop every block with a range
+// query (`width >= 640px`), which the build writes unless vite.config.js says otherwise.
+test('the built CSS has no range media queries', async ({ page, request }) => {
+  await gotoApp(page);
+  const sheets = await page.evaluate(() =>
+    [...document.querySelectorAll('link[rel="stylesheet"]')].map((link) => link.href)
+  );
+  expect(sheets.length).toBeGreaterThan(0);
+  for (const href of sheets) {
+    const css = await (await request.get(href)).text();
+    expect(css.match(/@media[^{]*[<>][^{]*/g)).toBeNull();
+  }
+});

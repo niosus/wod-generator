@@ -11,6 +11,9 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(pkg.version)
   },
   build: {
+    // iPhones that stop at iOS 15 (the app's deployment target) drop range media queries
+    // (`width >= 640px`), which Vite's default target writes.
+    cssTarget: ['safari15.4', 'chrome100', 'firefox100'],
     outDir: 'dist',
     emptyOutDir: true
   }
