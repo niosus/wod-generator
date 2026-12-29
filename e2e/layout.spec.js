@@ -897,6 +897,53 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
   });
 }
 
+// On the iPhone, `scrollIntoView` left the last lines behind the bar while the text unfolded.
+// Here it goes down to the end of the window, as it did there at its worst.
+test('About ends above the bar also where scrollIntoView pays the bar no heed', async ({
+  page
+}) => {
+  await page.addInitScript(() => {
+    Element.prototype.scrollIntoView = function () {
+      const over = this.getBoundingClientRect().bottom - window.innerHeight;
+      if (over > 0) window.scrollBy({ top: over, behavior: 'instant' });
+    };
+  });
+  await page.setViewportSize(PHONE);
+  await loaded(page);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.locator('#appFooterAboutBtn').click();
+  const text = page.locator('#appFooterAboutPanel p');
+  await expect
+    .poll(async () => {
+      const bar = await page.locator('#bottomBar').boundingBox();
+      const { y, height } = await text.boundingBox();
+      return y + height <= bar.y;
+    })
+    .toBe(true);
+});
+
+test('a scroll while About unfolds is not taken back', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await loaded(page);
+  // Slow enough for the wheel to come in the middle of it, on any machine.
+  await page.addStyleTag({
+    content: '#appFooterAboutPanel { transition-duration: 3s !important }'
+  });
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const before = await page.evaluate(() => window.scrollY);
+  await page.locator('#appFooterAboutBtn').click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
+  await page.mouse.move(200, 300);
+  await page.mouse.wheel(0, -600);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(Math.max(0, before - 600));
+  const chosen = await page.evaluate(() => window.scrollY);
+  await page
+    .locator('#appFooterAboutPanel')
+    .evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  await page.evaluate(() => new Promise((done) => setTimeout(done, 100)));
+  expect(await page.evaluate(() => window.scrollY)).toBe(chosen);
+});
+
 test('what gets the keyboard focus is not under a bar', async ({ page }) => {
   for (const size of [PHONE, LANDSCAPE]) {
     await page.setViewportSize(size);
