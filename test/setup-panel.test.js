@@ -67,7 +67,7 @@ beforeEach(() => {
 
 const control = (name) => panel.querySelector(`[data-segmented="${name}"]`);
 const labels = (name) => [...control(name).querySelectorAll('button')].map((b) => b.textContent);
-const chosen = (name) => control(name).querySelector('[aria-pressed="true"]')?.dataset.value;
+const chosen = (name) => control(name).querySelector('[aria-checked="true"]')?.dataset.value;
 const row = (name) => panel.querySelector(`[data-setup-row="${name}"]`);
 const rowValue = (name) => row(name).querySelector('.setup-value').textContent.trim();
 const hardSwitch = () => panel.querySelector('[role="switch"]');

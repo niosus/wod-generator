@@ -76,10 +76,10 @@ Object.entries(GARBAGE).forEach(([name, entries], i) => {
 /** What Setup shows for: long, EMOM, generated, hard ones on, one move changed. */
 async function expectSetup(page) {
   const row = (name) => page.locator(`[data-setup-row="${name}"] .setup-value`);
-  await expect(setupChoice(page, 'duration', 'long')).toHaveAttribute('aria-pressed', 'true');
+  await expect(setupChoice(page, 'duration', 'long')).toHaveAttribute('aria-checked', 'true');
   // The gear is none of the presets.
   await expect(
-    page.locator('#setupPanel [data-segmented="gear"] [aria-pressed="true"]')
+    page.locator('#setupPanel [data-segmented="gear"] [aria-checked="true"]')
   ).toHaveCount(0);
   await expect(row('format')).toHaveText('EMOM');
   await expect(row('mode')).toHaveText('Generated');

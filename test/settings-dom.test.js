@@ -46,7 +46,7 @@ test('equipment switches say Have, Opt and Off, and their thumb slides between r
   const thumb = control().querySelector('.segmented-thumb');
   const pressed = () =>
     buttons()
-      .filter((b) => b.getAttribute('aria-pressed') === 'true')
+      .filter((b) => b.getAttribute('aria-checked') === 'true')
       .map((b) => b.dataset.eqState);
   assert.deepEqual(
     buttons().map((b) => b.textContent.trim()),

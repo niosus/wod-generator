@@ -30,9 +30,9 @@ const duration = (page, d) => setupChoice(page, 'duration', d);
 const savedDuration = (page) =>
   page.evaluate((key) => JSON.parse(localStorage.getItem(key) || '{}').duration, PREFS_KEY);
 
-// The active length is marked as pressed in Setup.
+// The active length is the checked one in Setup.
 async function expectActiveDuration(page, d) {
-  await expect(duration(page, d)).toHaveAttribute('aria-pressed', 'true');
+  await expect(duration(page, d)).toHaveAttribute('aria-checked', 'true');
   expect(await savedDuration(page)).toBe(d);
 }
 
@@ -160,7 +160,7 @@ test('Keep puts the old values back in Setup and leaves its page open', async ({
     await keep();
     await expect.poll(() => panel.innerText()).toBe(shown);
     await expect(page.locator('#toggleHardSwitch')).toHaveAttribute('aria-checked', 'false');
-    await expect(setupChoice(page, 'gear', 'minimal')).toHaveAttribute('aria-pressed', 'true');
+    await expect(setupChoice(page, 'gear', 'minimal')).toHaveAttribute('aria-checked', 'true');
     expect(await savedPrefs(page)).toEqual(before);
   }
 
@@ -171,7 +171,7 @@ test('Keep puts the old values back in Setup and leaves its page open', async ({
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toBeHidden();
   await expect(setupChoice(page, 'equipment-kettlebell', 'optional')).toHaveAttribute(
-    'aria-pressed',
+    'aria-checked',
     'true'
   );
   await expect(page.locator('[data-setup-page="equipment"]')).toBeInViewport();
@@ -196,7 +196,7 @@ test('a burst of changes asks once and Keep reverts all of them', async ({ page 
 
   await dialog(page).getByRole('button', { name: 'Keep timer', exact: true }).click();
   await expectActiveDuration(page, 'medium');
-  await expect(setupChoice(page, 'gear', 'minimal')).toHaveAttribute('aria-pressed', 'true');
+  await expect(setupChoice(page, 'gear', 'minimal')).toHaveAttribute('aria-checked', 'true');
   await expect(toggle(page)).toHaveText(/pause/i);
 });
 

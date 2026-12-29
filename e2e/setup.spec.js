@@ -59,7 +59,7 @@ test('a menu works with the keyboard and goes away on a tap elsewhere', async ({
   await row(page, 'mode').click();
   await setupChoice(page, 'duration', 'long').click();
   await expect(menu(page)).toHaveCount(0);
-  await expect(setupChoice(page, 'duration', 'long')).toHaveAttribute('aria-pressed', 'true');
+  await expect(setupChoice(page, 'duration', 'long')).toHaveAttribute('aria-checked', 'true');
   await expect(value(page, 'mode')).toHaveText('Mixed');
 
   await pickFromMenu(page, 'mode', 'benchmark');

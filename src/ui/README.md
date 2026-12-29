@@ -170,7 +170,8 @@ shared image in `src/sharing/` uses it too, so it must not import `core/index.js
 
 `segmented.js` draws one choice out of a few, with a thumb that slides and can
 be dragged. Render it with the chosen `value` and handle the buttons' `click`;
-`bindSegmentedDrag`, bound once on `document.body`, turns a drag into a click.
+`bindSegmented`, bound once on `document.body`, turns a drag and the arrow keys into clicks.
+It is a radio group: Tab stops at the choice, and the arrow keys move it.
 Keep the same container between renders, or the thumb jumps instead of sliding.
 With long words (`data-long`) and too little room for them, as with large text on a small
 phone, the options are below each other. Then they are tapped, not dragged.

@@ -199,14 +199,13 @@ body {
     transition: color var(--ms-quick) var(--ease);
   }
 
-  .segmented-option[aria-pressed="true"],
   .segmented-option[aria-checked="true"] {
     color: var(--ink);
   }
 
   /* Only with a mouse: after a touch, hover would stick. */
   @media (hover: hover) {
-    .segmented-option:hover:enabled:not([aria-pressed="true"], [aria-checked="true"]) {
+    .segmented-option:hover:enabled:not([aria-checked="true"]) {
       color: var(--ink);
     }
   }
@@ -221,11 +220,11 @@ body {
     background: var(--off);
   }
 
-  .segmented-option[data-tone="optional"]:is([aria-pressed="true"], [aria-checked="true"]) {
+  .segmented-option[data-tone="optional"][aria-checked="true"] {
     color: #000;
   }
 
-  .segmented-option[data-tone="off"]:is([aria-pressed="true"], [aria-checked="true"]) {
+  .segmented-option[data-tone="off"][aria-checked="true"] {
     color: var(--off-ink);
   }
 

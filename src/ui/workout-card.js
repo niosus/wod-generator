@@ -114,7 +114,6 @@ export function renderWodIntensityControl(wod) {
       label: 'Workout intensity',
       value: shownTier,
       options: INTENSITY_OPTIONS,
-      role: 'radiogroup',
       disabled: shouldHide
     }),
     host
