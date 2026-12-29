@@ -11,6 +11,7 @@
       try {
         var cap = window.Capacitor;
         if (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform()) {
+          document.documentElement.classList.add('native-app');
           var meta = document.querySelector('meta[name="viewport"]');
           if (meta) {
             meta.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover');
@@ -26,8 +27,8 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="WODROLL" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -141,17 +142,17 @@
       position: fixed;
       inset: 0;
       z-index: 60;
-      background-color: #f8fafc;
+      background-color: #f2f2f7;
     }
     html.dark #appLoadingPlaceholder {
-      background-color: #09090b;
+      background-color: #000000;
     }
   </style>
   <!-- Application Styles & Entry Module (bundled via Vite) -->
 </head>
 
 <body
-  class="bg-page min-h-screen flex flex-col text-zinc-950 dark:text-zinc-50 selection:bg-volt selection:text-zinc-950">
+  class="bg-page min-h-screen flex flex-col text-ink selection:bg-volt selection:text-zinc-950">
 
   <!-- FULL-PAGE INITIAL LOADING PLACEHOLDER (Covers all UI & workout steps, fades out once ready) -->
   <div id="appLoadingPlaceholder" role="status" aria-live="polite" aria-label="Loading workout"
