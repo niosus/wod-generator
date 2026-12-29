@@ -11,9 +11,9 @@ import {
   closeModalAtOnce,
   closeModalEl,
   openModalEl,
-  registerEscapeClose,
-  reshapeModals
+  registerEscapeClose
 } from '../modals/modal-base.js';
+import { reshapeModals } from '../modals/reshape-modals.js';
 import { bindSheetDrag } from '../modals/sheet-drag.js';
 import { showSetupPage } from '../settings/setup-panel.js';
 import { isWide, wideScreen } from '../wide-screen.js';

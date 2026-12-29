@@ -20,9 +20,8 @@ window.matchMedia = (query) => ({
 });
 
 const { AppState } = await import('../src/core/index.js');
-const { getActiveModalCount, isModalShown, reshapeModals } = await import(
-  '../src/ui/modals/modal-base.js'
-);
+const { getActiveModalCount, isModalShown } = await import('../src/ui/modals/modal-base.js');
+const { reshapeModals } = await import('../src/ui/modals/reshape-modals.js');
 const { closeAdvancedModal, openAdvancedModal } = await import(
   '../src/ui/modals/advanced-modal.js'
 );

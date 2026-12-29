@@ -105,12 +105,12 @@ nothing changes behind Safari's status bar.
 
 Movements has `data-wide="panel"`: from 1024px it slides out from under `#setupColumn`. It
 is opened with `show()`, so it is not modal and not in the top layer, where it could not
-lie under the column. `modal-base.js` makes `.page-content` and `#appHeader` inert instead,
+lie under the column. `modals/side-panel.js` makes `.page-content` and `#appHeader` inert instead,
 and the page doesn't scroll. Setup stays in use: what changes there is drawn in the panel
 as well. The toast and a menu of Setup stay in `<body>` and are over it.
 
-When the window crosses 1024px, `reshapeModals()` turns the panel into a sheet or back. It
-closes and opens it again without moving it, together with what is open over it, and keeps
+When the window crosses 1024px, `reshapeModals()` (`modals/reshape-modals.js`) turns the panel
+into a sheet or back. It closes and opens it again without moving it, together with what is open over it, and keeps
 the focus. A toast over the panel moves into the sheet. `shell/page-frame.js` calls it after
 it has moved Setup.
 
