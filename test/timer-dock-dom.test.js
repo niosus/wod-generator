@@ -150,6 +150,38 @@ test('a phase has its word and its tone', () => {
   assert.equal(progress.style.transform, 'scaleX(0.25)');
 });
 
+test('the countdown bar is one animation that follows the clock of the timer', (t) => {
+  const made = [];
+  t.mock.method(window.Element.prototype, 'animate', function (_frames, timing) {
+    const animation = { currentTime: 0, isCancelled: false, finished: Promise.resolve() };
+    animation.cancel = () => {
+      animation.isCancelled = true;
+    };
+    if (this.matches('[data-timer-progress]')) made.push({ animation, timing });
+    return animation;
+  });
+  for (const card of CARDS) card._lastSnapKey = null;
+  const countdown = (progressPct) =>
+    render('AMRAP', 'countdown', { phaseTone: 'countdown', progressPct });
+
+  countdown(10);
+  assert.equal(made.length, 1); // the wide card has a bar, the phone's has none
+  const [{ animation, timing }] = made;
+  assert.equal(timing.duration, 3000);
+  assert.equal(animation.currentTime, 300);
+
+  // A tick that is a little late does not move it, a jump does.
+  animation.currentTime = 650;
+  countdown(20);
+  assert.equal(animation.currentTime, 650);
+  countdown(50);
+  assert.equal(animation.currentTime, 1500);
+  assert.equal(made.length, 1);
+
+  render('AMRAP', 'running');
+  assert.equal(animation.isCancelled, true);
+});
+
 test('the clock always has four digits, so nothing beside it moves', () => {
   render('AMRAP', 'countdown', { primaryDisplay: '0:03' });
   assert.deepEqual(texts('[data-timer-clock]'), ['00:03', '00:03']);

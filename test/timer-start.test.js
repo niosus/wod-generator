@@ -54,7 +54,7 @@ test('both start buttons say the same, and go when there is no workout', () => {
     assert.equal(byId('wodStartBtn').getAttribute('aria-label'), label());
     return ['wodTimeCapBadge', 'wodStartBtn'].map((id) => byId(id).textContent.trim());
   };
-  assert.deepEqual(shown(wod16, plan, { status: 'idle' }), ['16:00', 'Start']);
+  assert.deepEqual(shown(wod16, plan, { status: 'idle' }), ['16:00', '16:00']);
   assert.deepEqual(shown(wod16, plan, { status: 'paused', elapsedSec: 60 }), ['15:00', '15:00']);
   renderStartButtons({ minutes: 16, items: [] }, plan, null);
   for (const id of ['wodTimeCapBadge', 'wodStartBtn']) {

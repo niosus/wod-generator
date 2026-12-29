@@ -877,7 +877,7 @@ test('both start buttons follow the timer', async ({ page }) => {
   await expect(startBtn(page)).toHaveText(/^\s*\d+:00\s*$/);
   await expect(startBtn(page)).toHaveAccessibleName(/^Start timer, \d+:00( cap)?$/);
   await page.setViewportSize(WIDE);
-  await expect(startBtn(page)).toHaveText('Start');
+  await expect(startBtn(page)).toHaveText(/^\s*\d+:00\s*$/);
   await startTimer(page);
   await expect(page.locator('#wodTimerDesktopCard [data-timer-phase]')).not.toHaveText(
     /get ready/i,
