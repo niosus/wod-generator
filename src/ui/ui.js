@@ -356,8 +356,8 @@ const UI = {
   // ===========================================================================
   // WORKOUT DISPLAY & INLINE INTENSITY / ROW UPDATES
   // ===========================================================================
-  animateTextUpdate(el, nextText, animClass = 'rep-pulse') {
-    animateTextUpdate(el, nextText, animClass);
+  animateTextUpdate(el, nextText) {
+    animateTextUpdate(el, nextText);
   },
 
   renderWodIntensityControl(wod) {

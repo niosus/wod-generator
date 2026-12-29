@@ -20,6 +20,8 @@ import {
   withoutInterval,
   workoutKindLabel
 } from './labels.js';
+import { MS, play } from './motion.js';
+import { rolling } from './rolling-number.js';
 
 // Render state of the movement list. `generation` changes on every new workout so
 // lit rebuilds the rows (and their entry animation replays) instead of patching
@@ -45,29 +47,18 @@ const uncertainGearName = ({ movement, uncertainGear }) =>
 const getRowEl = (listEl, idx) =>
   listEl.querySelector(`[data-wod-row-index="${idx}"]`) || listEl.children[idx];
 
-/** Replay a one-shot CSS animation class on an element. */
-function pulse(el, animClass) {
-  el.classList.remove('rep-pulse', 'text-pulse');
-  void el.offsetWidth;
-  el.classList.add(animClass);
-  el.addEventListener(
-    'animationend',
-    () => {
-      el.classList.remove(animClass);
-    },
-    { once: true }
-  );
-}
+/** Fade in the new text of an element whose text just changed. */
+const fadeIn = (el) => play(el, [{ opacity: 0.2 }, { opacity: 1 }], { ms: MS.quick, key: 'text' });
 
 /**
- * Set the text of an element that lit does NOT own, pulsing it when it changes.
+ * Set the text of an element that lit does NOT own, fading it in when it changes.
  * Never use this on text inside a lit-rendered subtree: setting textContent there
  * removes lit's markers.
  */
-export function animateTextUpdate(el, nextText, animClass = 'rep-pulse') {
+export function animateTextUpdate(el, nextText) {
   if (!el || el.textContent === nextText) return;
   el.textContent = nextText;
-  pulse(el, animClass);
+  fadeIn(el);
 }
 
 // ---------------------------------------------------------------------------
@@ -273,6 +264,15 @@ function optionsButtonTemplate(items) {
     </button>`;
 }
 
+/** The reps of a row. The reps per side, "(15 L/R)", get an element of their own. */
+function repsBadgeTemplate(reps) {
+  const [, total = reps, perSide] = reps.match(/^(.*) (\([^()]*L\/R\))$/) ?? [];
+  // No spaces around the parts: the badge's text is exactly `reps`.
+  return html`<span data-wod-reps-badge><span ${rolling(total)}></span>${
+    perSide ? html` <span data-wod-per-side ${rolling(perSide)}></span>` : nothing
+  }</span>`;
+}
+
 /**
  * One movement row.
  * @param {object} opts
@@ -322,7 +322,7 @@ export function wodRowTemplate(item, index, { animated = false, delayStyle } = {
                     ? html`<span data-wod-emom-badge class="whitespace-nowrap">${sentenceCase(item.emomMinuteBadge)}</span>`
                     : nothing
                 }
-                ${reps ? html`<span data-wod-reps-badge>${reps}</span>` : nothing}
+                ${reps ? repsBadgeTemplate(reps) : nothing}
                 ${
                   item.loadBadge
                     ? html`<span data-wod-load-badge class="whitespace-nowrap">${item.loadBadge}</span>`
@@ -455,7 +455,7 @@ export function renderWorkoutCard(wod, { animate = true, playPreview = true } = 
   const timeCapTextEl = document.getElementById('wodTimeCapText');
   if (timeCapTextEl) {
     if (animate) {
-      animateTextUpdate(timeCapTextEl, clockLabel, 'rep-pulse');
+      animateTextUpdate(timeCapTextEl, clockLabel);
     } else {
       timeCapTextEl.textContent = clockLabel;
     }
@@ -490,22 +490,19 @@ export function renderWorkoutCard(wod, { animate = true, playPreview = true } = 
   drawChoicePoses(listEl);
 }
 
-const PULSE_TARGETS = [
-  ['[data-wod-emom-badge]', 'rep-pulse'],
-  ['[data-wod-reps-badge]', 'rep-pulse'],
-  ['[data-wod-load-badge]', 'rep-pulse'],
-  ['[data-wod-prescription-text]', 'text-pulse'],
-  ['[data-wod-scale-text]', 'text-pulse']
-];
+// Texts that fade in when they change. The reps roll instead (rolling-number.js).
+const FADE_TARGETS = [
+  '[data-wod-emom-badge]',
+  '[data-wod-load-badge]',
+  '[data-wod-prescription-text]',
+  '[data-wod-scale-text]'
+].join();
 
-/** Re-render every row and pulse the texts that changed, except in `quietRow`. */
+/** Re-render every row and fade in the texts that changed, except in `quietRow`. */
 function refreshAllRows(listEl, quietRow = null) {
-  const before = [];
-  for (const [selector, animClass] of PULSE_TARGETS) {
-    listEl.querySelectorAll(`[data-wod-row-index] ${selector}`).forEach((el) => {
-      if (!quietRow?.contains(el)) before.push([el, el.textContent.trim(), animClass]);
-    });
-  }
+  const before = [...listEl.querySelectorAll(FADE_TARGETS)]
+    .filter((el) => !quietRow?.contains(el))
+    .map((el) => [el, el.textContent.trim()]);
   const blocks = [...listEl.querySelectorAll(BLOCK_SELECTOR)];
 
   list.wod.items.forEach((_, idx) => {
@@ -517,13 +514,13 @@ function refreshAllRows(listEl, quietRow = null) {
   }
   drawChoicePoses(listEl);
 
-  for (const [el, text, animClass] of before) {
-    if (el.isConnected && el.textContent.trim() !== text) pulse(el, animClass);
+  for (const [el, text] of before) {
+    if (el.isConnected && el.textContent.trim() !== text) fadeIn(el);
   }
 }
 
 /**
- * Re-scale the shown workout to another intensity tier and pulse what changed.
+ * Re-scale the shown workout to another intensity tier and animate what changed.
  * Returns true when the workout changed (so the caller refreshes the timer).
  */
 export function applyWodIntensity(wod, tier) {
@@ -537,11 +534,7 @@ export function applyWodIntensity(wod, tier) {
 
   WorkoutGenerator.rescaleWodIntensity(wod, normalized);
 
-  animateTextUpdate(
-    document.getElementById('wodPrescriptionHeader'),
-    plainPrescription(wod),
-    'text-pulse'
-  );
+  animateTextUpdate(document.getElementById('wodPrescriptionHeader'), plainPrescription(wod));
 
   const listEl = getListEl();
   if (listEl && list.wod === wod) {
@@ -711,11 +704,7 @@ export function updateWodRow(wod, idx, { onUpdated } = {}) {
     list.rowOpts[idx].animated = false;
     // The other rows too: a swap can change their reps and what they offer.
     refreshAllRows(listEl, rowEl);
-    animateTextUpdate(
-      document.getElementById('wodPrescriptionHeader'),
-      plainPrescription(wod),
-      'text-pulse'
-    );
+    animateTextUpdate(document.getElementById('wodPrescriptionHeader'), plainPrescription(wod));
     rowEl.style.animation = 'none';
 
     const animatingElements = [];

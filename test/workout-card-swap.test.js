@@ -87,3 +87,31 @@ test('after a Death By swap the heading gives the new ladder', async (t) => {
   await wait(150);
   assert.equal(header.textContent, 'Ascending EMOM, Min 1 = 80, +20 m/Min Until Failure');
 });
+
+test('a new intensity shows the new reps at once, per side in its own element', (t) => {
+  t.mock.method(BiomechanicalStickAnimator, 'registerCanvas', () => {});
+  t.mock.method(BiomechanicalStickAnimator, 'unregisterCanvasesIn', () => {});
+  // A roll that never ends: the text must be right while it runs.
+  t.mock.method(window.Element.prototype, 'animate', () => ({
+    finished: new Promise(() => {}),
+    cancel: () => {}
+  }));
+  let sides = 0;
+  let rolls = 0;
+  for (wod of rollMany(core, 'full', 40, 7, { format: 'FOR_TIME' })) {
+    card.renderWorkoutCard(wod, { animate: false, playPreview: false });
+    for (const tier of ['moderate', 'high']) {
+      card.applyWodIntensity(wod, tier);
+      const rows = [...listEl.querySelectorAll('[data-wod-row-index]')];
+      rows.forEach((row, i) => {
+        const reps = rowReps(wod.items[i].repsDisplay);
+        assert.equal(row.querySelector('[data-wod-reps-badge]')?.textContent ?? '', reps);
+        const side = reps.match(/\([^()]*L\/R\)$/)?.[0] ?? '';
+        assert.equal(row.querySelector('[data-wod-per-side]')?.textContent ?? '', side);
+        if (side) sides++;
+        rolls += row.querySelectorAll('[data-wod-reps-badge] [data-from]').length;
+      });
+    }
+  }
+  assert.ok(sides > 0 && rolls > 0, `${sides} per side, ${rolls} rolling digits`);
+});
