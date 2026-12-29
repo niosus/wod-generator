@@ -216,6 +216,33 @@ test.describe('with a finger', () => {
   });
 });
 
+test('with the keyboard a round is counted, and a workout for time is finished', async ({
+  page
+}) => {
+  await page.setViewportSize(WIDE);
+  await gotoApp(page);
+  const card = page.locator('#wodTimerDesktopCard');
+  const press = async (name) => {
+    await expect(page.locator(':focus')).toHaveAccessibleName(name);
+    await page.keyboard.press('Enter');
+  };
+
+  await runningTimer(page, 'AMRAP', { rounds: 3 });
+  await card.getByRole('button', { name: 'Remove a round' }).focus();
+  await page.keyboard.press('Tab');
+  await press('Add a round');
+  await expect(card.locator('[data-round-counter]')).toHaveText('4');
+  await page.keyboard.press('Shift+Tab');
+  await press('Remove a round');
+  await expect(card.locator('[data-round-counter]')).toHaveText('3');
+
+  await runningTimer(page, 'FOR_TIME');
+  await card.getByRole('button', { name: 'Pause' }).focus();
+  await page.keyboard.press('Shift+Tab');
+  await press('Finish');
+  await expect(card.locator('[data-timer-phase]')).toHaveText('Finished');
+});
+
 test('the keyboard can pause right after Start', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await gotoApp(page);
