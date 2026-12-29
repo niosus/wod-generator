@@ -388,6 +388,7 @@ test.describe('with a finger', () => {
     await runningTimer(page, 'AMRAP');
     const letGo = await dragBy(page, `${BAR} [data-timer-action="focus"]`, -200);
     expect((await page.locator(CARD).boundingBox()).y).toBeCloseTo(PHONE.height - 194, 0);
+    await page.waitForTimeout(400); // right after a quick swipe Chromium drops the next tap
     await letGo();
     expect((await page.locator(CARD).boundingBox()).y).toBe(0);
     await page.locator('#closeTimerFocusBtn').tap();
