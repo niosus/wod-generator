@@ -204,23 +204,48 @@ test('after turning the phone, going back gives the focus to the timer that show
   }
 });
 
+/** As the app does it, also where a sheet covers the button. */
+const openByCode = async (page) => {
+  await page.evaluate(async () => {
+    const { UI } = await new Promise((onInit) => {
+      globalThis.WodrollExtensions.register({ id: 'layer-test', onInit });
+    });
+    UI.openWorkoutTimer();
+    UI.openTimerFocusModal();
+  });
+  await atRest(page.locator(CARD));
+};
+
+test('over Movements it stays on top when the window crosses 1024px', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  await gotoApp(page);
+  await MODALS.advanced.open(page);
+  await atRest(page.locator('#advancedModalCard'));
+  await openByCode(page);
+  for (const size of [PHONE, WIDE]) {
+    await page.setViewportSize(size);
+    await expect(inFull(page, 'toggle')).toBeInViewport({ ratio: 1 });
+    expect(await problems(page)).toEqual([]);
+    expect(
+      await page.evaluate(() => document.elementFromPoint(200, 400).closest('dialog').id)
+    ).toBe('timerFocusModal');
+  }
+  await page.keyboard.press('Escape');
+  await closed(page);
+  await expect(page.locator('#advancedModal')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#advancedModal')).toBeHidden();
+});
+
 test('Escape closes what is on top, whichever was opened first', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await gotoApp(page);
   await startTimer(page);
   await MODALS.share.open(page);
   await atRest(page.locator('#shareModalCard'));
-  const openTimer = () =>
-    page.evaluate(async () => {
-      const { UI } = await new Promise((onInit) => {
-        globalThis.WodrollExtensions.register({ id: 'layer-test', onInit });
-      });
-      UI.openTimerFocusModal();
-    });
   const onTop = () =>
     page.evaluate(() => document.elementFromPoint(195, 500).closest('dialog')?.id ?? null);
-  await openTimer();
-  await atRest(page.locator(CARD));
+  await openByCode(page);
   expect(await onTop()).toBe('timerFocusModal');
   await page.keyboard.press('Escape');
   await closed(page);
@@ -229,8 +254,7 @@ test('Escape closes what is on top, whichever was opened first', async ({ page }
   await expect(page.locator('#shareModal')).toBeHidden();
 
   // The iPhone app opens its log over the timer. Here a sheet does.
-  await openTimer();
-  await atRest(page.locator(CARD));
+  await openByCode(page);
   await page.evaluate(() => document.getElementById('shareWodBtn').click());
   await atRest(page.locator('#shareModalCard'));
   expect(await onTop()).toBe('shareModal');
