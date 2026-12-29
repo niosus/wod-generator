@@ -3,6 +3,7 @@
 // and the sheet, so every id in it exists once and it keeps its state.
 import { watchBarHeights } from './bar-heights.js';
 import { closeMenu } from '../menu.js';
+import { timerToggle } from '../timer/timer-start.js';
 import { giveFocus } from '../focus.js';
 import {
   ESCAPE_PRIORITY,
@@ -66,10 +67,11 @@ export function closeSetup() {
 
 /**
  * Call after the user has closed Movements. The focus goes to its row. When Setup shows its
- * other page, or is not open on a phone, the row is out of reach: then to the way there.
+ * other page, or is not open on a phone, the row is out of reach: then to the way there. On a
+ * phone the timer's bar hides that as well.
  */
 export function focusMovementsRow() {
-  const ways = [byId('openAdvancedModalBtn'), firstButton(), byId('openSetupBtn')];
+  const ways = [byId('openAdvancedModalBtn'), firstButton(), byId('openSetupBtn'), timerToggle()];
   for (const button of ways) {
     giveFocus(button);
     if (document.activeElement === button) return;

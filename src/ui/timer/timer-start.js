@@ -45,6 +45,7 @@ export function startButtonText(wod, plan, snap) {
 export function renderStartButtons(wod, plan, snap) {
   const isEmpty = !plan || !wod?.items?.length;
   const { text, label } = isEmpty ? {} : startButtonText(wod, plan, snap);
+  const isIdle = !hasStarted(snap);
   for (const [id, idleText] of [
     ['wodTimeCapBadge', text],
     ['wodStartBtn', 'Start']
@@ -52,19 +53,23 @@ export function renderStartButtons(wod, plan, snap) {
     const button = byId(id);
     button.classList.toggle('hidden', isEmpty);
     if (isEmpty) continue;
-    button.setAttribute('aria-label', label);
-    button.querySelector('[data-start-text]').textContent = hasStarted(snap) ? text : idleText;
+    // This runs on every tick, and mostly nothing has changed.
+    const textEl = button.querySelector('[data-start-text]');
+    const shown = isIdle ? idleText : text;
+    if (textEl.textContent !== shown) textEl.textContent = shown;
+    if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
   }
 }
 
 /** Give the focus to the start button that shows. */
 export const focusStart = () => giveFocus(byId(isWide() ? 'wodStartBtn' : 'wodTimeCapBadge'));
 
-/** Give the focus to start or pause in the timer that shows. */
-export function focusToggle() {
+/** Start or pause, in the timer that shows when it is open. */
+export function timerToggle() {
   const card = byId(isWide() ? 'wodTimerDesktopCard' : 'wodTimerCompactCard');
-  giveFocus(card.querySelector('[data-timer-action="toggle"]'));
+  return card.querySelector('[data-timer-action="toggle"]');
 }
+export const focusToggle = () => giveFocus(timerToggle());
 
 // ---------------------------------------------------------------------------
 // Coming and going

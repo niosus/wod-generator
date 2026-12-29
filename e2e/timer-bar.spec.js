@@ -8,6 +8,7 @@ import {
   MODALS,
   PHONE,
   runningTimer,
+  showWorkout,
   showToast,
   startBtn,
   startTimer,
@@ -123,6 +124,88 @@ test.describe('on a phone', () => {
   });
 });
 
+test.describe('with a finger', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: PHONE });
+
+  /**
+   * Tap twice in the middle of what `selector` shows. The taps don't wait for the page, so
+   * they are `pause` apart however slow it is.
+   */
+  async function doubleTap(page, selector, pause) {
+    const { x, y, width, height } = await box(page, selector);
+    const client = await page.context().newCDPSession(page);
+    const touch = (type, touchPoints) =>
+      client.send('Input.dispatchTouchEvent', { type, touchPoints });
+    const tap = () => [
+      touch('touchStart', [{ x: x + width / 2, y: y + height / 2 }]),
+      touch('touchEnd', [])
+    ];
+    const first = tap();
+    await new Promise((resolve) => setTimeout(resolve, pause));
+    await Promise.all([...first, ...tap()]);
+    await client.detach();
+  }
+
+  for (const width of [320, 390]) {
+    test(`a double tap on Start leaves the timer running, a later tap pauses, at ${width}px`, async ({
+      page
+    }) => {
+      await page.setViewportSize({ width, height: 740 });
+      await gotoApp(page);
+      await expect(page.locator('#appLoadingPlaceholder')).toHaveCount(0);
+      for (const pause of [60, 250]) {
+        await showWorkout(page, 'AMRAP'); // Pause is where Start was
+        await doubleTap(page, '#wodTimeCapBadge', pause);
+        await expect(toggle(page)).toHaveAccessibleName('Pause');
+        await page.waitForTimeout(500);
+        await expect(toggle(page)).toHaveAccessibleName('Pause');
+        await toggle(page).tap();
+        await expect(toggle(page)).toHaveAccessibleName('Resume');
+        await endTimer(page);
+      }
+    });
+  }
+
+  test('a double tap on Finish does not open the full-screen timer', async ({ page }) => {
+    await gotoApp(page);
+    await expect(page.locator('#appLoadingPlaceholder')).toHaveCount(0);
+    await runningTimer(page, 'FOR_TIME');
+    await doubleTap(page, `${BAR} [data-timer-action="finish"]`, 120);
+    await expect(toggle(page)).toHaveAccessibleName('Restart');
+    await page.waitForTimeout(500);
+    await expect(page.locator('#timerFocusModal')).toBeHidden();
+    await page.locator(`${BAR} [data-timer-action="focus"]`).tap();
+    await expect(page.locator('#timerFocusModal')).toBeVisible();
+  });
+});
+
+test('the keyboard can pause right after Start', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await gotoApp(page);
+  await startBtn(page).focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(toggle(page)).toHaveAccessibleName('Resume');
+});
+
+test('the focus goes to the timer when what had it is gone', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  await gotoApp(page);
+  await startTimer(page);
+  await expect(toggle(page)).toBeFocused();
+  for (const size of [PHONE, WIDE]) {
+    await page.setViewportSize(size);
+    await expect(toggle(page)).toBeFocused();
+  }
+  // Movements opened from Setup, whose button the timer's bar takes away on a phone.
+  await page.locator('#openAdvancedModalBtn').click();
+  await expect(page.locator('#advancedModal')).toBeVisible();
+  await page.setViewportSize(PHONE);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#advancedModal')).toBeHidden();
+  await expect(toggle(page)).toBeFocused();
+});
+
 test('on a wide screen the card is below the title, and stays in view', async ({ page }) => {
   await page.setViewportSize({ ...WIDE, height: 520 });
   await gotoApp(page);
@@ -188,20 +271,23 @@ test('counting rounds moves nothing in the bar or the card', async ({ page }) =>
   ]) {
     await page.setViewportSize(size);
     await gotoApp(page);
-    await runningTimer(page, 'AMRAP', { rounds: 0 });
+    await runningTimer(page, 'AMRAP', { rounds: 9 });
     const places = () =>
       page.locator(selector).evaluate((el) =>
-        [...el.querySelectorAll('button, [data-timer-clock]')].map((e) => {
-          const { x, y } = e.getBoundingClientRect();
-          return [x, y].map(Math.round);
-        })
+        // The pill in the bar may grow to its left, where there is nothing.
+        [...el.querySelectorAll('button:not(.timer-rounds), .timer-plus, [data-timer-clock]')].map(
+          (e) => {
+            const { x, y } = e.getBoundingClientRect();
+            return [x, y].map(Math.round);
+          }
+        )
       );
     const before = await places();
-    for (const rounds of [1, 2, 3]) {
+    for (const rounds of [10, 11, 12]) {
       await page.locator('[data-timer-action="round-plus"]:visible').click();
       expect(await places(), `${rounds} rounds`).toEqual(before);
     }
-    await expect(page.locator(`${selector} [data-round-counter]`)).toHaveText('3');
+    await expect(page.locator(`${selector} [data-round-counter]`)).toHaveText('12');
   }
 });
 

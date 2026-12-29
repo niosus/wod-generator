@@ -113,26 +113,36 @@ export async function startTimer(page) {
   await expect(page.locator('[data-timer-action="toggle"]:visible')).toHaveAccessibleName('Pause');
 }
 
+/** Show a generated workout of `format`, with three movements or more. */
+export async function showWorkout(page, format) {
+  await page.evaluate(async (kind) => {
+    const { AppState, UI, WorkoutGenerator } = await new Promise((onInit) => {
+      globalThis.WodrollExtensions.register({ id: 'workout-test', onInit });
+    });
+    AppState.format = kind;
+    let wod;
+    do wod = WorkoutGenerator.generate();
+    while (wod.isBenchmark || wod.format !== kind || wod.items.length < 3);
+    UI.displayWod(wod, { animate: false });
+  }, format);
+}
+
 /**
  * Show a workout of `format` with its timer open and drawn as running, but standing still.
  * @param {{ elapsed?: number, rounds?: number, status?: string }} [at]
  */
 export async function runningTimer(page, format, { elapsed = 75, rounds = 3, status } = {}) {
+  await showWorkout(page, format);
   await page.evaluate(
-    async ([kind, elapsedSec, count, shown]) => {
-      const { AppState, UI, WorkoutGenerator, WorkoutTimer } = await new Promise((onInit) => {
+    async ([elapsedSec, count, shown]) => {
+      const { UI, WorkoutTimer } = await new Promise((onInit) => {
         globalThis.WodrollExtensions.register({ id: 'timer-test', onInit });
       });
-      AppState.format = kind;
-      let wod;
-      do wod = WorkoutGenerator.generate();
-      while (wod.isBenchmark || wod.format !== kind || wod.items.length < 3);
-      UI.displayWod(wod, { animate: false });
       WorkoutTimer.restoreState({ elapsedMs: elapsedSec * 1000, countdownMs: 0, rounds: count });
       UI.openWorkoutTimer();
       UI.renderTimerSnapshot({ ...WorkoutTimer.getSnapshot(), status: shown });
     },
-    [format, elapsed, rounds, status ?? 'running']
+    [elapsed, rounds, status ?? 'running']
   );
   await page.waitForTimeout(600); // it moves into place
 }

@@ -11,7 +11,7 @@ import { animateHeight, MS, play, reducedMotion, stop } from '../motion.js';
 import { renderOwned } from '../render-owned.js';
 import { RoundFeedback } from '../round-feedback.js';
 import { measureBar } from '../shell/bar-heights.js';
-import { isWide } from '../wide-screen.js';
+import { isWide, wideScreen } from '../wide-screen.js';
 import {
   animateTimerClose,
   animateTimerOpen,
@@ -452,6 +452,23 @@ export function handleTimerCue(ui, cue, snap) {
   }
 }
 
+const DOUBLE_TAP_MS = 400;
+
+/**
+ * After Start another button of the phone's bar is under the finger, and after Finish as
+ * well. The second tap of a double tap is not meant for it.
+ * @returns {{ expect: (e: Event, action: string) => void, isOne: (e: Event, action: string) => boolean }}
+ */
+function doubleTapGuard() {
+  let tap = null;
+  return {
+    expect: (e, action) => (tap = { action, at: e.timeStamp }),
+    // `detail` is 0 for the keyboard.
+    isOne: (e, action) =>
+      e.detail > 0 && tap?.action === action && e.timeStamp - tap.at < DOUBLE_TAP_MS
+  };
+}
+
 /**
  * Wire the start buttons, and the controls of the timer's bar, card and focus modal.
  * @param {object} deps
@@ -459,8 +476,12 @@ export function handleTimerCue(ui, cue, snap) {
  */
 export function bindTimerDock({ ui }) {
   // Workout Timer Entry & Delegated Controls
+  const secondTap = doubleTapGuard();
   for (const id of ['wodTimeCapBadge', 'wodStartBtn']) {
-    document.getElementById(id).addEventListener('click', () => ui.startWorkoutTimer());
+    document.getElementById(id).addEventListener('click', (e) => {
+      secondTap.expect(e, 'toggle');
+      ui.startWorkoutTimer();
+    });
   }
 
   const handleTimerContainerClick = (e) => {
@@ -481,7 +502,18 @@ export function bindTimerDock({ ui }) {
     }
   };
 
-  for (const card of timerCards()) card.addEventListener('click', handleTimerContainerClick);
+  const [bar, card] = timerCards();
+  bar.addEventListener('click', (e) => {
+    const action = e.target.closest('[data-timer-action]')?.dataset.timerAction;
+    if (secondTap.isOne(e, action)) return;
+    if (action === 'finish') secondTap.expect(e, 'focus'); // the clock grows into its place
+    handleTimerContainerClick(e);
+  });
+  card.addEventListener('click', handleTimerContainerClick);
+  // Turning the phone hides the one that has the focus.
+  wideScreen().addEventListener('change', () => {
+    if (timerCards().some((el) => el.contains(document.activeElement))) focusToggle();
+  });
 
   timerFocusModal.bindTimerFocusModal({ ui: ui, onTimerClick: handleTimerContainerClick });
 }

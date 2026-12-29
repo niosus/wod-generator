@@ -60,6 +60,24 @@ test('both start buttons say the same, and go when there is no workout', () => {
   }
 });
 
+test('the start buttons are written only when they change', () => {
+  const button = byId('wodTimeCapBadge');
+  const seen = new window.MutationObserver(() => {});
+  const at = (elapsedSec) => renderStartButtons(wod16, plan, { status: 'running', elapsedSec });
+  at(60);
+  seen.observe(button, {
+    attributeFilter: ['aria-label'],
+    childList: true,
+    characterData: true,
+    subtree: true
+  });
+  at(60);
+  assert.equal(seen.takeRecords().length, 0);
+  at(61);
+  assert.notEqual(seen.takeRecords().length, 0);
+  seen.disconnect();
+});
+
 await UI.init();
 after(() => WorkoutTimer.stopLoop()); // the engine is real
 

@@ -253,6 +253,7 @@ rest, scrolled and with a sheet open.
   (`#wodTimerDesktopCard`), the focus-modal content and the cue effects, plus
   `bindTimerDock`. `UI.startWorkoutTimer` opens the timer and starts it,
   `UI.openWorkoutTimer` only opens it, `UI.closeWorkoutTimer` pauses and hides it.
+  In the phone's bar the second tap of a double tap on Start or Finish does nothing.
   `[data-timer-part]` marks what only some formats show: `rounds`, `finish` and `now`.
   Functions that need the facade take `ui` first and call back through it, and the
   timer's render keys (`_lastFocusKey`, …) stay on `UI`.

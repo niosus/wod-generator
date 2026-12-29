@@ -1721,7 +1721,7 @@ body {
     display: flex;
     justify-content: center;
     gap: 5px;
-    min-width: 5.5rem;
+    min-width: 6.5rem; /* two digits, so that − stays in its place */
     padding: 0 8px;
   }
 
