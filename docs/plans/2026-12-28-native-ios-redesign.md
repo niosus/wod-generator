@@ -526,6 +526,42 @@ test('the iPhone app shows Appearance instead of the theme button and Sponsor', 
 
 ---
 
+### Task 6b: Movements beside Setup, sheets over sheets
+
+Added after the owner tried Task 6 and approved a prototype of this.
+
+**Files:**
+
+- Modify: `src/ui/modals/modal-base.js`, `sheet-drag.js`, `advanced-modal.js`; `src/ui/shell/page-frame.js`; `src/ui/ui.js`; `src/ui/settings/setup-panel.js`; `index.html`; `css/tokens.css`; `css/styles.css`; `src/ui/README.md`; `DESIGN.md`
+- Test: `e2e/layout.spec.js`, `e2e/a11y.spec.js`, `e2e/screenshots.spec.js`, `test/page-frame.test.js`, `test/sheet-drag.test.js`, `test/design-tokens.test.js`
+
+**Values from the approved prototype:**
+
+- Panel (wide): attribute `data-wide="panel"` on `#advancedModal`. It lies right of the 340px column, below the column and above the page and the top buttons, at full height, `min(47rem, 100% - 72px)` wide, with only its right corners round (`--radius-dialog`) and a soft shadow. It moves `translateX(-104%)` to `none` in `--ms-sheet`; the shade fades with it. The movement cards fill the width in columns of at least 9.5rem.
+- Stacked sheet (phone): its top is 10px lower than a single sheet's. The lower one gets 16px narrower on each side by scaling from its top center, moves so that its top is 10px above the upper one's, and gets a black layer of 14% (light) or 45% (dark). Its grab handle fades out. All in `--ms-sheet` with the usual curve.
+- The upper sheet has no shade of its own. Its strip at the top of the screen has the color of the lower one's strip, so Safari's status bar doesn't change.
+- Dark, upper sheet: sheet `#1c1c1e`, cards `#2c2c2e`, fill `#3a3a3c`, as tokens. Every text color on them keeps 4.5:1.
+
+**Rules:**
+
+- The panel is opened with `show()`, not `showModal()`. While it is open, the page and the top buttons are `inert` and don't scroll; `#setupColumn` works as always. `#openAdvancedModalBtn` has `aria-expanded` on a wide screen, and focus goes to the panel when it opens and back to the row when the user closes it.
+- Escape closes one thing at a time: an open menu in Setup, then movement details, then the panel.
+- A setting changed in Setup shows at once in the open panel (cards, filters, count), which keeps its scroll position. A toast stays visible over it. The timer-reset question works over it.
+- `UI.displayWod` closes the panel, as it closes the Setup sheet.
+- Every sheet over a sheet stacks, not only Movements: also movement details over Movements, Benchmarks or Setup. `full` over a sheet covers it as before, without moving it.
+- Stepping back must not fight with a drag, which sets the card's `transform`: use `translate` and `scale`.
+- Across 1024px, both ways, Movements stays open and changes its shape at once, with its scroll position and focus, and what is open above it stays above it. Going wide, the Setup sheet closes into its column. Going narrow, Movements is a single sheet, and closing it leads to the page. Nothing stays inert, locked, scaled or dimmed.
+- Turning a phone with two sheets open, or Safari's toolbar changing its size, keeps the lower one in the right place.
+- With reduced motion everything happens at once.
+- `leaveForMovements` and `returnFromMovements` go: the sheet no longer closes.
+
+- [ ] **Step 1: Write the failing tests** in `e2e/layout.spec.js`, replacing "Movements takes the place of the Setup sheet" and "turning with Movements open from Setup": the rules above, each with its own test. Compare boxes for the peek (10px), the narrower lower sheet and the drag (half way down, the lower one is between its two places). Tab from Setup into the panel and back; the page behind can't get the focus.
+- [ ] **Step 2: Run them.** Expected: FAIL.
+- [ ] **Step 3: Implement** the panel and the stacking in `modal-base.js`. If that file gets hard to follow, move stacking to `src/ui/modals/sheet-stack.js`.
+- [ ] **Step 4: Documents.** README (sheets, page frame), DESIGN.md (surfaces table, and the known gap about details on top of Setup, which is now how it should be).
+- [ ] **Step 5: Accessibility and screenshots.** Axe with the panel open and with two sheets open, light and dark. Screenshots of both, light and dark.
+- [ ] **Step 6: Run** the full checks. Expected: PASS. Commit: `feat(ui): Movements opens beside Setup, sheets stack on phones`.
+
 ### Task 7: Workout and movement rows
 
 **Files:**

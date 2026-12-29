@@ -51,6 +51,8 @@ per-modal close.
 | `full`   | comes up and fills the screen   | centered dialog |
 | `dialog` | centered dialog                 | centered dialog |
 
+With `data-wide="panel"` a sheet is a panel beside Setup from 1024px, see below.
+
 Build the card from `.surface`, `.surface-handle` (grabber and header),
 `.surface-title`, `.surface-close`, `.surface-body` (the part that scrolls) and
 `.surface-footer`; set the wide width with `--dialog-width`. `bindSheetDrag`
@@ -82,15 +84,53 @@ in, and when light or dark changes they are taken out for a moment (`.recoloring
 `shell/header.js`). They leave as soon as the surface starts to close, while it is a
 `popover`: Safari then brightens that area together with the page. The iPhone app doesn't need them.
 
+### Sheets over sheets
+
+On a phone a `sheet` opened over a `sheet` stacks on it (`modals/sheet-stack.js`); you
+don't have to do anything for it. The lower one stays open and steps back: it gets
+narrower, moves until 10px of it are seen above the upper one, and gets darker. If the
+upper one is lower than it, it only gets darker. `full` and `dialog` cover what is below
+them and leave it in place.
+
+`arrangeSheets` runs after every opening and closing and marks who is where:
+`data-stacked` on the upper dialog (10px lower, no dimming of its own, lighter colors in
+the dark) and `data-back` on the lower card. How far that card has stepped back is
+`--back`, from 0 to 1, and CSS does the rest with `translate`, `scale` and a layer over
+the card, because a drag and the way in and out use `transform`. A drag sets `--back` by
+the finger. With `data-still` the card is in its place at once, which is also so after the
+window has changed. The upper sheet's `.page-edge` has the color of the lower one's, so
+nothing changes behind Safari's status bar.
+
+### The panel beside Setup
+
+Movements has `data-wide="panel"`: from 1024px it slides out from under `#setupColumn`. It
+is opened with `show()`, so it is not modal and not in the top layer, where it could not
+lie under the column. `modal-base.js` makes `.page-content` and `#appHeader` inert instead,
+and the page doesn't scroll. Setup stays in use: what changes there is drawn in the panel
+as well. The toast and a menu of Setup stay in `<body>` and are over it.
+
+When the window crosses 1024px, `reshapeModals()` turns the panel into a sheet or back. It
+closes and opens it again without moving it, together with what is open over it, and keeps
+the focus. A toast over the panel moves into the sheet. `shell/page-frame.js` calls it after
+it has moved Setup.
+
+### Focus given by code
+
+Use `giveFocus(el)` (`focus.js`) for a button that gets the focus after a dialog has had it.
+A plain `focus()` shows the ring there in Safari, also after a tap. `giveFocus` shows it only
+when the last input came from the keyboard.
+
+### Modals without `data-surface`
+
 `openModalEl` still takes elements without `data-surface`: the full-screen timer
 and the iOS wrapper's plain divs. They fade by CSS classes and close after the
 fade. While a dialog is open, `hoistAboveModals()` moves such a div, and the
-toast, into the top-most dialog, because the rest of the page is inert and
+toast, into the top-most modal dialog, because the rest of the page is inert and
 painted below it. They go back when that dialog closes.
 
 A modal module keeps its own open state and exports `open*` / `close*` /
 `render*` plus a `bind*({ ui, … })`. Content that belongs to another feature
-(the Movements dialog's movement matrix, the timer focus modal's timer
+(the movement matrix of Movements, the timer focus modal's timer
 display) is passed in as callbacks from the facade.
 
 ## Shared classes and labels
@@ -123,13 +163,14 @@ whether the workout on screen is out of date. Every `[data-roll-label]` then say
 
 - `equipment-grid.js`: the list with the Have / Opt / Off switches.
 - `pool-summary.js`: how many workouts match, or a warning that none do.
-- `movement-matrix.js`: the filters, movement cards and intensity chart of the
-  Movements dialog (`modals/advanced-modal.js`).
+- `movement-matrix.js`: the filters, movement cards and intensity chart of
+  Movements (`modals/advanced-modal.js`).
 
 `UI.openSetup(page)` and `UI.closeSetup()` go to the panel and back. A new workout
-(`UI.displayWod`) closes the sheet. On a wide screen the panel stays as it is. Lit draws the
-panel again on each change, so what other code sets on it (`inert`,
-`aria-expanded`, the text of `#setupPoolText`) is not bound in the template.
+(`UI.displayWod`) closes the sheet, and Movements. On a wide screen the panel stays as it is.
+Lit draws the panel again on each change, so what other code sets on it (`inert`,
+`aria-expanded`, the text of `#setupPoolText`) is not bound in the template. The Movements
+row has `aria-expanded` only on a wide screen, where it stays in view and also closes them.
 
 Their `render*` functions take `AppState` (or the part they draw) as an
 argument, and their `bind*({ ui, getState })` functions call back through the
@@ -161,9 +202,8 @@ rest, scrolled and with a sheet open.
 - `page-frame.js`: moves the one `#setupPanel` between `#setupColumn` (from
   1024px) and `#setupSheet`, keeping its page, scroll position and focus. An open
   sheet closes at once when the window gets wide (`closeModalAtOnce`; the width
-  is in `wide-screen.js`). Movements replaces the sheet: `leaveForMovements`
-  closes it, and when the user closes Movements `returnFromMovements` opens it
-  where it was. It also writes the bottom bar's height to `--bar-height`.
+  is in `wide-screen.js`). When the user closes Movements, `focusMovementsRow` gives
+  the focus to its row. It also writes the bottom bar's height to `--bar-height`.
 - `header.js`: the version badge, the light/dark button and `syncNativeStatusBar`.
   The button's result is saved as "follow the device" when the device shows the
   same (`nextTheme`).

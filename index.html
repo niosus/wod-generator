@@ -634,10 +634,10 @@
     </div>
   </dialog>
 
-  <!-- MOVEMENTS: WHICH ONES WORKOUTS MAY USE -->
+  <!-- MOVEMENTS: WHICH ONES WORKOUTS MAY USE. On a wide screen a panel beside Setup -->
   <dialog id="advancedModal" aria-labelledby="advancedModalTitle" tabindex="-1" autofocus
-    data-surface="sheet" class="app-modal fixed inset-0 z-50 hidden">
-    <div id="advancedModalCard" class="surface h-full overflow-y-auto" style="--dialog-width: 56rem">
+    data-surface="sheet" data-wide="panel" class="app-modal fixed inset-0 z-50 hidden">
+    <div id="advancedModalCard" class="surface h-full overflow-y-auto">
 
       <!-- Modal Header -->
       <div class="surface-handle">
@@ -665,7 +665,7 @@
         </div>
 
         <div id="movementIntensityChart" class="hidden space-y-4"></div>
-        <div id="movementAnimatedGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+        <div id="movementAnimatedGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-[repeat(auto-fill,minmax(min(9.5rem,50%-0.375rem),1fr))] gap-3">
           <!-- Populated by JS -->
         </div>
       </div>

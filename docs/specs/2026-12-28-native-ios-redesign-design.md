@@ -113,7 +113,8 @@ The same settings appear in the left column and in the phone's Setup sheet.
 - The Movements row shows how many movements were changed by hand, if any. With the other settings in view, this replaces the number on today's Tune button **(call)**.
 - After a setting changes, the workout is dimmed and Roll says "Update", as today. The timer can't start until then.
 - Today's prompt before a change resets a running timer stays. It also appears when the timer is hidden but has time left, so Roll never throws away a workout that can still be continued **(call)**.
-- On a phone, Movements replaces the Setup sheet and has a way back to it. Setup and Movements are never stacked.
+- On a phone, Movements opens as a second sheet over Setup, as in iOS. Setup stays open behind it, see "Sheets over sheets".
+- On a wide screen, Movements slides out from under the Setup column and covers most of the workout, like the next column of an iPad app. It isn't modal: Setup stays in view and usable, and its Movements row is marked. The rest of the page is dimmed. Close, Escape, a click on the dimmed page or on the row again close it, and so does Roll, to show the new workout.
 
 ## Timer
 
@@ -148,13 +149,18 @@ Work, rest, countdown, last seconds and finished keep today's colors, each with 
 
 ## Other screens
 
-| Screen                                         | Phone        | Wide                   |
-| ---------------------------------------------- | ------------ | ---------------------- |
-| Benchmarks, movement details, share, Movements | Bottom sheet | Centered dialog        |
-| Progressions                                   | Full screen  | Large dialog, as today |
-| Timer reset question                           | Small alert  | Small alert            |
+| Screen                              | Phone        | Wide                   |
+| ----------------------------------- | ------------ | ---------------------- |
+| Benchmarks, movement details, share | Bottom sheet | Centered dialog        |
+| Movements                           | Bottom sheet | Panel beside Setup     |
+| Progressions                        | Full screen  | Large dialog, as today |
+| Timer reset question                | Small alert  | Small alert            |
 
 Their content and behavior don't change, only their look. Movement details keep the figure, Form, Scaling, the Harder, Similar and Easier lists with their "Use" buttons, and the way to the progression graph. Movement details still open on top of Movements and Progressions, so closing them returns to the same place **(call)**. On a phone, sheets touch the left, right and bottom edges of the screen, and only their top corners are round. They are part of the page, so that Safari shows their content under its toolbar. For the same reason the page behind them is not pinned, only kept from scrolling. In Setup, Roll floats over the list. Sheets close by dragging down, tapping outside, the close button or Escape. Messages that pop up sit above the bottom bar.
+
+### Sheets over sheets
+
+On a phone, a sheet that opens from another sheet comes up over it. The lower one stays open, steps back (a little smaller and darker) and shows its top edge above the new one. The page behind is not dimmed a second time. When the upper sheet is dragged down, the lower one comes forward with the finger. With a third sheet, the second one steps back and covers the first. When the upper sheet is lower than the one behind it, that one only gets darker. In dark mode the upper sheet is a shade lighter, so the two can be told apart.
 
 ## Look
 
@@ -174,6 +180,8 @@ Every action that changes what is on screen moves, briefly and in one style. Mov
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Start on a phone             | The start pill grows into the timer bar while Setup and Roll fade away. End plays it backwards.                                                             |
 | Start on a wide screen       | The timer card drops in under the title and the movements slide down to make room. Close plays it backwards.                                                |
+| Movements on a wide screen   | Slides out from under Setup, and back under it.                                                                                                             |
+| A sheet over a sheet         | Slides up while the lower one steps back. Close and drag play it backwards.                                                                                 |
 | Full-screen timer            | Slides up from the bottom and follows the finger.                                                                                                           |
 | Roll, or loading a benchmark | The Roll icon makes a half turn, the old workout fades out, and the new rows fade in one shortly after another.                                             |
 | Too hard?, No kettlebell?    | The row grows and the options drop in. Changing question changes the height smoothly.                                                                       |

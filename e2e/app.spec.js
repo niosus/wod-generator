@@ -560,7 +560,7 @@ for (const size of [PHONE, { width: 320, height: 568 }, { width: 844, height: 39
       await page.keyboard.press('Escape');
       await expect(page.locator(modal)).toBeHidden();
       if (name === 'advanced') {
-        // Back in Setup, which is a sheet as well.
+        // Setup is still open below it.
         const setup = await restingBox(page, '#setupSheet');
         expect([setup.x, setup.y + setup.height]).toEqual([x, size.height]);
         await page.keyboard.press('Escape');
@@ -576,7 +576,8 @@ for (const size of [PHONE, { width: 320, height: 568 }, { width: 844, height: 39
 
 test('on a wide screen they are centered and cannot be dragged', async ({ page }) => {
   await gotoApp(page);
-  for (const name of ['advanced', 'demo', 'benchmarks', 'share', 'scale']) {
+  // Movements is a panel beside Setup there, see layout.spec.js.
+  for (const name of ['demo', 'benchmarks', 'share', 'scale']) {
     const { modal, open } = MODALS[name];
     await open(page);
     const box = await restingBox(page, modal);

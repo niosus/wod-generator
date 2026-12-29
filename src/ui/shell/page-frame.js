@@ -2,14 +2,15 @@
 // Setup is one element (#setupPanel) that moves between the column of a wide screen
 // and the sheet, so every id in it exists once and it keeps its state.
 import { closeMenu } from '../menu.js';
+import { giveFocus } from '../focus.js';
 import {
   ESCAPE_PRIORITY,
   bindBackdropClose,
   closeModalAtOnce,
   closeModalEl,
-  isModalShown,
   openModalEl,
-  registerEscapeClose
+  registerEscapeClose,
+  reshapeModals
 } from '../modals/modal-base.js';
 import { bindSheetDrag } from '../modals/sheet-drag.js';
 import { showSetupPage } from '../settings/setup-panel.js';
@@ -18,7 +19,8 @@ import { isWide, wideScreen } from '../wide-screen.js';
 const byId = (id) => document.getElementById(id);
 const sheetParts = () => [byId('setupSheet'), byId('setupSheetCard')];
 const scrollers = () => [...byId('setupPanel').querySelectorAll('.setup-scroll')];
-const rootScroller = () => scrollers()[0];
+/** The first button of the page that Setup shows. */
+const firstButton = () => byId('setupPanel').querySelector('.setup-page:not([inert]) button');
 
 /**
  * Put Setup into the column (wide) or the sheet (phone). An open sheet goes at once.
@@ -38,7 +40,7 @@ export function placeSetupPanel(wide) {
   scrollers().forEach((el, i) => {
     el.scrollTop = offsets[i];
   });
-  if (focused) (wide ? focused : byId('openSetupBtn')).focus({ preventScroll: true });
+  if (focused) giveFocus(wide ? focused : byId('openSetupBtn'));
 }
 
 /**
@@ -52,9 +54,7 @@ export function openSetup(page = 'root') {
     for (const el of scrollers()) el.scrollTop = 0;
     if (page === 'root') return; // the focus is on the sheet, as in every dialog
   }
-  byId('setupPanel')
-    .querySelector('.setup-page:not([inert]) button')
-    .focus({ preventScroll: true });
+  giveFocus(firstButton());
 }
 
 /** Close the sheet. On a wide screen Setup stays as it is. */
@@ -63,33 +63,17 @@ export function closeSetup() {
   closeModalEl(...sheetParts(), () => showSetupPage('root'));
 }
 
-// ---------------------------------------------------------------------------
-// Movements takes the place of the sheet, so there is only one sheet at a time
-// ---------------------------------------------------------------------------
-
-/** How far Setup was scrolled when Movements was opened from the sheet, or null. */
-let leftAt = null;
-
-/** Call before Movements opens: the sheet, if it is open, makes room. */
-export function leaveForMovements() {
-  const isOpen = isModalShown(byId('setupSheet'));
-  leftAt = isOpen ? rootScroller().scrollTop : null;
-  if (isOpen) closeSetup();
-}
-
-/** Call after the user has closed Movements: back to the sheet, if it came from there. */
-export function returnFromMovements() {
-  if (leftAt === null) return;
-  const scrollTop = leftAt;
-  leftAt = null;
-  if (!isWide()) {
-    openSetup();
-    rootScroller().scrollTop = scrollTop;
+/**
+ * Call after the user has closed Movements. The focus goes to its row. When Setup shows its
+ * other page, or is not open on a phone, the row is out of reach: then to the way there.
+ */
+export function focusMovementsRow() {
+  const ways = [byId('openAdvancedModalBtn'), firstButton(), byId('openSetupBtn')];
+  for (const button of ways) {
+    giveFocus(button);
+    if (document.activeElement === button) return;
   }
-  byId('openAdvancedModalBtn').focus({ preventScroll: true });
 }
-
-// ---------------------------------------------------------------------------
 
 /** Keep --bar-height equal to the bottom bar's height: with large text it has two rows. */
 function watchBarHeight() {
@@ -110,7 +94,10 @@ function watchBarHeight() {
  */
 export function bindPageFrame({ ui }) {
   placeSetupPanel(isWide());
-  wideScreen().addEventListener('change', (e) => placeSetupPanel(e.matches));
+  wideScreen().addEventListener('change', (e) => {
+    placeSetupPanel(e.matches); // first: it closes the sheet below Movements
+    reshapeModals();
+  });
   watchBarHeight();
 
   const close = () => ui.closeSetup();

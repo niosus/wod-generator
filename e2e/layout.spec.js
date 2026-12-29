@@ -232,7 +232,9 @@ test.describe('with a finger', () => {
       expect(seen.below, selector).toBe(110);
       expect(seen.room, selector).toBeGreaterThanOrEqual(11.5);
       if (seen.hasRoll) expect(seen.room).toBeLessThanOrEqual(13);
-      expect(await fixedAtEdges(page), selector).toEqual(['page-edge']); // the dimmed one at the top
+      // The dimmed one at the top. Movements has Setup under it, with one of its own.
+      const sheets = selector === '#advancedModal' ? 2 : 1;
+      expect(await fixedAtEdges(page), selector).toEqual(Array(sheets).fill('page-edge'));
       await page.keyboard.press('Escape');
       await expect(page.locator(selector)).toBeHidden();
       if (selector === '#advancedModal') await page.keyboard.press('Escape'); // back in Setup
@@ -435,6 +437,22 @@ test('no sideways scrolling at 320px, also with text at 200%', async ({ page }) 
       document.documentElement.style.fontSize = s;
     }, size);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  }
+});
+
+test('with text at 200% Movements fits a small phone and the panel at 1024px', async ({ page }) => {
+  for (const size of [SMALL, { width: 1024, height: 768 }]) {
+    await page.setViewportSize(size);
+    await loaded(page);
+    await MODALS.advanced.open(page);
+    await setTextSize(page, '200%');
+    await atRest(page.locator('#advancedModalCard'));
+    const body = page.locator('#advancedModalBody');
+    expect(await body.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    await expect(page.locator('#closeAdvancedModalBtn')).toBeInViewport({ ratio: 1 });
+    // Side by side: one card in a row would fill the screen.
+    const [first, second] = await page.locator('[data-mov-card]').all();
+    expect((await first.boundingBox()).y).toBe((await second.boundingBox()).y);
   }
 });
 
@@ -672,47 +690,6 @@ test('the bars and the column keep clear of the notch and the home indicator', a
   expect(wideRoll.y + wideRoll.height).toBeLessThanOrEqual(800);
 });
 
-test('Movements takes the place of the Setup sheet and leads back to the same spot', async ({
-  page
-}) => {
-  await page.setViewportSize(SMALL);
-  await loaded(page);
-  await openSetup(page);
-  const list = page.locator('[data-setup-page="root"] .setup-scroll');
-  await page.locator('#openAdvancedModalBtn').scrollIntoViewIfNeeded();
-  const before = await list.evaluate((el) => el.scrollTop);
-  expect(before).toBeGreaterThan(0);
-  for (const close of [
-    () => page.keyboard.press('Escape'),
-    () => page.locator('#closeAdvancedModalBtn').click()
-  ]) {
-    await page.locator('#openAdvancedModalBtn').click();
-    await atRest(page.locator('#advancedModalCard'));
-    await expect(sheet(page)).toBeHidden();
-    await close();
-    await expect(page.locator('#advancedModal')).toBeHidden();
-    await atRest(page.locator('#setupSheetCard'));
-    expect(await list.evaluate((el) => el.scrollTop)).toBe(before);
-    await expect(page.locator('#openAdvancedModalBtn')).toBeFocused();
-  }
-  await page.keyboard.press('Escape');
-  await expect(sheet(page)).toBeHidden();
-  await expect(page.locator('#openSetupBtn')).toBeFocused();
-});
-
-test('turning with Movements open from Setup opens no sheet over the wide page', async ({
-  page
-}) => {
-  await page.setViewportSize(PHONE);
-  await loaded(page);
-  await MODALS.advanced.open(page);
-  await atRest(page.locator('#advancedModalCard'));
-  await page.setViewportSize(WIDE);
-  await page.keyboard.press('Escape');
-  await expect(page.locator('dialog[open]')).toHaveCount(0);
-  await expect(page.locator('#setupColumn #openAdvancedModalBtn')).toBeFocused();
-});
-
 test('Roll closes Setup, rolls and shows the workout from its top', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await loaded(page);
@@ -845,4 +822,937 @@ test('the loading page has the shapes of the loaded one', async ({ page }) => {
       expect(await place(real), `${name} ${shape}`).toEqual(shapes[`${name} ${shape}`]);
     }
   }
+});
+
+// --- Sheets over sheets on a phone ---
+
+const MOVEMENTS = '#advancedModalCard';
+const SETUP = '#setupSheetCard';
+const DETAILS = '#movementDemoCard';
+
+/** Where the card of a sheet is, once it and the cards below it are at rest. */
+async function placeOf(page, selector) {
+  for (const card of await page.locator('dialog[open] > .surface').all()) await atRest(card);
+  return page.locator(selector).boundingBox();
+}
+/** How dark a card is under one that lies over it, and whether its handle is seen. */
+const stepsBack = (page, selector) =>
+  page.locator(selector).evaluate((card) => ({
+    dim: Number(getComputedStyle(card, '::after').opacity),
+    handle: Number(getComputedStyle(card.querySelector('.surface-handle'), '::before').opacity)
+  }));
+const IN_FRONT = { dim: 0, handle: 0.5 };
+const BEHIND = { dim: 1, handle: 0 };
+/** Use the facade as the iPhone app does. */
+const callUI = (page, method, ...args) =>
+  page.evaluate(
+    async ([name, params]) => {
+      const { UI } = await new Promise((onInit) => {
+        globalThis.WodrollExtensions.register({ id: 'stack-test', onInit });
+      });
+      UI[name](...params);
+    },
+    [method, args]
+  );
+const openDetails = (page) => page.locator('#advancedModal [data-demo-mov]').first().click();
+/** Nothing is left of any dialog: the page can be used as before. */
+const expectPageIsFree = async (page) => {
+  await expect(page.locator('dialog:visible')).toHaveCount(0);
+  expect(
+    await page.evaluate(() => ({
+      open: document.querySelectorAll('dialog[open], [popover]').length,
+      inert: document.querySelectorAll('body > [inert], dialog[inert]').length,
+      steps: document.querySelectorAll('.surface[data-back], .surface[data-still]').length,
+      overflow: document.documentElement.style.overflow
+    }))
+  ).toEqual({ open: 0, inert: 0, steps: 0, overflow: '' });
+};
+
+for (const size of [{ width: 393, height: 740 }, SMALL, { width: 667, height: 375 }]) {
+  test(`at ${size.width}x${size.height} Movements comes up over Setup, which steps back and comes forward again`, async ({
+    page
+  }) => {
+    await page.setViewportSize(size);
+    await loaded(page);
+    await openSetup(page);
+    const list = page.locator('[data-setup-page="root"] .setup-scroll');
+    await page.locator('#openAdvancedModalBtn').scrollIntoViewIfNeeded();
+    const scrolled = await list.evaluate((el) => el.scrollTop);
+    const alone = await placeOf(page, SETUP);
+    // Where a sheet that fills its room begins.
+    const single = await page
+      .locator('#setupSheet')
+      .evaluate(
+        (el) => el.getBoundingClientRect().top + parseFloat(getComputedStyle(el).paddingTop)
+      );
+    for (const close of ['Escape', '#closeAdvancedModalBtn']) {
+      await page.locator('#openAdvancedModalBtn').click();
+      const upper = await placeOf(page, MOVEMENTS);
+      const lower = await placeOf(page, SETUP);
+      expect(upper.y).toBeCloseTo(single + 10, 0);
+      expect(upper.y - lower.y).toBeCloseTo(10, 0);
+      expect(lower.x - alone.x).toBeCloseTo(16, 0);
+      expect(alone.width - lower.width).toBeCloseTo(32, 0);
+      await expect(sheet(page)).toBeVisible();
+      await expect.poll(() => stepsBack(page, SETUP)).toEqual(BEHIND);
+      // The page is not dimmed a second time.
+      await expect(page.locator('#advancedModal')).toHaveCSS(
+        'background-color',
+        'rgba(0, 0, 0, 0)'
+      );
+
+      if (close === 'Escape') await page.keyboard.press(close);
+      else await page.locator(close).click();
+      await expect(page.locator('#advancedModal')).toBeHidden();
+      expect(await placeOf(page, SETUP)).toEqual(alone);
+      await expect.poll(() => stepsBack(page, SETUP)).toEqual(IN_FRONT);
+      expect(await list.evaluate((el) => el.scrollTop)).toBe(scrolled);
+      await expect(page.locator('#openAdvancedModalBtn')).toBeFocused();
+    }
+    await page.keyboard.press('Escape');
+    await expect(sheet(page)).toBeHidden();
+    await expect(page.locator('#openSetupBtn')).toBeFocused();
+    await expectPageIsFree(page);
+  });
+}
+
+test('the lower sheet comes forward with the finger, and goes back with the upper one', async ({
+  page
+}) => {
+  await page.setViewportSize(PHONE);
+  await loaded(page);
+  await openSetup(page);
+  const front = await placeOf(page, SETUP);
+  await page.locator('#openAdvancedModalBtn').click();
+  const upper = await placeOf(page, MOVEMENTS);
+  const back = await placeOf(page, SETUP);
+  const { x, y } = await page.locator('#advancedModalTitle').boundingBox();
+  const grab = async () => {
+    await page.mouse.move(x + 5, y + 5);
+    await page.mouse.down();
+  };
+  const dragTo = (dy) => page.mouse.move(x + 5, y + 5 + 6 + dy, { steps: 5 });
+
+  await grab();
+  const half = (PHONE.height - upper.y) / 2;
+  await dragTo(half);
+  // At once, not some time later.
+  const seen = await page.locator(SETUP).boundingBox();
+  expect(seen.width).toBeCloseTo((front.width + back.width) / 2, 0);
+  expect(seen.y).toBeCloseTo((front.y + back.y) / 2, 0);
+  expect((await stepsBack(page, SETUP)).dim).toBeCloseTo(0.5, 1);
+  await dragTo(60);
+  await page.waitForTimeout(150); // no flick
+  await page.mouse.up();
+  expect(await placeOf(page, MOVEMENTS)).toEqual(upper);
+  expect(await placeOf(page, SETUP)).toEqual(back);
+
+  await grab();
+  await dragTo(half);
+  await page.mouse.up();
+  await expect(page.locator('#advancedModal')).toBeHidden();
+  expect(await placeOf(page, SETUP)).toEqual(front);
+  await expect.poll(() => stepsBack(page, SETUP)).toEqual(IN_FRONT);
+});
+
+test('a third sheet: a high one moves the second over the first, a low one only darkens it', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 393, height: 740 });
+  await loaded(page);
+  await MODALS.advanced.open(page);
+  const second = await placeOf(page, MOVEMENTS);
+  const first = await placeOf(page, SETUP);
+  await openDetails(page);
+  const details = await placeOf(page, DETAILS);
+  expect(details.y).toBeCloseTo(second.y, 0);
+  const covering = await placeOf(page, MOVEMENTS);
+  for (const side of ['x', 'y', 'width']) expect(covering[side]).toBeCloseTo(first[side], 0);
+  expect(await placeOf(page, SETUP)).toEqual(first);
+  await expect.poll(() => stepsBack(page, MOVEMENTS)).toEqual(BEHIND);
+
+  // Its content gets shorter, as with another movement: it no longer reaches the second.
+  await page.locator('#demoModalProgressionSection').evaluate((el) => {
+    el.style.display = 'none';
+  });
+  await expect.poll(async () => (await placeOf(page, MOVEMENTS)).width).toBe(second.width);
+  expect((await placeOf(page, DETAILS)).y).toBeGreaterThan(second.y + 20);
+  expect(await placeOf(page, MOVEMENTS)).toEqual(second);
+  expect(await stepsBack(page, MOVEMENTS)).toEqual(BEHIND);
+  expect(await placeOf(page, SETUP)).toEqual(first);
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#movementDemoModal')).toBeHidden();
+  expect(await placeOf(page, MOVEMENTS)).toEqual(second);
+  await expect.poll(() => stepsBack(page, MOVEMENTS)).toEqual(IN_FRONT);
+  expect(await stepsBack(page, SETUP)).toEqual(BEHIND);
+});
+
+test('details stack over Setup and Benchmarks, Progressions covers a sheet that stays in place', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 393, height: 740 });
+  await loaded(page);
+  for (const [modal, open] of [
+    ['#setupSheet', openSetup],
+    ['#benchmarksModal', MODALS.benchmarks.open]
+  ]) {
+    await open(page);
+    const alone = await placeOf(page, `${modal} > .surface`);
+    await callUI(page, 'openMovementDemoModal', 'pushups');
+    const upper = await placeOf(page, DETAILS);
+    const lower = await placeOf(page, `${modal} > .surface`);
+    expect(upper.y - lower.y, modal).toBeCloseTo(10, 0);
+    expect(alone.width - lower.width, modal).toBeCloseTo(32, 0);
+    // From there on to the progressions: details make room, and the sheet comes forward.
+    await page.locator('#demoToAllProgressionsBtn').click();
+    await expect(page.locator('#scaleModal')).toBeVisible();
+    await expect(page.locator('#movementDemoModal')).toBeHidden();
+    expect(await placeOf(page, `${modal} > .surface`), modal).toEqual(alone);
+    expect(await stepsBack(page, `${modal} > .surface`)).toEqual(IN_FRONT);
+    // Details over Progressions are a single sheet, and dim it.
+    await page.locator('[data-graph-node]').first().click();
+    expect((await placeOf(page, DETAILS)).y).toBeLessThanOrEqual(upper.y - 10 + 0.5);
+    await expect(page.locator('#movementDemoModal')).not.toHaveCSS(
+      'background-color',
+      'rgba(0, 0, 0, 0)'
+    );
+    for (let i = 0; i < 3; i++) await page.keyboard.press('Escape');
+    await expectPageIsFree(page);
+  }
+});
+
+test('the lower sheet stays in the right place when the screen changes', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 740 });
+  await loaded(page);
+  await page.evaluate(() => window.scrollTo(0, 60));
+  await MODALS.advanced.open(page);
+  await placeOf(page, MOVEMENTS);
+  // Turned, turned back, and with the browser's toolbar gone.
+  for (const size of [
+    { width: 740, height: 393 },
+    { width: 393, height: 740 },
+    { width: 393, height: 660 }
+  ]) {
+    await page.setViewportSize(size);
+    // At once, without moving there.
+    const [upper, lower] = await page.evaluate(
+      (cards) =>
+        new Promise((resolve) => {
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() =>
+              resolve(
+                cards.map((card) => {
+                  const { x, y, width } = document.querySelector(card).getBoundingClientRect();
+                  return { x, y, width };
+                })
+              )
+            )
+          );
+        }),
+      [MOVEMENTS, SETUP]
+    );
+    expect(upper.y - lower.y).toBeCloseTo(10, 0);
+    expect(lower.x - upper.x).toBeCloseTo(16, 0);
+    expect(upper.width - lower.width).toBeCloseTo(32, 0);
+  }
+});
+
+test('in the dark an upper sheet is a shade lighter', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.setViewportSize(PHONE);
+  await loaded(page);
+  await openSetup(page);
+  await expect(page.locator(SETUP)).toHaveCSS('background-color', 'rgb(20, 20, 22)');
+  await page.locator('#openAdvancedModalBtn').click();
+  await expect(page.locator(MOVEMENTS)).toHaveCSS('background-color', 'rgb(28, 28, 30)');
+  await expect(page.locator('#closeAdvancedModalBtn')).toHaveCSS(
+    'background-color',
+    'rgb(58, 58, 60)'
+  );
+  await expect(page.locator(SETUP)).toHaveCSS('background-color', 'rgb(20, 20, 22)');
+});
+
+test('two quick Escapes: the upper sheet goes out over the lower one', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await loaded(page);
+  await MODALS.advanced.open(page);
+  const { y } = await placeOf(page, MOVEMENTS);
+  const onTop = await page.evaluate((height) => {
+    const pressEscape = () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    pressEscape();
+    pressEscape();
+    // What moves out takes no taps, so make both take them for a moment.
+    const leaving = [...document.querySelectorAll('dialog[popover]')];
+    for (const dialog of leaving) dialog.inert = false;
+    const hit = document.elementFromPoint(100, height + 40).closest('dialog').id;
+    for (const dialog of leaving) dialog.inert = true;
+    return { hit, leaving: leaving.length };
+  }, y);
+  expect(onTop).toEqual({ hit: 'advancedModal', leaving: 2 });
+  await expectPageIsFree(page);
+  await expect(page.locator('#openSetupBtn')).toBeFocused();
+});
+
+test.describe('with a finger, in Safari', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 700 } });
+
+  test('the area behind the status bar keeps its color while sheets stack', async ({ page }) => {
+    await loaded(page);
+    const top = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('dialog[open]')].map((dialog) => {
+          const edge = dialog.querySelector(':scope > .page-edge[data-edge="top"]');
+          return getComputedStyle(edge).backgroundColor;
+        })
+      );
+    await openSetup(page);
+    const [single] = await top();
+    await page.locator('#openAdvancedModalBtn').tap();
+    expect(await top()).toEqual([single, single]);
+    await openDetails(page);
+    expect(await top()).toEqual([single, single, single]);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    expect(await top()).toEqual([single]);
+  });
+});
+
+// --- Movements beside Setup on a wide screen ---
+
+const panel = (page) => page.locator('#advancedModal');
+const movementsRow = (page) => page.locator('#openAdvancedModalBtn');
+const openPanel = async (page) => {
+  await movementsRow(page).click();
+  await atRest(page.locator(MOVEMENTS));
+};
+const isBehindInert = (page) =>
+  page.evaluate(() =>
+    ['.page-content', '#appHeader'].map((selector) => document.querySelector(selector).inert)
+  );
+const topmostAt = (page, x, y) =>
+  page.evaluate(
+    (point) =>
+      document.elementFromPoint(...point)?.closest('#setupColumn, dialog, #appHeader, main')?.id,
+    [x, y]
+  );
+
+for (const size of [{ width: 1440, height: 900 }, WIDE, { width: 1024, height: 768 }]) {
+  test(`at ${size.width}px Movements lies beside Setup, over the page and the top buttons`, async ({
+    page
+  }) => {
+    await page.setViewportSize(size);
+    await loaded(page);
+    await expect(movementsRow(page)).toHaveAttribute('aria-expanded', 'false');
+    await openPanel(page);
+    const room = await panel(page).boundingBox(); // without the scroll bar
+    const width = Math.min(752, room.width - 72);
+    expect(await page.locator(MOVEMENTS).boundingBox()).toEqual({
+      ...{ x: 340, y: 0, width, height: size.height }
+    });
+    await expect(page.locator(MOVEMENTS)).toHaveCSS('border-radius', '0px 32px 32px 0px');
+    expect(await panel(page).evaluate((el) => el.open && !el.matches(':modal, [popover]'))).toBe(
+      true
+    );
+    await expect(panel(page)).toBeFocused();
+    await expect(movementsRow(page)).toHaveAttribute('aria-expanded', 'true');
+    expect(await isBehindInert(page)).toEqual([true, true]);
+    expect(await topmostAt(page, 339, 300)).toBe('setupColumn');
+    expect(await topmostAt(page, size.width - 40, 30)).toBe('advancedModal'); // the top buttons
+    // The cards fill the width in columns of at least 9.5rem.
+    const cards = await page.locator('#movementAnimatedGrid').evaluate((grid) => {
+      const { gridTemplateColumns } = getComputedStyle(grid);
+      return gridTemplateColumns.split(' ').map(parseFloat);
+    });
+    expect(cards.length).toBe(width === 752 ? 4 : 3);
+    expect(Math.min(...cards)).toBeGreaterThanOrEqual(152);
+    // It is no sheet: its header does not drag it.
+    const title = await page.locator('#advancedModalTitle').boundingBox();
+    await page.mouse.move(title.x + 5, title.y + 5);
+    await page.mouse.down();
+    await page.mouse.move(title.x + 5, title.y + 300, { steps: 5 });
+    await page.mouse.up();
+    expect((await page.locator(MOVEMENTS).boundingBox()).y).toBe(0);
+  });
+}
+
+test('the panel slides out from under Setup and back, and the page can be used at once', async ({
+  page
+}) => {
+  await page.setViewportSize(WIDE);
+  await loaded(page);
+  const midway = () =>
+    page.locator(MOVEMENTS).evaluate((card) => {
+      const [motion] = card.getAnimations();
+      motion.pause();
+      const { duration } = motion.effect.getTiming();
+      const places = [0, duration / 4, duration - 1].map((time) => {
+        motion.currentTime = time;
+        return Math.round(card.getBoundingClientRect().left);
+      });
+      const { left } = document.getElementById('advancedModal').getBoundingClientRect();
+      motion.play();
+      return { places, duration, left };
+    });
+  await movementsRow(page).click();
+  const opening = await midway();
+  expect(opening.duration).toBe(400);
+  expect(opening.places[0]).toBe(Math.round(340 - 1.04 * 752));
+  expect(opening.places[1]).toBeGreaterThan(opening.places[0]);
+  expect(opening.places[2]).toBe(340);
+  await atRest(page.locator(MOVEMENTS));
+
+  await page.keyboard.press('Escape');
+  expect(await isBehindInert(page)).toEqual([false, false]);
+  await expect(movementsRow(page)).toHaveAttribute('aria-expanded', 'false');
+  // It stays under the column on its way.
+  expect(await panel(page).evaluate((el) => el.matches(':popover-open'))).toBe(false);
+  // On its way out it can come back, from where it is.
+  await movementsRow(page).click();
+  await atRest(page.locator(MOVEMENTS));
+  await page.waitForTimeout(450);
+  expect((await page.locator(MOVEMENTS).boundingBox()).x).toBe(340);
+  expect(await isBehindInert(page)).toEqual([true, true]);
+  expect(await page.locator('#movementAnimatedGrid canvas').count()).toBeGreaterThan(10);
+});
+
+test('its button, Escape, the dimmed page and its row close the panel', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  await loaded(page);
+  for (const close of [
+    () => page.locator('#closeAdvancedModalBtn').click(),
+    () => page.keyboard.press('Escape'),
+    () => page.mouse.click(WIDE.width - 60, 300),
+    () => movementsRow(page).click()
+  ]) {
+    await openPanel(page);
+    await setupChoice(page, 'gear', 'full').focus();
+    await close();
+    await expect(panel(page)).toBeHidden();
+    await expect(movementsRow(page)).toBeFocused();
+    await expect(movementsRow(page)).toHaveAttribute('aria-expanded', 'false');
+    await expectPageIsFree(page);
+    await expect(page.locator('#movementAnimatedGrid canvas')).toHaveCount(0);
+  }
+  // From Setup's other page the row is out of reach.
+  await openPanel(page);
+  await page.locator('[data-setup-row="equipment"]').click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-setup-back]')).toBeFocused();
+});
+
+test('Tab goes from Setup into the panel and back, never to the page behind', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  await loaded(page);
+  await openPanel(page);
+  const press = async (key, count) => {
+    const reached = new Set();
+    for (let i = 0; i < count; i++) {
+      await page.keyboard.press(key);
+      reached.add(
+        await page.evaluate(() => {
+          const el = document.activeElement;
+          return el === document.body ? 'browser' : el.closest('#setupColumn, dialog, body').id;
+        })
+      );
+    }
+    return [...reached];
+  };
+  await page.locator('#generateWodBtn').focus();
+  expect(await press('Tab', 3)).toEqual(['advancedModal']);
+  expect(await press('Shift+Tab', 4)).toEqual(['advancedModal', 'setupColumn']);
+  const buttons = await page.locator('#advancedModal :is(button, input):visible').count();
+  const all = await press('Tab', buttons + 25);
+  expect(all).toContain('setupColumn');
+  expect(all.filter((id) => !['setupColumn', 'advancedModal', 'browser'].includes(id))).toEqual([]);
+});
+
+test('Escape closes a menu in Setup, then details, then the panel', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  await loaded(page);
+  await openPanel(page);
+  await openDetails(page);
+  await expect(page.locator('#movementDemoModal')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#movementDemoModal')).toBeHidden();
+  await expect(panel(page)).toBeVisible();
+  expect(await isBehindInert(page)).toEqual([true, true]);
+  await page.locator('[data-setup-row="format"]').click();
+  await expect(page.getByRole('menu')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(panel(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(panel(page)).toBeHidden();
+});
+
+test('only Setup and the panel scroll while it is open', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 420 });
+  await loaded(page);
+  await page.evaluate(() => window.scrollTo(0, 50));
+  const wheel = async (x, y) => {
+    await page.mouse.move(x, y);
+    for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 200);
+    await page.waitForTimeout(150);
+  };
+  // Never moved, not even for a moment.
+  await page.evaluate(() => {
+    window.moves = 0;
+    window.addEventListener('scroll', () => (window.moves += 1));
+  });
+  await openPanel(page);
+  await wheel(1240, 300); // the dimmed page
+  await wheel(100, 30); // the wordmark
+  await wheel(100, 200); // the settings, past their end
+  await wheel(600, 300); // the cards
+  await page.locator('#generateWodBtn').focus();
+  await page.keyboard.press('PageDown');
+  await page.waitForTimeout(150);
+  expect(await scrollY(page)).toBe(50);
+  const at = (selector) => page.locator(selector).evaluate((el) => el.scrollTop);
+  expect(await at('[data-setup-page="root"] .setup-scroll')).toBeGreaterThan(50);
+  expect(await at('#advancedModalBody')).toBeGreaterThan(500);
+  await page.keyboard.press('Escape');
+  await wheel(1240, 300);
+  expect(await scrollY(page)).toBeGreaterThan(50);
+});
+
+test('a setting changed in Setup shows at once in the panel, which keeps its place', async ({
+  page
+}) => {
+  await page.setViewportSize(WIDE);
+  await loaded(page);
+  await openPanel(page);
+  const body = page.locator('#advancedModalBody');
+  const cards = page.locator('#movementAnimatedGrid [data-mov-card]');
+  const isOn = (id) => page.locator(`[data-mov-toggle="${id}"]`).isChecked();
+  await body.evaluate((el) => {
+    el.scrollTop = 300;
+  });
+  const count = () => cards.count();
+  const place = () => body.evaluate((el) => el.scrollTop);
+  const minimal = await count();
+  await setupChoice(page, 'gear', 'full').click();
+  const full = await count();
+  expect(full).toBeGreaterThan(minimal);
+  expect(await place()).toBe(300);
+  await setupChoice(page, 'gear', 'bodyweight').click();
+  expect(await count()).toBeLessThan(minimal);
+  expect(await place()).toBe(300);
+
+  expect(await isOn('hspu')).toBe(false);
+  await page.locator('#toggleHardSwitch').click();
+  expect(await isOn('hspu')).toBe(true);
+  expect(await place()).toBe(300);
+  await setupChoice(page, 'duration', 'long').click();
+  await expect(panel(page)).toBeVisible();
+  expect(await place()).toBe(300);
+
+  await page.locator('[data-setup-row="equipment"]').click();
+  await expect(cards.filter({ hasText: 'Kettlebell' })).toHaveCount(0);
+  await setupChoice(page, 'equipment-kettlebell', 'available').click();
+  expect(await cards.filter({ hasText: 'Kettlebell' }).count()).toBeGreaterThan(3);
+  expect(await place()).toBe(300);
+  // And the other way round.
+  await page.locator('[data-setup-back]').click();
+  await page.locator('[data-mov-card="pushups"]').click();
+  await expect(page.locator('#openAdvancedModalBtn .setup-value')).toHaveText(/changed/);
+});
+
+test('a setting changed while the panel moves out leaves its cards on it', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  await loaded(page);
+  await openPanel(page);
+  const cards = await page.evaluate(() => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    document.querySelector('[data-segmented="gear"] [data-value="full"]').click();
+    return document.querySelectorAll('#movementAnimatedGrid canvas').length;
+  });
+  expect(cards).toBeGreaterThan(10);
+  await expect(panel(page)).toBeHidden();
+  await expect(page.locator('#movementAnimatedGrid canvas')).toHaveCount(0);
+});
+
+test('a message is seen over the panel', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 }); // it reaches over the column here
+  await loaded(page);
+  await openPanel(page);
+  await callUI(page, 'showToast', 'A message that is long enough to reach over the edge of Setup');
+  const toast = page.locator('#wodRollToast');
+  await expect(toast).toHaveCSS('opacity', '1');
+  const covered = await toast.evaluate((el) => {
+    el.style.pointerEvents = 'auto'; // or it can't be found
+    const { left, right, top, bottom } = el.firstElementChild.getBoundingClientRect();
+    const y = (top + bottom) / 2;
+    const points = [left + 8, 336, 344, right - 8];
+    const found = points.map((x) => el.contains(document.elementFromPoint(x, y)));
+    el.style.pointerEvents = '';
+    return { found, reachesOver: left < 336 };
+  });
+  expect(covered).toEqual({ found: [true, true, true, true], reachesOver: true });
+});
+
+test('the timer question works over the panel, and a roll closes the panel', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  await loaded(page);
+  await startBtn(page).click();
+  await page.locator('#wodTimerDesktopCard [data-timer-action="toggle"]').click();
+  await openPanel(page);
+  const question = page.locator('#timerResetDialog');
+  const minimal = await page.locator('#movementAnimatedGrid [data-mov-card]').count();
+  await setupChoice(page, 'gear', 'full').click();
+  await expect(question).toBeVisible();
+  await page.keyboard.press('Escape'); // keeps the timer, and the panel
+  await expect(question).toBeHidden();
+  await expect(panel(page)).toBeVisible();
+  await expect(page.locator('#movementAnimatedGrid [data-mov-card]')).toHaveCount(minimal);
+  await expect(setupChoice(page, 'gear', 'full')).toBeFocused();
+  await setupChoice(page, 'gear', 'full').click();
+  await page.locator('#timerResetConfirmBtn').click();
+  await expect(question).toBeHidden();
+  await expect(panel(page)).toBeVisible();
+  expect(await isBehindInert(page)).toEqual([true, true]);
+
+  const before = await readWorkout(page);
+  await page.locator('#generateWodBtn').click();
+  await expect(panel(page)).toBeHidden();
+  expect(await readWorkout(page)).not.toEqual(before);
+  await expect(page.locator('#generateWodBtn')).toBeFocused();
+  await expect(movementsRow(page)).toHaveAttribute('aria-expanded', 'false');
+  await expectPageIsFree(page);
+
+  await openPanel(page);
+  await page.locator('#resetPrefsBtn').click();
+  await expect(panel(page)).toBeHidden();
+  await expectPageIsFree(page);
+});
+
+// --- Movements across 1024px ---
+
+test('from a phone to a wide screen Movements becomes the panel, with what is over it', async ({
+  page
+}) => {
+  await page.setViewportSize(PHONE);
+  await loaded(page);
+  await openSetup(page);
+  await setupChoice(page, 'gear', 'full').click(); // enough movements to scroll in both
+  await movementsRow(page).click();
+  await placeOf(page, MOVEMENTS);
+  const body = page.locator('#advancedModalBody');
+  await body.evaluate((el) => {
+    el.scrollTop = 400;
+  });
+  await page.locator('[data-demo-mov="pushups"]').focus();
+  await page.setViewportSize(WIDE);
+  await expect(page.locator('#setupColumn #setupPanel')).toBeVisible();
+  // At once: nothing moves.
+  expect(await page.locator(MOVEMENTS).boundingBox()).toEqual({
+    ...{ x: 340, y: 0, width: 752, height: WIDE.height }
+  });
+  await expect(sheet(page)).toBeHidden();
+  // Less by the height that the filters above the cards no longer need, which depends on
+  // the font. From its beginning the list would be at 0.
+  expect(await body.evaluate((el) => el.scrollTop)).toBeGreaterThan(200);
+  await expect(page.locator('[data-demo-mov="pushups"]')).toBeFocused();
+  expect(await panel(page).evaluate((el) => el.matches(':modal'))).toBe(false);
+  expect(await isBehindInert(page)).toEqual([true, true]);
+  await expect(movementsRow(page)).toHaveAttribute('aria-expanded', 'true');
+  await setupChoice(page, 'gear', 'minimal').click(); // Setup can be used
+  await expect(panel(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(movementsRow(page)).toBeFocused();
+  await expectPageIsFree(page);
+
+  // With details open over it.
+  await page.setViewportSize(PHONE);
+  await MODALS.advanced.open(page);
+  await openDetails(page);
+  await placeOf(page, DETAILS);
+  await page.locator('#demoToAllProgressionsBtn').focus();
+  await page.setViewportSize(WIDE);
+  await expect(page.locator('#movementDemoModal')).toBeVisible();
+  expect(await topmostAt(page, 640, 400)).toBe('movementDemoModal');
+  await expect(page.locator('#demoToAllProgressionsBtn')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#movementDemoModal')).toBeHidden();
+  await expect(panel(page)).toBeVisible();
+  await expect(page.locator('#advancedModal [data-demo-mov]').first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expectPageIsFree(page);
+});
+
+test('from a wide screen to a phone Movements becomes a single sheet that leads to the page', async ({
+  page
+}) => {
+  await page.setViewportSize({ ...WIDE, height: 600 });
+  await loaded(page);
+  await page.evaluate(() => window.scrollTo(0, 80));
+  await openPanel(page);
+  await page.locator('#advancedModalBody').evaluate((el) => {
+    el.scrollTop = 200;
+  });
+  await openDetails(page);
+  await atRest(page.locator(DETAILS));
+  await page.locator('#demoToAllProgressionsBtn').focus();
+  await page.setViewportSize({ width: 393, height: 740 });
+  // Details over Movements, as if they had been opened here.
+  const [upper, lower] = await page.evaluate(
+    (cards) => cards.map((card) => document.querySelector(card).getBoundingClientRect().toJSON()),
+    [DETAILS, MOVEMENTS]
+  );
+  expect(upper.y - lower.y).toBeCloseTo(10, 0);
+  expect(upper.width - lower.width).toBeCloseTo(32, 0);
+  await expect(page.locator('#demoToAllProgressionsBtn')).toBeFocused();
+  expect(await topmostAt(page, 200, 400)).toBe('movementDemoModal');
+  await expect(sheet(page)).toBeHidden();
+  expect(await isBehindInert(page)).toEqual([false, false]);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#movementDemoModal')).toBeHidden();
+  await expect(page.locator('#advancedModal [data-demo-mov]').first()).toBeFocused();
+  expect(
+    await page.locator('#advancedModalBody').evaluate((el) => el.scrollTop)
+  ).toBeGreaterThanOrEqual(200);
+
+  const alone = await placeOf(page, MOVEMENTS);
+  expect(alone).toEqual({ x: 0, y: 37, width: 393, height: 703 });
+  await expect(panel(page)).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  expect(await panel(page).evaluate((el) => el.matches(':modal'))).toBe(true);
+  await expect(movementsRow(page)).not.toHaveAttribute('aria-expanded', /./);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#openSetupBtn')).toBeFocused();
+  await expectPageIsFree(page);
+  await page.mouse.wheel(0, 100);
+  await expect.poll(() => scrollY(page)).toBeGreaterThan(80);
+});
+
+test('Movements stays in the window when the page is too short there to stay scrolled', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 393, height: 500 });
+  await loaded(page);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const scrolled = await scrollY(page);
+  await MODALS.advanced.open(page);
+  await placeOf(page, MOVEMENTS);
+  for (const size of [
+    { width: 1280, height: 900 },
+    { width: 900, height: 1000 },
+    { width: 393, height: 500 }
+  ]) {
+    await page.setViewportSize(size);
+    // A sheet is part of the page and keeps it long enough, the panel does not.
+    if (size.width >= 1024) await expect.poll(() => scrollY(page)).toBeLessThan(scrolled);
+    const { y } = await placeOf(page, MOVEMENTS);
+    expect(y).toBeGreaterThanOrEqual(0);
+    expect(y).toBeLessThan(100);
+  }
+});
+
+test('the window crosses 1024px while Movements or Setup still moves', async ({ page }) => {
+  await loaded(page);
+  for (const [from, to] of [
+    [PHONE, WIDE],
+    [WIDE, PHONE]
+  ]) {
+    for (const state of ['opening', 'closing']) {
+      await page.setViewportSize(from);
+      await MODALS.advanced.open(page);
+      if (state === 'closing') {
+        await placeOf(page, MOVEMENTS);
+        await page.keyboard.press('Escape');
+      }
+      await page.setViewportSize(to);
+      if (state === 'opening') {
+        const { x, width } = await page.locator(MOVEMENTS).boundingBox();
+        expect([x, width]).toEqual(to === WIDE ? [340, 752] : [0, PHONE.width]);
+        await page.keyboard.press('Escape');
+      }
+      await expectPageIsFree(page);
+      await expect(page.locator('#movementAnimatedGrid canvas')).toHaveCount(0);
+    }
+  }
+});
+
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('sheets stack and the panel opens at once', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await loaded(page);
+    await page.locator('#openSetupBtn').click();
+    // Right after the tap, and in each frame after it.
+    const places = await page.evaluate(async () => {
+      const box = (id) => document.getElementById(id).getBoundingClientRect();
+      document.getElementById('openAdvancedModalBtn').click();
+      const seen = [];
+      for (let frame = 0; frame < 6; frame++) {
+        const [upper, lower] = [box('advancedModalCard'), box('setupSheetCard')];
+        seen.push([Math.round(upper.top - lower.top), Math.round(upper.width - lower.width)]);
+        await new Promise(requestAnimationFrame);
+      }
+      return seen;
+    });
+    expect(places).toEqual(Array(6).fill([10, 32]));
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await expect(sheet(page)).toBeHidden({ timeout: 150 });
+
+    await page.setViewportSize(WIDE);
+    await movementsRow(page).click();
+    expect((await page.locator(MOVEMENTS).boundingBox()).x).toBe(340);
+    await page.keyboard.press('Escape');
+    await expect(panel(page)).toBeHidden({ timeout: 150 });
+  });
+});
+
+// --- What the strips, a message and the focus ring do ---
+
+/** The colors of the strips at the top and bottom edge that `dialog` asks for. */
+const edges = (page, dialog) =>
+  page
+    .locator(dialog)
+    .evaluate((el) => ['top', 'bottom'].map((side) => el.style.getPropertyValue(`--edge-${side}`)));
+
+const runTimer = async (page) => {
+  await startBtn(page).click();
+  await page.locator('[data-timer-action="toggle"]:visible').first().click();
+};
+const QUESTION = '#timerResetDialog';
+
+test('crossing 1024px with a question over Benchmarks leaves the strips as they were', async ({
+  page
+}) => {
+  await page.setViewportSize(PHONE);
+  await loaded(page);
+  await runTimer(page);
+  await MODALS.benchmarks.open(page);
+  const alone = await edges(page, '#benchmarksModal');
+  await page.locator('[data-load-benchmark]').first().click();
+  await expect(page.locator(QUESTION)).toBeVisible();
+  const asked = await edges(page, QUESTION);
+  for (const size of [WIDE, PHONE, WIDE, PHONE]) {
+    await page.setViewportSize(size);
+    await expect(page.locator('#bottomBar')).toBeVisible({ visible: size === PHONE });
+    expect(await edges(page, '#benchmarksModal')).toEqual(alone);
+    expect(await edges(page, QUESTION)).toEqual(asked);
+  }
+  await page.keyboard.press('Escape');
+  await expect(page.locator(QUESTION)).toBeHidden();
+  expect(await edges(page, '#benchmarksModal')).toEqual(alone);
+});
+
+test('the panel gets the strips of a single sheet, whatever is open over it', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await loaded(page);
+  await runTimer(page);
+  await MODALS.benchmarks.open(page);
+  const single = await edges(page, '#benchmarksModal');
+  await page.locator('[data-load-benchmark]').first().click();
+  await expect(page.locator(QUESTION)).toBeVisible();
+  const asked = await edges(page, QUESTION);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+
+  for (const [upper, open, colors] of [
+    [QUESTION, () => setupChoice(page, 'gear', 'full').click(), asked],
+    ['#scaleModal', () => callUI(page, 'openScaleModal'), ['var(--card)', 'var(--card)']]
+  ]) {
+    await page.setViewportSize(WIDE);
+    await openPanel(page);
+    await open();
+    await expect(page.locator(upper)).toBeVisible();
+    for (const size of [PHONE, WIDE, PHONE]) {
+      await page.setViewportSize(size);
+      await expect(page.locator('#bottomBar')).toBeVisible({ visible: size === PHONE });
+      if (size === PHONE) expect(await edges(page, '#advancedModal'), upper).toEqual(single);
+      if (size === PHONE) expect(await edges(page, upper), upper).toEqual(colors);
+    }
+    await page.keyboard.press('Escape');
+    await expect(page.locator(upper)).toBeHidden();
+    expect(await edges(page, '#advancedModal'), upper).toEqual(single);
+    await page.keyboard.press('Escape');
+    await expectPageIsFree(page);
+  }
+});
+
+test('a message over the panel is still on top when the panel becomes a sheet', async ({
+  page
+}) => {
+  await page.setViewportSize(WIDE);
+  await loaded(page);
+  await openPanel(page);
+  await callUI(page, 'showToast', 'Saved.');
+  const toast = page.locator('#wodRollToast');
+  const isOnTop = () =>
+    toast.evaluate((el) => {
+      el.style.pointerEvents = 'auto'; // or it can't be found
+      const { left, width, top, height } = el.getBoundingClientRect();
+      const found = el.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+      el.style.pointerEvents = '';
+      return found;
+    });
+  for (const size of [PHONE, WIDE, PHONE]) {
+    await page.setViewportSize(size);
+    await expect.poll(isOnTop).toBe(true);
+  }
+  await page.keyboard.press('Escape');
+  await expect(panel(page)).toBeHidden();
+  expect(await toast.evaluate((el) => el.parentElement === document.body)).toBe(true);
+});
+
+test.describe('the row of Movements gets the focus back', () => {
+  const ring = (page) =>
+    movementsRow(page).evaluate((el) => [
+      el === document.activeElement,
+      el.matches(':focus-visible')
+    ]);
+  const pressEnter = async (page, selector) => {
+    await page.locator(selector).focus();
+    await page.keyboard.press('Enter');
+  };
+  const dragAway = async (page) => {
+    const { x, y } = await page.locator('#advancedModalTitle').boundingBox();
+    await page.mouse.move(x + 5, y + 5);
+    await page.mouse.down();
+    await page.mouse.move(x + 5, y + 500, { steps: 5 });
+    await page.mouse.up();
+  };
+
+  test('without a ring after the mouse, with one after the keyboard', async ({ page }) => {
+    for (const size of [PHONE, WIDE]) {
+      await page.setViewportSize(size);
+      await loaded(page);
+      if (size === PHONE) await openSetup(page);
+      // Opened by the keyboard: the sheet has the focus as the keyboard gives it, and what
+      // gets it next would show the ring as well. In Safari every sheet has it that way.
+      for (const [open, close, isShown] of [
+        ['mouse', () => page.locator('#closeAdvancedModalBtn').click(), false],
+        ['keyboard', () => page.locator('#closeAdvancedModalBtn').click(), false],
+        ['keyboard', () => (size === PHONE ? dragAway(page) : page.mouse.click(1240, 400)), false],
+        ['mouse', () => page.keyboard.press('Escape'), true],
+        ['mouse', () => pressEnter(page, '#closeAdvancedModalBtn'), true]
+      ]) {
+        if (open === 'mouse') await movementsRow(page).click();
+        else await pressEnter(page, '#openAdvancedModalBtn');
+        await atRest(page.locator(MOVEMENTS));
+        await close();
+        await expect(panel(page)).toBeHidden();
+        expect(await ring(page), `${size.width} ${open} ${close}`).toEqual([true, isShown]);
+      }
+    }
+  });
+
+  test.describe('with a finger', () => {
+    test.use({ hasTouch: true, isMobile: true, viewport: PHONE });
+
+    test('without a ring', async ({ page }) => {
+      await loaded(page);
+      await page.locator('#openSetupBtn').tap();
+      await movementsRow(page).tap();
+      await atRest(page.locator(MOVEMENTS));
+      await page.locator('#closeAdvancedModalBtn').tap();
+      await expect(panel(page)).toBeHidden();
+      expect(await ring(page)).toEqual([true, false]);
+    });
+  });
 });

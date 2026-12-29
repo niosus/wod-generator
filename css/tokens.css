@@ -7,6 +7,11 @@
   --fill: #e9e9ee;
   --seg: #fff;
   --sheet: #f2f2f7;
+  /* A sheet over another sheet. Only in the dark it needs colors of its own. */
+  --over-sheet: #f2f2f7;
+  --over-card: #fff;
+  --over-fill: #e9e9ee;
+  --over-sub: #5f5f65;
   --ink: #000;
   --sub: #5f5f65;
   /* Icons and lines only, never text. */
@@ -39,6 +44,8 @@
   /* How much the page behind a dialog is darkened. */
   --shade-amount: 28%;
   --shade: rgb(0 0 0 / var(--shade-amount));
+  /* Over a sheet that has stepped back under another one. */
+  --back-shade: rgb(0 0 0 / 14%);
 
   --radius-card: 24px;
   --radius-sheet: 44px;
@@ -96,6 +103,10 @@
   --fill: #2c2c2e;
   --seg: #636366;
   --sheet: #141416;
+  --over-sheet: #1c1c1e;
+  --over-card: #2c2c2e;
+  --over-fill: #3a3a3c;
+  --over-sub: #a8a8af;
   --ink: #fff;
   --sub: #a1a1a8;
   --faint: #7c7c82;
@@ -119,6 +130,7 @@
   --glass-low: rgba(255, 255, 255, 0.1);
   --glass-ring: rgba(255, 255, 255, 0.08);
   --shade-amount: 55%;
+  --back-shade: rgb(0 0 0 / 45%);
 }
 
 /* Frosted glass, only for things that float over the workout. In a layer, so that it

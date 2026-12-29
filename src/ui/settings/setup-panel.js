@@ -156,6 +156,7 @@ const rootPage = (state) => {
             class="setup-row surface-row surface-tap"
             data-setup-row="movements"
             aria-haspopup="dialog"
+            aria-controls="advancedModal"
           >
             <span class="setup-text">
               <span>Movements</span>
@@ -369,13 +370,23 @@ export function bindSetupPanel({ ui, getState }) {
     });
   };
 
+  // On a wide screen the row is still in reach while they are open.
+  const toggleMovements = (row) => {
+    if (!ui._isAdvancedModalOpen) {
+      ui.openAdvancedModal('movements');
+      return;
+    }
+    ui.closeAdvancedModal();
+    row.focus({ preventScroll: true });
+  };
+
   const onTap = {
     '[data-segmented="gear"] button': (button) => setPreset(button.dataset.value),
     '[data-segmented="duration"] button': (button) => setRule('duration', button.dataset.value),
     '[data-setup-menu]': openRowMenu,
     '[role="switch"]': setHardMovements,
     '[data-setup-row="equipment"]': () => showSetupPage('equipment'),
-    '[data-setup-row="movements"]': () => ui.openAdvancedModal('movements'),
+    '[data-setup-row="movements"]': toggleMovements,
     '[data-setup-back]': () => showSetupPage('root')
   };
   document.getElementById('setupPanel').addEventListener('click', (e) => {
