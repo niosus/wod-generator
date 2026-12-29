@@ -387,6 +387,8 @@ const CFG_V3_MASK_MAX_BYTES = Math.ceil(V2_MAX_REGISTRY_SIZE / 8);
 // Brand band of the shared image. The bolt is the one in public/favicon.svg (24 by 24).
 const BRAND_BLUE = '#38bdf8';
 const BRAND_INK = '#09090b';
+/** Every weight of Inter on the shared image. */
+const CARD_FONT_WEIGHTS = [400, 600, 700, 900];
 const BRAND_BOLT =
   'M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z';
 
@@ -1680,8 +1682,11 @@ const WorkoutSharing = {
     }
   },
 
-  /** The workout as a 1080px square, laid out like the workout card (see DESIGN.md). */
-  renderWodCardCanvas(wod, shareUrl = '') {
+  /**
+   * The workout as a 1080px square, laid out like the workout card (see DESIGN.md).
+   * `isLight` is the theme of the image; without it, the app's.
+   */
+  renderWodCardCanvas(wod, shareUrl = '', isLight = renderFrame.isLightTheme()) {
     if (!wod || typeof document === 'undefined') return null;
     const SIZE = 1080;
     const canvas = document.createElement('canvas');
@@ -1690,8 +1695,9 @@ const WorkoutSharing = {
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
 
-    const theme = renderFrame.isLightTheme()
+    const theme = isLight
       ? {
+          isLight,
           card: '#ffffff',
           row: '#f4f4f5',
           figure: '#ffffff',
@@ -1701,6 +1707,7 @@ const WorkoutSharing = {
           secondary: '#52525b'
         }
       : {
+          isLight,
           card: '#18181b',
           row: 'rgba(39, 39, 42, 0.5)',
           figure: '#09090b',
@@ -1866,7 +1873,7 @@ const WorkoutSharing = {
       ctx.translate(figureX, figureY);
       ctx.scale(figure / 200, figure / 200);
       const frame = BiomechanicalStickAnimator.computePose(mov.poseType, 1200);
-      BiomechanicalStickAnimator.renderFrame(ctx, frame);
+      BiomechanicalStickAnimator.renderFrame(ctx, frame, theme.isLight);
       ctx.restore();
     }
     this.drawRoundedRect(ctx, figureX, figureY, figure, figure, 18);
@@ -1918,8 +1925,18 @@ const WorkoutSharing = {
     ctx.restore();
   },
 
-  async renderWodCardBlob(wod, shareUrl = '') {
-    const canvas = this.renderWodCardCanvas(wod, shareUrl);
+  /**
+   * A canvas draws in a fallback font until the page has loaded the right one, and the page
+   * may not use all of the weights. If one can't be loaded, the fallback has to do.
+   */
+  async loadCardFonts(fonts = document.fonts) {
+    if (!fonts) return;
+    await Promise.allSettled(CARD_FONT_WEIGHTS.map((weight) => fonts.load(`${weight} 32px Inter`)));
+  },
+
+  async renderWodCardBlob(wod, shareUrl = '', isLight = undefined) {
+    await this.loadCardFonts();
+    const canvas = this.renderWodCardCanvas(wod, shareUrl, isLight);
     if (!canvas || typeof canvas.toBlob !== 'function') {
       throw new Error('Canvas toBlob unavailable');
     }
@@ -1931,7 +1948,7 @@ const WorkoutSharing = {
     });
   },
 
-  /** One-line description used as the `text` of native share sheets. */
+  /** One-line description that goes with a shared image. */
   buildWodSummary(wod) {
     const clockLabel = WorkoutGenerator.getClockBadgeLabel(wod);
     return `${wod.title} (${wod.badgeFormat}${clockLabel ? ' • ' + clockLabel : ''}) - ${wod.prescriptionHeader}`;

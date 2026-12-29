@@ -827,6 +827,28 @@ body {
     position: relative;
   }
 
+  /* The image to share, square. On a low screen it leaves room for the rows. */
+  .share-preview {
+    display: grid;
+    place-items: center;
+    width: clamp(11rem, 36vh, 20rem);
+    max-width: 100%;
+    aspect-ratio: 1;
+    margin-inline: auto;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--fill);
+    /* The picture can have the color of the sheet. */
+    box-shadow: 0 0 0 1px var(--sep);
+    font-size: 0.875rem;
+    color: var(--sub);
+  }
+
+  .share-preview > img {
+    width: 100%;
+    height: 100%;
+  }
+
   /* A row to tap: its background answers, also under a finger. */
   .surface-tap {
     cursor: pointer;

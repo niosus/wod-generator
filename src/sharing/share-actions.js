@@ -7,10 +7,12 @@
 import { WorkoutSharing } from './workout-sharing.js';
 
 export const SHARE_GROUPS = Object.freeze([
-  Object.freeze({ id: 'link', label: 'Link' }),
-  Object.freeze({ id: 'image', label: 'Image card' }),
-  Object.freeze({ id: 'text', label: 'Text' })
+  Object.freeze({ id: 'text', label: 'Description and link' }),
+  Object.freeze({ id: 'image', label: 'Image' })
 ]);
+
+/** Themes of the shared image, in the order they are offered. */
+export const IMAGE_THEMES = Object.freeze(['dark', 'light']);
 
 /** Keys `requires` may reference. Kept explicit so a typo is caught by the tests. */
 export const SHARE_CAPABILITY_KEYS = Object.freeze([
@@ -60,8 +62,9 @@ export function buildImageFilename(title) {
 /**
  * Per-open snapshot of what the actions need. Slow inputs (link, PNG, text) are
  * computed at most once, failures included, and `prepare()` starts them early.
+ * `theme` is the image's; `setTheme` changes what the image actions send.
  */
-export function createShareContext(wod, sharing = WorkoutSharing) {
+export function createShareContext(wod, sharing = WorkoutSharing, theme = 'dark') {
   if (!wod) throw new Error('createShareContext requires a workout');
 
   const memo = (fn) => {
@@ -72,10 +75,24 @@ export function createShareContext(wod, sharing = WorkoutSharing) {
   const getUrl = memo(() => sharing.createShareUrl(wod));
   // The image card embeds the link as a nicety; if encoding fails the card still renders.
   const getCardUrl = () => getUrl().catch(() => '');
-  const getBlob = memo(async () => sharing.renderWodCardBlob(wod, await getCardUrl()));
-  const getText = memo(async () => sharing.buildWodText(wod, await getCardUrl()));
+  const blobs = Object.fromEntries(
+    IMAGE_THEMES.map((name) => [
+      name,
+      memo(async () => sharing.renderWodCardBlob(wod, await getCardUrl(), name === 'light'))
+    ])
+  );
+  const getBlob = () => blobs[theme]();
+  // Fails without a link: the option promises one.
+  const getText = memo(async () => sharing.buildWodText(wod, await getUrl()));
 
   return Object.freeze({
+    get theme() {
+      return theme;
+    },
+    setTheme(name) {
+      if (!IMAGE_THEMES.includes(name)) throw new Error(`Unknown image theme "${name}"`);
+      theme = name;
+    },
     wod,
     title: wod.title,
     shareTitle: `WODROLL: ${wod.title}`,
@@ -103,30 +120,34 @@ async function nativeShare(env, data, successMessage) {
 
 export const SHARE_ACTIONS = Object.freeze([
   Object.freeze({
-    id: 'share-link',
-    group: 'link',
-    label: 'Share link…',
-    description: 'Send through Messages, WhatsApp, AirDrop & more',
+    id: 'share-text',
+    group: 'text',
+    label: 'Share description and link…',
+    description: 'Send through Messages, WhatsApp & more',
     icon: 'share-2',
     requires: 'nativeShare',
     failureMessage: 'Could not open the share sheet.',
     async run(ctx, env = globalThis) {
-      const url = await ctx.getUrl();
-      return nativeShare(env, { title: ctx.shareTitle, text: ctx.summary, url }, 'Workout shared!');
+      // The link is part of the text: some apps drop the text when `url` is set too.
+      return nativeShare(
+        env,
+        { title: ctx.shareTitle, text: await ctx.getText() },
+        'Workout shared!'
+      );
     }
   }),
   Object.freeze({
-    id: 'copy-link',
-    group: 'link',
-    label: 'Copy link',
-    description: 'Opens this exact workout for anyone',
-    icon: 'link',
+    id: 'copy-text',
+    group: 'text',
+    label: 'Copy description and link',
+    description: 'The whole workout as text, with a link that opens it',
+    icon: 'copy',
     requires: 'always',
     successLabel: 'Copied!',
-    failureMessage: 'Could not copy the link to the clipboard.',
+    failureMessage: 'Could not copy the workout to the clipboard.',
     async run(ctx) {
-      await WorkoutSharing.copyToClipboard(await ctx.getUrl());
-      return { message: 'Workout link copied to clipboard!' };
+      await WorkoutSharing.copyToClipboard(await ctx.getText());
+      return { message: 'Workout and link copied to clipboard!' };
     }
   }),
   Object.freeze({
@@ -178,20 +199,6 @@ export const SHARE_ACTIONS = Object.freeze([
     async run(ctx, env = globalThis) {
       WorkoutSharing.downloadBlob(await ctx.getBlob(), ctx.filename, env);
       return { message: 'Workout image saved.' };
-    }
-  }),
-  Object.freeze({
-    id: 'copy-text',
-    group: 'text',
-    label: 'Copy as text',
-    description: 'Plain-text workout with link, for notes or chat',
-    icon: 'file-text',
-    requires: 'always',
-    successLabel: 'Copied!',
-    failureMessage: 'Could not copy the text to the clipboard.',
-    async run(ctx) {
-      await WorkoutSharing.copyToClipboard(await ctx.getText());
-      return { message: 'Workout text copied to clipboard!' };
     }
   })
 ]);

@@ -188,6 +188,10 @@ test('light and dark change at once, text and cards together', async ({ page }) 
   expect(atOnce).not.toEqual(before);
 });
 
+/** The link at the end of the copied description. */
+const copiedLink = (page) =>
+  page.evaluate(async () => (await navigator.clipboard.readText()).match(/https?:\S+$/)[0]);
+
 test('share round trip opens the same workout in a new page', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await gotoApp(page);
@@ -197,13 +201,13 @@ test('share round trip opens the same workout in a new page', async ({ page, con
 
   await page.locator('#shareWodBtn').click();
   await expect(page.locator('#shareModal')).toBeVisible();
-  await page.locator('[data-share-action="copy-link"]').click();
-  await expect(page.locator('[data-share-action="copy-link"]')).toHaveAttribute(
+  await page.locator('[data-share-action="copy-text"]').click();
+  await expect(page.locator('[data-share-action="copy-text"]')).toHaveAttribute(
     'data-state',
     'done'
   );
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/[?&]wod=/);
-  const shareUrl = await page.evaluate(() => navigator.clipboard.readText());
+  const shareUrl = await copiedLink(page);
 
   const other = await context.newPage();
   await gotoApp(other, shareUrl);
@@ -235,10 +239,10 @@ test('swapping the move a name is about renames the workout, also in the copied 
   await expect(page.locator('#sharedWodTitleNotice')).toHaveText(swapped.title);
 
   await page.locator('#shareWodBtn').click();
-  await page.locator('[data-share-action="copy-link"]').click();
+  await page.locator('[data-share-action="copy-text"]').click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/[?&]wod=/);
   const other = await context.newPage();
-  await gotoApp(other, await page.evaluate(() => navigator.clipboard.readText()));
+  await gotoApp(other, await copiedLink(page));
   expect(await readWorkout(other)).toEqual(swapped);
 });
 
@@ -647,7 +651,7 @@ test('progression graph: clicking a node shows no focus ring', async ({ page }) 
   expect(await node.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
 });
 
-test('share sheet offers link, image and text; Escape closes it and focus returns', async ({
+test('share sheet offers the description with its link, and the image; Escape closes it and focus returns', async ({
   page,
   context
 }) => {
@@ -657,7 +661,7 @@ test('share sheet offers link, image and text; Escape closes it and focus return
   await page.locator('#shareWodBtn').click();
   const modal = page.locator('#shareModal');
   await expect(modal).toBeVisible();
-  for (const id of ['copy-link', 'copy-image', 'save-image', 'copy-text']) {
+  for (const id of ['copy-text', 'copy-image', 'save-image']) {
     await expect(modal.locator(`[data-share-action="${id}"]`)).toBeVisible();
   }
 
@@ -669,6 +673,41 @@ test('share sheet offers link, image and text; Escape closes it and focus return
   await page.keyboard.press('Escape');
   await expect(modal).toBeHidden();
   await expect(page.locator('#shareWodBtn')).toBeFocused();
+});
+
+test('the shared image is previewed, and its theme can differ from the app', async ({ page }) => {
+  await gotoApp(page);
+  const appIsDark = () => page.evaluate(() => document.documentElement.classList.contains('dark'));
+  const before = await appIsDark();
+  await MODALS.share.open(page);
+  const image = page.locator('#shareModal .share-preview img');
+  // Brightness of the image's corner, once it has loaded.
+  const corner = () =>
+    image.evaluate(async (img) => {
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 1;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, 1, 1, 0, 0, 1, 1);
+      return ctx.getImageData(0, 0, 1, 1).data[0];
+    });
+  const theme = (name) => page.locator('#shareModal').getByRole('radio', { name });
+  await expect(theme(before ? 'Dark' : 'Light')).toHaveAttribute('aria-checked', 'true');
+
+  await theme('Dark').click();
+  await expect.poll(corner).toBe(0x18);
+  await theme('Light').click();
+  await expect.poll(corner).toBe(0xff);
+  expect(await image.evaluate((img) => img.naturalWidth)).toBe(1080);
+  expect(await appIsDark()).toBe(before);
+
+  // What is saved is what is shown.
+  const shown = await image.getAttribute('src');
+  const size = await page.evaluate(async (src) => (await (await fetch(src)).blob()).size, shown);
+  const downloading = page.waitForEvent('download');
+  await page.locator('[data-share-action="save-image"]').click();
+  const saved = await (await downloading).path();
+  expect(fs.statSync(saved).size).toBe(size);
 });
 
 test('the intensity chart names the movement that is tapped and opens it', async ({ page }) => {

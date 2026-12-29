@@ -283,7 +283,7 @@ Every action that changes what is on screen moves, briefly and in one style. The
 ## Exceptions
 
 - **Stick figures:** canvas drawing in `src/animator/` has its own colors and geometry. The L and R buttons on a figure are smaller than 44px.
-- **Shared image:** the PNG card in `src/sharing/` is a fixed 1080 by 1080 image with its own colors and sizes. It has the wording and row order of the workout card, but shows only the selected movements, never swaps or easier versions. Because it is seen outside the app, it also has a solid blue band with the app icon, name and link.
+- **Shared image:** the PNG card in `src/sharing/` is a fixed 1080 by 1080 image with its own colors and sizes, dark or light as chosen in the Share sheet, which shows it first. It has the wording and row order of the workout card, but shows only the selected movements, never swaps or easier versions. Because it is seen outside the app, it also has a solid blue band with the app icon, name and link.
 - **Progressions graph:** labels may be 11px, because the graph can be zoomed.
 - **Wordmark:** "WODROLL" stays in capitals.
 

@@ -15,15 +15,17 @@ const benchmark = (id) =>
   WorkoutGenerator.formatBenchmarkWod(CLASSICAL_BENCHMARKS.find((b) => b.id === id));
 
 /** Render `wod` and return the text it drew, in order, and the fonts it used. */
-function renderCard(wod, shareUrl = '') {
+function renderCard(wod, shareUrl = '', isLight = undefined) {
   const texts = [];
   const fonts = new Set();
+  const fills = [];
   const state = {
     measureText: (text) => ({ width: String(text).length * 12 }),
     fillText: (text) => {
       texts.push(text);
       fonts.add(state.font);
     },
+    fillRect: () => fills.push(state.fillStyle),
     createLinearGradient: () => assert.fail('the card has no gradients')
   };
   const ctx = new Proxy(state, { get: (target, key) => target[key] ?? (() => {}) });
@@ -33,11 +35,11 @@ function renderCard(wod, shareUrl = '') {
     createElement: () => ({ getContext: () => ctx })
   };
   try {
-    WorkoutSharing.renderWodCardCanvas(wod, shareUrl);
+    WorkoutSharing.renderWodCardCanvas(wod, shareUrl, isLight);
   } finally {
     globalThis.document = originalDocument;
   }
-  return { texts, fonts: [...fonts] };
+  return { texts, fonts: [...fonts], background: fills[0] };
 }
 
 const count = (texts, text) => texts.filter((t) => t === text).length;
@@ -114,6 +116,55 @@ test('a figure label sits in its box whatever text alignment the canvas had', ()
   drawFigure.call(BiomechanicalStickAnimator, ctx, frame);
   assert.equal(drawn.length, 1);
   assert.deepEqual(drawn[0].slice(1), ['alphabetic', 'left']);
+});
+
+test('the chosen theme colors the card and its figures, whatever the app shows', () => {
+  const figures = [];
+  const original = BiomechanicalStickAnimator.renderFrame;
+  BiomechanicalStickAnimator.renderFrame = (_ctx, _frame, isLight) => figures.push(isLight);
+  try {
+    const wod = benchmark('fran');
+    // The app is light in these tests.
+    assert.equal(renderCard(wod).background, '#ffffff');
+    assert.equal(renderCard(wod, '', true).background, '#ffffff');
+    assert.equal(renderCard(wod, '', false).background, '#18181b');
+    assert.deepEqual(figures, [true, true, true, true, false, false]);
+  } finally {
+    BiomechanicalStickAnimator.renderFrame = original;
+  }
+});
+
+test('the fonts of the image are loaded before it is drawn', async () => {
+  const loaded = new Set();
+  let ready = false;
+  const originalDocument = globalThis.document;
+  const originalRender = WorkoutSharing.renderWodCardCanvas;
+  globalThis.document = {
+    fonts: {
+      load: async (font) => {
+        loaded.add(font.split(' ')[0]);
+        if (font.startsWith('600')) throw new Error('offline');
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        ready = true;
+      }
+    }
+  };
+  WorkoutSharing.renderWodCardCanvas = () => {
+    assert.ok(ready, 'drawn before the fonts were there');
+    return { toBlob: (done) => done('png') };
+  };
+  try {
+    assert.equal(await WorkoutSharing.renderWodCardBlob(benchmark('fran')), 'png');
+  } finally {
+    WorkoutSharing.renderWodCardCanvas = originalRender;
+    globalThis.document = originalDocument;
+  }
+  // Every weight that the image uses is among them.
+  for (const { id } of CLASSICAL_BENCHMARKS) {
+    for (const font of renderCard(benchmark(id), 'https://example.com/?wod=agI').fonts) {
+      assert.ok(loaded.has(font.split(' ')[0]), font);
+    }
+  }
 });
 
 test('share image renders without movements', () => {
