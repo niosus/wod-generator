@@ -18,16 +18,10 @@ import { MS, play, reducedMotion } from '../motion.js';
 let activeModalCount = 0;
 let lockedScrollY = 0;
 let pinnedBody = false;
-let onCountChange = null;
 
 /** Number of modals currently open (or opening). */
 export function getActiveModalCount() {
   return activeModalCount;
-}
-
-/** Call `fn` after every lock/unlock (the facade re-checks the floating re-roll button). */
-export function onActiveModalCountChange(fn) {
-  onCountChange = fn;
 }
 
 /** True when the modal is shown and not in its closing animation. */
@@ -81,7 +75,6 @@ export function lockBodyScroll() {
       window.addEventListener('scroll', holdPageScroll);
     }
   }
-  if (onCountChange) onCountChange();
 }
 
 export function unlockBodyScroll() {
@@ -101,7 +94,6 @@ export function unlockBodyScroll() {
     }
     lockedScrollY = 0;
   }
-  if (onCountChange) onCountChange();
 }
 
 const isDialog = (el) =>

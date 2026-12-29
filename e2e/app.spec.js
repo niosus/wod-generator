@@ -1,5 +1,13 @@
 import fs from 'node:fs';
-import { test, expect, gotoApp, readWorkout, MODALS, openIntensityChart } from './fixtures/test.js';
+import {
+  test,
+  expect,
+  gotoApp,
+  readWorkout,
+  MODALS,
+  openIntensityChart,
+  showToast
+} from './fixtures/test.js';
 
 const SHARE_LINKS = JSON.parse(
   fs.readFileSync(new URL('./fixtures/share-links.json', import.meta.url), 'utf8')
@@ -615,11 +623,9 @@ test('a sheet closing over another dialog stays on top of it, and the dialog rea
 });
 
 test('messages are centered at the bottom', async ({ page }) => {
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.setViewportSize(PHONE);
   await gotoApp(page);
-  await MODALS.advanced.open(page);
-  await page.locator('#copyConfigModalBtn').click();
+  await showToast(page, 'Saved.');
   const toast = page.locator('#wodRollToast');
   await expect(toast).toHaveCSS('opacity', '1');
   await expect
@@ -630,9 +636,12 @@ test('messages are centered at the bottom', async ({ page }) => {
     .toBe(PHONE.height - 12);
   const { x, width } = await toast.boundingBox();
   expect(Math.abs(x * 2 + width - PHONE.width)).toBeLessThanOrEqual(1);
-  // It lies over this button, which takes the tap all the same.
-  await page.locator('#generateWodBtn').click({ timeout: 1500 }); // the toast stays for 3.2s
-  await expect(page.locator('#advancedModal')).toBeHidden();
+  // What it lies over takes the tap all the same.
+  const isInTheWay = await toast.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+  });
+  expect(isInTheWay).toBe(false);
 });
 
 /** Nothing is open, on its way out, out of place or holding the page. */

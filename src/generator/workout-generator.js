@@ -2954,7 +2954,7 @@ const WorkoutGenerator = {
       minutes: 10,
       badgeFormat: 'SELECT MOVEMENTS',
       difficultyLabel: 'Pool Empty',
-      prescriptionHeader: 'Please enable at least 1 equipment type & movement on the left panel:',
+      prescriptionHeader: 'Please enable at least 1 equipment type & movement in Setup:',
       items: [],
       stimulus:
         'Set at least one Equipment card to HAVE or OPTIONAL in Step 1, or click "Normal Only" in Step 2.',

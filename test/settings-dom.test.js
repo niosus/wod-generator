@@ -1,6 +1,6 @@
-// Settings panel templates in a real DOM (happy-dom): the equipment grid, the
-// movement matrix and the pool summary replace index.html's placeholders, keep
-// re-rendering after lucide.createIcons() and render data as text.
+// Settings templates in a real DOM (happy-dom): the equipment list, the movement
+// matrix and the pool summary keep re-rendering after lucide.createIcons() and
+// render data as text. Setup itself is in setup-panel.test.js.
 import './setup-globals.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +13,8 @@ globalThis.document = window.document;
 
 const { AppState, BiomechanicalStickAnimator, EQUIPMENT_CATALOG, MOVEMENTS_DB, REP_ADJUSTMENTS } =
   await import('../src/core/index.js');
-const { renderEquipmentGrid } = await import('../src/ui/settings/equipment-grid.js');
+const { render } = await import('lit-html');
+const { equipmentList } = await import('../src/ui/settings/equipment-grid.js');
 const matrix = await import('../src/ui/settings/movement-matrix.js');
 const { renderSelectionPoolSummary } = await import('../src/ui/settings/pool-summary.js');
 const { renderLucideIcons } = await import('../src/ui/lucide-icons.js');
@@ -32,60 +33,48 @@ const setBody = (markup) => {
   document.body.innerHTML = markup;
 };
 
-test('equipment grid replaces the placeholder and its switches follow state after createIcons()', () => {
-  setBody('<div id="equipmentGrid"><!-- Populated by JS --><p>placeholder</p></div>');
-  const grid = document.getElementById('equipmentGrid');
-  const [first] = EQUIPMENT_CATALOG;
-  const states = { [first.id]: 'off' };
-
-  renderEquipmentGrid(states);
-  assert.equal(grid.querySelector('p'), null, 'placeholder removed');
-  assert.equal(grid.querySelectorAll('.eq-state-btn').length, EQUIPMENT_CATALOG.length * 3);
-  assert.equal(grid.querySelectorAll('svg[data-lucide]').length, EQUIPMENT_CATALOG.length);
-  const iconOf = () => grid.querySelector(`svg.lucide-${first.icon}`);
-  const pressed = () =>
-    [...grid.querySelectorAll(`[data-eq-id="${first.id}"][aria-pressed="true"]`)].map(
-      (b) => b.dataset.eqState
-    );
-  assert.ok(iconOf());
-  assert.deepEqual(pressed(), ['off']);
-
-  renderLucideIcons();
-  states[first.id] = 'available';
-  renderEquipmentGrid(states);
-  assert.ok(iconOf());
-  assert.deepEqual(pressed(), ['available']);
-  assert.equal(grid.querySelectorAll('svg[data-lucide]').length, EQUIPMENT_CATALOG.length);
-
-  renderLucideIcons();
-  states[first.id] = 'optional';
-  renderEquipmentGrid(states);
-  assert.deepEqual(pressed(), ['optional']);
-});
-
 test('equipment switches say Have, Opt and Off, and their thumb slides between renders', () => {
   setBody('<div id="equipmentGrid"></div>');
   const grid = document.getElementById('equipmentGrid');
   const [first] = EQUIPMENT_CATALOG;
   const states = { [first.id]: 'available' };
-  renderEquipmentGrid(states);
+  const draw = () => render(equipmentList(states), grid);
+  draw();
+  assert.equal(grid.querySelectorAll('.eq-state-btn').length, EQUIPMENT_CATALOG.length * 3);
   const control = () => grid.querySelector(`[data-segmented="equipment-${first.id}"]`);
   const buttons = () => [...control().querySelectorAll('.eq-state-btn')];
   const thumb = control().querySelector('.segmented-thumb');
+  const pressed = () =>
+    buttons()
+      .filter((b) => b.getAttribute('aria-pressed') === 'true')
+      .map((b) => b.dataset.eqState);
   assert.deepEqual(
     buttons().map((b) => b.textContent.trim()),
     ['Have', 'Opt', 'Off']
   );
   assert.equal(buttons()[1].getAttribute('aria-label'), 'Optional');
   assert.equal(control().getAttribute('aria-label'), first.name);
+  assert.deepEqual(pressed(), ['available']);
   assert.equal(control().style.getPropertyValue('--index'), '0');
 
   renderLucideIcons();
   states[first.id] = 'off';
-  renderEquipmentGrid(states);
+  draw();
   assert.ok(control().querySelector('.segmented-thumb') === thumb, 'the same thumb, so it slides');
+  assert.deepEqual(pressed(), ['off']);
   assert.equal(control().style.getPropertyValue('--index'), '2');
   assert.equal(control().dataset.tone, 'off');
+});
+
+test('gear names are short in the list, and full for screen readers', () => {
+  setBody('<div id="equipmentGrid"></div>');
+  const grid = document.getElementById('equipmentGrid');
+  render(equipmentList({}), grid);
+  const names = [...grid.querySelectorAll('.gear-name')].map((el) => el.textContent);
+  assert.equal(names.length, EQUIPMENT_CATALOG.length);
+  assert.equal(new Set(names).size, names.length, 'no two are the same');
+  assert.ok(names.includes('Dip Bars') && names.includes('BikeErg'));
+  assert.ok(grid.querySelector('[aria-label="BikeErg / AirBike"]'));
 });
 
 test('the intensity control follows the workout and is disabled without one', () => {
@@ -116,13 +105,9 @@ test('the intensity control follows the workout and is disabled without one', ()
 
 const matrixMarkup = `
   <button id="toggleShowAllMovementsBtn"></button>
-  <button id="toggleHardSwitch"></button>
   <button id="enableAllMovementsBtn"></button>
   <button id="disableAllMovementsBtn"></button>
-  <div id="matrixViewGrid">
-    <button data-mview="cards" class="mview-btn"></button>
-    <button data-mview="intensity" class="mview-btn"></button>
-  </div>
+  <div id="matrixViewGrid"></div>
   <div id="matrixCategoryTabs"></div>
   <div id="movementIntensityChart"></div>
   <div id="movementAnimatedGrid"><!-- Populated by JS --></div>`;
@@ -156,7 +141,10 @@ test('movement matrix draws fresh cards per render and clears when hidden', () =
   const redrawn = grid.querySelector(`[data-mov-card="${mov.id}"]`);
   assert.notEqual(redrawn, card, 'each render draws new cards, so canvases are new');
   assert.equal(redrawn.querySelector('[data-mov-toggle]').checked, false);
-  assert.match(redrawn.className, /opacity-60/);
+  assert.ok(
+    redrawn.querySelector('.opacity-60 canvas'),
+    'only the picture fades, so the text stays readable'
+  );
   assert.equal(redrawn.querySelectorAll('svg.lucide-chevron-right').length, 1);
 
   matrix.renderMovementMatrix(AppState, { gridVisible: false });
@@ -170,12 +158,10 @@ test('movement matrix draws fresh cards per render and clears when hidden', () =
   matrix.setShowAllEquipment(false);
 });
 
-test('pool summary shows a count and warns only when nothing matches', () => {
-  setBody(`
-    <p id="selectionPoolWarning" class="hidden"></p>
-    <p id="modalSelectionPoolText">placeholder</p>`);
-  const count = () => document.getElementById('modalSelectionPoolText').textContent;
-  const warning = document.getElementById('selectionPoolWarning');
+test('the pool summary says how many workouts match, or warns that none do', () => {
+  setBody('<p id="setupPoolText"></p>');
+  const el = document.getElementById('setupPoolText');
+  const isWarning = () => el.classList.contains('text-rose');
   const stats = {
     activeMovementCount: 12,
     effectiveMovementCount: 10,
@@ -186,37 +172,23 @@ test('pool summary shows a count and warns only when nothing matches', () => {
   };
 
   renderSelectionPoolSummary(stats);
-  assert.equal(count(), `${(12345).toLocaleString()} generated workouts and 1 benchmark`);
-  assert.equal(warning.textContent, '');
-  assert.ok(warning.classList.contains('hidden'));
+  assert.equal(el.textContent, `${(12345).toLocaleString()} generated workouts and 1 benchmark`);
+  assert.equal(isWarning(), false);
 
   renderSelectionPoolSummary({ ...stats, activeMovementCount: 0 });
-  assert.equal(count(), 'No workouts');
-  assert.match(warning.textContent, /No movements are turned on/);
-  assert.ok(!warning.classList.contains('hidden'));
+  assert.match(el.textContent, /No movements are turned on/);
+  assert.equal(isWarning(), true);
 
   renderSelectionPoolSummary({ ...stats, mode: 'benchmark', benchmarkCount: 0 });
-  assert.equal(count(), 'No matching benchmarks');
-  assert.match(warning.textContent, /that may need other equipment/);
+  assert.match(el.textContent, /that may need other equipment/);
+  assert.equal(isWarning(), true);
 
   renderSelectionPoolSummary({ ...stats, mode: 'benchmark' });
-  assert.equal(count(), '1 benchmark');
-  assert.ok(warning.classList.contains('hidden'));
+  assert.equal(el.textContent, '1 benchmark');
+  assert.equal(isWarning(), false);
 });
 
-test('equipment grid: every piece of gear has its own icon', async () => {
-  const { icon } = await import('../src/ui/icon.js');
-  const shared = EQUIPMENT_CATALOG.filter(
-    (e) => EQUIPMENT_CATALOG.filter((other) => other.icon === e.icon).length > 1
-  );
-  assert.deepEqual(
-    shared.map((e) => e.id),
-    []
-  );
-  for (const e of EQUIPMENT_CATALOG) assert.doesNotThrow(() => icon(e.icon), e.icon);
-});
-
-test('the movements tab switches between cards and the intensity chart', () => {
+test('the Movements dialog switches between cards and the intensity chart', () => {
   setBody(matrixMarkup);
   AppState.equipmentStates = Object.fromEntries(EQUIPMENT_CATALOG.map((e) => [e.id, 'available']));
   AppState.excludedMovements = new Set(['pushups']);
@@ -236,7 +208,8 @@ test('the movements tab switches between cards and the intensity chart', () => {
   const chart = document.getElementById('movementIntensityChart');
   const grid = document.getElementById('movementAnimatedGrid');
   const selectAll = document.getElementById('enableAllMovementsBtn');
-  const switchTo = (name) => document.querySelector(`[data-mview="${name}"]`).click();
+  const switchTo = (name) =>
+    document.querySelector(`#matrixViewGrid [data-value="${name}"]`).click();
   assert.ok(chart.classList.contains('hidden'));
 
   switchTo('intensity');

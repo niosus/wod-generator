@@ -245,20 +245,16 @@ const AppState = {
     return 'custom';
   },
 
-  hasCustomMovementExclusions() {
-    const db = MOVEMENTS_DB;
-    return db.some((m) => {
+  /** How many movements were turned on or off by hand. Hard ones follow their switch. */
+  getChangedMovementsCount() {
+    return MOVEMENTS_DB.filter((m) => {
       const shouldBeExcluded = !this.includeHardMovements && m.difficulty === 'hard';
       return this.excludedMovements.has(m.id) !== shouldBeExcluded;
-    });
+    }).length;
   },
 
-  getCustomOverridesCount() {
-    let count = 0;
-    if (this.getActiveEquipmentPreset() === 'custom') count++;
-    if (this.format && this.format !== 'ANY') count++;
-    if (this.hasCustomMovementExclusions()) count++;
-    return count;
+  hasCustomMovementExclusions() {
+    return this.getChangedMovementsCount() > 0;
   },
 
   applyConfig(cfg) {

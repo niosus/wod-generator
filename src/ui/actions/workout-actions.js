@@ -1,4 +1,4 @@
-// Workout actions: share the setup link, generate / re-roll and reset preferences.
+// Workout actions: share the setup link, roll and reset preferences.
 // Sharing a workout lives in modals/share-modal.js.
 
 import {
@@ -7,6 +7,7 @@ import {
   STORAGE_KEY,
   WorkoutSharing
 } from '../../core/index.js';
+import { confirmLinkCopied } from '../settings/setup-panel.js';
 
 export async function shareConfig(ui) {
   try {
@@ -19,8 +20,7 @@ export async function shareConfig(ui) {
       } catch {}
     }
     await WorkoutSharing.copyToClipboard(shareUrl);
-
-    ui.showToast('Setup link copied. It opens WODROLL with your equipment and settings.');
+    confirmLinkCopied();
   } catch (err) {
     console.error('Share config error:', err);
     ui.showToast('Could not copy the setup link.', 'error');
@@ -28,19 +28,18 @@ export async function shareConfig(ui) {
 }
 
 /**
- * Wire share setup, generate / re-roll and reset preferences.
+ * Wire share setup, roll and reset preferences.
  * @param {object} deps
  * @param {object} deps.ui the UI facade
  */
 export function bindWorkoutActions({ ui }) {
-  const copyCfgModalBtn = document.getElementById('copyConfigModalBtn');
-  if (copyCfgModalBtn) {
-    copyCfgModalBtn.addEventListener('click', () => ui.shareConfig());
-  }
+  document.getElementById('copyConfigModalBtn').addEventListener('click', () => ui.shareConfig());
 
-  // Generate (from Advanced Modal) & Re-Roll WOD Buttons
-  document.getElementById('generateWodBtn').addEventListener('click', () => {
-    ui.closeAdvancedModal();
+  // Roll, in Setup and on the workout
+  const generateBtn = document.getElementById('generateWodBtn');
+  generateBtn.addEventListener('click', () => {
+    if (ui._guardTimerFromWorkoutReplace(() => generateBtn.click())) return;
+    ui.closeSetup();
     ui.generateAndDisplayWod();
   });
   document.getElementById('rerollWodBtn').addEventListener('click', () => {
@@ -70,7 +69,7 @@ export function bindWorkoutActions({ ui }) {
     ui.renderEquipmentGrid();
     ui.renderMovementMatrix();
     ui.renderParameterControls();
-    ui.closeAdvancedModal();
+    ui.closeSetup();
     ui.generateAndDisplayWod();
     ui.showToast('Settings reset.');
   });

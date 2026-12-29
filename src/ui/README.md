@@ -71,14 +71,12 @@ painted below it. They go back when that dialog closes.
 
 A modal module keeps its own open state and exports `open*` / `close*` /
 `render*` plus a `bind*({ ui, … })`. Content that belongs to another feature
-(the advanced modal's equipment grid and movement matrix, the timer focus
-modal's timer display) is passed in as callbacks from the facade.
+(the Movements dialog's movement matrix, the timer focus modal's timer
+display) is passed in as callbacks from the facade.
 
 ## Shared classes and labels
 
-New segmented controls use `segmented()` (see "Segmented controls").
-`control-classes.js` is only for the older ones, filters and page toggles, sized
-and colored as in `DESIGN.md`. `labels.js` turns generated
+`control-classes.js` has the classes of the filters. `labels.js` turns generated
 workout text into display text (sentence case, reps without the interval). The
 shared image in `src/sharing/` uses it too, so it must not import `core/index.js`.
 
@@ -89,23 +87,35 @@ be dragged. Render it with the chosen `value` and handle the buttons' `click`;
 `bindSegmentedDrag`, bound once on `document.body`, turns a drag into a click.
 Keep the same container between renders, or the thumb jumps instead of sliding.
 
-## Settings panel
+## Menus
 
-`settings/` holds the quick bar and the advanced modal's tab contents:
+`openMenu(anchor, { label, value, options, onPick })` in `menu.js` opens a menu
+that grows from its button. It sits in the button's dialog or in the page, above
+the button when there is no room below, and closes on a tap elsewhere, a scroll
+or a resize. That tap still does what it was meant for.
 
-- `quick-bar.js`: preset, duration, mode and skill buttons, the Tune badge, the
-  outdated-workout state of the roll buttons and the floating re-roll bar.
-- `pool-summary.js`: the workout count in the Tune modal and the warning shown
-  under the quick bar when no workout matches.
-- `equipment-grid.js`: the Have / Optional / Off switches.
-- `movement-matrix.js`: the hard switch, filters and movement cards.
-- `parameter-controls.js`: the mode, format and duration pickers.
+## Setup panel
+
+`settings/setup-panel.js` draws every setting into `#setupPanel`: the first page
+and the equipment list that slides over it (`showSetupPage`). It doesn't know
+where the panel is, so the panel can be moved without changing it. It also keeps
+whether the workout on screen is out of date. Every `[data-roll-label]` then says
+"Update" instead of "Roll". The rest of `settings/`:
+
+- `equipment-grid.js`: the list with the Have / Opt / Off switches.
+- `pool-summary.js`: how many workouts match, or a warning that none do.
+- `movement-matrix.js`: the filters, movement cards and intensity chart of the
+  Movements dialog (`modals/advanced-modal.js`).
+
+`UI.openSetup(page)` and `UI.closeSetup()` go to the panel and back. Lit draws the
+panel again on each change, so what other code sets on it (`inert`,
+`aria-expanded`, the text of `#setupPoolText`) is not bound in the template.
 
 Their `render*` functions take `AppState` (or the part they draw) as an
 argument, and their `bind*({ ui, getState })` functions call back through the
 `UI` facade. That way the timer-reset guard in `UI.markWodOutdated` still runs
-on every settings change. The facade also calls `syncQuickBar` and
-`lucide.createIcons()` after each render, as before.
+on every settings change. `UI.renderEquipmentGrid`, `renderParameterControls` and
+`syncQuickBar` keep their names, which the iOS wrapper uses, and all draw the panel.
 
 Containers that index.html fills with placeholder markup go through
 `renderOwned()` (`render-owned.js`), which clears them before lit's
@@ -139,7 +149,7 @@ lit would update a detached node.
   effects, plus `bindTimerDock`. The functions were moved from `ui.js` as they
   were. Those that need the facade take `ui` first and call back through it,
   and the timer's render keys (`_lastFocusKey`, …) stay on `UI`.
-- `actions/workout-actions.js`: share setup, generate and re-roll, and reset
+- `actions/workout-actions.js`: share setup, roll, and reset
   preferences (`bindWorkoutActions`). Sharing a workout is `modals/share-modal.js`,
   a sheet drawn from the registry in `src/sharing/share-actions.js`.
 - `extensions.js`: the extension context and hook calls, and the
