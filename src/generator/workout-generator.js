@@ -1912,7 +1912,6 @@ const WorkoutGenerator = {
           headerLoad
         );
       }
-      this.keepDismissals(item, built);
       return built;
     });
     // The heading says where the ladder starts. A classic benchmark keeps its own
@@ -1924,12 +1923,6 @@ const WorkoutGenerator = {
       }
     }
     return wod;
-  },
-
-  /** Keep the blocks the user closed on a card closed when its item is rebuilt. */
-  keepDismissals(from, to) {
-    if (from.altDismissed) to.altDismissed = true;
-    if (from.scaleDismissed) to.scaleDismissed = true;
   },
 
   /**
@@ -2009,7 +2002,6 @@ const WorkoutGenerator = {
         usedIds,
         context
       );
-      this.keepDismissals(item, built);
       return built;
     });
 
