@@ -9,8 +9,8 @@ import { EQUIPMENT_CATALOG, gearNames, gearOf } from '../data/index.js';
 import { icon } from './icon.js';
 import {
   gearInSentence,
+  minuteLabel,
   repsAndSides,
-  sentenceCase,
   unnamedGear,
   withoutInterval
 } from './labels.js';
@@ -136,6 +136,7 @@ export function rowOptionsTemplate(item, index, open) {
 function movementTemplate(item) {
   const mov = item.movement;
   const { total, perSide } = repsAndSides(item.repsDisplay);
+  const minute = minuteLabel(item.emomMinuteBadge);
   const hasSwaps = optionsOf(item, 'gear').length > 0;
   // The question about the gear names it already.
   const gear = hasSwaps ? '' : unnamedGear(mov);
@@ -147,9 +148,8 @@ function movementTemplate(item) {
           }<span data-wod-prescription-text>${withoutInterval(item.prescriptionText)}</span></span>
           <span data-wod-row-meta class="wod-row-meta">
             ${
-              // "MIN N" is a "Death By" ladder's, and says nothing.
-              item.emomMinuteBadge && item.emomMinuteBadge !== 'MIN N'
-                ? html`<span data-wod-emom-badge class="wod-row-key">${sentenceCase(item.emomMinuteBadge)}</span>`
+              minute
+                ? html`<span data-wod-emom-badge class="wod-row-key">${minute}</span>`
                 : nothing
             }
             ${

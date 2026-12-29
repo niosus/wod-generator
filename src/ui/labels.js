@@ -61,6 +61,9 @@ export const withoutInterval = (text) =>
     .replace(/ \(\d+s:\d+s\)/, '')
     .replace(/\(\d+s:\d+s — /, '(');
 
+/** The minute of an EMOM: "Min 2". '' for a "Death By" ladder's "MIN N", which says nothing. */
+export const minuteLabel = (badge) => (badge === 'MIN N' ? '' : sentenceCase(badge));
+
 const ALTERNATE_SIDES = 'Alternate sides';
 
 /** Reps to show on a row; '' when every row would repeat the prescription ("8x 20s:10s"). */

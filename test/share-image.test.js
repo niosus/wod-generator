@@ -72,6 +72,22 @@ test('share image states a Tabata interval only in the prescription', () => {
   assert.equal(count(texts, 'Max Burpees'), 1);
 });
 
+test('share image and text leave out the minute of a ladder, which says nothing', () => {
+  const wod = benchmark('death_by_pullups');
+  assert.equal(wod.items[0].emomMinuteBadge, 'MIN N');
+  const { texts } = renderCard(wod);
+  assert.ok(!texts.some((t) => /^Min N/i.test(t)), JSON.stringify(texts));
+  assert.equal(count(texts, '1, 2, 3, ... reps'), 1);
+  // The other minutes are worth knowing.
+  wod.items[0].emomMinuteBadge = 'MIN 2';
+  assert.equal(count(renderCard(wod).texts, 'Min 2'), 1);
+
+  const generated = { ...wod, items: [{ copyText: 'Min N: 3, 6, 9, ... Ring Dips' }] };
+  assert.match(WorkoutSharing.buildWodText(generated), /^- 3, 6, 9, \.\.\. Ring Dips$/m);
+  // There the minute explains the count.
+  assert.match(WorkoutSharing.buildWodText(wod), /^- Min N: N Pull-Ups/m);
+});
+
 test('share image never shows swaps or easier versions', () => {
   for (const { id } of CLASSICAL_BENCHMARKS) {
     const wod = benchmark(id);
