@@ -12,7 +12,7 @@ import { measureBar } from '../shell/bar-heights.js';
 import { isWide, wideScreen } from '../wide-screen.js';
 import { bindSecondTap, ignoreSecondTap, isStillCounting, noteCountingTap } from './second-tap.js';
 import { renderTapArea } from './timer-full.js';
-import { partsOf, roundWord, setText, targetsOf } from './timer-parts.js';
+import { partsOf, placeOf, roundWord, setText, targetsOf } from './timer-parts.js';
 import {
   animateTimerClose,
   animateTimerOpen,
@@ -218,7 +218,12 @@ export function renderTimerSnapshot(ui, snap) {
       setText(el, snap.phaseLabel);
       el.dataset.tone = snap.phaseTone;
     });
-    each('subphase', (el) => setText(el, snap.subPhaseLabel || ''));
+    each('subphase', (el) => {
+      // The full screen has no "Now" line, so it always says it.
+      const isFull = root === modal;
+      setText(el, isFull ? snap.subPhaseLabel || '' : placeOf(snap));
+      el.hidden = !isFull && !el.textContent; // or its gap stays
+    });
     each('progress', (el) => {
       el.style.transform = `scaleX(${ratio})`;
       el.dataset.tone = snap.phaseTone;

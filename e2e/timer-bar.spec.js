@@ -397,6 +397,31 @@ test.describe('a Tabata whose next movement has a long name', () => {
   });
 });
 
+test('the wide card says where a Tabata is, and nothing that "Now" says already', async ({
+  page
+}) => {
+  await page.setViewportSize(WIDE);
+  await gotoApp(page);
+  const where = page.locator(`${CARD} [data-timer-subphase]`);
+  for (const [elapsed, phase] of [
+    [5, 'Work'],
+    [25, 'Rest']
+  ]) {
+    await runningTimer(page, 'INTERVALS', { elapsed, status: 'paused' });
+    await expect(page.locator(`${CARD} [data-timer-phase]`)).toHaveText(phase);
+    await expect(where).toBeVisible();
+    await expect(where).toHaveText(/^Block 1 of \d, interval 1 of 8$/);
+  }
+  // The countdown's "First: ..." and a ladder's "Target ..." are on the "Now" line.
+  await page.locator(`${CARD} [data-timer-action="close"]`).click();
+  await showWorkout(page, 'INTERVALS');
+  await startBtn(page).click();
+  await expect(page.locator(`${CARD} [data-timer-phase]`)).toHaveText('Get ready');
+  await expect(where).toBeHidden();
+  await runningTimer(page, 'EMOM', { elapsed: 75, status: 'paused' });
+  await expect(where).toHaveText(/^Round \d+ of \d+$/);
+});
+
 for (const [name, size, text] of [
   ['a small phone', { width: 320, height: 568 }, '100%'],
   ['a small phone with large text', { width: 320, height: 568 }, '200%'],

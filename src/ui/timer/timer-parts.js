@@ -21,6 +21,14 @@ export function partsOf(snap) {
   };
 }
 
+/** Where in the workout the wide card is, '' where its "Now" line says it already. */
+export function placeOf(snap) {
+  // "First: ..." of the countdown, the target of a ladder, and all movements every minute.
+  const isRepeat =
+    snap.phaseTone === 'countdown' || snap.ascendingTarget || snap.activeItemIndex === 'all';
+  return isRepeat ? '' : snap.subPhaseLabel || '';
+}
+
 /** The current movement and the next one, '' where there is none. */
 export function targetsOf(snap) {
   if (snap.activeItemIndex === 'all') return ['All movements every minute', ''];
