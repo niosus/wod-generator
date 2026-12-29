@@ -673,92 +673,71 @@
     </div>
   </dialog>
 
-  <!-- GYM-FLOOR FOCUS CLOCK MODAL (Optional Expanded View) -->
+  <!-- FULL-SCREEN TIMER. src/ui/timer/timer-full.js fills it. The iPhone app adds its Log button
+       after Reset. -->
   <dialog id="timerFocusModal" aria-labelledby="timerFocusDialogLabel timerFocusWodTitle" tabindex="-1" autofocus
-    class="app-modal fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-zinc-950/75 dark:bg-zinc-950/90">
-    <div id="timerFocusCard"
-      class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-xl w-full max-h-full sm:max-h-[min(100%,94dvh)] flex flex-col shadow-2xl relative overflow-y-auto overflow-x-hidden p-4 sm:p-6">
+    data-surface="full" data-wide="full" data-color="page" class="app-modal fixed inset-0 z-50 hidden">
+    <div id="timerFocusCard" class="surface timer-full">
       <div class="round-wave" aria-hidden="true"></div>
 
-      <!-- Focus Header -->
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
+      <div class="surface-handle">
+        <button type="button" id="closeTimerFocusBtn" aria-label="Exit full screen" title="Exit full screen"
+          class="surface-close press">
+          <i data-lucide="chevron-down"></i>
+        </button>
+        <span id="timerFocusDialogLabel" class="sr-only">Gym clock</span>
+        <h2 id="timerFocusWodTitle" class="timer-full-title"></h2>
+        <button type="button" data-timer-action="mute" aria-label="Toggle sound" title="Toggle sound"
+          class="surface-close press">
+          <span data-timer-mute-icon="on" class="inline-flex"><i data-lucide="volume-2"></i></span>
+          <span data-timer-mute-icon="off" class="hidden"><i data-lucide="volume-x"></i></span>
+        </button>
+      </div>
+
+      <div class="timer-read">
+        <div data-timer-focus-clock class="timer-full-clock">
           <span data-timer-phase class="timer-phase"></span>
-          <span id="timerFocusDialogLabel" class="sr-only">Gym clock</span>
-          <span id="timerFocusWodTitle"
-            class="text-sm font-semibold text-zinc-600 dark:text-zinc-400">
-          </span>
+          <span data-timer-clock class="timer-clock"></span>
+          <div class="timer-track"><div data-timer-progress></div></div>
+          <p class="timer-full-status">
+            <span data-timer-subphase></span>
+            <span data-timer-secondary></span>
+          </p>
         </div>
-
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" data-timer-action="mute"
-            class="touch-target w-9 h-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition"
-            title="Toggle sound" aria-label="Toggle sound">
-            <span data-timer-mute-icon="on" class="inline-flex items-center"><i data-lucide="volume-2" class="w-4 h-4"></i></span>
-            <span data-timer-mute-icon="off" class="hidden items-center"><i data-lucide="volume-x" class="w-4 h-4"></i></span>
-          </button>
-          <button type="button" id="closeTimerFocusBtn" aria-label="Exit full screen"
-            class="touch-target w-9 h-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition"
-            title="Exit full screen">
-            <i data-lucide="minimize-2" class="w-4 h-4"></i>
-          </button>
-        </div>
+        <!-- Every movement, or the current one of an EMOM or Tabata -->
+        <div id="timerFocusMovementsArea" class="timer-moves"></div>
       </div>
 
-      <!-- Giant Clock -->
-      <div data-timer-focus-clock class="shrink-0 py-6 sm:py-8 text-center">
-        <div data-timer-subphase class="text-sm text-zinc-600 dark:text-zinc-400 mb-2 empty:hidden"></div>
-        <div data-timer-clock
-          class="text-7xl sm:text-8xl font-bold tracking-tight tabular-nums text-zinc-950 dark:text-zinc-50 leading-none">
-          15:00
-        </div>
-        <div data-timer-secondary class="mt-3 text-sm text-zinc-600 dark:text-zinc-400 tabular-nums">
-        </div>
-        <div class="timer-track">
-          <div data-timer-progress></div>
-        </div>
-      </div>
-
-      <!-- AMRAP round counter (AMRAP only, revealed once the clock runs; animated by src/ui/round-feedback.js) -->
-      <div data-timer-round-strip class="hidden flex-col items-center -mt-3 mb-4">
-        <span class="text-sm text-zinc-600 dark:text-zinc-400">Rounds</span>
-        <span data-round-counter aria-live="polite" aria-atomic="true"
-          class="text-5xl font-bold text-zinc-950 dark:text-zinc-50 leading-tight">0</span>
-      </div>
-
-      <!-- Active / Workout Movements Context -->
-      <div id="timerFocusMovementsArea" class="mb-6 overflow-y-auto max-h-44">
-        <!-- Populated dynamically for EMOM/Tabata active movement + canvas, or AMRAP/ForTime list -->
-      </div>
-
-      <!-- Focus Controls -->
-      <div data-timer-controls class="flex flex-wrap items-center gap-3">
-        <button type="button" data-timer-action="round-minus" data-timer-round-minus
-          class="round-tap hidden w-11 h-11 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-lg font-bold text-zinc-950 dark:text-zinc-50 items-center justify-center transition shrink-0"
-          title="Subtract round" aria-label="Subtract round">
-          −
+      <!-- The place to tap for each round, or to finish. Then the result. -->
+      <div data-timer-tap class="timer-tap">
+        <button type="button" data-timer-context-btn class="timer-tap-area">
+          <span data-round-counter data-timer-tap-count aria-live="polite" aria-atomic="true" class="timer-tap-count">0</span>
+          <span data-timer-tap-word class="timer-tap-word"></span>
+          <span data-timer-tap-hint class="timer-tap-hint"></span>
         </button>
-        <button type="button" data-timer-context-btn
-          class="round-tap hidden h-11 px-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm font-semibold text-zinc-950 dark:text-zinc-50 transition whitespace-nowrap">
-          +1 round
+        <button type="button" data-timer-action="round-minus" aria-label="Remove a round" title="Remove a round"
+          class="timer-tap-step press">
+          <i data-lucide="minus"></i>
         </button>
-        <button type="button" data-timer-action="toggle"
-          class="flex-1 h-11 px-4 rounded-lg bg-zinc-950 hover:bg-zinc-800 dark:bg-volt dark:hover:bg-volt-400 active:scale-[0.98] text-white dark:text-zinc-950 font-semibold text-sm flex items-center justify-center gap-1.5 transition">
-          <span data-timer-toggle-icon="play" class="inline-flex items-center"><i data-lucide="play" class="w-4 h-4 fill-current"></i></span>
-          <span data-timer-toggle-icon="pause" class="hidden items-center"><i data-lucide="pause" class="w-4 h-4"></i></span>
-          <span data-timer-toggle-icon="restart" class="hidden items-center"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></span>
+        <button type="button" data-timer-action="round-plus" aria-label="Add a round" title="Add a round"
+          class="timer-tap-step press">
+          <i data-lucide="plus"></i>
+        </button>
+      </div>
+
+      <div class="timer-full-controls">
+        <button type="button" data-timer-action="end" title="Pause and hide the timer" class="timer-full-button press">
+          End
+        </button>
+        <button type="button" data-timer-action="toggle" class="timer-full-button timer-full-toggle press">
+          <span data-timer-toggle-icon="play" class="inline-flex"><i data-lucide="play" class="fill-current"></i></span>
+          <span data-timer-toggle-icon="pause" class="hidden"><i data-lucide="pause" class="fill-current"></i></span>
+          <span data-timer-toggle-icon="restart" class="hidden"><i data-lucide="rotate-ccw"></i></span>
           <span data-timer-toggle-label>Start</span>
         </button>
-        <button type="button" data-timer-action="reset"
-          class="h-11 px-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm font-semibold text-zinc-950 dark:text-zinc-50 flex items-center justify-center gap-1.5 transition"
-          title="Reset timer">
-          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-          <span class="hidden sm:inline">Reset</span>
-        </button>
-        <button type="button" data-timer-action="close"
-          class="h-11 px-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm font-semibold text-zinc-950 dark:text-zinc-50 transition"
-          title="Pause and hide the timer">
-          End
+        <button type="button" data-timer-action="reset" aria-label="Reset timer" title="Reset timer"
+          class="timer-full-button timer-full-reset press">
+          <i data-lucide="rotate-ccw"></i>
         </button>
       </div>
     </div>

@@ -325,7 +325,7 @@ test.describe('with a finger', () => {
       expect(await place('#movementDemoModal')).toEqual([0, -16, 0, 110]);
     }
     await page.locator('#demoToAllProgressionsBtn').tap();
-    expect(await place('#scaleModal')).toEqual([0, 0, 0, 0]);
+    expect(await place('#scaleModal')).toEqual([0, -16, 0, 110]);
     await page.keyboard.press('Escape');
     await expect(page.locator('dialog[open]')).toHaveCount(0);
     expect(await scrollY(page)).toBe(100);
@@ -788,6 +788,20 @@ test('on a wide screen Setup stays on its page after a roll', async ({ page }) =
   await rollBtn(page).click();
   await expect(page.locator('[data-setup-back]')).toBeInViewport();
 });
+
+for (const size of [PHONE, { width: 844, height: 390 }, { width: 320, height: 568 }, WIDE]) {
+  test(`full-screen timer fits at ${size.width}x${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await gotoApp(page);
+    await startBtn(page).click();
+    await page.locator('[data-timer-action="focus"]:visible').first().click();
+    for (const action of ['toggle', 'reset', 'mute', 'end']) {
+      await expect(page.locator(`#timerFocusCard [data-timer-action="${action}"]`)).toBeInViewport({
+        ratio: 1
+      });
+    }
+  });
+}
 
 test('both start buttons follow the timer', async ({ page }) => {
   await page.setViewportSize(PHONE);

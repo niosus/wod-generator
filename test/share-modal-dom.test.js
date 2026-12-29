@@ -84,7 +84,6 @@ test('every app modal is a sheet or dialog, which keep clear of the safe areas',
   const dialogs = [...read('index.html').matchAll(/<dialog id="(\w+)"[^>]*>/g)];
   assert.ok(dialogs.some(([, id]) => id === 'shareModal'));
   for (const [tag, id] of dialogs) {
-    if (id === 'timerFocusModal') continue; // its own padding rules
     assert.match(tag, /data-surface="(sheet|full|dialog)"/, id);
     assert.match(tag, /class="app-modal /, id);
   }

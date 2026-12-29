@@ -9,7 +9,9 @@ const window = loadIndexHtml();
 let wide = false;
 window.matchMedia = (query) => ({ matches: wide && query.includes('min-width') });
 
-const { bindSheetDrag, shouldDismiss } = await import('../src/ui/modals/sheet-drag.js');
+const { bindSheetDrag, bindSheetPull, shouldDismiss } = await import(
+  '../src/ui/modals/sheet-drag.js'
+);
 const { arrangeSheets } = await import('../src/ui/modals/sheet-stack.js');
 
 let modal;
@@ -143,6 +145,101 @@ test('a drag ends when the sheet is closed another way or the mouse was let go e
   pointer('pointermove', handle, 300, { pointerType: 'mouse', buttons: 0 });
   assert.equal(card.style.transform, '');
   assert.equal(closed, 0);
+});
+
+// ---------------------------------------------------------------------------
+// Pulling a sheet up, as the full-screen timer out of the phone's bar
+// ---------------------------------------------------------------------------
+
+/** A closed sheet and the bar that it is pulled out of. */
+function setUpPull() {
+  modal.classList.add('hidden');
+  const bar = document.createElement('div');
+  bar.innerHTML = '<button type="button">15:00</button>';
+  document.body.append(bar);
+  const seen = { opened: 0, clicks: 0 };
+  bindSheetPull({
+    modal,
+    card,
+    handle: bar,
+    open: () => {
+      seen.opened += 1;
+      modal.classList.remove('hidden');
+      modal._isClosing = false;
+    },
+    close: () => (closed += 1)
+  });
+  bar.addEventListener('click', () => (seen.clicks += 1));
+  return { bar, seen };
+}
+
+test('the sheet comes up with the finger and stays open when it was pulled over 40px', () => {
+  const { bar, seen } = setUpPull();
+  const H = window.innerHeight;
+  drag(bar, { from: 700, to: 594, end: null });
+  assert.equal(seen.opened, 1);
+  assert.equal(card.style.transform, `translateY(${H - 100}px)`); // less the 6px that start it
+  pointer('pointermove', bar, 400);
+  assert.equal(card.style.transform, `translateY(${H - 294}px)`);
+  pointer('pointerup', bar, 400, { after: 300 });
+  assert.equal(card.style.transform, '');
+  assert.equal(seen.opened, 1);
+  assert.equal(closed, 0);
+});
+
+test('a short pull, one flicked back down and a cancelled one close it from where it is', () => {
+  const { bar } = setUpPull();
+  const H = window.innerHeight;
+  drag(bar, { from: 700, to: 660, stepMs: 60 });
+  assert.equal(closed, 1);
+  assert.equal(card.style.transform, `translateY(${H - 34}px)`);
+
+  modal.classList.add('hidden');
+  drag(bar, { from: 700, to: 400, end: null });
+  for (const y of [420, 450, 480, 510, 540, 570]) pointer('pointermove', bar, y);
+  pointer('pointerup', bar, 570);
+  assert.equal(closed, 2);
+
+  modal.classList.add('hidden');
+  drag(bar, { from: 700, to: 400, end: 'pointercancel' });
+  assert.equal(closed, 3);
+});
+
+test('a tap, a swipe down and one to the side pull nothing up', () => {
+  const { bar, seen } = setUpPull();
+  drag(bar, { from: 700, to: 697 });
+  drag(bar, { from: 700, to: 760 });
+  pointer('pointerdown', bar, 700, { clientX: 20 });
+  pointer('pointermove', bar, 688, { clientX: 220 });
+  pointer('pointerup', bar, 688, { clientX: 220 });
+  assert.equal(seen.opened, 0);
+  bar.firstElementChild.click();
+  assert.equal(seen.clicks, 1);
+});
+
+test('a pull that begins on a button does not press it, and the next click does', () => {
+  const { bar, seen } = setUpPull();
+  const button = bar.firstElementChild;
+  drag(button, { from: 700, to: 600 });
+  button.click(); // the browser may send one where a mouse was pressed and let go
+  assert.equal(seen.clicks, 0);
+  pointer('pointerdown', button, 700);
+  pointer('pointerup', button, 700);
+  button.click();
+  assert.equal(seen.clicks, 1);
+});
+
+test('a sheet that is on its way out is caught where it is', (t) => {
+  const { bar } = setUpPull();
+  modal.classList.remove('hidden');
+  modal._isClosing = {};
+  t.mock.method(window, 'getComputedStyle', () => ({ transform: 'matrix(1, 0, 0, 1, 0, 300)' }));
+  globalThis.DOMMatrixReadOnly = class {
+    m42 = 300;
+  };
+  t.after(() => delete globalThis.DOMMatrixReadOnly);
+  drag(bar, { from: 700, to: 594, end: null });
+  assert.equal(card.style.transform, 'translateY(200px)');
 });
 
 test('the sheet below comes forward with the finger, and goes back when it is let go', () => {

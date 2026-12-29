@@ -588,8 +588,8 @@ for (const size of [PHONE, { width: 320, height: 568 }, { width: 844, height: 39
     }
     await MODALS.scale.open(page);
     const card = await restingBox(page, '#scaleModal');
-    expect(card).toEqual(await page.locator('#scaleModal').boundingBox());
-    expect([card.x, card.y, card.height]).toEqual([0, 0, size.height]);
+    const { width } = await page.locator('#scaleModal').boundingBox();
+    expect(card).toEqual({ x: 0, y: 0, width, height: size.height });
   });
 }
 
@@ -819,7 +819,7 @@ test('over another sheet, in a dialog and in one that fills the screen, the edge
   await gotoApp(page);
   await MODALS.scale.open(page);
   await restingBox(page, '#scaleModal');
-  expect(await edges(page)).toEqual([WHITE, WHITE]);
+  expect(await edges(page)).toEqual([WHITE, null]);
   // A tap at the edge of the full screen is not one on the page behind it.
   await page.mouse.click(PHONE.width / 2, 2);
   await expect(page.locator('#scaleModal')).toBeVisible();
@@ -829,7 +829,7 @@ test('over another sheet, in a dialog and in one that fills the screen, the edge
   await expect.poll(() => edges(page)).toEqual([[184, 184, 184], null]);
   await page.mouse.click(PHONE.width / 2, 2);
   await expect(page.locator('#movementDemoModal')).toBeHidden();
-  expect(await edges(page)).toEqual([WHITE, WHITE]);
+  expect(await edges(page)).toEqual([WHITE, null]);
   await page.keyboard.press('Escape');
   await expect(page.locator('#scaleModal')).toBeHidden();
 
@@ -924,13 +924,13 @@ test('the strips leave as soon as the closing starts, and are back when it is op
   await expect(page.locator('#shareModal')).toBeHidden();
   expect(await page.evaluate(() => window.afterDrag)).toEqual([true, 0]);
 
-  // Over Progressions, whose own strips stay.
+  // Over Progressions, whose own strip stays.
   await MODALS.scale.open(page);
   await restingBox(page, '#scaleModal');
   await page.locator('[data-graph-node]').first().click();
   await restingBox(page, '#movementDemoModal');
   expect(await stripsAfter('#movementDemoModal', 'escape')).toEqual({ isShown: true, strips: 0 });
-  expect(await stripsAfter('#scaleModal', 'nothing')).toEqual({ isShown: true, strips: 2 });
+  expect(await stripsAfter('#scaleModal', 'nothing')).toEqual({ isShown: true, strips: 1 });
   await expect(page.locator('#movementDemoModal')).toBeHidden();
   expect(await stripsAfter('#scaleModal', 'escape')).toEqual({ isShown: true, strips: 0 });
   await expect(page.locator('#scaleModal')).toBeHidden();

@@ -1,17 +1,18 @@
 // The workout timer: the phone's bar (#wodTimerCompactCard), the wide card
-// (#wodTimerDesktopCard), the content of the focus modal and the cue effects. Functions that
-// need the facade take `ui` first and call back through it, so UI stays the public surface.
-
-import { html } from 'lit-html';
-import { keyed } from 'lit-html/directives/keyed.js';
+// (#wodTimerDesktopCard), what the full screen (timer-full.js) has in common with them, and the
+// cue effects. Functions that need the facade take `ui` first and call back through it, so UI
+// stays the public surface.
 import { AppState, BiomechanicalStickAnimator, WorkoutTimer } from '../../core/index.js';
-import { shortTarget, titleCase } from '../labels.js';
+import { titleCase } from '../labels.js';
+import { getActiveModalCount } from '../modals/modal-base.js';
 import * as timerFocusModal from '../modals/timer-focus-modal.js';
 import { animateHeight, MS, play, reducedMotion, stop } from '../motion.js';
-import { renderOwned } from '../render-owned.js';
 import { RoundFeedback, tapOrigin } from '../round-feedback.js';
 import { measureBar } from '../shell/bar-heights.js';
 import { isWide, wideScreen } from '../wide-screen.js';
+import { bindSecondTap, ignoreSecondTap } from './second-tap.js';
+import { renderTapArea } from './timer-full.js';
+import { partsOf, roundWord, setText, targetsOf } from './timer-parts.js';
 import {
   animateTimerClose,
   animateTimerOpen,
@@ -67,28 +68,27 @@ function forgetRendered(ui) {
   ui._lastTimerHighlightKey = null;
 }
 
-// The focus view duplicates the inline timer cards. While it is open they show
-// a blank placeholder instead of live data (their size is kept, so the page
-// does not jump). See .timer-card-covered in styles.css.
-function setTimerCardsCovered(covered) {
-  for (const card of timerCards()) card.classList.toggle('timer-card-covered', covered);
-}
-
 export function openTimerFocusModal(ui) {
   ui._lastFocusKey = null;
-  setTimerCardsCovered(true);
   timerFocusModal.openTimerFocusModal(
     AppState.currentWod ? titleCase(AppState.currentWod.title) : null
   );
   ui.renderTimerSnapshot(WorkoutTimer.getSnapshot());
 }
 
+/** Back to the bar or card, which has the focus then. */
 export function closeTimerFocusModal(ui) {
-  setTimerCardsCovered(false);
+  if (!ui._isTimerFocusOpen) return;
   timerFocusModal.closeTimerFocusModal(() => {
     ui._lastFocusKey = null;
-    if (!ui._isTimerOpen) focusStart(); // closed by End: the bar or card is gone too
   });
+  if (!ui._isTimerOpen) return;
+  // The dialog gives the focus back to what opened it. That is hidden when the phone was
+  // turned meanwhile, and nothing had the focus when it was pulled up.
+  if (!shownCard().contains(document.activeElement)) focusToggle();
+  // Its row may have changed out of sight.
+  ui._lastTimerHighlightKey = null;
+  ui.syncTimerRowHighlights(WorkoutTimer.getSnapshot());
 }
 
 export function handleTimerAction(ui, action) {
@@ -105,6 +105,7 @@ export function handleTimerAction(ui, action) {
     case 'focus':
       ui.openTimerFocusModal();
       break;
+    case 'end':
     case 'close':
       ui.closeWorkoutTimer();
       focusStart();
@@ -119,10 +120,6 @@ export function handleTimerAction(ui, action) {
       WorkoutTimer.adjustRounds(-1);
       break;
   }
-}
-
-function setText(el, text) {
-  if (el.textContent !== text) el.textContent = text;
 }
 
 function setIconState(root, selector, activeKey) {
@@ -146,29 +143,13 @@ const TOGGLES = {
   finished: ['restart', 'Restart']
 };
 
-/** Which part of a timer card the format needs now, besides the clock. */
-function partsOf({ format, status }) {
-  const isUnderWay = status === 'running' || status === 'paused';
-  return {
-    // Counting only starts with the clock, not while it says "Get ready".
-    rounds: format === 'AMRAP' && (isUnderWay || status === 'finished'),
-    finish: format === 'FOR_TIME' && isUnderWay,
-    now: (format === 'EMOM' || format === 'INTERVALS') && (isUnderWay || status === 'countdown')
-  };
-}
-
 const timerCards = () =>
   ['wodTimerCompactCard', 'wodTimerDesktopCard'].map((id) => document.getElementById(id));
-
-/** The current movement and the next one, or nothing where there is none. */
-function targetsOf(snap) {
-  if (snap.activeItemIndex === 'all') return ['All movements every minute', ''];
-  return [shortTarget(snap.liveTargetText), shortTarget(snap.nextTargetText)];
-}
+const shownCard = () => timerCards()[isWide() ? 1 : 0];
 
 /** The parts of the phone's bar or the wide card that differ between formats. */
 function renderCardParts(card, snap) {
-  setText(card.querySelector('[data-timer-round-word]'), snap.rounds === 1 ? 'round' : 'rounds');
+  setText(card.querySelector('[data-timer-round-word]'), roundWord(snap.rounds));
 
   const parts = partsOf(snap);
   const [now, next] = targetsOf(snap);
@@ -191,26 +172,6 @@ function renderCardParts(card, snap) {
   if (!isTimerShown()) return change();
   animateHeight(card, change);
   if (isNew) play(nowEl, [{ opacity: 0.2 }, { opacity: 1 }], { ms: MS.quick, key: 'text' });
-}
-
-/** The buttons and the round count of the full-screen timer. */
-function renderFocusControls(modal, snap) {
-  const { rounds, finish } = partsOf(snap);
-  const isAmrap = snap.format === 'AMRAP';
-  const minus = modal.querySelector('[data-timer-round-minus]');
-  minus.classList.toggle('hidden', !rounds);
-  minus.classList.toggle('inline-flex', rounds);
-  // For AMRAP its space is reserved before the start, so nothing jumps when the clock starts.
-  const strip = modal.querySelector('[data-timer-round-strip]');
-  strip.classList.toggle('hidden', !isAmrap);
-  strip.classList.toggle('flex', isAmrap);
-  strip.classList.toggle('invisible', isAmrap && !rounds);
-  // While an AMRAP clock is live, "+1 round" is the primary action.
-  modal.querySelector('[data-timer-controls]').dataset.roundMode =
-    rounds && snap.status !== 'finished' ? 'live' : '';
-  const button = modal.querySelector('[data-timer-context-btn]');
-  button.classList.toggle('hidden', !rounds && !finish);
-  setText(button, isAmrap ? '+1 round' : 'Finish');
 }
 
 export function renderTimerSnapshot(ui, snap) {
@@ -264,7 +225,7 @@ export function renderTimerSnapshot(ui, snap) {
     setIconState(root, '[data-timer-toggle-icon]', toggleIcon);
     setIconState(root, '[data-timer-mute-icon]', snap.isMuted ? 'off' : 'on');
 
-    if (root === modal) renderFocusControls(modal, snap);
+    if (root === modal) renderTapArea(modal, snap);
     else renderCardParts(root, snap);
   }
 
@@ -342,14 +303,16 @@ export function syncTimerRowHighlights(ui, snap) {
 
   BiomechanicalStickAnimator.notifyStateChange();
 
-  // On narrow screens, gently keep the active station in view when it switches
+  // On narrow screens, gently keep the active station in view when it switches. The page under
+  // a sheet stands still. When the full screen closes, this runs again.
   if (
+    getActiveModalCount() === 0 &&
     hasStationHighlight &&
     typeof snap.activeItemIndex === 'number' &&
     snap.activeItemIndex !== ui._lastTimerActiveRow
   ) {
     ui._lastTimerActiveRow = snap.activeItemIndex;
-    if (!ui._isTimerFocusOpen && rows[snap.activeItemIndex]) {
+    if (rows[snap.activeItemIndex]) {
       BiomechanicalStickAnimator.playPreview(rows[snap.activeItemIndex]);
     }
     if (!isWide() && (snap.status === 'running' || snap.status === 'countdown')) {
@@ -366,68 +329,6 @@ export function syncTimerRowHighlights(ui, snap) {
   }
 }
 
-// The focus modal's movement area is redrawn from scratch whenever its content
-// key changes (as the old innerHTML did), so the canvas is always new.
-let focusRender = 0;
-
-const activeMovementTemplate = (targetText, nextTargetText) => html`
-        <div class="flex items-center gap-3">
-          <div class="w-14 h-14 rounded-xl bg-zinc-100 dark:bg-zinc-950 shrink-0 overflow-hidden">
-            <canvas id="timerFocusCanvas" width="72" height="72" class="w-14 h-14 block"></canvas>
-          </div>
-          <div class="min-w-0 flex-1">
-            <p class="text-lg font-bold text-zinc-950 dark:text-zinc-50 leading-snug break-words">${targetText}</p>
-            ${nextTargetText ? html`<p class="text-base text-zinc-600 dark:text-zinc-400">Next: ${nextTargetText}</p>` : ''}
-          </div>
-        </div>
-      `;
-
-// AMRAP / FOR_TIME / EVERY_MIN: compact checklist of all movements so you always see the WOD
-const checklistTemplate = (items) => html`
-      <ul class="space-y-2">
-        ${items.map(
-          (it) => html`
-          <li class="flex items-baseline justify-between gap-3 text-base">
-            <span class="font-semibold text-zinc-950 dark:text-zinc-50">${it.prescriptionText || it.movement?.name || ''}</span>
-            <span class="tabular-nums text-zinc-600 dark:text-zinc-400 whitespace-nowrap shrink-0">${it.repsDisplay}</span>
-          </li>
-        `
-        )}
-      </ul>
-    `;
-
-export function renderTimerFocusMovements(ui, snap) {
-  const area = document.getElementById('timerFocusMovementsArea');
-  const wod = AppState.currentWod;
-  if (!area || !wod || !Array.isArray(wod.items)) return;
-
-  const focusKey = `${wod.title}:${snap.format}:${snap.activeItemIndex}:${snap.ascendingTarget || ''}:${snap.nextTargetText || ''}`;
-  if (ui._lastFocusKey === focusKey) return;
-  ui._lastFocusKey = focusKey;
-
-  BiomechanicalStickAnimator.unregisterCanvasesIn(area);
-  if (
-    (snap.format === 'EMOM' || snap.format === 'INTERVALS') &&
-    typeof snap.activeItemIndex === 'number'
-  ) {
-    const item = wod.items[snap.activeItemIndex];
-    const mov = item?.movement;
-    if (!mov) return;
-    const targetText = snap.liveTargetText || `${item.repsDisplay} ${mov.name}`;
-
-    focusRender += 1;
-    renderOwned(keyed(focusRender, activeMovementTemplate(targetText, snap.nextTargetText)), area);
-    const canvas = document.getElementById('timerFocusCanvas');
-    if (canvas) {
-      BiomechanicalStickAnimator.registerCanvas(canvas, mov.poseType, { mode: 'preview' });
-    }
-    return;
-  }
-
-  focusRender += 1;
-  renderOwned(keyed(focusRender, checklistTemplate(wod.items)), area);
-}
-
 /** Where the tap was that the timer answers now. The wave of a round starts there. */
 let tappedAt = null;
 
@@ -440,7 +341,7 @@ export function handleTimerCue(ui, cue, snap) {
   }
   if (cue.type === 'countdown_pip') return; // the last seconds have their color
 
-  for (const el of [...timerCards(), document.getElementById('timerFocusCard')]) {
+  for (const el of [...timerCards(), document.querySelector('#timerFocusCard .timer-phase')]) {
     el.classList.remove('timer-cue-pulse');
     void el.offsetWidth;
     el.classList.add('timer-cue-pulse');
@@ -455,22 +356,8 @@ export function handleTimerCue(ui, cue, snap) {
   }
 }
 
-const DOUBLE_TAP_MS = 400;
-
-/**
- * After Start other buttons of the phone's bar are under the finger, and after Finish as
- * well. The second tap of a double tap is not meant for them.
- * @returns {{ expect: (e: Event, ...actions: string[]) => void, isOne: (e: Event, action?: string) => boolean }}
- */
-function doubleTapGuard() {
-  let tap = null;
-  return {
-    expect: (e, ...actions) => (tap = { actions, at: e.timeStamp }),
-    // `detail` is 0 for the keyboard. There is no `action` beside the buttons.
-    isOne: (e, action) =>
-      e.detail > 0 && !!tap?.actions.includes(action) && e.timeStamp - tap.at < DOUBLE_TAP_MS
-  };
-}
+/** What brings other buttons under the finger. */
+const CHANGES_VIEW = ['focus', 'finish', 'end', 'close'];
 
 /**
  * Wire the start buttons, and the controls of the timer's bar, card and focus modal.
@@ -479,11 +366,10 @@ function doubleTapGuard() {
  */
 export function bindTimerDock({ ui }) {
   // Workout Timer Entry & Delegated Controls
-  const secondTap = doubleTapGuard();
+  bindSecondTap();
   for (const id of ['wodTimeCapBadge', 'wodStartBtn']) {
     document.getElementById(id).addEventListener('click', (e) => {
-      // The pill is over the bar's Pause and, to the left of it, its clock.
-      secondTap.expect(e, 'toggle', 'focus');
+      ignoreSecondTap(e);
       ui.startWorkoutTimer();
     });
   }
@@ -496,29 +382,18 @@ export function bindTimerDock({ ui }) {
   const act = (e) => {
     const actionBtn = e.target.closest('[data-timer-action]');
     if (actionBtn) {
-      ui.handleTimerAction(actionBtn.dataset.timerAction);
+      const action = actionBtn.dataset.timerAction;
+      if (CHANGES_VIEW.includes(action)) ignoreSecondTap(e);
+      ui.handleTimerAction(action);
       return;
     }
-    const ctxBtn = e.target.closest('[data-timer-context-btn]');
-    if (ctxBtn) {
-      const snap = WorkoutTimer.getSnapshot();
-      if (!snap) return;
-      if (snap.format === 'AMRAP') {
-        WorkoutTimer.adjustRounds(1);
-      } else if (snap.format === 'FOR_TIME') {
-        WorkoutTimer.finishNow();
-      }
-    }
+    const area = e.target.closest('[data-timer-context-btn]');
+    if (!area || area.getAttribute('aria-disabled') === 'true') return;
+    if (WorkoutTimer.getPlan()?.format === 'AMRAP') WorkoutTimer.adjustRounds(1);
+    else WorkoutTimer.finishNow();
   };
 
-  const [bar, card] = timerCards();
-  bar.addEventListener('click', (e) => {
-    const action = e.target.closest('[data-timer-action]')?.dataset.timerAction;
-    if (secondTap.isOne(e, action)) return;
-    if (action === 'finish') secondTap.expect(e, 'focus'); // the clock grows into its place
-    handleTimerContainerClick(e);
-  });
-  card.addEventListener('click', handleTimerContainerClick);
+  for (const card of timerCards()) card.addEventListener('click', handleTimerContainerClick);
   // Turning the phone hides the one that has the focus. The browser may have taken the focus
   // from it by then.
   let lastFocused = null;
@@ -533,5 +408,9 @@ export function bindTimerDock({ ui }) {
     if (ui._isTimerOpen && timerCards().some((el) => el.contains(had))) focusToggle();
   });
 
-  timerFocusModal.bindTimerFocusModal({ ui: ui, onTimerClick: handleTimerContainerClick });
+  timerFocusModal.bindTimerFocusModal({
+    ui,
+    bar: document.getElementById('wodTimerCompactCard'),
+    onTimerClick: handleTimerContainerClick
+  });
 }
