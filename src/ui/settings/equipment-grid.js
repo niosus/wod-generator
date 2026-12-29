@@ -1,43 +1,48 @@
 // Advanced modal, equipment tab: one card per equipment type with a
 // Have / Optional / Off switch.
-import { html, nothing } from 'lit-html';
+import { html } from 'lit-html';
 import { EQUIPMENT_CATALOG } from '../../core/index.js';
-import { segmentClass } from '../control-classes.js';
 import { icon } from '../icon.js';
 import { renderOwned } from '../render-owned.js';
+import { segmented } from '../segmented.js';
 
-const STATE_BUTTONS = [
-  { state: 'available', label: 'Have' },
+const STATE_OPTIONS = [
+  { value: 'available', label: 'Have' },
   {
-    state: 'optional',
-    label: 'Optional',
-    title: 'Used in workouts, with a swap offered on the card',
-    // Orange, like optional gear on the workout card.
-    selectedBg: 'bg-orange-300 dark:bg-orange-500/50'
+    value: 'optional',
+    label: 'Opt',
+    fullLabel: 'Optional',
+    tone: 'optional',
+    title: 'Used in workouts, with a swap offered on the card'
   },
-  { state: 'off', label: 'Off' }
+  { value: 'off', label: 'Off', tone: 'off' }
 ];
 
+const stateOptions = (eqId) =>
+  STATE_OPTIONS.map(({ title, ...option }) => ({
+    ...option,
+    attrs: {
+      class: 'eq-state-btn',
+      'data-eq-id': eqId,
+      'data-eq-state': option.value,
+      ...(title && { title })
+    }
+  }));
+
 const equipmentCard = (eq, state) => html`
-  <div role="group" aria-label=${eq.name} class="space-y-2">
-    <div class="flex items-center gap-2 min-w-0 ${
-      state === 'off' ? 'text-zinc-600 dark:text-zinc-400' : 'text-zinc-950 dark:text-zinc-50'
+  <div class="space-y-2">
+    <div class="flex items-center gap-2 min-w-0 transition-colors ${
+      state === 'off' ? 'text-sub' : 'text-ink'
     }">
       ${icon(eq.icon, 'w-4 h-4 shrink-0')}
       <span class="text-sm font-semibold">${eq.name}</span>
     </div>
-    <div class="grid grid-cols-3 bg-zinc-100 dark:bg-zinc-800 p-1 rounded-lg">
-      ${STATE_BUTTONS.map(
-        (b) => html`<button
-          type="button"
-          data-eq-id=${eq.id}
-          data-eq-state=${b.state}
-          aria-pressed=${state === b.state ? 'true' : 'false'}
-          title=${b.title ?? nothing}
-          class="eq-state-btn ${segmentClass(state === b.state, b.selectedBg)}"
-        >${b.label}</button>`
-      )}
-    </div>
+    ${segmented({
+      name: `equipment-${eq.id}`,
+      label: eq.name,
+      value: state,
+      options: stateOptions(eq.id)
+    })}
   </div>
 `;
 

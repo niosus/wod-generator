@@ -10,7 +10,6 @@ import {
   MOVEMENTS_DB,
   WorkoutGenerator
 } from '../core/index.js';
-import { segmentClass } from './control-classes.js';
 import { icon } from './icon.js';
 import {
   plainPrescription,
@@ -21,6 +20,8 @@ import {
   workoutKindLabel
 } from './labels.js';
 import { MS, play } from './motion.js';
+import { renderOwned } from './render-owned.js';
+import { segmented } from './segmented.js';
 import { rolling } from './rolling-number.js';
 
 // Render state of the movement list. `generation` changes on every new workout so
@@ -382,11 +383,24 @@ function refreshRowTemplate(idx) {
   list.rowTemplates[idx] = wodRowTemplate(list.wod.items[idx], idx, list.rowOpts[idx]);
 }
 
+const INTENSITY_OPTIONS = [
+  ['moderate', 'Moderate'],
+  ['standard', 'Standard'],
+  ['high', 'High']
+].map(([value, label]) => ({
+  value,
+  label,
+  attrs: { class: 'wod-intensity-choice-btn', 'data-wod-intensity': value }
+}));
+
+// The tier last shown: kept while the panel closes, so its thumb stays put.
+let shownTier = 'standard';
+
 /** Show or hide the post-roll intensity switch and mark the active tier. */
 export function renderWodIntensityControl(wod) {
   const panel = document.getElementById('wodIntensityPanel');
-  const choiceBtns = document.querySelectorAll('.wod-intensity-choice-btn');
-  if (!panel) return;
+  const host = document.getElementById('wodIntensityChoiceGrid');
+  if (!panel || !host) return;
 
   const isEmpty = !wod || !Array.isArray(wod.items) || wod.items.length === 0;
   const shouldHide = Boolean(!wod || wod.isBenchmark || isEmpty);
@@ -406,23 +420,18 @@ export function renderWodIntensityControl(wod) {
     applyVisibility();
   }
 
-  if (shouldHide) {
-    choiceBtns.forEach((btn) => {
-      btn.disabled = true;
-      btn.tabIndex = -1;
-    });
-    return;
-  }
-
-  const activeTier = WorkoutGenerator.normalizeIntensity(wod.intensity);
-  choiceBtns.forEach((btn) => {
-    btn.disabled = false;
-    btn.tabIndex = 0;
-    const tier = btn.dataset.wodIntensity;
-    const isActive = tier === activeTier;
-    btn.setAttribute('aria-checked', isActive ? 'true' : 'false');
-    btn.className = `wod-intensity-choice-btn ${segmentClass(isActive)}`;
-  });
+  if (!shouldHide) shownTier = WorkoutGenerator.normalizeIntensity(wod.intensity);
+  renderOwned(
+    segmented({
+      name: 'intensity',
+      label: 'Workout intensity',
+      value: shownTier,
+      options: INTENSITY_OPTIONS,
+      role: 'radiogroup',
+      disabled: shouldHide
+    }),
+    host
+  );
 }
 
 /** Draw the still figures of the replacement tiles inside `root`. */
