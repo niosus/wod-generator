@@ -1748,15 +1748,10 @@ body {
     color: var(--sub);
   }
 
+  /* "Next" has its own line: beside "Now" it would only fit at times, and the card would
+     change its height with each work and rest. */
   .timer-card .timer-now {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px 24px;
     padding: 10px 8px 0 0;
-  }
-
-  .timer-card .timer-now[hidden] {
-    display: none;
   }
 
   .timer-card .timer-now span {

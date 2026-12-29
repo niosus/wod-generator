@@ -205,6 +205,23 @@ test('counting rounds moves nothing in the bar or the card', async ({ page }) =>
   }
 });
 
+test.describe('a Tabata whose next movement has a long name', () => {
+  test.use({ seed: 10 });
+
+  test('the card keeps its height from work to rest', async ({ page }) => {
+    await page.setViewportSize(WIDE);
+    await gotoApp(page);
+    await startTimer(page); // "Get ready" names the next movement, "Work" only the rest
+    await settled(page);
+    const before = (await box(page, CARD)).height;
+    await expect(page.locator('[data-timer-phase]:visible')).toHaveText('Work', {
+      timeout: 10_000
+    });
+    await settled(page);
+    expect((await box(page, CARD)).height).toBe(before);
+  });
+});
+
 for (const [name, size, text] of [
   ['a small phone', { width: 320, height: 568 }, '100%'],
   ['a small phone with large text', { width: 320, height: 568 }, '200%'],

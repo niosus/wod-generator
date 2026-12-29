@@ -174,7 +174,7 @@ Only things that float have a shadow: the top and bottom buttons, dialogs, menus
 - One tap on Start opens the timer and begins the countdown. Hidden with time left, the start button shows that time and continues.
 - The bar has the clock, the one control its format needs and pause. AMRAP: count a round. For time: Finish. EMOM and Tabata: the current movement on a line of its own, and the next one where there is room. The rest (sound, reset, End) is in the full-screen timer, which a tap on the clock opens.
 - The phase is a word in a `.timer-phase` chip with its own background, so its color can be read on glass: `--tint` for work, orange for rest and the countdown, rose for the last seconds, green when finished. The clock stays `--ink`, and its digits change without motion.
-- Nothing moves when a number changes: four digits in the clock, and room for "rounds" also when it says "round".
+- Nothing moves when a number changes: four digits in the clock, room for "rounds" also when it says "round", and "Next" on a line of its own.
 
 ### Movement row
 
