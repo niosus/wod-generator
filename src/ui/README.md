@@ -41,8 +41,7 @@ Keep these:
 | `AppState`, `UI`, `WorkoutTimer`, `WorkoutSharing` in what `onInit` gets                          | What it reads and calls                   |
 
 The script in the head of `index.html` sets `.native-app` on the root there, before the
-first paint. `.web-only` and `.app-only` hide what the other one shows; `isNativeApp()`
-(`shell/platform.js`) says it in scripts.
+first paint. `.web-only` and `.app-only` hide what the other one shows.
 
 ## Motion
 
@@ -288,7 +287,6 @@ rest, scrolled and with a sheet open.
   text.
 - `footer-about.js`: the footer's About text. At the end of the page it goes up into view
   while it unfolds, clear of the bottom bar, unless someone scrolls meanwhile.
-- `platform.js`: whether the page runs in the iPhone app.
 - `timer-reset-guard.js`: the running-timer guard and its `<dialog>`. Escape
   is caught first, in the capture phase, and Keep is the default. A timer that was
   hidden with time left counts too. Intensity asks too where it would

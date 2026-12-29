@@ -4,7 +4,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loadIndexHtml } from './helpers/app-dom.js';
-import { isNativeApp } from '../src/ui/shell/platform.js';
 
 test('the iPhone app finds the places for its buttons', () => {
   const { document } = loadIndexHtml();
@@ -29,7 +28,7 @@ function runHeadScript(native) {
   return window;
 }
 
-test('only the iPhone app gets the native-app class and isNativeApp()', () => {
+test('only the iPhone app gets the native-app class', () => {
   for (const [native, expected] of [
     [true, true],
     [false, false],
@@ -37,6 +36,5 @@ test('only the iPhone app gets the native-app class and isNativeApp()', () => {
   ]) {
     const { document } = runHeadScript(native);
     assert.equal(document.documentElement.classList.contains('native-app'), expected);
-    assert.equal(isNativeApp(), expected);
   }
 });
