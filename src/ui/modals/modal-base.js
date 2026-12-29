@@ -8,17 +8,18 @@
 // motion.js. They stop being modal as soon as they start to close, so the page
 // takes the next tap while they are still on their way out. On a phone a sheet
 // over a sheet stacks (sheet-stack.js). With data-wide="panel" a wide screen
-// shows it beside Setup instead, opened with show(): the page is inert, Setup is not.
+// shows it beside Setup instead, opened with show(): the page is inert, Setup is not
+// (side-panel.js). reshape-modals.js fits what is open to a window that gets wide or narrow.
 //
 // The iOS wrapper reaches openModalEl/closeModalEl through UI._openModalEl and
 // UI._closeModalEl for its own modals. Those have no data-surface and are not
 // dialogs: they fade by CSS classes, and are hoisted into the top-most open
 // dialog while one is open, so they stay on top and usable.
 import { BiomechanicalStickAnimator } from '../../core/index.js';
-import { giveFocus } from '../focus.js';
 import { MS, play, reducedMotion, stop } from '../motion.js';
 import { isWide } from '../wide-screen.js';
 import { arrangeSheets, stacksOn } from './sheet-stack.js';
+import { getOpenPanel, isPanel, overPanel, setPanel } from './side-panel.js';
 
 let activeModalCount = 0;
 let lockedScrollY = 0;
@@ -67,7 +68,12 @@ function putPageBack() {
 
 /** Write down where the window is in the page: the sheets are placed there (css/styles.css). */
 function markWindowTop() {
-  document.documentElement.style.setProperty('--window-top', `${Math.max(0, window.scrollY)}px`);
+  const root = document.documentElement;
+  root.style.setProperty('--window-top', `${Math.max(0, window.scrollY)}px`);
+  // How much of the page is below the window. A sheet on its way out must not make the page
+  // longer, which can be scrolled again by then.
+  const below = document.body.getBoundingClientRect().bottom - window.innerHeight;
+  root.style.setProperty('--page-below', `${Math.max(0, below)}px`);
 }
 
 /**
@@ -129,18 +135,9 @@ const isDialog = (el) =>
   typeof el.showModal === 'function';
 
 /** Open modal <dialog>s, in showModal() order (the last one is on top). */
-const dialogStack = [];
-/** The open panel beside Setup. It lies under all of them. */
-let openPanel = null;
-/** What the panel lies over. */
-const BEHIND_PANEL = '.page-content, #appHeader';
-
-/** Whether `modal` is shown as a panel beside Setup here. */
-const isPanel = (modal) => modal.dataset.wide === 'panel' && isWide();
+export const dialogStack = [];
 /** Hoisted element -> where it came from. */
 const hoisted = new Map();
-/** What is shown over the panel without being hoisted. */
-const overPanel = new Set();
 
 /**
  * While a modal <dialog> is open, everything outside it is inert and painted
@@ -150,7 +147,7 @@ const overPanel = new Set();
  */
 export function hoistAboveModals(el) {
   const host = dialogStack[dialogStack.length - 1];
-  if (el && !host && openPanel) overPanel.add(el);
+  if (el && !host && getOpenPanel()) overPanel.add(el);
   if (!el || !host || el.parentNode === host || el.contains(host)) return;
   if (!hoisted.has(el)) hoisted.set(el, { parent: el.parentNode, next: el.nextSibling });
   host.appendChild(el);
@@ -160,14 +157,14 @@ function restoreHoisted(el) {
   const origin = hoisted.get(el);
   if (!origin) return;
   hoisted.delete(el);
-  if (openPanel) overPanel.add(el);
+  if (getOpenPanel()) overPanel.add(el);
   if (!origin.parent?.isConnected) return;
   const next = origin.next && origin.next.parentNode === origin.parent ? origin.next : null;
   origin.parent.insertBefore(el, next);
 }
 
 /** Before `dialog` closes: hand its hoisted elements to the dialog below, or put them back. */
-function releaseHoisted(dialog) {
+export function releaseHoisted(dialog) {
   for (const el of [...hoisted.keys()]) {
     if (el.parentNode !== dialog) continue;
     const below = dialogStack.filter((d) => d !== dialog).pop();
@@ -176,13 +173,7 @@ function releaseHoisted(dialog) {
   }
 }
 
-function setPanel(modal) {
-  openPanel = modal;
-  overPanel.clear();
-  for (const el of document.querySelectorAll(BEHIND_PANEL)) el.inert = Boolean(modal);
-}
-
-function showDialog(modal) {
+export function showDialog(modal) {
   const asPanel = isPanel(modal);
   if (!modal.open) {
     try {
@@ -220,7 +211,7 @@ function showDialog(modal) {
 function hideDialog(modal) {
   releaseHoisted(modal);
   modal._wasOver = dialogStack[dialogStack.indexOf(modal) - 1];
-  if (modal === openPanel) setPanel(null);
+  if (modal === getOpenPanel()) setPanel(null);
   const i = dialogStack.indexOf(modal);
   if (i !== -1) dialogStack.splice(i, 1);
   if (modal.open) modal.close(); // returns focus to the element that opened it
@@ -232,18 +223,38 @@ export const SURFACE_MOTION = 'surface';
 
 /** Whether `modal` comes up from the bottom edge here, and so can be dragged down. */
 export function slidesUp(modal) {
-  return modal.dataset.surface !== 'dialog' && !isWide();
+  const { surface, wide } = modal.dataset;
+  return surface !== 'dialog' && (!isWide() || wide === 'full');
+}
+
+/** Which movement of a card is the last one. */
+const lastMove = new WeakMap();
+
+/** A finger moves the card now. `data-moving` is for CSS. */
+export function holdCard(card) {
+  lastMove.delete(card);
+  card.dataset.moving = '';
+  stop(card, SURFACE_MOTION);
+}
+
+/** Move the card itself. Resolves when it is there, or when something else moves it. */
+export async function moveCard(card, keyframes, ms) {
+  const move = {};
+  lastMove.set(card, move);
+  card.dataset.moving = '';
+  await play(card, keyframes, { ms, key: SURFACE_MOTION });
+  if (lastMove.get(card) === move) delete card.dataset.moving;
 }
 
 const isEdge = (el) => el.classList.contains('page-edge');
 
 /**
  * Put strips at the top and bottom edge of the screen, in the color of what is there
- * (css/styles.css): the card where it fills the screen, else the dimmed page. A sheet has
- * none at the bottom, where it goes on below the window. The strips don't fade with the
- * rest: Safari takes their color once, as soon as they are there.
+ * (css/styles.css): the card where it fills the screen, else the dimmed page. What comes up
+ * from the bottom has none there: it goes on below the window. The strips don't fade with
+ * the rest: Safari takes their color once, as soon as they are there.
  */
-function prepareEdges(modal, card) {
+export function prepareEdges(modal, card) {
   const { surface } = modal.dataset;
   // One that opens is not in the stack yet.
   const at = dialogStack.indexOf(modal);
@@ -256,11 +267,11 @@ function prepareEdges(modal, card) {
     const behind = below?.style.getPropertyValue(`--edge-${side}`) || 'var(--page)';
     let color = `color-mix(in srgb, ${behind}, #000 var(--shade-amount))`;
     if (stacksOn(modal, below)) color = behind;
-    if (surface === 'full') color = 'var(--card)';
-    const isSheetEnd = surface === 'sheet' && side === 'bottom';
-    if (isSheetEnd) color = 'var(--sheet)';
+    if (surface === 'full') color = 'var(--page)';
+    const isEnd = surface !== 'dialog' && side === 'bottom';
+    if (isEnd && surface === 'sheet') color = 'var(--sheet)';
     modal.style.setProperty(`--edge-${side}`, color);
-    if (isSheetEnd || has.includes(side)) continue;
+    if (isEnd || has.includes(side)) continue;
     const edge = document.createElement('div');
     edge.className = 'page-edge';
     edge.dataset.edge = side;
@@ -285,17 +296,16 @@ function moveSurface(modal, card, isOpening) {
   const dragged = card.style.transform ? { ...shown, transform: card.style.transform } : shown;
   const clear = { backgroundColor: 'transparent' };
   const dimmed = modal.hasAttribute('data-stacked') ? clear : { backgroundColor: 'var(--shade)' };
-  const options = { ms, key: SURFACE_MOTION };
   const moves = [
-    play(card, isOpening ? [away, shown] : [dragged, away], options),
-    play(modal, isOpening ? [clear, dimmed] : [dimmed, clear], options)
+    moveCard(card, isOpening ? [away, shown] : [dragged, away], ms),
+    play(modal, isOpening ? [clear, dimmed] : [dimmed, clear], { ms, key: SURFACE_MOTION })
   ];
   card.style.transform = '';
   return Promise.all(moves);
 }
 
 /** Surfaces on their way out. The page may scroll again, but they stay in the window. */
-const steppingAside = new Set();
+export const steppingAside = new Set();
 
 function followWindow() {
   if (activeModalCount === 0) markWindowTop(); // else the page is held
@@ -316,12 +326,14 @@ function raiseOver(modal) {
  * What is left of `modal` on the screen is only a picture that moves away.
  */
 function stepAside(modal) {
+  const isUnder = dialogStack.includes(modal) && dialogStack.at(-1) !== modal;
   if (isDialog(modal)) hideDialog(modal);
   modal.inert = true;
   // Outside the top layer it would vanish behind the dialog below, and move with a page
   // that is pinned. A popover is in the top layer too, without making the rest inert.
-  // The panel goes back under Setup, so it stays out of the top layer.
-  if (modal.showPopover && !isPanel(modal)) {
+  // The panel goes back under Setup, and one under an open dialog stays there, so they are
+  // not in the top layer.
+  if (modal.showPopover && !isPanel(modal) && !isUnder) {
     modal.popover = 'manual';
     modal.showPopover();
     raiseOver(modal);
@@ -421,43 +433,6 @@ function closeSurface(modal, card, onAfterClose) {
   });
 }
 
-/**
- * Give every open dialog the shape it has in this window, without moving there. Call it when
- * the window has become wide or narrow. A panel is not modal and a sheet is, so such a dialog
- * is closed and opened again, and so is what is over it, to stay over it.
- */
-export function reshapeModals() {
-  for (const modal of [...steppingAside, ...dialogStack, openPanel].filter(Boolean)) {
-    stop(modal, SURFACE_MOTION); // one on its way out is done with that
-    stop(modal.querySelector('.surface'), SURFACE_MOTION);
-  }
-  const first = openPanel ? 0 : dialogStack.findIndex(isPanel);
-  if (first !== -1) {
-    const focused = document.activeElement;
-    const reopened = dialogStack.splice(first);
-    if (openPanel) reopened.unshift(openPanel);
-    const shownOver = [...overPanel];
-    setPanel(null);
-    // Each gives the focus back to what opened it, and has to find it there again.
-    const openers = new Map();
-    for (const modal of [...reopened].reverse()) {
-      modal.close();
-      openers.set(modal, document.activeElement);
-    }
-    for (const modal of reopened) {
-      openers.get(modal)?.focus({ preventScroll: true });
-      showDialog(modal);
-    }
-    if (focused) giveFocus(focused);
-    if (openPanel) releaseHoisted(openPanel);
-    else for (const el of shownOver) hoistAboveModals(el);
-  }
-  for (const modal of dialogStack) {
-    if (modal.dataset.surface) prepareEdges(modal, modal.querySelector('.surface'));
-  }
-  arrangeSheets(dialogStack, { still: true });
-}
-
 export function closeModalEl(modal, card, onAfterClose = null) {
   if (!modal || modal.classList.contains('hidden') || modal._isClosing) return;
   if (modal.dataset.surface) {
@@ -492,11 +467,11 @@ export function closeModalEl(modal, card, onAfterClose = null) {
 }
 
 // ---------------------------------------------------------------------------
-// Escape: one window listener closes the shown modal with the lowest priority
-// number. The timer-reset <dialog> catches Escape earlier, in the capture phase.
+// Escape: one window listener closes the dialog on top, or the shown modal with the
+// lowest priority number. The timer-reset <dialog> catches Escape earlier, in the capture phase.
 // ---------------------------------------------------------------------------
 
-/** Escape priority of each modal; lower closes first. */
+/** Escape priority of each modal. Lower closes first, but the dialog on top before all. */
 export const ESCAPE_PRIORITY = {
   timerFocus: 10,
   movementDemo: 20,
@@ -516,8 +491,8 @@ function closeRegistered(modalId) {
 }
 
 /**
- * Close `close()` on Escape while the modal with id `modalId` is shown and no
- * modal with a lower `priority` is.
+ * Call `close()` on Escape while the modal with id `modalId` is the open dialog on top, or,
+ * without one, while it is shown and no modal with a lower `priority` is.
  */
 export function registerEscapeClose(modalId, priority, close) {
   escapeEntries.push({ modalId, priority, close });
@@ -526,14 +501,14 @@ export function registerEscapeClose(modalId, priority, close) {
   escapeListenerBound = true;
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    for (const entry of escapeEntries) {
-      if (isModalShown(document.getElementById(entry.modalId))) {
-        // Cancel the native close request, so the <dialog> closes animated.
-        e.preventDefault();
-        entry.close();
-        return;
-      }
-    }
+    const top = dialogStack.at(-1)?.id;
+    const entry =
+      escapeEntries.find(({ modalId }) => modalId === top) ??
+      escapeEntries.find(({ modalId }) => isModalShown(document.getElementById(modalId)));
+    if (!entry) return;
+    // Cancel the native close request, so the <dialog> closes animated.
+    e.preventDefault();
+    entry.close();
   });
 }
 

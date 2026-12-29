@@ -124,6 +124,36 @@ test('Escape closes only the top-most shown modal', () => {
   assert.deepEqual(closed, ['high', 'low']);
 });
 
+test('of open dialogs Escape closes the one on top, in whatever order they came', () => {
+  setBody(`
+    <dialog id="escDialogA" class="hidden" data-surface="full"><div class="surface"></div></dialog>
+    <dialog id="escDialogB" class="hidden" data-surface="sheet"><div class="surface"></div></dialog>
+  `);
+  const [a, b] = document.querySelectorAll('dialog');
+  const closed = [];
+  for (const [modal, priority] of [
+    [a, ESCAPE_PRIORITY.timerFocus],
+    [b, ESCAPE_PRIORITY.setup]
+  ]) {
+    registerEscapeClose(modal.id, priority, () => {
+      closed.push(modal.id);
+      closeModalEl(modal, modal.firstElementChild);
+    });
+  }
+  const pressEscape = () =>
+    window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape' }));
+  for (const order of [
+    [a, b],
+    [b, a]
+  ]) {
+    closed.length = 0;
+    for (const modal of order) openModalEl(modal, modal.firstElementChild);
+    pressEscape();
+    pressEscape();
+    assert.deepEqual(closed, [order[1].id, order[0].id]);
+  }
+});
+
 // ---------------------------------------------------------------------------
 // Sheets and dialogs (data-surface), with a fake Element.prototype.animate
 // ---------------------------------------------------------------------------
@@ -165,15 +195,17 @@ function setUpSurface(surface = 'sheet') {
 
 test('a sheet slides up over its whole height, a dialog barely moves', async (t) => {
   const animations = fakeAnimations(t);
-  for (const [surface, isWide, start, ms] of [
+  for (const [surface, isWide, start, ms, onWide] of [
     ['sheet', false, 'translateY(600px)', 400],
     ['full', false, 'translateY(600px)', 400],
     ['sheet', true, 'translateY(6px) scale(0.985)', 300],
     ['full', true, 'translateY(6px) scale(0.985)', 300],
-    ['dialog', false, 'translateY(6px) scale(0.985)', 300]
+    ['dialog', false, 'translateY(6px) scale(0.985)', 300],
+    ['full', true, 'translateY(600px)', 400, 'full']
   ]) {
     wide = isWide;
     const { modal, card } = setUpSurface(surface);
+    if (onWide) modal.dataset.wide = onWide;
     openModalEl(modal, card);
     const [{ keyframes, options }] = animations.of(card);
     assert.equal(keyframes[0].transform, start, `${surface}, wide: ${isWide}`);
@@ -183,6 +215,21 @@ test('a sheet slides up over its whole height, a dialog barely moves', async (t)
     await animations.finishAll();
   }
   wide = false;
+});
+
+test('a card is marked while it moves, and not when it is there', async (t) => {
+  const animations = fakeAnimations(t);
+  const { modal, card } = setUpSurface('full');
+  openModalEl(modal, card);
+  assert.equal(card.dataset.moving, '');
+  closeModalEl(modal, card);
+  openModalEl(modal, card);
+  await animations.settled();
+  assert.equal(card.dataset.moving, '', 'the first way in has ended, the last has not');
+  await animations.finishAll();
+  assert.equal(card.dataset.moving, undefined);
+  closeModalEl(modal, card);
+  await animations.finishAll();
 });
 
 test('a closing sheet gives the page back at once and is hidden when it is out', async (t) => {

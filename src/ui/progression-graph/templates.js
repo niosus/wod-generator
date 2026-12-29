@@ -61,7 +61,7 @@ export function shellTemplate() {
         </div>
 
         <!-- Pan & Zoom Tree Viewport -->
-        <div id="graphViewport" role="group" aria-label="Movement progression graph. Tab to a movement and press Enter for form and cues; arrow keys move along the tree" class="relative flex-1 min-h-[200px] rounded-xl bg-zinc-100 dark:bg-zinc-950 overflow-hidden select-none touch-none cursor-grab active:cursor-grabbing">
+        <div id="graphViewport" role="group" aria-label="Movement progression graph. Tab to a movement and press Enter for form and cues; arrow keys move along the tree" class="relative flex-1 min-h-[200px] rounded-xl bg-zinc-100 dark:bg-zinc-950 max-lg:bg-card max-lg:dark:bg-card overflow-hidden select-none touch-none cursor-grab active:cursor-grabbing">
           <div id="graphWorld" class="absolute top-0 left-0 origin-top-left will-change-transform">
             <svg id="graphEdgesSvg" class="absolute top-0 left-0 pointer-events-none overflow-visible" aria-hidden="true"></svg>
             <div id="graphCardsLayer" class="relative"></div>

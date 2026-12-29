@@ -148,13 +148,26 @@ export async function runningTimer(page, format, { elapsed = 75, rounds = 3, sta
   await page.waitForTimeout(600); // it moves into place
 }
 
+/** Draw the timer as if it were `status`, until something draws it again. */
+export function drawTimerAs(page, status) {
+  return page.evaluate(async (shown) => {
+    const { UI, WorkoutTimer } = await new Promise((onInit) => {
+      globalThis.WodrollExtensions.register({ id: 'draw-test', onInit });
+    });
+    UI.renderTimerSnapshot({ ...WorkoutTimer.getSnapshot(), status: shown });
+  }, status);
+}
+
 /** End pauses and hides the timer. A phone has it in the full-screen timer. */
 export async function endTimer(page) {
-  const close = page.locator('[data-timer-action="close"]:visible');
-  if (!(await close.isVisible())) {
+  const close = page.locator('#wodTimerDesktopCard [data-timer-action="close"]:visible');
+  if (await close.isVisible()) {
+    await close.click();
+  } else {
     await page.locator('[data-timer-action="focus"]:visible').click();
+    await page.locator('#timerFocusModal [data-timer-action="end"]').click();
+    await expect(page.locator('#timerFocusModal')).toBeHidden();
   }
-  await close.click();
   await expect(startBtn(page)).toBeVisible();
   await expect(page.locator('dialog[open]')).toHaveCount(0);
 }

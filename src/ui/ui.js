@@ -33,6 +33,7 @@ import * as workoutActions from './actions/workout-actions.js';
 import { bindCanvasHoverDelegation } from './canvas-hover.js';
 import * as extensions from './extensions.js';
 import * as timerDock from './timer/timer-dock.js';
+import * as timerFull from './timer/timer-full.js';
 import * as timerRestore from './timer/timer-restore.js';
 import { bindFooterAbout } from './shell/footer-about.js';
 import * as header from './shell/header.js';
@@ -676,7 +677,7 @@ const UI = {
   },
 
   renderTimerFocusMovements(snap) {
-    return timerDock.renderTimerFocusMovements(this, snap);
+    return timerFull.renderFullTimerMovements(this, snap);
   },
 
   _extensionsInitialized: false,

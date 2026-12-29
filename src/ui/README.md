@@ -31,8 +31,8 @@ the rest.
 open-modal counter (touch devices pin the body, but not for a surface, see below; with
 a mouse the page keeps its scroll bar and only the scrolling is blocked, so the layout
 never moves), backdrop clicks (`bindBackdropClose`) and a single Escape listener. Each modal module registers itself with `registerEscapeClose(id,
-ESCAPE_PRIORITY.x, close)`; Escape closes the shown modal with the lowest
-priority number. To add a modal, give it a slot in `ESCAPE_PRIORITY`. The
+ESCAPE_PRIORITY.x, close)`; Escape closes the dialog on top, or without one the shown
+modal with the lowest priority number. To add a modal, give it a slot in `ESCAPE_PRIORITY`. The
 timer-reset `<dialog>` catches Escape before all of them, in the capture phase.
 
 The app modals are native `<dialog class="app-modal">`s opened with
@@ -51,23 +51,29 @@ per-modal close.
 | `full`   | comes up and fills the screen   | centered dialog |
 | `dialog` | centered dialog                 | centered dialog |
 
-With `data-wide="panel"` a sheet is a panel beside Setup from 1024px, see below.
+With `data-wide="panel"` a sheet is a panel beside Setup from 1024px, see below. With
+`data-wide="full"` a `full` one fills a wide screen as well: the full-screen timer.
+What fills the screen has the color of the page (`--page`), because Safari's toolbar fades
+into that.
 
 Build the card from `.surface`, `.surface-handle` (grabber and header),
 `.surface-title`, `.surface-close`, `.surface-body` (the part that scrolls) and
 `.surface-footer`; set the wide width with `--dialog-width`. `bindSheetDrag`
 (`modals/sheet-drag.js`) lets the header drag the card down to close it. It
 leaves buttons and fields alone, and does nothing where the card is a centered
-dialog.
+dialog. With `canDrag` a part that sometimes scrolls drags only while it does not. `bindSheetPull` lets a bar at the bottom pull a `full` one up. There a pull can
+start on a button too, and then does not press it. `data-moving` is on a card while it
+moves: what fills the screen has the corners of a sheet for that time.
 
 A surface stops being modal the moment it starts to close: focus, taps and
 scrolling go back to the page (or the dialog below) at once, and what is still
 moving out is `inert`. It becomes a `popover` for that time, to stay in the top layer,
 and `--window-top` follows the page, so it leaves from where it was seen even when the
-page moves. Opening it again takes over from where it is.
+page moves. For that time it ends where the page does (`--overhang-out`), so that the page
+does not get longer. Opening it again takes over from where it is.
 
-On a phone a `sheet` is not fixed: it is `absolute`, part of the page, at the place
-where the window is (`--window-top`), and it goes on `--sheet-overhang` below the
+On a phone `sheet` and `full` are not fixed: they are `absolute`, part of the page, at the place
+where the window is (`--window-top`), and they go on `--sheet-overhang` below the
 window. iOS Safari draws only what is part of the scrolling page under its toolbar.
 Everything fixed, or in something fixed, it cuts off at the edge of the window, and
 fills the rest with one color. So `lockBodyScroll` does not pin the body for a surface
@@ -78,8 +84,8 @@ either: it hides the root's overflow, puts the page back when it moves, and
 Safari colors the area behind its status bar like the fixed element at that edge, but
 ignores one as large as the window, such as the dialog. So there are 8px strips,
 `.page-edge`: at the top of a sheet, and at both ends of `dialog`, in the color of the
-dimmed page (a tap on them counts as one on the backdrop); and in the card of `full`, in
-its color. Safari takes their color once, as soon as they are there. So they don't fade
+dimmed page (a tap on them counts as one on the backdrop); and at the top of the card of
+`full`, in its color. Safari takes their color once, as soon as they are there. So they don't fade
 in, and when light or dark changes they are taken out for a moment (`.recoloring`,
 `shell/header.js`). They leave as soon as the surface starts to close, while it is a
 `popover`: Safari then brightens that area together with the page. The iPhone app doesn't need them.
@@ -105,12 +111,12 @@ nothing changes behind Safari's status bar.
 
 Movements has `data-wide="panel"`: from 1024px it slides out from under `#setupColumn`. It
 is opened with `show()`, so it is not modal and not in the top layer, where it could not
-lie under the column. `modal-base.js` makes `.page-content` and `#appHeader` inert instead,
+lie under the column. `modals/side-panel.js` makes `.page-content` and `#appHeader` inert instead,
 and the page doesn't scroll. Setup stays in use: what changes there is drawn in the panel
 as well. The toast and a menu of Setup stay in `<body>` and are over it.
 
-When the window crosses 1024px, `reshapeModals()` turns the panel into a sheet or back. It
-closes and opens it again without moving it, together with what is open over it, and keeps
+When the window crosses 1024px, `reshapeModals()` (`modals/reshape-modals.js`) turns the panel
+into a sheet or back. It closes and opens it again without moving it, together with what is open over it, and keeps
 the focus. A toast over the panel moves into the sheet. `shell/page-frame.js` calls it after
 it has moved Setup.
 
@@ -122,16 +128,15 @@ when the last input came from the keyboard.
 
 ### Modals without `data-surface`
 
-`openModalEl` still takes elements without `data-surface`: the full-screen timer
-and the iOS wrapper's plain divs. They fade by CSS classes and close after the
+`openModalEl` still takes elements without `data-surface`: the iOS wrapper's plain
+divs. They fade by CSS classes and close after the
 fade. While a dialog is open, `hoistAboveModals()` moves such a div, and the
 toast, into the top-most modal dialog, because the rest of the page is inert and
 painted below it. They go back when that dialog closes.
 
 A modal module keeps its own open state and exports `open*` / `close*` /
 `render*` plus a `bind*({ ui, … })`. Content that belongs to another feature
-(the movement matrix of Movements, the timer focus modal's timer
-display) is passed in as callbacks from the facade.
+(the movement matrix of Movements, the full-screen timer's clock and movements) is passed in as callbacks from the facade.
 
 ## The workout's rows
 
@@ -250,13 +255,21 @@ rest, scrolled and with a sheet open.
   is open is the class `timer-open` on the root; CSS shows the bar or the card. The
   class changes first and the motion follows, so a tap never waits.
 - `timer/timer-dock.js`: the phone's timer bar (`#wodTimerCompactCard`), the wide card
-  (`#wodTimerDesktopCard`), the focus-modal content and the cue effects, plus
-  `bindTimerDock`. `UI.startWorkoutTimer` opens the timer and starts it,
+  (`#wodTimerDesktopCard`), what the full screen has in common with them, and the cue
+  effects, plus `bindTimerDock`. `UI.startWorkoutTimer` opens the timer and starts it,
   `UI.openWorkoutTimer` only opens it, `UI.closeWorkoutTimer` pauses and hides it.
-  In the phone's bar the second tap of a double tap on Start or Finish does nothing.
   `[data-timer-part]` marks what only some formats show: `rounds`, `finish` and `now`.
   Functions that need the facade take `ui` first and call back through it, and the
   timer's render keys (`_lastFocusKey`, …) stay on `UI`.
+- `timer/timer-full.js`: the rest of the full-screen timer (`#timerFocusModal`, a `full`
+  sheet, `modals/timer-focus-modal.js`): the current movement or the list, and the area to
+  tap (`tapAreaOf`). All of that area counts only while the clock runs. While paused and when
+  finished, + and − correct the count.
+- `timer/second-tap.js`: the second tap of a double tap does nothing where the first one
+  has just put another button under the finger. Taps that count rounds and go on when the
+  time is over do nothing either.
+- `round-feedback.js`: what a counted round looks like. It writes every
+  `[data-round-counter]`, and the wave spreads from the finger.
 - `actions/workout-actions.js`: share setup, roll, and reset
   preferences (`bindWorkoutActions`). Sharing a workout is `modals/share-modal.js`,
   a sheet drawn from the registry in `src/sharing/share-actions.js`.

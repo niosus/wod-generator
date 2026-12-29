@@ -7,6 +7,7 @@
 import {
   test,
   expect,
+  drawTimerAs,
   gotoApp,
   MODALS,
   openIntensityChart,
@@ -42,10 +43,10 @@ async function prepare(page) {
   }, BASELINE_VERSION_TEXT);
 }
 
-const shotOptions = (page) => ({
+const shotOptions = (page, within = '') => ({
   // Stick figures animate continuously; their drawing is covered by the
   // node:test frame snapshots instead.
-  mask: [page.locator('canvas')],
+  mask: [page.locator(`${within} canvas`)],
   maskColor: '#ff00ff'
 });
 
@@ -111,9 +112,12 @@ for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
           await m.open(page);
           await expect(page.locator(m.modal)).toBeVisible();
           await page.waitForTimeout(600); // open transition
+          // It covers the page, with the figures there.
+          const isTimer = name === 'timerFocus';
+          if (isTimer) await drawTimerAs(page, 'running');
           await expect(page).toHaveScreenshot(
             `modal-${name}-${vpName}-${colorScheme}.png`,
-            shotOptions(page)
+            shotOptions(page, isTimer ? m.modal : '')
           );
         });
       }

@@ -24,6 +24,7 @@
   --on-primary: #fff;
   --orange: #9a3412;
   --orange-bg: #ffe8d2;
+  --amber: #b45309;
   --green: #065f46;
   --green-bg: #d8f3e6;
   --rose: #9f1239;
@@ -85,6 +86,8 @@
   /* How far a phone's sheets go on below the window. Safari on iOS draws up to 98px of
      the page there, under its toolbar. */
   --sheet-overhang: 0px;
+  /* On its way out a sheet ends where the page does (src/ui/modals/modal-base.js). */
+  --overhang-out: min(var(--sheet-overhang), var(--page-below, 0px));
 }
 
 @media not all and (hover: hover) and (pointer: fine) {
@@ -123,6 +126,7 @@
   --on-primary: #09090b;
   --orange: #fdba74;
   --orange-bg: #4a2410;
+  --amber: #fbbf24;
   --green: #6ee7b7;
   --green-bg: #0b3b2e;
   --rose: #fda4af;

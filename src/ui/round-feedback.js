@@ -1,161 +1,87 @@
-/**
- * WODROLL - AMRAP round-count feedback
- *
- * Presentation-only layer for the "round counted" moment. It knows nothing
- * about the timer: the UI forwards `round` cues here (bump) and every normal
- * render passes the authoritative value (sync). Sound or haptics can later
- * subscribe to the same `round` cue without touching this file.
- *
- * What a bump does:
- *   - the number rolls to its new value (rolling-number.js);
- *   - the number is tinted (volt for +1, amber for -1) and fades back to its
- *     normal colour after about a second;
- *   - the outline of the bar or card pulses (every timer view).
- *
- * Markup contract (all optional except the counter):
- *   [data-round-counter]  the number. Owned by this module: nothing else may
- *                         write its text.
- *   [data-round-glow]     outline glow layer inside each timer card.
- *
- * Robustness rules (rapid tapping must never stack artifacts):
- *   - a roll takes over from the one before it, and tint and glow are cancelled
- *     before they start again;
- *   - layout is read in one pass before any DOM write (no forced reflow);
- *   - only transform / opacity / colour are animated, all one-shot.
- */
+// What a counted round looks like, in every timer view. The timer's `round` cue comes here as
+// `bump`, and every render as `sync`.
+//
+//   [data-round-counter]  the number. Only this module writes its text. It rolls to the new
+//                         value and is blue (a round more) or amber (one less) for a moment.
+//   .round-wave           one in each view, which clips it. It spreads from the finger.
+//
+// A new round takes over from what still moves, so fast taps never pile up.
+import { play, stop } from './motion.js';
 import { setRollingText } from './rolling-number.js';
 
-const TINT_MS = 1400;
-const GLOW_MS = 500;
+const TINT_MS = 1100;
+const WAVE_MS = 700;
+const VIBRATE_MS = 15;
 
-const SCENE_SELECTOR = '#wodTimerCompactCard, #wodTimerDesktopCard, #timerFocusCard';
-const TINT = {
-  light: { up: '#0284c7', down: '#b45309' },
-  dark: { up: '#38bdf8', down: '#fbbf24' }
-};
+const VIEWS = '#wodTimerCompactCard, #wodTimerDesktopCard, #timerFocusCard';
+const counters = () => document.querySelectorAll('[data-round-counter]');
 
-const supportsAnimations =
-  typeof Element !== 'undefined' &&
-  typeof Element.prototype.animate === 'function' &&
-  typeof Element.prototype.getAnimations === 'function';
+/** The number each counter shows. */
+const shown = new WeakMap();
+/** Its color, while that fades. */
+const tints = new WeakMap();
 
-let counterCache = [];
-
-function getCounters() {
-  if (counterCache.length === 0 || counterCache.some((el) => !el.isConnected)) {
-    counterCache = Array.from(document.querySelectorAll('[data-round-counter]'));
-  }
-  return counterCache;
+function show(el, value, options) {
+  setRollingText(el, String(value), options);
+  shown.set(el, value);
 }
 
-function cancelAnimations(node) {
-  if (!node || !supportsAnimations) return;
-  node.getAnimations().forEach((a) => {
-    a.cancel();
-  });
+/** Color the number, and let that fade. Not through motion.js: it stays with reduced motion. */
+function tint(el, color) {
+  tints.get(el)?.cancel();
+  if (!el.animate || document.hidden) return;
+  // The last frame is left out: the number's own color.
+  const frames = [{ color, offset: 0 }, { color, offset: 0.4 }, { offset: 1 }];
+  tints.set(el, el.animate(frames, { duration: TINT_MS, easing: 'ease-out' }));
 }
 
-function setInstant(el, value) {
-  cancelAnimations(el); // clears a running tint (reset must not stay coloured)
-  setRollingText(el, String(value), { animate: false });
-  el._roundValue = value;
-}
+/** Where a tap was, in the window. Null for a click by keyboard, which has no place. */
+export const tapOrigin = ({ detail, clientX, clientY }) =>
+  detail > 0 ? { x: clientX, y: clientY } : null;
 
-function roll(el, value) {
-  setRollingText(el, String(value));
-  el._roundValue = value;
-}
+const middleOf = ({ left, top, width, height }) => ({ x: left + width / 2, y: top + height / 2 });
 
-function restart(node, keyframes, options) {
-  if (!node) return;
-  cancelAnimations(node);
-  node.animate(keyframes, options);
-}
-
-/** Colour the number for a moment, then fade back to its normal colour. */
-function tintCounter(el, dir) {
-  const palette = document.documentElement.classList.contains('dark') ? TINT.dark : TINT.light;
-  restart(
-    el,
-    [
-      { color: palette[dir], offset: 0 },
-      { color: palette[dir], offset: 0.55 },
-      { offset: 1 } // implicit end: the element's own colour
-    ],
-    { duration: TINT_MS, easing: 'ease-out' }
-  );
-}
-
-function flashGlow(glow, dir, scrollTop) {
-  glow.dataset.dir = dir;
-  // The card can scroll; keep the glow pinned to the visible area.
-  glow.style.transform = scrollTop ? `translateY(${scrollTop}px)` : '';
-  restart(
-    glow,
-    [
-      { opacity: 0, offset: 0 },
-      { opacity: 1, offset: 0.2 },
-      { opacity: 0, offset: 1 }
-    ],
-    { duration: GLOW_MS, easing: 'ease-out' }
-  );
-}
-
-function feedbackFor(entry, delta) {
-  const { el, scene } = entry;
-  const dir = delta > 0 ? 'up' : 'down';
-  const root = scene || el.parentElement;
-  if (!root) return;
-
-  tintCounter(el, dir); // colour only: fine with reduced motion
-
-  const glow = root.querySelector('[data-round-glow]');
-  if (glow) flashGlow(glow, dir, entry.scrollTop);
+/** Let the wave of `view` spread from `origin` over all of it. */
+function spread(view, origin) {
+  const wave = view.querySelector('.round-wave');
+  const box = view.getBoundingClientRect();
+  const x = origin.x - box.left;
+  const y = origin.y - box.top;
+  const reach = Math.hypot(Math.max(x, box.width - x), Math.max(y, box.height - y));
+  const size = `${Math.ceil(reach * 2.3)}px`; // its edge is soft
+  Object.assign(wave.style, { left: `${x}px`, top: `${y}px`, width: size, height: size });
+  stop(wave, 'wave'); // begins anew, not from where the last one is
+  const at = (scale, opacity) => ({ transform: `translate(-50%, -50%) scale(${scale})`, opacity });
+  play(wave, [at(0.04, 1), { ...at(1, 1), offset: 0.55 }, at(1, 0)], { ms: WAVE_MS, key: 'wave' });
 }
 
 export const RoundFeedback = {
-  /** Make every counter show `value` immediately (render path, reset, modal open). */
+  /** Show `value` everywhere at once: after a reset, or when a view opens. */
   sync(value) {
-    getCounters().forEach((el) => {
-      if (el._roundValue !== value) setInstant(el, value);
-    });
+    for (const el of counters()) {
+      if (shown.get(el) === value) continue;
+      tints.get(el)?.cancel();
+      show(el, value, { animate: false });
+    }
   },
 
-  /** A round was added or removed: show `value` with animated feedback. */
-  bump(delta, value) {
-    try {
-      if (!delta) {
-        this.sync(value);
-        return;
+  /**
+   * A round was added or removed.
+   * @param {number} delta
+   * @param {number} value the new number
+   * @param {{ x: number, y: number } | null} [origin] where the finger was. Without one the
+   *   wave starts at the number.
+   */
+  bump(delta, value, origin = null) {
+    if (delta > 0) globalThis.navigator?.vibrate?.(VIBRATE_MS);
+    for (const el of counters()) {
+      if (el.getClientRects().length === 0) {
+        show(el, value, { animate: false });
+        continue;
       }
-      const animate = supportsAnimations && !document.hidden;
-
-      // Pass 1: read layout only.
-      const entries = getCounters().map((el) => {
-        const visible =
-          animate && el.getClientRects().length > 0 && !el.closest('.timer-card-covered');
-        const scene = visible ? el.closest(SCENE_SELECTOR) : null;
-        return { el, visible, scene, scrollTop: scene ? scene.scrollTop : 0 };
-      });
-
-      // Pass 2: write.
-      const fed = new Set();
-      entries.forEach((entry) => {
-        const { el, visible, scene } = entry;
-        if (el._roundValue === value) return;
-        if (!visible) {
-          setInstant(el, value);
-          return;
-        }
-        roll(el, value);
-        if (!fed.has(scene || el)) {
-          fed.add(scene || el);
-          feedbackFor(entry, delta);
-        }
-      });
-    } catch {
-      // Feedback is cosmetic: never let it break counting.
-      this.sync(value);
+      show(el, value);
+      tint(el, delta > 0 ? 'var(--blue)' : 'var(--amber)');
+      if (delta > 0) spread(el.closest(VIEWS), origin ?? middleOf(el.getBoundingClientRect()));
     }
   }
 };
