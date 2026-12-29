@@ -172,7 +172,8 @@ Only things that float have a shadow: the top and bottom buttons, dialogs, menus
 - All rows are in one card, with a 1px `--sep` line between them, inset by 14px. A row has no background of its own, except a faint tint for the current movement and, for a moment, for one that was just changed.
 - The whole top of the row opens the movement's details, with a chevron at the end.
 - The figure is 56px, on `--page`. Beside it are the reps in `--tint` and the name, both 17px and bold, then the minute, load and reps per side at 16px. "Rx+" and "Not in your gear" are on that line too.
-- Ways to change the movement are questions below it: "Too hard?" (emerald) and "No kettlebell?" (orange, or rose when the gear is off), which names the gear. A question looks 32px high and takes taps on 44px. A row that needs nothing has none.
+- Ways to change the movement are questions below it: "Too hard?" (emerald) and "No kettlebell?" (orange, or rose when the gear is off), which names the gear. A question looks 32px high and takes taps on 44px. A row that needs nothing has none. Gymnastic rings are just "rings" in the question, to keep it short.
+- "Undo" follows the questions, on the row changed last only. It is neutral (`--ink` on `--fill`), with the accessible name "Undo swap".
 - Rows start closed. A question opens its options in the row, and only one is open on the page. The row scrolls into view above the bottom bar. The same question or Escape closes it, and so does picking an option.
 - An option is a button with a still figure, the reps and name, the gear it needs or "No gear", and "Use". Options are neutral: the color belongs to the question.
 - With large text the words go below the figure, where they have the whole width.

@@ -1,5 +1,6 @@
 // One movement row of the workout card: the button that opens the details, the questions
-// below it ("Too hard?", "No kettlebell?") and the options that answer the open one. Which
+// below it ("Too hard?", "No kettlebell?") with "Undo", and the options that answer the
+// open question. Which
 // row is open, and how it moves, is in workout-card.js.
 import { html, nothing } from 'lit-html';
 import { classMap } from 'lit-html/directives/class-map.js';
@@ -36,13 +37,16 @@ const swapsOf = (item) => {
 export const optionsOf = (item, question) =>
   question === 'gear' ? swapsOf(item) : item.scaleDown ? [item.scaleDown] : [];
 
+/** Shorter names for the question, which shares its line. */
+const ASKED_NAMES = { gym_rings: 'rings' };
+
 /** The gear a row's swaps are for: of a bench press, maybe only the bench. */
 const missingGearName = ({ movement, uncertainGear }) => {
   const uncertain = uncertainGear?.length > 0;
   const names = (uncertain ? uncertainGear : gearOf(movement))
     .map((id) => EQUIPMENT_CATALOG.find((gear) => gear.id === id))
     .filter(Boolean)
-    .map(gearInSentence);
+    .map((gear) => ASKED_NAMES[gear.id] ?? gearInSentence(gear));
   return names.join(uncertain ? ' or ' : ' + ') || 'gear';
 };
 
@@ -71,6 +75,14 @@ const questionTemplate = ({ id, text, icon: iconName, tone }, index, isOpen) => 
       aria-expanded=${isOpen ? 'true' : 'false'}
       aria-controls=${panelId(index)}
     ><span>${icon(iconName)}${text}</span></button>`;
+
+const undoTemplate = (index) => html`<button
+      type="button"
+      class="wod-ask"
+      data-undo-swap=${index}
+      data-tone="neutral"
+      aria-label="Undo swap"
+    ><span>${icon('undo-2')}Undo</span></button>`;
 
 function optionTemplate({ movement, text }, index, question) {
   const label = withoutInterval(text);
@@ -136,7 +148,8 @@ function movementTemplate(item) {
           }<span data-wod-prescription-text>${withoutInterval(item.prescriptionText)}</span></span>
           <span data-wod-row-meta class="wod-row-meta">
             ${
-              item.emomMinuteBadge
+              // "MIN N" is a "Death By" ladder's, and says nothing.
+              item.emomMinuteBadge && item.emomMinuteBadge !== 'MIN N'
                 ? html`<span data-wod-emom-badge class="wod-row-key">${sentenceCase(item.emomMinuteBadge)}</span>`
                 : nothing
             }
@@ -161,8 +174,10 @@ function movementTemplate(item) {
  * @param {boolean} [opts.animated] play the staggered entry animation
  * @param {string} [opts.delayStyle] inline style with the animation delay
  * @param {OpenOptions | null} [opts.open] the question that is open, with its options
+ * @param {boolean} [opts.undo] the row was changed last
  */
-export function wodRowTemplate(item, index, { animated = false, delayStyle, open = null } = {}) {
+export function wodRowTemplate(item, index, opts = {}) {
+  const { animated = false, delayStyle, open = null, undo = false } = opts;
   const questions = questionsOf(item);
   const isOpen = (id) => open?.question === id && !open.leaving;
   return html`
@@ -182,13 +197,14 @@ export function wodRowTemplate(item, index, { animated = false, delayStyle, open
           ${icon('chevron-right', 'wod-row-chevron')}
         </button>
         ${
-          questions.length > 0
+          questions.length > 0 || undo
             ? html`<div class="wod-row-asks">
           ${repeat(
             questions,
             ({ id }) => id,
             (question) => questionTemplate(question, index, isOpen(question.id))
           )}
+          ${undo ? undoTemplate(index) : nothing}
         </div>`
             : nothing
         }

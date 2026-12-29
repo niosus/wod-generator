@@ -9,6 +9,7 @@ import { animateHeight, flip, MS, play, reducedMotion, stop } from './motion.js'
 import { renderOwned } from './render-owned.js';
 import { setRollingText } from './rolling-number.js';
 import { segmented } from './segmented.js';
+import { createSwapHistory } from './swap-history.js';
 import { emptyListTemplate, optionsOf, wodRowTemplate } from './workout-row.js';
 
 // Render state of the movement list. `generation` changes on every new workout so
@@ -28,6 +29,9 @@ const list = {
   leaving: new Map()
 };
 let hasRenderedIntensityOnce = false;
+
+/** The swaps of the shown workout, for Undo. */
+const history = createSwapHistory();
 
 const getListEl = () => document.getElementById('wodMovementsList');
 const getRowEl = (listEl, idx) => listEl.querySelector(`[data-wod-row-index="${idx}"]`);
@@ -63,7 +67,8 @@ function refreshRowTemplate(idx) {
     list.open = options.length > 0 ? { ...list.open, options } : null;
   }
   const open = list.open?.idx === idx ? list.open : (list.leaving.get(idx) ?? null);
-  list.rowTemplates[idx] = wodRowTemplate(item, idx, { ...list.rowOpts[idx], open });
+  const undo = history.lastRow() === idx;
+  list.rowTemplates[idx] = wodRowTemplate(item, idx, { ...list.rowOpts[idx], open, undo });
 }
 
 const INTENSITY_OPTIONS = [
@@ -148,6 +153,7 @@ export function renderWorkoutCard(wod, { animate = true, playPreview = true } = 
   const listEl = getListEl();
   BiomechanicalStickAnimator.unregisterCanvasesIn(listEl);
   list.wod = wod;
+  history.clear();
   list.generation += 1;
   list.open = null;
   list.leaving = new Map();
@@ -226,7 +232,11 @@ export function applyWodIntensity(wod, tier) {
 // Opening and changing rows
 // ---------------------------------------------------------------------------
 
-/** Run `change`, then move each of `rows` from its old height to its new one. */
+/**
+ * Run `change`, then move each of `rows` from its old height to its new one.
+ * `animateHeight` measures before and after its change, so the calls are nested: every row
+ * is measured around the same single `change`.
+ */
 function moveHeights(rows, change) {
   const moves = [];
   const measureAround = (inner, row) => () => {
@@ -312,6 +322,26 @@ export function openRowQuestion(wod, idx, question = 'scale') {
   );
 }
 
+/** What says that the user moves the page. */
+const USER_MOVES = ['wheel', 'touchmove', 'pointerdown'];
+
+/**
+ * Once the row has closed, bring it back if it is out of the window: Safari gives up on the
+ * scrolling when the page gets shorter under it. Not if the user has moved the page since.
+ */
+function showAgain(rowEl, closed) {
+  let moved = false;
+  const note = () => {
+    moved = true;
+  };
+  for (const type of USER_MOVES) window.addEventListener(type, note, { passive: true });
+  closed.then(() => {
+    for (const type of USER_MOVES) window.removeEventListener(type, note);
+    const { top, bottom } = rowEl.getBoundingClientRect();
+    if (!moved && (bottom < 0 || top > window.innerHeight)) showRow(rowEl);
+  });
+}
+
 /**
  * Re-render one row after its movement changed (swap, scale, ladder), and the other rows
  * with it: a swap can change their reps and what they offer. Everything is there at once;
@@ -341,13 +371,7 @@ export function updateWodRow(wod, idx, { onUpdated } = {}) {
     closed = moveHeights([rowEl], draw);
   });
   dropLeaving(listEl, [idx], closed);
-  if (wasOpen) {
-    // Safari gives up on the scrolling when the page gets shorter under it.
-    closed.then(() => {
-      const { top, bottom } = rowEl.getBoundingClientRect();
-      if (bottom < 0 || top > window.innerHeight) showRow(rowEl);
-    });
-  }
+  if (wasOpen) showAgain(rowEl, closed);
 
   const comeIn = [
     { opacity: 0, transform: 'translateY(8px)' },
@@ -358,6 +382,8 @@ export function updateWodRow(wod, idx, { onUpdated } = {}) {
   }
   const asks = rowEl.querySelector('.wod-row-asks');
   if (asks) play(asks, [{ opacity: 0 }, { opacity: 1 }], { key: 'asks' });
+  // Else a second change starts from the faded tint.
+  stop(rowEl, 'changed');
   play(
     rowEl,
     [
@@ -370,6 +396,7 @@ export function updateWodRow(wod, idx, { onUpdated } = {}) {
 
 /** Swap row `idx` to another movement and refresh the workout metadata. */
 function swapRowMovement(wod, idx, movement, repVal) {
+  history.push(wod, idx);
   const item = wod.items[idx];
   item.movement = movement;
   if (repVal !== undefined) item.customScheme = repVal;
@@ -388,6 +415,7 @@ export function applyLadderMovementToWod(wod, idx, targetMovId) {
   const targetMov = MOVEMENTS_DB.find((m) => m.id === targetMovId);
   if (!targetMov) return false;
 
+  history.push(wod, idx);
   const currentItem = wod.items[idx];
   let nextCustomScheme = null;
   if (currentItem.customScheme !== null && currentItem.customScheme !== undefined) {
@@ -442,6 +470,15 @@ export function bindWorkoutCard({ getWod, ui }) {
     giveFocus(getRowEl(listEl, idx).querySelector('[data-demo-mov]'));
   };
 
+  const undo = () => {
+    const idx = history.undo(getWod());
+    if (idx === null) return;
+    ui.updateWodRow(idx);
+    // The button is gone or in another row.
+    const rowEl = getRowEl(listEl, idx);
+    giveFocus(rowEl.querySelector('[data-ask]') ?? rowEl.querySelector('[data-demo-mov]'));
+  };
+
   listEl.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !list.open) return;
     const { idx, question } = list.open;
@@ -455,6 +492,11 @@ export function bindWorkoutCard({ getWod, ui }) {
 
     if (e.target.closest('[data-open-adv-from-empty]')) {
       ui.openAdvancedModal('equipment');
+      return;
+    }
+
+    if (e.target.closest('[data-undo-swap]') && wod) {
+      undo();
       return;
     }
 

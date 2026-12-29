@@ -1130,7 +1130,6 @@ body {
     display: flex;
     flex-wrap: wrap;
     gap: 0 6px;
-    margin-right: -8px;
     padding-left: 68px;
   }
 
@@ -1176,6 +1175,11 @@ body {
   .wod-ask[data-tone="rose"] {
     --ask: var(--rose);
     --ask-bg: var(--rose-bg);
+  }
+
+  .wod-ask[data-tone="neutral"] {
+    --ask: var(--ink);
+    --ask-bg: var(--fill);
   }
 
   .wod-ask[aria-expanded="true"] > span {
@@ -1347,8 +1351,11 @@ body {
       visibility var(--ms-move);
   }
 
+  /* The padding and margin even out. They leave room for focus rings, which would be cut. */
   .fold > * {
     min-height: 0;
+    margin: -2px;
+    padding: 2px;
     overflow: hidden;
   }
 

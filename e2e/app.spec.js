@@ -1029,3 +1029,45 @@ for (const reducedMotion of ['reduce', 'no-preference']) {
     else expect(steps).toBeGreaterThan(1);
   });
 }
+
+test('Undo takes swaps back one by one, and the focus stays on the changed row', async ({
+  page
+}) => {
+  await loadCindy(page);
+  const before = await readWorkout(page);
+  const row = (idx) => page.locator(`[data-wod-row-index="${idx}"]`);
+  const undo = page.getByRole('button', { name: 'Undo swap' });
+  const swap = async (idx) => {
+    await row(idx).getByRole('button', { name: 'Too hard?' }).click();
+    await row(idx).getByRole('group').getByRole('button').click();
+  };
+  await expect(undo).toHaveCount(0);
+  await swap(0);
+  const between = await readWorkout(page);
+  await swap(1);
+  await expect(undo).toHaveCount(1);
+  await expect(row(1).getByRole('button', { name: 'Undo swap' })).toBeVisible();
+  expect((await undo.boundingBox()).height).toBeGreaterThanOrEqual(44);
+
+  await undo.focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(() => readWorkout(page)).toEqual(between);
+  await expect(row(1).getByRole('button', { name: 'Too hard?' })).toBeFocused();
+  await row(0).getByRole('button', { name: 'Undo swap' }).click();
+  await expect.poll(() => readWorkout(page)).toEqual(before);
+  await expect(undo).toHaveCount(0);
+
+  await swap(0);
+  await rollBtn(page).click();
+  await expect(undo).toHaveCount(0);
+});
+
+test('a swap made in the movement details can be undone', async ({ page }) => {
+  await loadCindy(page);
+  const before = await readWorkout(page);
+  await page.locator('[data-wod-row-index="0"] [data-demo-mov]').click();
+  await page.locator('#movementDemoModal [data-apply-ladder-mov]').first().click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Undo swap' }).click();
+  await expect.poll(() => readWorkout(page)).toEqual(before);
+});

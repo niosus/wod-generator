@@ -1,9 +1,12 @@
 // The page frame at phone, wide, small and landscape sizes: the bars, the Setup
 // column and sheet, and what happens when the window changes between them.
+import { EQUIPMENT_CATALOG } from '../src/data/equipment.js';
+import { gearInSentence } from '../src/ui/labels.js';
 import {
   test,
   expect,
   atRest,
+  DEFAULT_SEED,
   gotoApp,
   MODALS,
   openSetup,
@@ -1840,5 +1843,81 @@ test.describe('the row of Movements gets the focus back', () => {
       await expect(panel(page)).toBeHidden();
       expect(await ring(page)).toEqual([true, false]);
     });
+  });
+});
+
+test('no question leaves its row, whatever gear it names', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await loaded(page);
+  await MODALS.benchmarks.open(page);
+  await page.locator('#benchmarksModal').getByText('Cindy').first().click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  // A swap, so that the row has Undo too.
+  const row = page.locator('[data-wod-row-index="0"]');
+  await row.locator('[data-ask="scale"]').click();
+  await row.locator('[data-scale-item-index]').click();
+  await expect(row.locator('[data-undo-swap]')).toBeVisible();
+
+  for (const width of [320, 375, 402]) {
+    await page.setViewportSize({ width, height: 800 });
+    const names = [...EQUIPMENT_CATALOG.map(gearInSentence), 'rings'];
+    const outside = await row.evaluate((el, gear) => {
+      const style = getComputedStyle(el);
+      const box = el.getBoundingClientRect();
+      const left = box.left + Number.parseFloat(style.paddingLeft);
+      const right = box.right - Number.parseFloat(style.paddingRight);
+      const text = el.querySelector('[data-ask="gear"] > span').lastChild;
+      const asks = [...el.querySelectorAll('.wod-ask')];
+      return gear.filter((name) => {
+        text.textContent = `No ${name}?`;
+        return asks.some((ask) => {
+          const rect = ask.getBoundingClientRect();
+          return rect.left < left - 0.5 || rect.right > right + 0.5;
+        });
+      });
+    }, names);
+    expect(outside, `${width}px`).toEqual([]);
+  }
+});
+
+test('the focus ring of an intensity option is not cut off', async ({ page }) => {
+  await gotoApp(page);
+  const cut = await page.locator('#wodIntensityPanel').evaluate((panel) => {
+    return [...panel.querySelectorAll('.wod-intensity-choice-btn')].flatMap((button) => {
+      button.focus({ focusVisible: true });
+      // Measured after the focus, which can scroll.
+      const clip = panel.firstElementChild.getBoundingClientRect();
+      const { outlineWidth, outlineOffset } = getComputedStyle(button);
+      const ring = Number.parseFloat(outlineWidth) + Number.parseFloat(outlineOffset);
+      const rect = button.getBoundingClientRect();
+      const out = Math.max(
+        clip.left - (rect.left - ring),
+        clip.top - (rect.top - ring),
+        rect.right + ring - clip.right,
+        rect.bottom + ring - clip.bottom
+      );
+      return out > 0.5 ? [`${button.textContent.trim()}: ${out}px`] : [];
+    });
+  });
+  expect(cut).toEqual([]);
+});
+
+test.describe('a workout of one movement', () => {
+  test.use({ seed: DEFAULT_SEED });
+
+  test('opening and closing Setup leaves its page where it was', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await loaded(page);
+    await expect(page.locator('#wodCardBody [data-wod-row-index]')).toHaveCount(1);
+    // A window so low that the page scrolls a little. First lower than the page, to measure it.
+    await page.setViewportSize({ width: PHONE.width, height: 300 });
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    await page.setViewportSize({ width: PHONE.width, height: height - 40 });
+    await page.evaluate(() => window.scrollTo(0, 30));
+    expect(await scrollY(page)).toBe(30);
+    await openSetup(page);
+    await page.keyboard.press('Escape');
+    await expect(sheet(page)).toBeHidden();
+    expect(await scrollY(page)).toBe(30);
   });
 });

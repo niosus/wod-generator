@@ -164,6 +164,7 @@ test('the gear question names the gear in plain words', () => {
   assert.equal(asks('kettlebell'), 'No kettlebell?');
   assert.equal(asks('parallel_bars'), 'No dip bars?');
   assert.equal(asks('bike_erg'), 'No BikeErg?');
+  assert.equal(asks('gym_rings'), 'No rings?');
 });
 
 test('a second swap during the first one counts', () => {
@@ -270,4 +271,128 @@ test('names in capitals are shown in title case, other names as they are', () =>
 test('the card shows the name in title case and leaves the workout alone', () => {
   assert.equal(document.getElementById('wodTitle').textContent, 'Cindy');
   assert.equal(wod.title, 'CINDY');
+});
+
+const undoButtons = () => [...listEl.querySelectorAll('[data-undo-swap]')];
+const undoRows = () => undoButtons().map((el) => Number(el.dataset.undoSwap));
+const questionTexts = (idx) =>
+  [...row(idx).querySelectorAll('.wod-row-asks > button')].map((el) => el.textContent.trim());
+
+test('only the row changed last shows Undo, after its questions', () => {
+  assert.deepEqual(undoRows(), []);
+  swap(0);
+  assert.deepEqual(undoRows(), [0]);
+  const button = undoButtons()[0];
+  assert.equal(button.getAttribute('aria-label'), 'Undo swap');
+  assert.equal(button.textContent.trim(), 'Undo');
+  assert.equal(questionTexts(0).at(-1), 'Undo');
+  swap(1);
+  assert.deepEqual(undoRows(), [1]);
+});
+
+test('a new workout has no Undo', () => {
+  swap(0);
+  wod = cindy();
+  show();
+  assert.deepEqual(undoRows(), []);
+});
+
+test('undo draws the old movement again, and then the swap before it', () => {
+  const names = () => wod.items.map((_, i) => shownName(i));
+  const start = names();
+  swap(0);
+  const between = names();
+  swap(1);
+  undoButtons()[0].click();
+  assert.deepEqual(names(), between);
+  assert.deepEqual(undoRows(), [0]);
+  undoButtons()[0].click();
+  assert.deepEqual(names(), start);
+  assert.deepEqual(undoRows(), []);
+});
+
+test('after undo the focus is on the first question of the row, else on the row', () => {
+  swap(0);
+  undoButtons()[0].focus();
+  undoButtons()[0].click();
+  assert.equal(document.activeElement, row(0).querySelector('[data-ask]'));
+
+  wod.items[2].movement = MOVEMENTS_DB.find((m) => m.id === 'knee_pushups');
+  Object.assign(wod.items[2], { scaleDown: null, isMissingGear: false, isOptionalGear: false });
+  show();
+  card.applyLadderMovementToWod(wod, 2, 'air_squats');
+  card.updateWodRow(wod, 2);
+  undoButtons()[0].click();
+  assert.equal(row(2).querySelector('[data-ask]'), null);
+  assert.equal(document.activeElement, row(2).querySelector('[data-demo-mov]'));
+});
+
+test('a swap from the details can be undone, also in a row without questions', () => {
+  const before = wod.items[2].movement.id;
+  assert.ok(card.applyLadderMovementToWod(wod, 2, 'jump_squats'));
+  card.updateWodRow(wod, 2);
+  assert.deepEqual(undoRows(), [2]);
+  Object.assign(wod.items[2], { scaleDown: null });
+  card.updateWodRow(wod, 2);
+  assert.deepEqual(questionTexts(2), ['Undo']);
+  undoButtons()[0].click();
+  assert.equal(wod.items[2].movement.id, before);
+});
+
+test('an open row stays in step with its options after undo', () => {
+  swap(0);
+  ask(1, 'scale').click();
+  undoButtons()[0].click();
+  assert.deepEqual(expanded(), ['1:scale']);
+  assert.equal(openOptions().length, 1);
+  assert.ok(openOptions()[0].textContent.includes(wod.items[1].scaleDown.text));
+});
+
+test('a second swap of a row is tinted from the start', () => {
+  const tints = [];
+  const animate = mock.method(window.Element.prototype, 'animate', function (frames) {
+    if (this.matches('.wod-row') && frames[0].backgroundColor !== undefined) {
+      tints.push(frames[0].backgroundColor);
+    }
+    return { finished: new Promise(() => {}), cancel: () => {} };
+  });
+  swap(0);
+  swap(0);
+  animate.mock.restore();
+  assert.deepEqual(tints, ['var(--row-changed)', 'var(--row-changed)']);
+});
+
+test('after a swap the page is not pulled back once the user has moved it', async (t) => {
+  const scrolls = t.mock.method(window.HTMLElement.prototype, 'scrollIntoView', () => {});
+  // Every row is above the window.
+  t.mock.method(window.Element.prototype, 'getBoundingClientRect', () => ({
+    top: -100,
+    bottom: -50,
+    left: 0,
+    height: 50
+  }));
+  const swapAndCount = async (event) => {
+    wod = cindy();
+    show();
+    swap(0);
+    const atOnce = scrolls.mock.callCount();
+    if (event) window.dispatchEvent(new window.Event(event));
+    await wait(0);
+    return scrolls.mock.callCount() - atOnce;
+  };
+  assert.equal(await swapAndCount(), 1);
+  for (const event of ['wheel', 'touchmove', 'pointerdown']) {
+    assert.equal(await swapAndCount(event), 0, event);
+  }
+});
+
+test('a Death By row says no minute, an EMOM row does', () => {
+  const badge = () => listEl.querySelector('[data-wod-emom-badge]')?.textContent.trim();
+  const rolls = rollMany(core, 'full', 300, 5, { format: 'EMOM' });
+  wod = rolls.find((w) => WorkoutGenerator.isDeathBy(w));
+  show();
+  assert.equal(badge(), undefined);
+  wod = rolls.find((w) => w.items[0].emomMinuteBadge === 'MIN 1');
+  show();
+  assert.equal(badge(), 'Min 1');
 });
