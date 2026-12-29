@@ -2028,6 +2028,11 @@ body {
     background: #f59e0b;
   }
 
+  /* A transition would win over the animation of timer-dock.js, and move in steps. */
+  [data-timer-progress][data-tone="countdown"] {
+    transition: none;
+  }
+
   [data-timer-progress][data-tone="warning"] {
     background: #f43f5e;
   }

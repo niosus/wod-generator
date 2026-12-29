@@ -1,6 +1,6 @@
 {
   "name": "wodroll",
-  "version": "5.0.3",
+  "version": "5.0.4",
   "description": "Biomechanical HIIT & Functional Fitness WOD Generator",
   "type": "module",
   "scripts": {

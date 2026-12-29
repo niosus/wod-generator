@@ -6,7 +6,7 @@ import { AppState, WorkoutTimer } from '../../core/index.js';
 import { giveFocus } from '../focus.js';
 import { titleCase } from '../labels.js';
 import * as timerFocusModal from '../modals/timer-focus-modal.js';
-import { animateHeight, MS, play, pop, stop } from '../motion.js';
+import { animateHeight, canMove, MS, play, pop, stop } from '../motion.js';
 import { RoundFeedback, tapOrigin } from '../round-feedback.js';
 import { measureBar } from '../shell/bar-heights.js';
 import { isWide, wideScreen } from '../wide-screen.js';
@@ -180,6 +180,29 @@ function renderCardParts(card, snap) {
   }
 }
 
+// The countdown is too short to be drawn in steps. Its bar runs by itself, and every draw
+// only checks that it has not left the timer's clock.
+const sweeps = new WeakMap();
+
+function sweepCountdown(el, snap) {
+  let sweep = sweeps.get(el);
+  if (snap.status !== 'countdown' || !canMove(el)) {
+    sweep?.cancel();
+    sweeps.delete(el);
+    return;
+  }
+  const ms = WorkoutTimer.COUNTDOWN_SECONDS * 1000;
+  const at = (snap.progressPct / 100) * ms;
+  if (sweep && Math.abs(sweep.currentTime - at) < 100) return;
+  if (!sweep) {
+    const frames = [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }];
+    sweep = el.animate(frames, { duration: ms, fill: 'forwards' });
+    sweep.finished.catch(() => {}); // cancelling it is not an error
+    sweeps.set(el, sweep);
+  }
+  sweep.currentTime = at;
+}
+
 export function renderTimerSnapshot(ui, snap) {
   renderStartButtons(AppState.currentWod, WorkoutTimer.getPlan(), snap);
   if (!snap) return;
@@ -232,6 +255,7 @@ export function renderTimerSnapshot(ui, snap) {
     each('progress', (el) => {
       el.style.transform = `scaleX(${ratio})`;
       el.dataset.tone = snap.phaseTone;
+      sweepCountdown(el, snap);
     });
     each('toggle-label', (el) => setText(el, toggleLabel));
     setIconState(root, '[data-timer-toggle-icon]', toggleIcon, wasDrawn);
