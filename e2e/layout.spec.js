@@ -935,13 +935,15 @@ test('a scroll while About unfolds is not taken back', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
   await page.mouse.move(200, 300);
   await page.mouse.wheel(0, -600);
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(Math.max(0, before - 600));
-  const chosen = await page.evaluate(() => window.scrollY);
+  // Not all the way to 0: a browser scrolls before the page hears of the wheel, and the step
+  // the page takes in that frame comes on top. Taken back, it would be at the end again.
+  const scrolled = () => page.evaluate(() => window.scrollY);
+  await expect.poll(scrolled).toBeLessThan(before / 2);
   await page
     .locator('#appFooterAboutPanel')
     .evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
   await page.evaluate(() => new Promise((done) => setTimeout(done, 100)));
-  expect(await page.evaluate(() => window.scrollY)).toBe(chosen);
+  expect(await scrolled()).toBeLessThan(before / 2);
 });
 
 test('what gets the keyboard focus is not under a bar', async ({ page }) => {
