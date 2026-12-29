@@ -48,6 +48,25 @@ test('the theme button follows the device again when the result is the same', ()
   assert.equal(nextTheme('light'), 'system');
 });
 
+test('the icon of the theme button pops in when light or dark changes', (t) => {
+  setDevice('light');
+  document.body.innerHTML = `
+    <button id="themeToggleBtn"><span data-theme-icon><i id="themeToggleIcon" data-lucide="sun"></i></span></button>`;
+  const popped = [];
+  t.mock.method(window.Element.prototype, 'animate', function (frames) {
+    popped.push([this.matches('[data-theme-icon]'), frames[0].transform]);
+    return { finished: Promise.resolve(), cancel() {} };
+  });
+  header.renderTheme('light');
+  assert.equal(popped.length, 0); // the page opens
+  header.renderTheme('dark');
+  assert.deepEqual(popped, [[true, 'scale(0.9)']]);
+  header.renderTheme('dark');
+  assert.equal(popped.length, 1);
+  header.renderTheme('light');
+  assert.equal(popped.length, 2);
+});
+
 test('the theme button says and shows what it does', () => {
   setDevice('light');
   document.body.innerHTML = `

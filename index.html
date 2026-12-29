@@ -145,7 +145,7 @@
   <!-- Application Styles & Entry Module (bundled via Vite) -->
 </head>
 
-<body class="bg-page text-ink selection:bg-volt selection:text-zinc-950">
+<body class="bg-page text-ink selection:bg-volt selection:text-black">
 
   <!-- LOADING PLACEHOLDER: the page's shapes, over everything until the first workout is ready.
        It uses the page's own layout classes, so nothing moves when it fades. -->
@@ -275,7 +275,7 @@
       <div class="web-only">
         <button id="themeToggleBtn" type="button" class="float-button float-icon press glass"
           title="Switch between light and dark" aria-label="Switch between light and dark">
-          <i id="themeToggleIcon" data-lucide="sun"></i>
+          <span data-theme-icon><i id="themeToggleIcon" data-lucide="sun"></i></span>
         </button>
       </div>
     </nav>
@@ -425,20 +425,20 @@
       <div id="appFooterAboutRow" class="flex items-center gap-4 cursor-pointer select-none">
         <span>WODROLL <span id="appVersionBadge" class="hidden tabular-nums"></span></span>
         <a href="https://github.com/niosus/wod-generator" target="_blank" rel="noopener noreferrer"
-          class="ml-auto h-11 min-w-11 flex items-center justify-center hover:text-zinc-950 dark:hover:text-zinc-50 transition">GitHub</a>
+          class="ml-auto h-11 min-w-11 flex items-center justify-center press hover:text-ink">GitHub</a>
         <button type="button" id="appFooterAboutBtn" aria-expanded="false" aria-controls="appFooterAboutPanel"
-          class="inline-flex items-center gap-1.5 h-11 hover:text-zinc-950 dark:hover:text-zinc-50 transition">
+          class="inline-flex items-center gap-1.5 h-11 press hover:text-ink">
           <span>About</span>
           <i data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-200 group-open:rotate-180"></i>
         </button>
       </div>
 
-      <div id="appFooterAboutPanel" hidden>
-        <p class="pt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+      <div id="appFooterAboutPanel" class="fold is-collapsed">
+        <div><p class="pt-2 text-sm leading-relaxed text-sub">
           WODROLL is a free HIIT and functional fitness WOD generator. It rolls AMRAP, EMOM, For Time and Tabata
           workouts for bodyweight, home gym or full gym equipment, and includes classic Girls and Hero benchmarks.
           Every movement has an animated form demo and scaling options, and any workout can be shared as a link or an image.
-        </p>
+        </p></div>
       </div>
     </div>
   </footer>
@@ -451,7 +451,7 @@
       <i data-lucide="sliders-horizontal"></i>
     </button>
     <button id="rerollWodBtn" type="button" class="roll-button press">
-      <i data-lucide="refresh-cw"></i>
+      <span data-roll-icon><i data-lucide="refresh-cw"></i></span>
       <span data-roll-label>Roll</span>
     </button>
     <button id="wodTimeCapBadge" type="button" data-start-timer class="float-button press glass disabled:opacity-40">
@@ -464,7 +464,7 @@
        adds its Log button after the buttons at its end. -->
   <aside id="wodTimerCompactCard" aria-label="Workout timer" class="timer-bar glass">
     <div class="round-wave" aria-hidden="true"></div>
-    <button type="button" data-timer-action="focus" title="Full-screen timer" class="timer-bar-open">
+    <button type="button" data-timer-action="focus" title="Full-screen timer" class="timer-bar-open press">
       <span class="timer-bar-clock">
         <span data-timer-clock class="timer-clock"></span>
         <i data-lucide="chevron-up"></i>
@@ -710,7 +710,7 @@
 
       <!-- The place to tap for each round, or to finish. Then the result. -->
       <div data-timer-tap class="timer-tap">
-        <button type="button" data-timer-context-btn class="timer-tap-area">
+        <button type="button" data-timer-context-btn class="timer-tap-area press">
           <span data-round-counter data-timer-tap-count aria-live="polite" aria-atomic="true" class="timer-tap-count">0</span>
           <span data-timer-tap-word class="timer-tap-word"></span>
           <span data-timer-tap-hint class="timer-tap-hint"></span>

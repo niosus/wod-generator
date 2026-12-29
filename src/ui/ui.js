@@ -417,11 +417,8 @@ const UI = {
     const sig = WorkoutGenerator.getWodSignature(wod);
     if (sig) AppState.addRecentWorkout(sig, wod.nameId);
     // A swap can rename the workout.
-    const title = titleCase(wod.title);
-    for (const id of ['wodTitle', 'timerFocusWodTitle', 'sharedWodTitleNotice']) {
-      const titleEl = document.getElementById(id);
-      if (titleEl && titleEl.textContent !== title) titleEl.textContent = title;
-    }
+    for (const id of ['wodTitle', 'timerFocusWodTitle', 'sharedWodTitleNotice'])
+      this.animateTextUpdate(document.getElementById(id), titleCase(wod.title));
 
     updateWodRow(wod, idx, {
       onUpdated: () => {

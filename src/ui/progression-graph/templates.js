@@ -38,7 +38,7 @@ const relationTemplate = (badgeLabel) => html`<span class="sr-only">
   , ${RELATION_WORDS[badgeLabel] || badgeLabel.toLowerCase()}. Show form and cues</span>`;
 
 const ZOOM_BTN_CLASS =
-  'touch-target w-9 h-9 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-volt text-zinc-700 dark:text-zinc-200 font-bold flex items-center justify-center transition';
+  'touch-target w-9 h-9 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-volt text-zinc-700 dark:text-zinc-200 font-bold flex items-center justify-center press';
 
 export function shellTemplate() {
   return html`
@@ -142,7 +142,7 @@ function portalFooterTemplate(block, ctx) {
                 : `Jump to ${p.targetName} in ${targetLabel || ''}`;
               return html`
                 <button type="button" data-portal-target=${p.targetId}
-                  class="pointer-events-auto w-full px-1.5 py-0.5 rounded border text-[11px] font-semibold truncate text-center transition ${cls}"
+                  class="pointer-events-auto w-full px-1.5 py-0.5 rounded border text-[11px] font-semibold truncate text-center press ${cls}"
                   title=${title}>
                   ${label}
                 </button>

@@ -229,6 +229,15 @@ export async function pickFromMenu(page, row, value) {
   await page.locator(`[role="menu"] [data-value="${value}"]`).click();
 }
 
+/** Setup > Workouts, and close Setup again. */
+export async function pickWorkouts(page, label) {
+  await openSetup(page);
+  await page.locator('[data-setup-row="mode"]').click();
+  await page.locator('[role="menu"]').getByText(label, { exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+}
+
 /** Setup > Movements. */
 async function openMovements(page) {
   await openSetup(page);

@@ -57,8 +57,7 @@ What fills the screen has the color of the page (`--page`), because Safari's too
 into that.
 
 Build the card from `.surface`, `.surface-handle` (grabber and header),
-`.surface-title`, `.surface-close`, `.surface-body` (the part that scrolls) and
-`.surface-footer`; set the wide width with `--dialog-width`. `bindSheetDrag`
+`.surface-title`, `.surface-close` and `.surface-body` (the part that scrolls); set the wide width with `--dialog-width`. `bindSheetDrag`
 (`modals/sheet-drag.js`) lets the header drag the card down to close it. It
 leaves buttons and fields alone, and does nothing where the card is a centered
 dialog. With `canDrag` a part that sometimes scrolls drags only while it does not. `bindSheetPull` lets a bar at the bottom pull a `full` one up. There a pull can
@@ -152,6 +151,11 @@ finished row. Options that are still on their way out are `inert`.
 it before both kinds of swap (an option of a row, and one picked in the movement's details)
 and clears it when a new workout is drawn. "Undo", on the row changed last, takes one swap
 back in place and draws it through `updateWodRow`. The intensity picked last stays.
+
+`workout-change.js` moves from the workout before to a new one: a roll, a benchmark. The new
+one is in the page first. The old rows, and a copy of the old title, lie over it as `.wod-old`
+and fade out, `inert` and without their ids and `data-*`, so nothing finds them. Another roll
+meanwhile takes over from what is seen.
 
 The iPhone app puts its Log button before `#shareWodBtn`, so that button needs a parent with
 room for one more.
@@ -328,6 +332,9 @@ markup in `index.html`, because it finds no `<i data-lucide>` in lit subtrees.
 - Never set `textContent` or `innerHTML` on an element whose content lit
   renders. That deletes lit's markers. To animate a change, re-render, then
   call `play` from `motion.js` on the element (see `refreshAllRows`).
+- `createIcons()` puts a new `<svg>` in the place of every static icon each time. So animate an
+  element around the icon: `data-roll-icon`, `data-theme-icon`. `pop` from `motion.js` is for
+  an icon that has taken the place of another.
 - A number that changes rolls: give an empty element the `rolling(text)`
   directive from `rolling-number.js`, or call `setRollingText` on an element
   lit doesn't draw into.

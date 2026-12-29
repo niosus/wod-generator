@@ -224,7 +224,7 @@ export function renderSetupPanel(state, { outdated }) {
       <div class="setup-viewport">${rootPage(state)}${equipmentPage(state)}</div>
       <div class="setup-footer">
         <button type="button" id="generateWodBtn" class="roll-button press">
-          ${icon('refresh-cw')}<span data-roll-label .textContent=${rollLabel(outdated)}></span>
+          <span data-roll-icon>${icon('refresh-cw')}</span><span data-roll-label .textContent=${rollLabel(outdated)}></span>
         </button>
       </div>
     `,
@@ -295,6 +295,7 @@ export const isWodOutdated = () => wodOutdated;
  * @param {() => void} [hooks.onOutdated] runs first when the workout goes out of date
  */
 export function markWodOutdated(isOutdated, { onOutdated } = {}) {
+  const isChange = wodOutdated !== isOutdated;
   wodOutdated = isOutdated;
   if (isOutdated && onOutdated) onOutdated();
   document.getElementById('wodCardContainer')?.classList.toggle('wod-outdated', isOutdated);
@@ -304,14 +305,7 @@ export function markWodOutdated(isOutdated, { onOutdated } = {}) {
 
   for (const label of document.querySelectorAll('[data-roll-label]')) {
     label.textContent = rollLabel(isOutdated);
-    const button = label.closest('button');
-    button.classList.remove('btn-bump');
-    if (!isOutdated) continue;
-    void button.offsetWidth;
-    button.classList.add('btn-bump');
-    button.addEventListener('animationend', () => button.classList.remove('btn-bump'), {
-      once: true
-    });
+    if (isChange) play(label, [{ opacity: 0.2 }, { opacity: 1 }], { ms: MS.quick, key: 'text' });
   }
   lucide.createIcons();
   BiomechanicalStickAnimator.notifyStateChange();

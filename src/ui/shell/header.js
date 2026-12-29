@@ -2,6 +2,7 @@
 // script in index.html applies the theme before first paint; this module keeps it in
 // sync afterwards.
 import { lucide } from '../lucide-icons.js';
+import { pop } from '../motion.js';
 
 let headerResizeObserver = null;
 let headerResizeBound = false;
@@ -72,12 +73,10 @@ function refreshPageEdges(root) {
  */
 export function renderTheme(theme) {
   const isDark = isDarkTheme(theme);
-
-  if (typeof document !== 'undefined' && document.documentElement) {
-    const root = document.documentElement;
-    if (root.classList.contains('dark') !== isDark) refreshPageEdges(root);
-    root.classList.toggle('dark', isDark);
-  }
+  const root = document.documentElement;
+  const isChange = root.classList.contains('dark') !== isDark;
+  if (isChange) refreshPageEdges(root);
+  root.classList.toggle('dark', isDark);
 
   const label = isDark ? 'Switch to light theme' : 'Switch to dark theme';
   const button = document.getElementById('themeToggleBtn');
@@ -85,6 +84,9 @@ export function renderTheme(theme) {
   button?.setAttribute('title', label);
   document.getElementById('themeToggleIcon')?.setAttribute('data-lucide', isDark ? 'moon' : 'sun');
   lucide.createIcons();
+  // Around the icon, because createIcons() puts a new one in its place each time.
+  const iconEl = button?.querySelector('[data-theme-icon]');
+  if (isChange && iconEl) pop(iconEl);
   return isDark;
 }
 

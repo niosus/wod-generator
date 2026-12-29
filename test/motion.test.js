@@ -2,7 +2,15 @@
 import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Window } from 'happy-dom';
-import { animateHeight, EASE, flip, MS, play, reducedMotion } from '../src/ui/motion.js';
+import {
+  animateHeight,
+  animateHeights,
+  EASE,
+  flip,
+  MS,
+  play,
+  reducedMotion
+} from '../src/ui/motion.js';
 
 const window = new Window({ url: 'http://localhost/' });
 globalThis.window = window;
@@ -52,6 +60,16 @@ test('play animates with the shared curve and resolves when it ends', async () =
   calls[0].finish();
   await ended;
   assert.equal(done, true);
+});
+
+test('until a delayed animation begins, the element shows its first keyframe', () => {
+  play(el, [{ opacity: 0 }, { opacity: 1 }], { delay: 60 });
+  assert.deepEqual(calls[0].options, {
+    duration: MS.move,
+    easing: EASE,
+    delay: 60,
+    fill: 'backwards'
+  });
 });
 
 test('a new animation with the same key replaces the running one', async () => {
@@ -112,6 +130,21 @@ test('animateHeight moves from the old height to the new one', () => {
   const [from, to] = calls[0].keyframes;
   assert.equal(from.height, '100px');
   assert.equal(to.height, '160px');
+});
+
+test('animateHeights moves several elements around one change', () => {
+  const other = document.createElement('div');
+  document.body.append(other);
+  let changes = 0;
+  place(el, () => ({ height: changes ? 160 : 100 }));
+  place(other, () => ({ height: changes ? 40 : 80 }));
+  animateHeights([el, other], () => {
+    changes += 1;
+  });
+  assert.equal(changes, 1);
+  const moves = new Map(calls.map((c) => [c.el, c.keyframes.map((frame) => frame.height)]));
+  assert.deepEqual(moves.get(el), ['100px', '160px']);
+  assert.deepEqual(moves.get(other), ['80px', '40px']);
 });
 
 test('a second height change starts at the height on screen and ends at the true one', () => {

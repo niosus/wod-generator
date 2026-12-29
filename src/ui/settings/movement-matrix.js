@@ -98,7 +98,7 @@ const movementCard = (state, mov, availableIdSet) => {
                   type="button"
                   data-demo-mov=${mov.id}
                   aria-label="Form and scaling for ${mov.name}"
-                  class="touch-target self-start -ml-2 h-9 px-2 rounded-lg text-sm font-semibold text-sub hover:text-ink flex items-center gap-1 transition"
+                  class="touch-target self-start -ml-2 h-9 px-2 rounded-lg text-sm font-semibold text-sub hover:text-ink flex items-center gap-1 press"
                 >
                   <span>Form</span>
                   ${icon('chevron-right', 'w-4 h-4')}

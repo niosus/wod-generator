@@ -10,6 +10,7 @@ import {
   showToast,
   PHONE,
   WIDE,
+  pickWorkouts,
   rollBtn,
   startTimer,
   endTimer
@@ -96,6 +97,95 @@ for (const [name, m] of Object.entries(MODALS)) {
     await expect(modal).toBeHidden();
   });
 }
+
+test('rolling twice quickly shows the second workout, fully visible', async ({ page }) => {
+  await gotoApp(page);
+  await pickWorkouts(page, 'Generated'); // a benchmark's signature has no movements
+  await rollBtn(page).dblclick();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('#wodTitle, [data-wod-row-index]')].every(
+          (el) => getComputedStyle(el).opacity === '1'
+        )
+      )
+    )
+    .toBe(true);
+  const { movementIds } = await readWorkout(page);
+  const latest = await page.evaluate(
+    (k) => JSON.parse(localStorage.getItem(k)).recentWorkoutSignatures,
+    PREFS_KEY
+  );
+  // The last one belongs to the second roll: "AMRAP:burpees-pullups".
+  expect(latest.at(-1).split(':')[1]).toBe([...movementIds].sort().join('-'));
+});
+
+/** Wait until the old workout is gone, and check that all of the new one is there. */
+async function expectOneWholeWorkout(page) {
+  await expect(page.locator('.wod-old')).toHaveCount(0);
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const list = document.getElementById('wodMovementsList');
+        const parts = [
+          ...document.getElementById('wodTitle').parentElement.children,
+          ...list.children
+        ];
+        return parts.filter((el) => {
+          const { opacity, transform } = getComputedStyle(el);
+          return opacity !== '1' || transform !== 'none';
+        }).length;
+      })
+    )
+    .toBe(0);
+}
+
+test('a roll in the middle of a loading benchmark or a swap wins', async ({ page }) => {
+  await loadCindy(page);
+  await pickWorkouts(page, 'Generated');
+  await rollBtn(page).click();
+  await page.locator('#openBenchmarksModalBtn').click();
+  await page.locator('#benchmarksModal').getByText('Cindy').first().click();
+  await rollBtn(page).click();
+  await expect(page.locator('#wodTitle')).not.toHaveText('Cindy');
+  await expectOneWholeWorkout(page);
+  const rows = page.locator('#wodMovementsList [data-wod-row-index]');
+  expect(await rows.count()).toBe((await readWorkout(page)).movementIds.length);
+
+  await loadCindy(page);
+  await page.locator('#wodMovementsList [data-ask]').first().click();
+  await page.evaluate(() => {
+    document.querySelector('#wodMovementsList .wod-option').click();
+    document.querySelector('#rerollWodBtn').click();
+  });
+  await expect(page.locator('#wodTitle')).not.toHaveText('Cindy');
+  await expectOneWholeWorkout(page);
+  await expect(page.locator('#wodMovementsList')).toHaveCSS('height', /px$/);
+  expect(await page.locator('#wodMovementsList').evaluate((el) => el.style.height)).toBe('');
+});
+
+test('light and dark change at once, text and cards together', async ({ page }) => {
+  await gotoApp(page);
+  const colors = () =>
+    page.evaluate(() =>
+      [
+        'body',
+        '#wodTitle',
+        '#wodMovementsList',
+        '#wodMovementsList button',
+        '#rerollWodBtn',
+        '#shareWodBtn'
+      ]
+        .map((selector) => document.querySelector(selector))
+        .map((el) => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor].join())
+    );
+  const before = await colors();
+  await page.evaluate(() => document.querySelector('#themeToggleBtn').click());
+  const atOnce = await colors();
+  await page.waitForTimeout(500);
+  expect(atOnce).toEqual(await colors());
+  expect(atOnce).not.toEqual(before);
+});
 
 test('share round trip opens the same workout in a new page', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);

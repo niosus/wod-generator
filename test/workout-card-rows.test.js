@@ -22,9 +22,12 @@ mock.method(BiomechanicalStickAnimator, 'registerCanvas', () => {});
 mock.method(BiomechanicalStickAnimator, 'unregisterCanvasesIn', () => {});
 
 document.body.innerHTML = `
+  <button><span data-roll-icon></span></button>
   <div id="wodCardContainer">
-    <h1 id="wodTitle"></h1>
-    <p id="wodPrescriptionHeader"></p>
+    <div id="wodTitleSection">
+      <h1 id="wodTitle"></h1>
+      <p id="wodPrescriptionHeader"></p>
+    </div>
     <div id="wodMovementsList"></div>
     <p id="wodStimulusText"></p>
     <p id="wodLogicText"></p>
@@ -395,4 +398,111 @@ test('a Death By row says no minute, an EMOM row does', () => {
   wod = rolls.find((w) => w.items[0].emomMinuteBadge === 'MIN 1');
   show();
   assert.equal(badge(), 'Min 1');
+});
+
+// --- A new workout ---
+
+/** Record what is animated from now on. Nothing ends before `end()`. */
+function watchMotion(t) {
+  const moves = [];
+  t.mock.method(window.Element.prototype, 'animate', function (frames, options) {
+    const move = { el: this, frames, options };
+    moves.push(move);
+    const finished = new Promise((resolve) => {
+      move.end = resolve;
+    });
+    return { finished, cancel: move.end };
+  });
+  const end = async () => {
+    for (const move of moves) move.end();
+    await wait(0);
+  };
+  t.after(end);
+  return { moves, end };
+}
+const roll = (next) => {
+  wod = next;
+  card.renderWorkoutCard(wod, { playPreview: false });
+};
+const old = () => [...document.querySelectorAll('.wod-old')];
+
+test('a new workout is there at once, and pictures of the old one fade over it', async (t) => {
+  const oldRow = row(0);
+  const { moves, end } = watchMotion(t);
+  roll(benchmark('helen'));
+  assert.equal(document.getElementById('wodTitle').textContent, 'Helen');
+  const shownIds = [...listEl.querySelectorAll('[data-demo-mov]')].map((el) => el.dataset.demoMov);
+  assert.deepEqual(
+    shownIds,
+    wod.items.map((item) => item.movement.id)
+  );
+
+  const [title, rows] = old();
+  assert.match(title.textContent, /Cindy/);
+  assert.equal(rows.children.length, 3);
+  assert.ok(rows.firstElementChild === oldRow); // with its drawn figure
+  for (const el of [title, rows]) {
+    assert.ok(el.inert);
+    assert.equal(el.getAttribute('aria-hidden'), 'true');
+    assert.equal(el.querySelectorAll('[id], [data-demo-mov], [data-ask]').length, 0);
+  }
+  const fades = moves.filter(({ el }) => el.closest('.wod-old'));
+  assert.equal(fades.length, 5);
+  for (const { frames, options } of fades) {
+    assert.equal(frames.at(-1).opacity, 0);
+    assert.equal(options.duration, 120);
+  }
+  await end();
+  assert.equal(old().length, 0);
+});
+
+test('the title and the rows come in one after another, from 8px at most', (t) => {
+  const { moves } = watchMotion(t);
+  roll(benchmark('helen'));
+  const delayOf = (el) => moves.find((m) => m.el === el && m.frames[0].transform)?.options.delay;
+  const first = delayOf(document.getElementById('wodTitle'));
+  assert.equal(delayOf(document.getElementById('wodPrescriptionHeader')), first);
+  wod.items.forEach((_, i) => {
+    assert.equal(delayOf(row(i)), first + 30 * (i + 1));
+  });
+  assert.ok(first <= 120);
+  for (const { frames } of moves.filter((m) => m.frames[0].transform)) {
+    assert.deepEqual(frames, [
+      { opacity: 0, transform: 'translateY(8px)' },
+      { opacity: 1, transform: 'none' }
+    ]);
+  }
+});
+
+test('the icon of Roll makes a half turn', (t) => {
+  const { moves } = watchMotion(t);
+  roll(benchmark('helen'));
+  const [turn, ...more] = moves.filter(({ el }) => el.matches('[data-roll-icon]'));
+  assert.equal(more.length, 0);
+  assert.deepEqual(turn.frames, [{ rotate: '0deg' }, { rotate: '180deg' }]);
+  assert.equal(turn.options.duration, 400);
+});
+
+test('nothing of the old workout is kept when nothing moves', (t) => {
+  const { moves } = watchMotion(t);
+  const { matchMedia } = window;
+  window.matchMedia = () => ({ matches: true });
+  roll(cindy());
+  window.matchMedia = matchMedia;
+  assert.deepEqual([old().length, moves.length], [0, 0]);
+  show(); // `animate: false`
+  assert.deepEqual([old().length, moves.length], [0, 0]);
+});
+
+test('a roll during a roll and during a swap shows the last workout', async (t) => {
+  const { end } = watchMotion(t);
+  swap(0);
+  roll(benchmark('helen'));
+  roll(benchmark('fran'));
+  assert.equal(document.getElementById('wodTitle').textContent, 'Fran');
+  assert.equal(listEl.querySelectorAll('[data-wod-row-index]').length, wod.items.length);
+  assert.deepEqual(undoRows(), []);
+  await end();
+  assert.equal(old().length, 0);
+  assert.equal(listEl.children.length, wod.items.length);
 });

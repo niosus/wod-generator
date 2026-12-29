@@ -12,7 +12,7 @@ export function setFooterAboutOpen(open) {
   if (!wrap || !btn || !panel) return;
   wrap.toggleAttribute('open', open);
   btn.setAttribute('aria-expanded', String(open));
-  panel.hidden = !open;
+  panel.classList.toggle('is-collapsed', !open);
 }
 
 export function bindFooterAbout() {
