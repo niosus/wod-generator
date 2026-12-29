@@ -757,10 +757,12 @@ const WorkoutSharing = {
       if (offset.pos >= bytes.length) return null;
       const numItems = bytes[offset.pos++];
       const newItems = [];
+      let hasUnknownMovements = false;
       for (let i = 0; i < numItems; i++) {
         const movRef = this.readCatalogRef(bytes, offset, V2_CANONICAL_MOVEMENT_IDS, db);
         if (!movRef) return null;
         const stationModified = movRef.flag;
+        if (!movRef.item) hasUnknownMovements = true;
         const mov = movRef.item || db[0];
         const stationIndex = bm.format === 'EMOM' || bm.format === 'INTERVALS' ? i : null;
         if (stationModified) {
@@ -783,6 +785,7 @@ const WorkoutSharing = {
         }
       }
       restoredWod.items = newItems;
+      if (hasUnknownMovements) restoredWod.hasUnknownMovements = true;
       wg.refreshWodCollisionFreeMetadata(restoredWod);
       return restoredWod;
     }
@@ -799,9 +802,11 @@ const WorkoutSharing = {
 
     const offset = { pos: 4 };
     const movements = [];
+    let hasUnknownMovements = false;
     for (let i = 0; i < numItems; i++) {
       const movRef = this.readCatalogRef(bytes, offset, V2_CANONICAL_MOVEMENT_IDS, db);
       if (!movRef) return null;
+      if (!movRef.item) hasUnknownMovements = true;
       movements.push(movRef.item || db[0]);
     }
 
@@ -932,6 +937,7 @@ const WorkoutSharing = {
       difficultyLabel: meta.difficultyLabel,
       prescriptionHeader: meta.prescriptionHeader,
       items,
+      ...(hasUnknownMovements ? { hasUnknownMovements } : {}),
       stimulus: meta.stimulus,
       logic: meta.logic
     };
@@ -1384,12 +1390,13 @@ const WorkoutSharing = {
     };
   },
 
-  getConfigPayloadFromUrl() {
+  /** @param {{ search: string, hash: string }} location the page's, or a parsed link */
+  getConfigPayloadFromUrl(location = window.location) {
     try {
-      const params = new URLSearchParams(window.location.search);
+      const params = new URLSearchParams(location.search);
       if (params.has('cfg')) return params.get('cfg');
 
-      const hash = (window.location.hash || '').replace(/^#/, '');
+      const hash = (location.hash || '').replace(/^#/, '');
       if (hash && !hash.startsWith('z.') && !hash.startsWith('u.') && !hash.startsWith('w.')) {
         const hashParams = new URLSearchParams(hash);
         if (hashParams.has('cfg')) return hashParams.get('cfg');
@@ -1426,13 +1433,14 @@ const WorkoutSharing = {
     return url.toString();
   },
 
-  getPayloadFromUrl() {
+  /** @param {{ search: string, hash: string }} location the page's, or a parsed link */
+  getPayloadFromUrl(location = window.location) {
     try {
-      const params = new URLSearchParams(window.location.search);
+      const params = new URLSearchParams(location.search);
       if (params.has('wod')) return params.get('wod');
       if (params.has('share')) return params.get('share');
 
-      const hash = (window.location.hash || '').replace(/^#/, '');
+      const hash = (location.hash || '').replace(/^#/, '');
       if (hash.startsWith('z.') || hash.startsWith('u.') || hash.startsWith('w.')) return hash;
       if (hash) {
         const hashParams = new URLSearchParams(hash);
@@ -1453,6 +1461,56 @@ const WorkoutSharing = {
     } catch (err) {
       console.warn('Could not decode workout from URL:', err);
       return null;
+    }
+  },
+
+  /**
+   * Read any link to the site, not only the page's own address. A link from a newer version can
+   * need a movement, benchmark or format this one lacks: that is 'unknown'. loadWodFromUrl puts
+   * another movement there instead.
+   * @param {string} href
+   * @returns {Promise<{ kind: 'workout', wod: object } | { kind: 'setup', config: object }
+   *   | { kind: 'unknown' | 'invalid' | 'none' }>}
+   */
+  async readSharedLink(href) {
+    let url;
+    try {
+      url = new URL(href);
+    } catch {
+      return { kind: 'none' };
+    }
+    const payload = this.getPayloadFromUrl(url);
+    const configPayload = payload ? null : this.getConfigPayloadFromUrl(url);
+    if (!payload && !configPayload) return { kind: 'none' };
+    try {
+      if (payload) {
+        const wod = await this.decodeWod(payload);
+        if (wod?.hasUnknownMovements) return { kind: 'unknown' };
+        if (wod) return { kind: 'workout', wod };
+      } else {
+        const config = this.decodeConfig(configPayload);
+        if (config) return { kind: 'setup', config };
+      }
+    } catch {}
+    return { kind: this.isFromNewerVersion(payload, configPayload) ? 'unknown' : 'invalid' };
+  },
+
+  /** Why a payload could not be read: a newer format, or a benchmark this version lacks. */
+  isFromNewerVersion(payload, configPayload) {
+    try {
+      const bytes = this.fromBase64Url(payload || configPayload);
+      const version = bytes[0] & 0b111;
+      if (version > WOD_BINARY_VERSION_EXTENDED) return true;
+      if (!payload || !isBinaryWodVersion(bytes[0]) || !((bytes[0] >> 3) & 1)) return false;
+      const ref = this.readCatalogRef(
+        bytes,
+        { pos: 1 },
+        V2_CANONICAL_BENCHMARK_IDS,
+        CLASSICAL_BENCHMARKS
+      );
+      return Boolean(ref && !ref.item);
+    } catch {
+      return false;
     }
   },
 

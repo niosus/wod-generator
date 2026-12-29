@@ -1,0 +1,14 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["84C6N7AS46.io.github.niosus.wodroll"],
+        "components": [
+          { "/": "/privacy*", "exclude": true },
+          { "/": "/terms*", "exclude": true },
+          { "/": "*" }
+        ]
+      }
+    ]
+  }
+}

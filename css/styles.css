@@ -1791,7 +1791,7 @@ body {
   }
 
   /* On a phone End needs the room that the arrow and the word "rounds" have. */
-  @container timer-bar (width < 24rem) {
+  @container timer-bar (width < 27rem) {
     .timer-end:not([hidden]) ~ .timer-rounds > .timer-round-word,
     .timer-bar[data-can-end] .timer-bar-clock > svg {
       display: none;

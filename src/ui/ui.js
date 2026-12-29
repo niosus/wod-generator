@@ -18,6 +18,7 @@ import {
   renderWorkoutCard,
   updateWodRow
 } from './workout-card.js';
+import { closeMenu } from './menu.js';
 import * as modalBase from './modals/modal-base.js';
 import * as advancedModal from './modals/advanced-modal.js';
 import * as benchmarksModal from './modals/benchmarks-modal.js';
@@ -460,6 +461,12 @@ const UI = {
 
   unlockBodyScroll() {
     modalBase.unlockBodyScroll();
+  },
+
+  /** Close every sheet, dialog and menu over the page, so that the workout is seen. */
+  closeAllModals() {
+    closeMenu();
+    modalBase.closeAllModals();
   },
 
   // Used by the iOS wrapper (WodrollExtensions) for its own modals.

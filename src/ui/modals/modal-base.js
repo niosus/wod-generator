@@ -469,6 +469,7 @@ export function closeModalEl(modal, card, onAfterClose = null) {
 }
 
 // ---------------------------------------------------------------------------
+// The modals of the page and how each is closed: for Escape, and to close them all.
 // Escape: one window listener closes the dialog on top, or the shown modal with the
 // lowest priority number. The timer-reset <dialog> catches Escape earlier, in the capture phase.
 // ---------------------------------------------------------------------------
@@ -512,6 +513,13 @@ export function registerEscapeClose(modalId, priority, close) {
     e.preventDefault();
     entry.close();
   });
+}
+
+/** Close every modal that is shown. The timer-reset question is not one: it needs its answer. */
+export function closeAllModals() {
+  for (const { modalId, close } of escapeEntries) {
+    if (isModalShown(document.getElementById(modalId))) close();
+  }
 }
 
 /**
