@@ -771,6 +771,16 @@
 
   <!-- Application Entry Module -->
   <script type="module" src="/src/main.js"></script>
+  <!-- Cloudflare Web Analytics, only on the public site: not in development, tests or the iOS app -->
+  <script id="analyticsScript">
+    if (location.hostname === 'wodroll.app') {
+      var beacon = document.createElement('script');
+      beacon.type = 'module';
+      beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+      beacon.setAttribute('data-cf-beacon', '{"token": "962c37d6ecc240fca6ec0424cd0363a2"}');
+      document.body.appendChild(beacon);
+    }
+  </script>
 </body>
 
 </html>
