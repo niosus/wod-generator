@@ -55,11 +55,11 @@ const movementCard = (state, mov, availableIdSet) => {
   return html`
               <div
                 data-mov-card=${mov.id}
-                class="relative group rounded-xl p-2 flex flex-col gap-2 transition cursor-pointer select-none hover:bg-zinc-100 dark:hover:bg-zinc-800 ${
+                class="relative group rounded-xl p-2 flex flex-col gap-2 surface-tap select-none ${
                   isIncluded && isAvailableInPool ? '' : 'opacity-60 grayscale'
                 }"
               >
-                <div class="w-full aspect-square rounded-lg bg-zinc-100 dark:bg-zinc-950 overflow-hidden relative">
+                <div class="w-full aspect-square rounded-lg bg-card overflow-hidden relative">
                   <canvas
                     data-matrix-pose=${mov.poseType}
                     width="220"
@@ -71,25 +71,25 @@ const movementCard = (state, mov, availableIdSet) => {
                     data-mov-toggle=${mov.id}
                     ?checked=${isIncluded}
                     aria-label="Include ${mov.name}"
-                    class="absolute top-2 right-2 w-5 h-5 rounded accent-zinc-950 dark:accent-sky-400 cursor-pointer pointer-events-none"
+                    class="absolute top-2 right-2 w-5 h-5 rounded accent-primary cursor-pointer pointer-events-none"
                   />
                 </div>
 
                 <div class="min-w-0 flex-1">
-                  <div class="text-sm font-semibold text-zinc-950 dark:text-zinc-50 break-words leading-snug" title=${mov.name}>
+                  <div class="text-sm font-semibold text-ink break-words leading-snug" title=${mov.name}>
                     ${mov.name}
                   </div>
-                  <div class="flex flex-wrap gap-x-2 text-xs text-zinc-600 dark:text-zinc-400 leading-snug">
+                  <div class="flex flex-wrap gap-x-2 text-xs text-sub leading-snug">
                     <span>${eqName}</span>
                     ${mov.load ? html`<span>${mov.load}</span>` : nothing}
-                    ${mov.difficulty === 'hard' ? html`<span class="font-semibold text-zinc-950 dark:text-zinc-50">Rx+</span>` : nothing}
+                    ${mov.difficulty === 'hard' ? html`<span class="font-semibold text-ink">Rx+</span>` : nothing}
                   </div>
                 </div>
                 <button
                   type="button"
                   data-demo-mov=${mov.id}
                   aria-label="Form and scaling for ${mov.name}"
-                  class="touch-target self-start -ml-2 h-9 px-2 rounded-lg text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 hover:bg-zinc-200 dark:hover:bg-zinc-700 flex items-center gap-1 transition"
+                  class="touch-target self-start -ml-2 h-9 px-2 rounded-lg text-sm font-semibold text-sub hover:text-ink flex items-center gap-1 transition"
                 >
                   <span>Form</span>
                   ${icon('chevron-right', 'w-4 h-4')}
@@ -99,7 +99,7 @@ const movementCard = (state, mov, availableIdSet) => {
 };
 
 const noMatches = () => html`
-            <div class="col-span-full text-center py-8 text-sm text-zinc-600 dark:text-zinc-400">
+            <div class="col-span-full text-center py-8 text-base text-sub">
               No movements match this filter${showAllEquipment ? '' : ' with your equipment'}.
             </div>
           `;
@@ -114,12 +114,12 @@ function renderHardSwitch(state, activePool) {
     hardSwitch.setAttribute('aria-checked', isOn ? 'true' : 'false');
     if (isOn) {
       hardSwitch.className =
-        'relative inline-flex h-7 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out bg-zinc-950 dark:bg-volt';
+        'relative inline-flex h-7 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out bg-tint';
       hardKnob.className =
-        'pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white dark:bg-zinc-950 shadow transition duration-200 ease-in-out translate-x-6';
+        'pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 ease-in-out translate-x-6';
     } else {
       hardSwitch.className =
-        'relative inline-flex h-7 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out bg-zinc-300 dark:bg-zinc-700';
+        'relative inline-flex h-7 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out bg-faint';
       hardKnob.className =
         'pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 ease-in-out translate-x-0';
     }

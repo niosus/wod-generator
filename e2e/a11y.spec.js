@@ -49,6 +49,16 @@ for (const colorScheme of ['light', 'dark']) {
       expect(await seriousViolations(page, '#advancedModal')).toEqual([]);
     });
 
+    test('timer reset question', async ({ page }) => {
+      await gotoApp(page);
+      await page.locator('#wodTimeCapBadge').click();
+      await page.locator('[data-timer-action="toggle"]:visible').first().click();
+      await page.locator('#rerollWodBtn').click();
+      await expect(page.locator('#timerResetDialog')).toBeVisible();
+      await page.waitForTimeout(400);
+      expect(await seriousViolations(page, '#timerResetDialog')).toEqual([]);
+    });
+
     for (const [name, m] of Object.entries(MODALS)) {
       test(`${name} modal`, async ({ page }) => {
         await gotoApp(page);
@@ -68,6 +78,7 @@ const DIALOG_NAMES = {
   advanced: /^Tune$/,
   demo: /\S/,
   benchmarks: /Benchmark/i,
+  share: /^Share workout$/,
   scale: /\S/,
   timerFocus: /Gym clock/
 };
@@ -138,13 +149,20 @@ test('a toast shown over an open dialog is on top, and goes back to <body> after
   const toast = page.locator('#wodRollToast');
   await expect(toast).toBeVisible();
   expect(await toast.evaluate((t) => t.parentElement.id)).toBe('advancedModal');
-  // Topmost at its centre: nothing paints over it.
+  // Topmost at its centre: nothing paints over it. Taps go through it, so it has
+  // to take them for a moment to be found.
   expect(
     await toast.evaluate((t) => {
       const r = t.firstElementChild.getBoundingClientRect();
-      return t.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      const isHit = () =>
+        t.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      const takesTaps = isHit();
+      t.style.pointerEvents = 'auto';
+      const onTop = isHit();
+      t.style.pointerEvents = '';
+      return { takesTaps, onTop };
     })
-  ).toBe(true);
+  ).toEqual({ takesTaps: false, onTop: true });
   await page.keyboard.press('Escape');
   await expect(page.locator('#advancedModal')).toBeHidden();
   expect(await toast.evaluate((t) => t.parentElement === document.body)).toBe(true);

@@ -96,12 +96,12 @@ export function dotForKey({ lanes }, selectedId, key) {
   return next.dots.reduce((a, b) => (gap(b) < gap(a) ? b : a)).mov.id;
 }
 
-const AXIS_TITLE = 'fill-zinc-600 dark:fill-zinc-400 text-xs';
-const AXIS_VALUE = 'fill-zinc-950 dark:fill-zinc-50 text-xs font-semibold tabular-nums';
-const DOT_ON = 'fill-volt-700 dark:fill-volt stroke-volt-700 dark:stroke-volt';
-const DOT_OFF = 'fill-white dark:fill-zinc-900 stroke-zinc-500';
-const GRID = 'stroke-zinc-200 dark:stroke-zinc-800';
-const RING = 'stroke-zinc-950 dark:stroke-zinc-50';
+const AXIS_TITLE = 'fill-sub text-xs';
+const AXIS_VALUE = 'fill-ink text-xs font-semibold tabular-nums';
+const DOT_ON = 'fill-tint stroke-tint';
+const DOT_OFF = 'fill-card stroke-faint';
+const GRID = 'stroke-sep';
+const RING = 'stroke-ink';
 
 /** "9 reps", and what the line gives when the movement is off it. */
 const repsText = (mov) => {
@@ -110,18 +110,18 @@ const repsText = (mov) => {
 };
 
 const pickedTemplate = (mov) => html`
-    <div class="sticky top-0 z-10 rounded-xl bg-zinc-100 dark:bg-zinc-800 p-3 min-h-16 flex items-center justify-between gap-3" aria-live="polite">
+    <div class="sticky top-0 z-10 rounded-2xl bg-card p-3 min-h-16 flex items-center justify-between gap-3" aria-live="polite">
       ${
         mov
           ? html`<div class="min-w-0">
-              <div class="text-sm font-semibold text-zinc-950 dark:text-zinc-50">${mov.name}</div>
-              <div data-reps class="text-xs text-zinc-600 dark:text-zinc-400">Intensity ${mov.intensity}, ${repsText(mov)}. ${gearNames(mov) || 'Bodyweight'}</div>
+              <div class="text-sm font-semibold text-ink">${mov.name}</div>
+              <div data-reps class="text-xs text-sub">Intensity ${mov.intensity}, ${repsText(mov)}. ${gearNames(mov) || 'Bodyweight'}</div>
             </div>
-            <button type="button" data-demo-mov=${mov.id} aria-label="Form and scaling for ${mov.name}" class="touch-target shrink-0 h-9 px-3 rounded-lg text-sm font-semibold text-zinc-950 dark:text-zinc-50 bg-white dark:bg-zinc-700 hover:bg-zinc-200 dark:hover:bg-zinc-600 inline-flex items-center gap-1 transition">
+            <button type="button" data-demo-mov=${mov.id} aria-label="Form and scaling for ${mov.name}" class="touch-target press shrink-0 h-9 px-3 rounded-full text-sm font-semibold text-ink bg-fill inline-flex items-center gap-1">
               <span>Form</span>
               ${icon('chevron-right', 'w-4 h-4')}
             </button>`
-          : html`<span class="text-sm text-zinc-600 dark:text-zinc-400">Tap a dot to see the movement.</span>`
+          : html`<span class="text-sm text-sub">Tap a dot to see the movement.</span>`
       }
     </div>`;
 
@@ -137,7 +137,7 @@ function linePath(x) {
 
 /** From the picked dot up to its place on the line, and from there to its reps. */
 const guideTemplate = ({ cx, cy, repsY }) =>
-  svg`<path data-guide d=${`M${PAD_LEFT} ${repsY}H${cx}V${cy}`} fill="none" stroke-width="1.5" stroke-dasharray="4 3" class="stroke-zinc-500"></path>`;
+  svg`<path data-guide d=${`M${PAD_LEFT} ${repsY}H${cx}V${cy}`} fill="none" stroke-width="1.5" stroke-dasharray="4 3" class="stroke-faint"></path>`;
 
 /** The chart with its explanation and the picked movement's name. */
 export function intensityChartTemplate(opts) {
@@ -145,7 +145,7 @@ export function intensityChartTemplate(opts) {
   const dots = lanes.flatMap((lane) => lane.dots);
   const isAnyOff = dots.some(({ mov }) => repsPerRound(mov) !== repsOnLine(mov));
   return html`
-    <p class="text-sm text-zinc-600 dark:text-zinc-400 max-w-prose">
+    <p class="text-sm text-sub max-w-prose">
       The line gives each movement its reps from how hard one rep is, with an air squat as 1.
       ${isAnyOff ? 'Movements off the line were set by hand.' : nothing}
       Each workout then fits them to its length and its other movements. Hollow dots aren't in
@@ -194,14 +194,14 @@ export function chartTemplate({ layout, width, selectedId, isOn }) {
           ${[LINE_BOTTOM, bottom].map((edge) => svg`<text x=${x(v)} y=${edge + 16} text-anchor="middle" class=${AXIS_VALUE}>${v}</text>`)}`
       )}
       ${picked ? guideTemplate(picked) : nothing}
-      <path data-rep-line d=${linePath(x)} fill="none" stroke-width="2" class="stroke-volt-700 dark:stroke-volt"></path>
+      <path data-rep-line d=${linePath(x)} fill="none" stroke-width="2" class="stroke-tint"></path>
       ${dots.map(
         ({ cx, repsY }) =>
-          svg`<circle data-level cx=${cx} cy=${repsY} r=${LINE_DOT} class="fill-zinc-500 dark:fill-zinc-400"></circle>`
+          svg`<circle data-level cx=${cx} cy=${repsY} r=${LINE_DOT} class="fill-faint"></circle>`
       )}
       ${lanes.map(
         ({ label, top, dots: own }) => svg`
-          <text x=${PAD_X} y=${top + 14} class="fill-zinc-950 dark:fill-zinc-50 text-sm font-semibold">${label}</text>
+          <text x=${PAD_X} y=${top + 14} class="fill-ink text-sm font-semibold">${label}</text>
           ${own.map(
             ({ mov, cx, cy }) =>
               svg`<circle data-dot=${mov.id} cx=${cx} cy=${cy} r=${DOT} stroke-width="1.5" class=${isOn(mov) ? DOT_ON : DOT_OFF}></circle>`

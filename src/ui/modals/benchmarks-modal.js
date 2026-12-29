@@ -12,6 +12,7 @@ import {
   openModalEl,
   registerEscapeClose
 } from './modal-base.js';
+import { bindSheetDrag } from './sheet-drag.js';
 
 let activeFilter = 'all';
 
@@ -59,31 +60,29 @@ export function benchmarkCardTemplate(bm, eligible) {
       data-load-benchmark=${bm.id}
       role="button"
       tabindex="0"
-      class="cursor-pointer rounded-xl p-4 flex items-start gap-3 transition bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700"
+      class="surface-row surface-tap flex items-center gap-3 py-3 pl-4 pr-3"
     >
-      <div class="min-w-0 flex-1 text-sm">
+      <div class="min-w-0 flex-1 text-sm leading-snug text-sub">
         <div class="flex flex-wrap items-baseline gap-x-2">
-          <span class="text-base font-bold text-zinc-950 dark:text-zinc-50">${bm.title}</span>
-          ${isRx ? html`<span class="text-xs font-semibold text-zinc-950 dark:text-zinc-50">Rx+</span>` : nothing}
-          ${eligible ? nothing : html`<span class="text-xs font-semibold text-rose-700 dark:text-rose-300">Needs other gear</span>`}
+          <span class="text-[1.0625rem] font-semibold text-ink">${bm.title}</span>
+          ${isRx ? html`<span class="font-semibold text-ink">Rx+</span>` : nothing}
+          ${eligible ? nothing : html`<span class="font-semibold text-rose">Needs other gear</span>`}
         </div>
-        <div class="flex flex-wrap gap-x-3 text-zinc-600 dark:text-zinc-400">
+        <div class="flex flex-wrap gap-x-3">
           <span>${plainPrescription(bm)}</span>
           <span class="tabular-nums whitespace-nowrap">${WorkoutGenerator.getClockBadgeLabel(bm)}</span>
         </div>
-        <ul class="mt-2 text-zinc-600 dark:text-zinc-400">
+        <ul class="mt-1">
           ${bm.items.map((it) => html`<li>${it.label}</li>`)}
         </ul>
       </div>
-      ${icon('chevron-right', 'w-4 h-4 mt-0.5 shrink-0 text-zinc-600 dark:text-zinc-400')}
+      ${icon('chevron-right', 'w-[1.125rem] h-[1.125rem] shrink-0 text-faint')}
     </div>
   `;
 }
 
 const emptyListTemplate = html`
-  <div class="col-span-full text-center py-8 text-sm text-zinc-600 dark:text-zinc-400">
-    No benchmarks match.
-  </div>
+  <div class="text-center py-8 text-base text-sub">No benchmarks match.</div>
 `;
 
 // ---------------------------------------------------------------------------
@@ -100,7 +99,9 @@ export function renderBenchmarksModal(filter, searchQuery, isEligible) {
   render(
     list.length === 0
       ? emptyListTemplate
-      : list.map((bm) => benchmarkCardTemplate(bm, isEligible(bm))),
+      : html`<div class="surface-group">
+          ${list.map((bm) => benchmarkCardTemplate(bm, isEligible(bm)))}
+        </div>`,
     getListEl()
   );
 }
@@ -153,6 +154,12 @@ export function bindBenchmarksModal({ ui, loadBenchmark }) {
     ui.closeBenchmarksModal();
   });
   bindBackdropClose('benchmarksModal', () => ui.closeBenchmarksModal());
+  bindSheetDrag({
+    modal: document.getElementById('benchmarksModal'),
+    card: document.getElementById('benchmarksModalCard'),
+    handle: document.querySelector('#benchmarksModal .surface-handle'),
+    close: () => ui.closeBenchmarksModal()
+  });
 
   const searchInput = document.getElementById('benchmarksSearchInput');
   const rerender = (query) => {

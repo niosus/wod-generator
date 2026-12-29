@@ -1,5 +1,5 @@
-// The bottom-right toast (#wodRollToast). Created on first use; the message is
-// always rendered as text.
+// The toast at the bottom of the screen (#wodRollToast). Created on first use; the message is
+// always rendered as text. It has nothing to tap, so taps go to what is under it.
 import { html } from 'lit-html';
 import { hoistAboveModals } from '../modals/modal-base.js';
 import { renderOwned } from '../render-owned.js';
@@ -7,8 +7,10 @@ import { renderOwned } from '../render-owned.js';
 let hideTimeout = null;
 
 const toastTemplate = (message, isOk) => html`
-      <div class="px-4 py-2.5 rounded-xl bg-zinc-950 dark:bg-zinc-900 border ${isOk ? 'border-zinc-800 dark:border-zinc-700 text-white' : 'border-rose-500/40 text-rose-200'} shadow-xl">
-        <p class="text-sm font-semibold">${message}</p>
+      <div class="px-5 py-3 rounded-3xl shadow-xl ${
+        isOk ? 'bg-primary text-on-primary dark:bg-fill dark:text-ink' : 'bg-rose-bg text-rose'
+      }">
+        <p class="text-sm font-semibold text-center">${message}</p>
       </div>
     `;
 
@@ -23,15 +25,16 @@ export function showToast(message, type = 'success') {
     toastEl = document.createElement('div');
     toastEl.id = 'wodRollToast';
     toastEl.className =
-      'fixed bottom-5 right-5 z-[70] transition-all duration-300 opacity-0 translate-y-3 pointer-events-none max-w-sm';
+      'fixed left-1/2 -translate-x-1/2 w-max max-w-[min(24rem,calc(100%-2rem))] z-[70] transition duration-200 ease-[var(--ease)] opacity-0 translate-y-2 pointer-events-none';
     document.body.appendChild(toastEl);
   }
   // Above any open <dialog> (top layer), or it would be painted underneath.
   hoistAboveModals(toastEl);
   renderOwned(toastTemplate(String(message), type === 'success'), toastEl);
-  toastEl.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+  void toastEl.offsetWidth; // drawn unseen first, so it fades in, also when new or moved
+  toastEl.classList.remove('opacity-0', 'translate-y-2');
   clearTimeout(hideTimeout);
   hideTimeout = setTimeout(() => {
-    toastEl.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+    toastEl.classList.add('opacity-0', 'translate-y-2');
   }, 3200);
 }

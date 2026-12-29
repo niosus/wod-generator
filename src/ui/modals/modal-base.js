@@ -1,15 +1,19 @@
 // Shared modal lifecycle: open/close animations, body scroll lock with an
 // open-modal counter, and one Escape listener that closes the top-most modal.
-// The iOS wrapper reaches openModalEl/closeModalEl through UI._openModalEl and
-// UI._closeModalEl, so their behavior must stay as is.
 //
 // The app's modals are native <dialog>s opened with showModal(): top layer,
 // inert page, role and name for assistive tech, and focus returns to the
-// opener on close(). The open/close animation still runs on the same classes;
-// close() is called only after the fade-out. Elements that are not dialogs
-// (the iOS wrapper's own modals) keep working as before, and are hoisted into
-// the top-most open dialog while one is open, so they stay on top and usable.
+// opener on close(). With data-surface="sheet | full | dialog" they are sheets
+// on a phone and dialogs on a wide screen (css/styles.css) and move with
+// motion.js. They stop being modal as soon as they start to close, so the page
+// takes the next tap while they are still on their way out.
+//
+// The iOS wrapper reaches openModalEl/closeModalEl through UI._openModalEl and
+// UI._closeModalEl for its own modals. Those have no data-surface and are not
+// dialogs: they fade by CSS classes, and are hoisted into the top-most open
+// dialog while one is open, so they stay on top and usable.
 import { BiomechanicalStickAnimator } from '../../core/index.js';
+import { MS, play, reducedMotion } from '../motion.js';
 
 let activeModalCount = 0;
 let lockedScrollY = 0;
@@ -163,8 +167,9 @@ function showDialog(modal) {
       closeRegistered(modal.id);
     });
     // If the browser closed it anyway, finish our close so state stays right.
+    // The event comes late: by then the modal may be open again.
     modal.addEventListener('close', () => {
-      if (!modal._isClosing && !modal.classList.contains('hidden')) closeRegistered(modal.id);
+      if (!modal.open && isModalShown(modal)) closeRegistered(modal.id);
     });
   }
 }
@@ -176,43 +181,123 @@ function hideDialog(modal) {
   if (modal.open) modal.close(); // returns focus to the element that opened it
 }
 
+/** The motion.js key of a sheet or dialog on its way in, out or back. */
+export const SURFACE_MOTION = 'surface';
+
+/** Whether `modal` comes up from the bottom edge here, and so can be dragged down. */
+export function slidesUp(modal) {
+  return modal.dataset.surface !== 'dialog' && !window.matchMedia('(min-width: 1024px)').matches;
+}
+
+/** Move the card in or out, and the dimming of the page (the dialog's background) with it. */
+function moveSurface(modal, card, isOpening) {
+  const slides = slidesUp(modal);
+  const shown = { transform: 'none', opacity: 1 };
+  const away = slides
+    ? { transform: `translateY(${modal.clientHeight - card.offsetTop}px)`, opacity: 1 }
+    : { transform: 'translateY(6px) scale(0.985)', opacity: 0 };
+  // A drag leaves the card where the finger let go.
+  const dragged = card.style.transform ? { ...shown, transform: card.style.transform } : shown;
+  const clear = { backgroundColor: 'transparent' };
+  const dimmed = { backgroundColor: 'var(--shade)' };
+  const options = { ms: slides ? MS.sheet : MS.dialog, key: SURFACE_MOTION };
+  const moves = [
+    play(card, isOpening ? [away, shown] : [dragged, away], options),
+    play(modal, isOpening ? [clear, dimmed] : [dimmed, clear], options)
+  ];
+  card.style.transform = '';
+  return Promise.all(moves);
+}
+
+/**
+ * Give the page (or the dialog below) back at once: focus, taps and scrolling.
+ * What is left of `modal` on the screen is only a picture that moves away.
+ */
+function stepAside(modal) {
+  if (isDialog(modal)) hideDialog(modal);
+  modal.inert = true;
+  // Outside the top layer it would vanish behind the dialog below. A popover is
+  // in the top layer too, without making the rest inert.
+  if (dialogStack.length > 0 && modal.showPopover) {
+    modal.popover = 'manual';
+    modal.showPopover();
+  }
+}
+
+function endStepAside(modal) {
+  modal.inert = false;
+  modal.removeAttribute('popover');
+}
+
+// The page is locked once per open modal, however often it is reopened while it closes.
+function holdPage(modal) {
+  if (modal._holdsPage) return;
+  modal._holdsPage = true;
+  lockBodyScroll();
+}
+
+function releasePage(modal) {
+  if (!modal._holdsPage) return;
+  modal._holdsPage = false;
+  unlockBodyScroll();
+}
+
 export function openModalEl(modal, card) {
   if (!modal) return;
-  const wasHiddenOrClosing = modal.classList.contains('hidden') || modal._isClosing;
-  if (modal._closeTimer) {
-    clearTimeout(modal._closeTimer);
-    modal._closeTimer = null;
-  }
+  const wasShown = isModalShown(modal);
+  const isSurface = Boolean(modal.dataset.surface);
+  clearTimeout(modal._closeTimer);
+  modal._closeTimer = null;
   modal._isClosing = false;
 
   modal.classList.remove('hidden', 'backdrop-fade-out');
-  modal.classList.add('flex', 'backdrop-fade-in');
-
-  if (card) {
-    card.classList.remove('modal-fade-out', 'modal-open-anim');
-    void card.offsetWidth;
-    card.classList.add('modal-open-anim');
+  modal.classList.add('flex');
+  if (isSurface) {
+    endStepAside(modal);
+  } else {
+    modal.classList.add('backdrop-fade-in');
+    if (card) {
+      card.classList.remove('modal-fade-out', 'modal-open-anim');
+      void card.offsetWidth;
+      card.classList.add('modal-open-anim');
+    }
   }
 
   if (isDialog(modal)) showDialog(modal);
   else hoistAboveModals(modal);
+  if (isSurface && !wasShown) moveSurface(modal, card, true);
 
   BiomechanicalStickAnimator.pushActiveRoot(modal);
-
-  if (wasHiddenOrClosing) {
-    lockBodyScroll();
-  }
+  holdPage(modal);
 }
 
-// With reduced motion the fade-out is instant (css/styles.css), so don't keep a
-// closed-looking dialog (and the inert page under it) around for 240 ms.
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' &&
-  typeof window.matchMedia === 'function' &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function finishClosing(modal, onAfterClose) {
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+  modal._isClosing = false;
+  BiomechanicalStickAnimator.removeActiveRoot(modal);
+  if (onAfterClose) onAfterClose();
+}
+
+function closeSurface(modal, card, onAfterClose) {
+  const closing = {};
+  modal._isClosing = closing;
+  stepAside(modal);
+  releasePage(modal);
+  moveSurface(modal, card, false).then(() => {
+    // Reopened meanwhile, and maybe closing again.
+    if (modal._isClosing !== closing) return;
+    endStepAside(modal);
+    finishClosing(modal, onAfterClose);
+  });
+}
 
 export function closeModalEl(modal, card, onAfterClose = null) {
   if (!modal || modal.classList.contains('hidden') || modal._isClosing) return;
+  if (modal.dataset.surface) {
+    closeSurface(modal, card, onAfterClose);
+    return;
+  }
   modal._isClosing = true;
 
   modal.classList.remove('backdrop-fade-in');
@@ -226,20 +311,17 @@ export function closeModalEl(modal, card, onAfterClose = null) {
 
   modal._closeTimer = setTimeout(
     () => {
-      modal.classList.add('hidden');
-      modal.classList.remove('flex', 'backdrop-fade-in', 'backdrop-fade-out');
-      if (card) {
-        card.classList.remove('modal-open-anim', 'modal-fade-out');
-      }
+      modal.classList.remove('backdrop-fade-in', 'backdrop-fade-out');
+      if (card) card.classList.remove('modal-open-anim', 'modal-fade-out');
       if (isDialog(modal)) hideDialog(modal);
       else restoreHoisted(modal);
-      unlockBodyScroll();
-      modal._isClosing = false;
+      releasePage(modal);
       modal._closeTimer = null;
-      BiomechanicalStickAnimator.removeActiveRoot(modal);
-      if (onAfterClose) onAfterClose();
+      finishClosing(modal, onAfterClose);
     },
-    prefersReducedMotion() ? 0 : 240
+    // With reduced motion the fade-out is instant (css/styles.css), so don't
+    // keep a closed-looking modal around.
+    reducedMotion() ? 0 : 240
   );
 }
 
@@ -288,11 +370,19 @@ export function registerEscapeClose(modalId, priority, close) {
   });
 }
 
-/** Close the modal when its backdrop (the element with `modalId` itself) is clicked. */
+/**
+ * Close the modal when its backdrop (the element with `modalId` itself) is
+ * clicked. A drag that begins on the card and ends outside it, such as a text
+ * selection, also sends a click there, but doesn't count.
+ */
 export function bindBackdropClose(modalId, close) {
   const modal = document.getElementById(modalId);
   if (!modal) return;
+  let pressed = null;
+  modal.addEventListener('pointerdown', (e) => {
+    pressed = e.target;
+  });
   modal.addEventListener('click', (e) => {
-    if (e.target.id === modalId) close();
+    if (e.target === modal && pressed === modal) close();
   });
 }

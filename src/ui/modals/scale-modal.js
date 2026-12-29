@@ -10,6 +10,7 @@ import {
   openModalEl,
   registerEscapeClose
 } from './modal-base.js';
+import { bindSheetDrag } from './sheet-drag.js';
 
 // The graph view is loaded on demand: it is only used by this modal, so it
 // lives in its own chunk instead of the startup bundle. It is prefetched once
@@ -103,7 +104,7 @@ export function renderScaleModal(
   if (!container || !graphView) return;
 
   BiomechanicalStickAnimator.unregisterCanvasesIn(container);
-  container.className = 'flex-1 min-h-0 px-4 sm:px-6 py-3 flex flex-col';
+  container.className = 'flex-1 min-h-0 px-4 py-3 flex flex-col';
 
   if (graphView._viewportEl && container.querySelector('#graphViewport')) {
     graphView.updateFilter({ patternFilter, searchQuery: query });
@@ -212,6 +213,12 @@ export function bindScaleModal({ ui, findMovement }) {
     closeScaleBtn.addEventListener('click', () => ui.closeScaleModal());
   }
   bindBackdropClose('scaleModal', () => ui.closeScaleModal());
+  bindSheetDrag({
+    modal: document.getElementById('scaleModal'),
+    card: document.getElementById('scaleModalCard'),
+    handle: document.getElementById('scaleModalTopBar'),
+    close: () => ui.closeScaleModal()
+  });
 
   const scaleContainer = document.getElementById('scaleLaddersContainer');
   if (scaleContainer) {

@@ -97,9 +97,9 @@
     })();
   </script>
   <style>
-    /* App modals are <dialog>s that keep their old full-screen div look: the
-       dialog box itself is the tinted overlay (Tailwind classes), so undo the
-       UA dialog box and its ::backdrop. */
+    /* App modals are <dialog>s that fill the window: the dialog itself is the
+       dimmed page and its card is what people see, so undo the browser's own
+       dialog box and ::backdrop. */
     dialog.app-modal {
       margin: 0;
       border: 0;
@@ -115,12 +115,6 @@
     }
     dialog.app-modal:focus {
       outline: none;
-    }
-    .timer-reset-dialog::backdrop {
-      background: rgb(9 9 11 / 0.6);
-    }
-    .dark .timer-reset-dialog::backdrop {
-      background: rgb(9 9 11 / 0.85);
     }
     html {
       overflow-x: clip;
@@ -652,46 +646,41 @@
 
   <!-- ADVANCED MODE MODAL: EQUIPMENT, FORMAT & MOVEMENT POOL -->
   <dialog id="advancedModal" aria-labelledby="advancedModalTitle" tabindex="-1" autofocus
-    class="app-modal fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-zinc-950/60 dark:bg-zinc-950/85">
-    <div id="advancedModalCard"
-      class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-4xl w-full h-full sm:h-[min(100%,88dvh)] flex flex-col shadow-2xl relative overflow-hidden">
+    data-surface="sheet" class="app-modal fixed inset-0 z-50 hidden">
+    <div id="advancedModalCard" class="surface h-full overflow-y-auto" style="--dialog-width: 56rem">
 
       <!-- Modal Header -->
-      <div
-        class="flex items-center justify-between px-4 sm:px-6 pt-4 sm:pt-6 pb-4 shrink-0">
-        <div>
-          <h2 id="advancedModalTitle" class="text-lg font-bold text-zinc-950 dark:text-zinc-50">Tune</h2>
-        </div>
-        <button id="closeAdvancedModalBtn" type="button" aria-label="Close"
-          class="touch-target w-9 h-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition shrink-0 ml-2">
-          <i data-lucide="x" class="w-4 h-4"></i>
+      <div class="surface-handle">
+        <h2 id="advancedModalTitle" class="surface-title">Tune</h2>
+        <button id="closeAdvancedModalBtn" type="button" aria-label="Close" class="surface-close press">
+          <i data-lucide="x" class="w-[20px] h-[20px]"></i>
         </button>
       </div>
 
       <!-- Segmented Tabs -->
       <div
-        class="px-4 sm:px-6 shrink-0 flex flex-wrap items-center justify-between gap-2">
+        class="px-4 shrink-0 flex flex-wrap items-center justify-between gap-2">
         <div
-          class="inline-flex items-center p-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 w-full sm:w-auto">
+          class="inline-flex flex-wrap items-center p-1 rounded-xl bg-fill w-full sm:w-auto">
           <button type="button" data-adv-tab="equipment"
-            class="adv-tab-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+            class="adv-tab-btn flex-1 sm:flex-none">
             Equipment
           </button>
           <button type="button" data-adv-tab="rules"
-            class="adv-tab-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+            class="adv-tab-btn flex-1 sm:flex-none">
             Format
           </button>
           <button type="button" data-adv-tab="movements"
-            class="adv-tab-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            class="adv-tab-btn flex-1 sm:flex-none">
             Movements
           </button>
         </div>
 
-        <p id="modalSelectionPoolText" class="text-xs tabular-nums text-zinc-600 dark:text-zinc-400 ml-auto"></p>
+        <p id="modalSelectionPoolText" class="text-xs tabular-nums text-sub ml-auto"></p>
       </div>
 
       <!-- Tab Panels Container -->
-      <div id="advancedModalBody" class="flex-1 overflow-y-auto p-4 sm:p-6">
+      <div id="advancedModalBody" class="surface-body pt-4 min-h-40">
 
         <!-- TAB 1: EQUIPMENT MATRIX -->
         <div id="advTabEquipment" class="space-y-6">
@@ -720,8 +709,8 @@
         <!-- TAB 2: FORMAT & RULES -->
         <div id="advTabRules" class="hidden space-y-6">
           <div>
-            <div id="modeSelectorLabel" class="block text-sm font-semibold text-zinc-950 dark:text-zinc-50 mb-2">Source</div>
-            <div class="grid grid-cols-3 p-1 rounded-lg bg-zinc-100 dark:bg-zinc-800" role="group" aria-labelledby="modeSelectorLabel" id="modeSelectorGrid">
+            <div id="modeSelectorLabel" class="block text-sm font-semibold text-ink mb-2">Source</div>
+            <div class="grid grid-cols-3 p-1 rounded-xl bg-fill" role="group" aria-labelledby="modeSelectorLabel" id="modeSelectorGrid">
               <button type="button" data-mode="smart" class="mode-btn">Mixed</button>
               <button type="button" data-mode="algorithmic" class="mode-btn">Generated</button>
               <button type="button" data-mode="benchmark" class="mode-btn">Benchmarks</button>
@@ -729,8 +718,8 @@
           </div>
 
           <div>
-            <div id="formatSelectorLabel" class="block text-sm font-semibold text-zinc-950 dark:text-zinc-50 mb-2">Format</div>
-            <div class="grid grid-cols-3 sm:grid-cols-5 p-1 rounded-lg bg-zinc-100 dark:bg-zinc-800" role="group" aria-labelledby="formatSelectorLabel" id="formatSelectorGrid">
+            <div id="formatSelectorLabel" class="block text-sm font-semibold text-ink mb-2">Format</div>
+            <div class="grid grid-cols-3 sm:grid-cols-5 p-1 rounded-xl bg-fill" role="group" aria-labelledby="formatSelectorLabel" id="formatSelectorGrid">
               <button type="button" data-format="ANY" class="format-btn">Any</button>
               <button type="button" data-format="AMRAP" class="format-btn">AMRAP</button>
               <button type="button" data-format="EMOM" class="format-btn">EMOM</button>
@@ -740,8 +729,8 @@
           </div>
 
           <div>
-            <div id="durationSelectorLabel" class="block text-sm font-semibold text-zinc-950 dark:text-zinc-50 mb-2">Duration</div>
-            <div class="grid grid-cols-3 p-1 rounded-lg bg-zinc-100 dark:bg-zinc-800" role="group" aria-labelledby="durationSelectorLabel" id="durationSelectorGrid">
+            <div id="durationSelectorLabel" class="block text-sm font-semibold text-ink mb-2">Duration</div>
+            <div class="grid grid-cols-3 p-1 rounded-xl bg-fill" role="group" aria-labelledby="durationSelectorLabel" id="durationSelectorGrid">
               <button type="button" data-duration="short" class="duration-btn">8–12 min</button>
               <button type="button" data-duration="medium" class="duration-btn">14–20 min</button>
               <button type="button" data-duration="long" class="duration-btn">24–40 min</button>
@@ -749,12 +738,12 @@
           </div>
 
           <div class="flex items-center justify-between gap-3">
-            <span id="hardSwitchLabel" class="text-sm font-semibold text-zinc-950 dark:text-zinc-50"
+            <span id="hardSwitchLabel" class="text-sm font-semibold text-ink"
               title="Muscle-ups, handstand push-ups, pistol squats, squat snatch, devil press, double-unders, toes-to-bar">
               Rx+ high-skill movements
             </span>
             <button id="toggleHardSwitch" type="button" role="switch" aria-checked="false" aria-labelledby="hardSwitchLabel"
-              class="relative inline-flex h-7 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none bg-zinc-300 dark:bg-zinc-700"
+              class="relative inline-flex h-7 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none bg-faint"
               style="width: 52px;">
               <span id="toggleHardKnob"
                 class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 ease-in-out translate-x-0"></span>
@@ -764,7 +753,7 @@
 
         <!-- TAB 3: VISUAL MOVEMENT POOL -->
         <div id="advTabMovements" class="hidden space-y-4">
-          <div id="matrixViewGrid" class="grid grid-cols-2 sm:inline-grid p-1 rounded-lg bg-zinc-100 dark:bg-zinc-800" role="group" aria-label="View">
+          <div id="matrixViewGrid" class="grid grid-cols-2 sm:inline-grid p-1 rounded-xl bg-fill" role="group" aria-label="View">
             <button type="button" data-mview="cards" class="mview-btn">Cards</button>
             <button type="button" data-mview="intensity" class="mview-btn">Intensity</button>
           </div>
@@ -778,8 +767,8 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button id="toggleShowAllMovementsBtn" type="button" aria-pressed="false">Include other equipment</button>
-              <button id="enableAllMovementsBtn" type="button" class="touch-target h-9 px-3 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm font-semibold text-zinc-950 dark:text-zinc-50 transition">Select all shown</button>
-              <button id="disableAllMovementsBtn" type="button" class="touch-target h-9 px-3 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm font-semibold text-zinc-950 dark:text-zinc-50 transition">Clear all shown</button>
+              <button id="enableAllMovementsBtn" type="button" class="touch-target press h-9 px-4 rounded-full bg-fill text-sm font-semibold text-ink">Select all shown</button>
+              <button id="disableAllMovementsBtn" type="button" class="touch-target press h-9 px-4 rounded-full bg-fill text-sm font-semibold text-ink">Clear all shown</button>
             </div>
           </div>
 
@@ -792,23 +781,23 @@
 
       <!-- Modal Footer -->
       <div
-        class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3 border-t border-zinc-200 dark:border-zinc-800 shrink-0">
-        <div class="flex items-center gap-2 -ml-3">
+        class="surface-footer flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2 -ml-3">
           <button id="resetPrefsBtn"
-            class="h-11 px-3 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm font-semibold text-zinc-600 dark:text-zinc-400 flex items-center gap-1.5 transition">
-            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            class="press min-h-11 px-3 rounded-full text-sm font-semibold text-sub flex items-center gap-1.5">
+            <i data-lucide="rotate-ccw" class="w-4 h-4 shrink-0"></i>
             <span>Reset</span>
           </button>
           <button id="copyConfigModalBtn"
-            class="h-11 px-3 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm font-semibold text-zinc-600 dark:text-zinc-400 flex items-center gap-1.5 transition">
-            <i data-lucide="link" class="w-4 h-4"></i>
+            class="press min-h-11 px-3 rounded-full text-sm font-semibold text-sub flex items-center gap-1.5">
+            <i data-lucide="link" class="w-4 h-4 shrink-0"></i>
             <span>Copy setup link</span>
           </button>
         </div>
 
         <div class="flex items-center gap-2 ml-auto">
           <button id="generateWodBtn"
-            class="h-11 px-4 rounded-lg bg-zinc-950 hover:bg-zinc-800 dark:bg-volt dark:hover:bg-volt-400 active:scale-[0.98] text-white dark:text-zinc-950 font-semibold text-sm flex items-center gap-1.5 transition">
+            class="press h-12 px-5 rounded-full bg-primary text-on-primary font-semibold text-base flex items-center gap-2">
             <i data-lucide="refresh-cw" class="w-4 h-4 stroke-[2.5]"></i>
             <span id="generateWodBtnLabel">Roll workout</span>
           </button>
@@ -819,87 +808,78 @@
 
   <!-- MOVEMENT DEMO, CUES & SCALING PROGRESSION MODAL -->
   <dialog id="movementDemoModal" aria-labelledby="demoModalTitle" tabindex="-1" autofocus
-    class="app-modal fixed inset-0 z-[60] hidden items-center justify-center p-2 sm:p-4 bg-zinc-950/70 dark:bg-zinc-950/90">
-    <div id="movementDemoCard"
-      class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-xl w-full max-h-full sm:max-h-[min(100%,88dvh)] overflow-y-auto p-4 sm:p-6 shadow-2xl relative">
-      <!-- Close Button -->
-      <button id="closeDemoModalBtn" type="button" aria-label="Close movement demo"
-        class="sticky float-right top-0 z-10 w-9 h-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition">
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
-
-      <!-- Header -->
-      <h3 id="demoModalTitle" class="text-lg font-bold text-zinc-950 dark:text-zinc-50 pr-10"></h3>
-      <div class="flex items-center gap-2 mt-1 mb-4 text-sm text-zinc-600 dark:text-zinc-400">
-        <span id="demoModalEquip"></span>
-        <span id="demoModalDifficultyBadge" class="hidden"></span>
-      </div>
-
-      <!-- 2D Inverse Kinematics Canvas Viewport -->
-      <div
-        class="bg-zinc-100 dark:bg-zinc-950 rounded-xl p-2 flex flex-col items-center justify-center relative overflow-hidden mb-6">
-        <canvas id="demoModalCanvas" width="260" height="210" class="w-[260px] h-[210px] block"></canvas>
-      </div>
-
-      <!-- Form cues & scaling note -->
-      <div class="space-y-4 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-        <div>
-          <h4 class="font-semibold text-zinc-950 dark:text-zinc-50">Form</h4>
-          <p id="demoModalCues"></p>
-        </div>
-        <div>
-          <h4 class="font-semibold text-zinc-950 dark:text-zinc-50">Scaling</h4>
-          <p id="demoModalScaling"></p>
-        </div>
-      </div>
-
-      <!-- Interactive Scaling Progression Section for this Movement -->
-      <div id="demoModalProgressionSection" class="pt-6 space-y-4">
-        <div id="demoModalProgressionSteps" class="space-y-6">
-          <!-- Populated dynamically by JS -->
-        </div>
-
-        <button id="demoToAllProgressionsBtn" type="button"
-          class="w-full h-11 px-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm font-semibold text-zinc-950 dark:text-zinc-50 flex items-center justify-center gap-1.5 transition">
-          <span>Open progression graph</span>
+    data-surface="sheet" class="app-modal fixed inset-0 z-[60] hidden">
+    <div id="movementDemoCard" class="surface">
+      <div class="surface-handle">
+        <h3 id="demoModalTitle" class="surface-title"></h3>
+        <button id="closeDemoModalBtn" type="button" aria-label="Close movement demo" class="surface-close press">
+          <i data-lucide="x" class="w-[20px] h-[20px]"></i>
         </button>
+      </div>
+
+      <div id="movementDemoBody" class="surface-body">
+        <div class="flex items-center gap-3 px-1 pb-3 text-[0.9375rem] text-sub">
+          <span id="demoModalEquip"></span>
+          <span id="demoModalDifficultyBadge" class="hidden"></span>
+        </div>
+
+        <!-- 2D Inverse Kinematics Canvas Viewport -->
+        <div class="surface-group flex items-center justify-center">
+          <canvas id="demoModalCanvas" width="260" height="210" class="w-[260px] h-[210px] block"></canvas>
+        </div>
+
+        <!-- Form cues & scaling note -->
+        <div class="surface-group mt-3 px-4 py-3.5 space-y-3.5 text-base leading-[1.45] text-sub">
+          <div>
+            <h4 class="font-semibold text-ink">Form</h4>
+            <p id="demoModalCues"></p>
+          </div>
+          <div>
+            <h4 class="font-semibold text-ink">Scaling</h4>
+            <p id="demoModalScaling"></p>
+          </div>
+        </div>
+
+        <!-- Interactive Scaling Progression Section for this Movement -->
+        <div id="demoModalProgressionSection">
+          <div id="demoModalProgressionSteps">
+            <!-- Populated dynamically by JS -->
+          </div>
+
+          <button id="demoToAllProgressionsBtn" type="button"
+            class="press w-full min-h-[3.125rem] mt-5 px-4 rounded-full bg-fill text-[1.0625rem] font-semibold text-ink">
+            Open progression graph
+          </button>
+        </div>
       </div>
     </div>
   </dialog>
 
   <!-- CLASSICAL BENCHMARKS BROWSER MODAL -->
   <dialog id="benchmarksModal" aria-labelledby="benchmarksModalTitle" tabindex="-1" autofocus
-    class="app-modal fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-zinc-950/60 dark:bg-zinc-950/85">
-    <div id="benchmarksModalCard"
-      class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-4xl w-full max-h-full sm:max-h-[min(100%,88dvh)] flex flex-col shadow-2xl relative overflow-hidden">
-      <div
-        class="flex items-center justify-between px-4 sm:px-6 pt-4 sm:pt-6 pb-4 shrink-0">
-        <div>
-          <h3 id="benchmarksModalTitle" class="text-lg font-bold text-zinc-950 dark:text-zinc-50">Benchmarks</h3>
-        </div>
-        <button id="closeBenchmarksModalBtn" type="button" aria-label="Close benchmarks"
-          class="touch-target w-9 h-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition shrink-0 ml-2">
-          <i data-lucide="x" class="w-4 h-4"></i>
+    data-surface="sheet" class="app-modal fixed inset-0 z-50 hidden">
+    <div id="benchmarksModalCard" class="surface h-full">
+      <div class="surface-handle">
+        <h3 id="benchmarksModalTitle" class="surface-title">Benchmarks</h3>
+        <button id="closeBenchmarksModalBtn" type="button" aria-label="Close benchmarks" class="surface-close press">
+          <i data-lucide="x" class="w-[20px] h-[20px]"></i>
         </button>
       </div>
 
       <!-- Filter Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 pb-4 shrink-0">
+      <div class="px-4 pt-1 pb-3 shrink-0 space-y-3">
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" data-bfilter="all" class="bfilter-btn">All</button>
           <button type="button" data-bfilter="girls" class="bfilter-btn">Girls</button>
           <button type="button" data-bfilter="heroes" class="bfilter-btn">Heroes</button>
           <button type="button" data-bfilter="eligible" class="bfilter-btn">Matches my gear</button>
         </div>
-        <div class="relative w-full sm:w-56">
-          <input id="benchmarksSearchInput" type="text" placeholder="Search benchmarks" aria-label="Search benchmarks"
-            class="w-full h-11 px-3 text-base bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg text-zinc-950 dark:text-zinc-50 placeholder-zinc-600 dark:placeholder-zinc-400 focus:outline-none focus:border-zinc-400 dark:focus:border-volt" />
-        </div>
+        <input id="benchmarksSearchInput" type="text" placeholder="Search benchmarks" aria-label="Search benchmarks"
+          class="w-full h-11 px-4 text-base bg-fill rounded-full text-ink placeholder:text-sub focus:outline-none" />
       </div>
 
       <!-- Benchmarks List -->
-      <div id="benchmarksListContainer"
-        class="flex-1 overflow-y-auto px-4 sm:px-6 pb-4 sm:pb-6 grid grid-cols-1 sm:grid-cols-2 gap-3 content-start">
+      <div id="benchmarksListContainer" class="surface-body">
         <!-- Populated by JS -->
       </div>
     </div>
@@ -907,17 +887,15 @@
 
   <!-- SHARE SHEET (rows are rendered by src/ui/modals/share-modal.js from src/sharing/share-actions.js) -->
   <dialog id="shareModal" aria-labelledby="shareModalTitle" tabindex="-1" autofocus
-    class="app-modal fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-2 sm:p-4 bg-zinc-950/60 dark:bg-zinc-950/85">
-    <div id="shareModalCard"
-      class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-sm w-full max-h-full flex flex-col shadow-2xl relative overflow-hidden">
-      <div class="flex items-center justify-between gap-2 px-4 pt-4 pb-2 shrink-0">
-        <h3 id="shareModalTitle" class="text-lg font-bold text-zinc-950 dark:text-zinc-50">Share workout</h3>
-        <button id="closeShareModalBtn" type="button" aria-label="Close share sheet"
-          class="touch-target w-9 h-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition shrink-0">
-          <i data-lucide="x" class="w-4 h-4"></i>
+    data-surface="sheet" class="app-modal fixed inset-0 z-50 hidden">
+    <div id="shareModalCard" class="surface" style="--dialog-width: 24rem">
+      <div class="surface-handle">
+        <h3 id="shareModalTitle" class="surface-title">Share workout</h3>
+        <button id="closeShareModalBtn" type="button" aria-label="Close share sheet" class="surface-close press">
+          <i data-lucide="x" class="w-[20px] h-[20px]"></i>
         </button>
       </div>
-      <div id="shareModalBody" class="flex-1 overflow-y-auto px-2 pb-3">
+      <div id="shareModalBody" class="surface-body space-y-3">
         <!-- Populated by JS -->
       </div>
     </div>
@@ -925,42 +903,31 @@
 
   <!-- MOVEMENT LIBRARY & SCALING PROGRESSIONS MODAL -->
   <dialog id="scaleModal" aria-labelledby="scaleModalTitle" tabindex="-1" autofocus
-    class="app-modal fixed inset-0 z-50 hidden items-center justify-center p-1.5 sm:p-4 bg-zinc-950/60 dark:bg-zinc-950/85">
-    <div id="scaleModalCard"
-      class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-6xl xl:max-w-7xl w-full h-full max-h-full sm:h-[min(100%,91dvh)] sm:max-h-full flex flex-col shadow-2xl relative overflow-y-auto overflow-x-hidden">
+    data-surface="full" class="app-modal fixed inset-0 z-50 hidden">
+    <div id="scaleModalCard" class="surface overflow-y-auto" style="--dialog-width: 80rem">
       <div id="scaleModalTopBar" class="shrink-0">
-        <div id="scaleModalHeader"
-          class="flex items-center justify-between px-4 sm:px-6 pt-4 sm:pt-6 pb-4">
-          <div id="scaleModalTitleWrap" class="flex items-center gap-2.5 min-w-0">
-            <button id="scaleModalBackBtn" type="button"
-              class="hidden touch-target items-center gap-1.5 h-9 px-3 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm font-semibold text-zinc-950 dark:text-zinc-50 transition shrink-0">
-              <i data-lucide="arrow-left" class="w-4 h-4"></i>
-              <span>Back</span>
-            </button>
-            <div class="min-w-0">
-              <h3 id="scaleModalTitle" class="text-lg font-bold text-zinc-950 dark:text-zinc-50 flex items-center gap-2 truncate">
-                <span class="truncate">Progressions</span>
-              </h3>
-            </div>
-          </div>
-          <button id="closeScaleModalBtn" type="button" aria-label="Close movement library"
-            class="touch-target w-9 h-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition shrink-0 ml-2">
-            <i data-lucide="x" class="w-4 h-4"></i>
+        <div id="scaleModalHeader" class="surface-handle">
+          <button id="scaleModalBackBtn" type="button"
+            class="hidden press items-center gap-1.5 h-11 px-4 -ml-2 rounded-full bg-fill text-sm font-semibold text-ink shrink-0">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>Back</span>
+          </button>
+          <h3 id="scaleModalTitle" class="surface-title">Progressions</h3>
+          <button id="closeScaleModalBtn" type="button" aria-label="Close movement library" class="surface-close press">
+            <i data-lucide="x" class="w-[20px] h-[20px]"></i>
           </button>
         </div>
 
         <!-- Search -->
-        <div id="scaleModalSearchRow" class="px-4 sm:px-6">
-          <div id="scaleLibrarySearchWrap" class="relative w-full">
-            <input id="movementLibrarySearchInput" type="text"
-              placeholder="Search movements" aria-label="Search movements"
-              class="w-full h-11 px-3 text-base bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg text-zinc-950 dark:text-zinc-50 placeholder-zinc-600 dark:placeholder-zinc-400 focus:outline-none focus:border-zinc-400 dark:focus:border-volt" />
-          </div>
+        <div id="scaleModalSearchRow" class="px-4 pt-1">
+          <input id="movementLibrarySearchInput" type="text"
+            placeholder="Search movements" aria-label="Search movements"
+            class="w-full h-11 px-4 text-base bg-fill rounded-full text-ink placeholder:text-sub focus:outline-none" />
         </div>
       </div>
 
       <!-- Progressions Graph Container -->
-      <div id="scaleLaddersContainer" class="flex-1 min-h-0 px-4 sm:px-6 py-3 flex flex-col">
+      <div id="scaleLaddersContainer" class="flex-1 min-h-0 px-4 py-3 flex flex-col">
         <!-- Populated by JS -->
       </div>
     </div>
@@ -1066,26 +1033,24 @@
       </button>
   </div>
 
-  <!-- TIMER RESET CONFIRMATION (native <dialog>: top layer, focus trap, inert page) -->
-  <dialog id="timerResetDialog" aria-labelledby="timerResetDialogTitle" aria-describedby="timerResetDialogDesc"
-    class="timer-reset-dialog m-auto p-0 w-[calc(100%-1.5rem)] max-w-sm bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl text-zinc-950 dark:text-zinc-50">
-    <div class="p-4 sm:p-6 sm:pb-4">
-      <h2 id="timerResetDialogTitle" class="text-lg font-bold text-zinc-950 dark:text-zinc-50 flex items-center gap-2">
-        Reset timer?
-      </h2>
-      <p id="timerResetDialogDesc" class="text-sm text-zinc-600 dark:text-zinc-400 mt-2 leading-relaxed">
+  <!-- TIMER RESET CONFIRMATION -->
+  <dialog id="timerResetDialog" aria-labelledby="timerResetDialogTitle" aria-describedby="timerResetDialogDesc" tabindex="-1"
+    data-surface="dialog" class="app-modal fixed inset-0 z-[70] hidden">
+    <div id="timerResetCard" class="surface overflow-y-auto p-5 text-center" style="--dialog-width: 20rem">
+      <h2 id="timerResetDialogTitle" class="text-lg font-bold text-ink">Reset timer?</h2>
+      <p id="timerResetDialogDesc" class="text-base text-sub mt-1 leading-snug">
         Changing this will reset your running timer.
       </p>
-    </div>
-    <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 px-4 pb-4 sm:px-6 sm:pb-6">
-      <button type="button" id="timerResetKeepBtn" autofocus
-        class="h-11 px-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 font-semibold text-sm transition">
-        Keep timer
-      </button>
-      <button type="button" id="timerResetConfirmBtn"
-        class="h-11 px-4 rounded-lg bg-rose-600 hover:bg-rose-700 dark:bg-rose-500 dark:hover:bg-rose-400 active:scale-[0.98] text-white dark:text-zinc-950 font-semibold text-sm transition">
-        Reset timer
-      </button>
+      <div class="flex flex-col gap-2 mt-5">
+        <button type="button" id="timerResetConfirmBtn"
+          class="press min-h-12 px-4 rounded-full bg-rose-bg text-rose font-semibold text-base">
+          Reset timer
+        </button>
+        <button type="button" id="timerResetKeepBtn" autofocus
+          class="press min-h-12 px-4 rounded-full bg-fill text-ink font-semibold text-base">
+          Keep timer
+        </button>
+      </div>
     </div>
   </dialog>
 

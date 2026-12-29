@@ -7,6 +7,7 @@ import {
   openModalEl,
   registerEscapeClose
 } from './modal-base.js';
+import { bindSheetDrag } from './sheet-drag.js';
 import { segmentClass } from '../control-classes.js';
 
 let isOpen = false;
@@ -90,6 +91,12 @@ export function bindAdvancedModal({ ui }) {
     closeAdvBtn.addEventListener('click', () => ui.closeAdvancedModal());
   }
   bindBackdropClose('advancedModal', () => ui.closeAdvancedModal());
+  bindSheetDrag({
+    modal: document.getElementById('advancedModal'),
+    card: document.getElementById('advancedModalCard'),
+    handle: document.querySelector('#advancedModal .surface-handle'),
+    close: () => ui.closeAdvancedModal()
+  });
   document.querySelectorAll('.adv-tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => ui.switchAdvancedTab(btn.dataset.advTab));
   });

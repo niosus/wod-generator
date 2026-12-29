@@ -10,6 +10,7 @@ import { Window } from 'happy-dom';
 const window = new Window({ url: 'http://localhost/' });
 globalThis.window = window;
 globalThis.document = window.document;
+globalThis.HTMLDialogElement = window.HTMLDialogElement;
 
 const { showToast } = await import('../src/ui/shell/toast.js');
 const header = await import('../src/ui/shell/header.js');
@@ -28,7 +29,7 @@ test('toast shows its message as text, not markup, and re-renders', () => {
   showToast('Could not copy.', 'error');
   assert.equal(document.querySelectorAll('#wodRollToast p').length, 1);
   assert.equal(toast.querySelector('p').textContent, 'Could not copy.');
-  assert.match(toast.innerHTML, /border-rose/);
+  assert.match(toast.innerHTML, /bg-rose-bg/);
   assert.equal(toast.classList.contains('opacity-0'), false);
 });
 
@@ -50,8 +51,10 @@ test('theme toggle shows the chosen theme and the Auto reset button', () => {
 
 test('settings guard asks once for a burst, and Escape keeps the timer', async () => {
   document.body.innerHTML = `
-    <dialog id="timerResetDialog"><p id="timerResetDialogDesc"></p>
-      <button id="timerResetKeepBtn"></button><button id="timerResetConfirmBtn"></button></dialog>`;
+    <dialog id="timerResetDialog" class="hidden" data-surface="dialog"><div id="timerResetCard">
+      <p id="timerResetDialogDesc"></p>
+      <button id="timerResetKeepBtn"></button><button id="timerResetConfirmBtn"></button>
+    </div></dialog>`;
   const dialog = document.getElementById('timerResetDialog');
   let opened = 0;
   dialog.showModal = () => {
@@ -83,6 +86,7 @@ test('settings guard asks once for a burst, and Escape keeps the timer', async (
   assert.equal(guard.guardSettingsChange(deps), true);
   assert.equal(guard.guardSettingsChange(deps), true, 'second change joins the open prompt');
   assert.equal(opened, 1);
+  assert.equal(document.activeElement.id, 'timerResetKeepBtn');
   assert.equal(
     document.getElementById('timerResetDialogDesc').textContent,
     'Changing this will reset your running timer.'
@@ -91,6 +95,7 @@ test('settings guard asks once for a burst, and Escape keeps the timer', async (
   window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape' }));
   await new Promise((resolve) => setTimeout(resolve, 0));
   assert.equal(guard.getPendingPrompt(), null);
+  assert.equal(dialog.hasAttribute('open'), false);
   assert.equal(kept.mode, 'smart');
   guard.restoreGeneratorSettings(state, kept);
   assert.equal(state.mode, 'smart');

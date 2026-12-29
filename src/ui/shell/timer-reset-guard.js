@@ -3,6 +3,7 @@
 // settings change or a new roll without asking first. The question is the
 // native <dialog id="timerResetDialog"> in index.html; "Keep timer" is the
 // default (focused, and what Escape or any other close request means).
+import { closeModalEl, openModalEl } from '../modals/modal-base.js';
 
 let resetAllowed = false;
 let acceptedSettings = null;
@@ -104,7 +105,7 @@ export function guardWorkoutReplace({ timerInProgress, rerun, message }) {
 }
 
 /**
- * Show the native <dialog>. Resolves true for "Reset timer", false for "Keep
+ * Show the dialog. Resolves true for "Reset timer", false for "Keep
  * timer" (Escape and other close requests count as Keep).
  * @param {string} message
  * @returns {Promise<boolean>}
@@ -112,6 +113,7 @@ export function guardWorkoutReplace({ timerInProgress, rerun, message }) {
 export function confirmTimerReset(message) {
   if (pendingPrompt) return pendingPrompt;
   const dialog = document.getElementById('timerResetDialog');
+  const card = document.getElementById('timerResetCard');
   const keepBtn = document.getElementById('timerResetKeepBtn');
   const resetBtn = document.getElementById('timerResetConfirmBtn');
   if (!dialog || !keepBtn || !resetBtn || typeof dialog.showModal !== 'function') {
@@ -140,7 +142,7 @@ export function confirmTimerReset(message) {
       resetBtn.removeEventListener('click', onReset);
       dialog.removeEventListener('cancel', onCancel);
       window.removeEventListener('keydown', onKey, true);
-      if (dialog.open) dialog.close();
+      closeModalEl(dialog, card);
       pendingPrompt = null;
       resolve(reset);
     };
@@ -148,7 +150,7 @@ export function confirmTimerReset(message) {
     resetBtn.addEventListener('click', onReset);
     dialog.addEventListener('cancel', onCancel);
     window.addEventListener('keydown', onKey, true);
-    dialog.showModal();
+    openModalEl(dialog, card);
     keepBtn.focus();
   });
   return pendingPrompt;

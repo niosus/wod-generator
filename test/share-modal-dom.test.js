@@ -80,18 +80,16 @@ test('markup: one workout Share button, a labelled dialog sheet, no leftover Cop
   assert.ok(!read('css/styles.css').includes('copyWodBtn'));
 });
 
-test('css: every full-screen modal gets safe-area padding', () => {
-  const html = read('index.html');
+test('every app modal is a sheet or dialog, which keep clear of the safe areas', () => {
+  const dialogs = [...read('index.html').matchAll(/<dialog id="(\w+)"[^>]*>/g)];
+  assert.ok(dialogs.some(([, id]) => id === 'shareModal'));
+  for (const [tag, id] of dialogs) {
+    if (id === 'timerFocusModal') continue; // its own padding rules
+    assert.match(tag, /data-surface="(sheet|full|dialog)"/, id);
+    assert.match(tag, /class="app-modal /, id);
+  }
   const css = read('css/styles.css');
-  const safeArea = css.slice(css.indexOf('@supports (padding: env(safe-area-inset-top))'));
-  const modalIds = [...html.matchAll(/<dialog id="(\w+Modal)"[^>]*class="app-modal /g)].map(
-    (m) => m[1]
-  );
-  assert.ok(modalIds.includes('shareModal'));
-  for (const id of modalIds) {
-    // The timer focus modal and the demo modal have their own padding rules.
-    if (!/#(?:advanced|movementDemo|benchmarks|scale|timerFocus|share)Modal/.test(`#${id}`))
-      continue;
-    assert.ok(safeArea.includes(`#${id}`), `#${id} missing from safe-area CSS`);
+  for (const side of ['top', 'right', 'bottom', 'left']) {
+    assert.ok(css.includes(`--safe-${side}: env(safe-area-inset-${side}, 0px)`), side);
   }
 });

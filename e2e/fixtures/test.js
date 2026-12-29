@@ -144,6 +144,11 @@ export const MODALS = {
     open: (page) => page.locator('#openBenchmarksModalBtn').click(),
     close: '#closeBenchmarksModalBtn'
   },
+  share: {
+    modal: '#shareModal',
+    open: (page) => page.locator('#shareWodBtn').click(),
+    close: '#closeShareModalBtn'
+  },
   scale: {
     modal: '#scaleModal',
     open: (page) => page.locator('#openScaleModalBtn').click(),
