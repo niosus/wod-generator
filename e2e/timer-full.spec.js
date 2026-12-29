@@ -3,6 +3,7 @@ import {
   test,
   expect,
   atRest,
+  drawTimerAs,
   gotoApp,
   MODALS,
   PHONE,
@@ -114,12 +115,7 @@ for (const [width, height, text] of [
       await runningTimer(page, format, { rounds: 12 });
       await openFull(page);
       for (const status of ['countdown', 'running', 'paused', 'finished']) {
-        await page.evaluate(async (shown) => {
-          const { UI, WorkoutTimer } = await new Promise((onInit) => {
-            globalThis.WodrollExtensions.register({ id: 'state-test', onInit });
-          });
-          UI.renderTimerSnapshot({ ...WorkoutTimer.getSnapshot(), status: shown });
-        }, status);
+        await drawTimerAs(page, status);
         expect(await problems(page), `${format} ${status}`).toEqual([]);
         for (const action of ['end', 'toggle', 'reset', 'mute']) {
           await expect(inFull(page, action)).toBeInViewport({ ratio: 1 });
