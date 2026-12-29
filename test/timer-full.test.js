@@ -30,9 +30,9 @@ const textOf = (selector) => $(selector).textContent.replace(/\s+/g, ' ').trim()
 const rounds = () => WorkoutTimer.getSnapshot().rounds;
 /** Taps far enough apart not to be one double tap. */
 let now = 0;
-const tap = (selector) => {
-  const click = new window.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 });
-  now += 1000;
+const tap = (selector, { after = 1000, detail = 1 } = {}) => {
+  const click = new window.MouseEvent('click', { bubbles: true, cancelable: true, detail });
+  now += after;
   Object.defineProperty(click, 'timeStamp', { value: now });
   $(selector).dispatchEvent(click);
 };
@@ -70,6 +70,22 @@ test('while the clock runs, all of the area counts a round, and − takes one ba
   assert.equal(textOf('[data-round-counter]'), '7');
   assert.ok(!$(AREA).contains($(MINUS)), 'a press on − is not one on the area');
   assert.ok($(PLUS).hidden);
+});
+
+test('taps that go on across the finish count nothing, and the keyboard always does', () => {
+  show('AMRAP');
+  const plus = '#timerFocusCard [data-timer-action="round-plus"]';
+  tap('#timerFocusCard [data-timer-context-btn]');
+  const rounds = WorkoutTimer.getSnapshot().rounds;
+  WorkoutTimer.finishNow();
+  for (let i = 0; i < 8; i++) tap(plus, { after: 200 });
+  tap('#timerFocusCard [data-timer-action="toggle"]', { after: 200 });
+  assert.equal(WorkoutTimer.getStatus(), 'finished');
+  assert.equal(WorkoutTimer.getSnapshot().rounds, rounds);
+  tap(plus, { after: 200, detail: 0 });
+  assert.equal(WorkoutTimer.getSnapshot().rounds, rounds + 1);
+  tap(plus);
+  assert.equal(WorkoutTimer.getSnapshot().rounds, rounds + 2);
 });
 
 test('the area does not count in the countdown, while paused and when finished', () => {

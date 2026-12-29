@@ -10,7 +10,7 @@ import { animateHeight, MS, play, reducedMotion, stop } from '../motion.js';
 import { RoundFeedback, tapOrigin } from '../round-feedback.js';
 import { measureBar } from '../shell/bar-heights.js';
 import { isWide, wideScreen } from '../wide-screen.js';
-import { bindSecondTap, ignoreSecondTap } from './second-tap.js';
+import { bindSecondTap, ignoreSecondTap, isStillCounting, noteCountingTap } from './second-tap.js';
 import { renderTapArea } from './timer-full.js';
 import { partsOf, roundWord, setText, targetsOf } from './timer-parts.js';
 import {
@@ -358,6 +358,8 @@ export function handleTimerCue(ui, cue, snap) {
 
 /** What brings other buttons under the finger. */
 const CHANGES_VIEW = ['focus', 'finish', 'end', 'close'];
+/** What a finger that still counts rounds could hit when the time is over. */
+const AFTER_COUNTING = ['round-plus', 'toggle'];
 
 /**
  * Wire the start buttons, and the controls of the timer's bar, card and focus modal.
@@ -381,13 +383,19 @@ export function bindTimerDock({ ui }) {
   };
   const act = (e) => {
     const actionBtn = e.target.closest('[data-timer-action]');
+    const area = e.target.closest('[data-timer-context-btn]');
+    // Taps that go on when the time is over change neither the result nor start again.
+    if (WorkoutTimer.getStatus() !== 'finished') {
+      if (area || actionBtn?.dataset.timerAction === 'round-plus') noteCountingTap(e);
+    } else if (area || AFTER_COUNTING.includes(actionBtn?.dataset.timerAction)) {
+      if (isStillCounting(e)) return;
+    }
     if (actionBtn) {
       const action = actionBtn.dataset.timerAction;
       if (CHANGES_VIEW.includes(action)) ignoreSecondTap(e);
       ui.handleTimerAction(action);
       return;
     }
-    const area = e.target.closest('[data-timer-context-btn]');
     if (!area || area.getAttribute('aria-disabled') === 'true') return;
     if (WorkoutTimer.getPlan()?.format === 'AMRAP') WorkoutTimer.adjustRounds(1);
     else WorkoutTimer.finishNow();
