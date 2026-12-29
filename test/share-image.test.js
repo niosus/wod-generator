@@ -134,6 +134,39 @@ test('the chosen theme colors the card and its figures, whatever the app shows',
   }
 });
 
+test('the fonts of the image are loaded before it is drawn', async () => {
+  const loaded = new Set();
+  let ready = false;
+  const originalDocument = globalThis.document;
+  const originalRender = WorkoutSharing.renderWodCardCanvas;
+  globalThis.document = {
+    fonts: {
+      load: async (font) => {
+        loaded.add(font.split(' ')[0]);
+        if (font.startsWith('600')) throw new Error('offline');
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        ready = true;
+      }
+    }
+  };
+  WorkoutSharing.renderWodCardCanvas = () => {
+    assert.ok(ready, 'drawn before the fonts were there');
+    return { toBlob: (done) => done('png') };
+  };
+  try {
+    assert.equal(await WorkoutSharing.renderWodCardBlob(benchmark('fran')), 'png');
+  } finally {
+    WorkoutSharing.renderWodCardCanvas = originalRender;
+    globalThis.document = originalDocument;
+  }
+  // Every weight that the image uses is among them.
+  for (const { id } of CLASSICAL_BENCHMARKS) {
+    for (const font of renderCard(benchmark(id), 'https://example.com/?wod=agI').fonts) {
+      assert.ok(loaded.has(font.split(' ')[0]), font);
+    }
+  }
+});
+
 test('share image renders without movements', () => {
   const { texts } = renderCard({ title: 'Empty', format: 'AMRAP', minutes: 10, items: [] });
   assert.ok(texts.includes('No movements are turned on.'));
