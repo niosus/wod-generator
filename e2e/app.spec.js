@@ -593,6 +593,31 @@ for (const size of [PHONE, { width: 320, height: 568 }, { width: 844, height: 39
   });
 }
 
+// Safari's toolbar fades into the color of the page.
+test('on a phone Progressions has the color of the page, and its graph stands out', async ({
+  page
+}) => {
+  const colorOf = (selector) =>
+    page.locator(selector).evaluate((el) => getComputedStyle(el).backgroundColor);
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme });
+    await page.setViewportSize(PHONE);
+    await gotoApp(page);
+    await MODALS.scale.open(page);
+    await restingBox(page, '#scaleModal');
+    const color = await colorOf('#scaleModalCard');
+    expect(color, colorScheme).toBe(await colorOf('body'));
+    expect(await colorOf('#graphViewport'), colorScheme).toBe(
+      colorScheme === 'dark' ? 'rgb(28, 28, 30)' : 'rgb(255, 255, 255)'
+    );
+    // On a wide screen it is a dialog, as before.
+    await page.setViewportSize(WIDE);
+    expect(await colorOf('#scaleModalCard'), colorScheme).toBe(
+      colorScheme === 'dark' ? 'rgb(28, 28, 30)' : 'rgb(255, 255, 255)'
+    );
+  }
+});
+
 test('on a wide screen they are centered and cannot be dragged', async ({ page }) => {
   await gotoApp(page);
   // Movements is a panel beside Setup there, see layout.spec.js.
@@ -787,7 +812,7 @@ const edges = (page) =>
       return el.matches('.page-edge') ? [r, g, b] : null;
     });
   });
-const WHITE = [255, 255, 255];
+const LIGHT = [242, 242, 247]; // #f2f2f7
 const LIGHT_DIMMED = [174, 174, 178]; // #f2f2f7 and 28% black
 
 test('behind a sheet the top edge has the color of the dimmed page, and the bottom is the sheet', async ({
@@ -819,17 +844,17 @@ test('over another sheet, in a dialog and in one that fills the screen, the edge
   await gotoApp(page);
   await MODALS.scale.open(page);
   await restingBox(page, '#scaleModal');
-  expect(await edges(page)).toEqual([WHITE, null]);
+  expect(await edges(page)).toEqual([LIGHT, null]);
   // A tap at the edge of the full screen is not one on the page behind it.
   await page.mouse.click(PHONE.width / 2, 2);
   await expect(page.locator('#scaleModal')).toBeVisible();
 
   await page.locator('[data-graph-node]').first().click();
   await restingBox(page, '#movementDemoModal');
-  await expect.poll(() => edges(page)).toEqual([[184, 184, 184], null]);
+  await expect.poll(() => edges(page)).toEqual([LIGHT_DIMMED, null]);
   await page.mouse.click(PHONE.width / 2, 2);
   await expect(page.locator('#movementDemoModal')).toBeHidden();
-  expect(await edges(page)).toEqual([WHITE, null]);
+  expect(await edges(page)).toEqual([LIGHT, null]);
   await page.keyboard.press('Escape');
   await expect(page.locator('#scaleModal')).toBeHidden();
 

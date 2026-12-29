@@ -86,6 +86,8 @@
   /* How far a phone's sheets go on below the window. Safari on iOS draws up to 98px of
      the page there, under its toolbar. */
   --sheet-overhang: 0px;
+  /* On its way out a sheet ends where the page does (src/ui/modals/modal-base.js). */
+  --overhang-out: min(var(--sheet-overhang), var(--page-below, 0px));
 }
 
 @media not all and (hover: hover) and (pointer: fine) {

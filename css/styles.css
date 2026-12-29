@@ -653,14 +653,14 @@ body {
     color: var(--ink);
   }
 
-  /* The graph has cards of its own, so it needs the plain background. */
+  .app-modal[popover] {
+    --sheet-overhang: var(--overhang-out);
+  }
+
+  /* The graph has cards of its own, so its dialog needs the plain background. */
   [data-surface="full"] > .surface {
     height: 100%;
     background: var(--card);
-  }
-
-  [data-color="page"] > .surface {
-    background: var(--page);
   }
 
   .surface-handle {
@@ -837,6 +837,7 @@ body {
       padding: var(--safe-top) var(--safe-right) calc(var(--safe-bottom) + var(--sheet-overhang))
         var(--safe-left);
       border-radius: 0;
+      background: var(--page); /* Safari's toolbar fades into it */
     }
 
     /* What drags the sheet down does not scroll. */
@@ -924,6 +925,7 @@ body {
       max-width: none;
       max-height: none;
       border-radius: 0;
+      background: var(--page);
     }
 
     /* The next column beside Setup. It slides out from under Setup, so it is not in the top

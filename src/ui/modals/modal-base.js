@@ -68,7 +68,12 @@ function putPageBack() {
 
 /** Write down where the window is in the page: the sheets are placed there (css/styles.css). */
 function markWindowTop() {
-  document.documentElement.style.setProperty('--window-top', `${Math.max(0, window.scrollY)}px`);
+  const root = document.documentElement;
+  root.style.setProperty('--window-top', `${Math.max(0, window.scrollY)}px`);
+  // How much of the page is below the window. A sheet on its way out must not make the page
+  // longer, which can be scrolled again by then.
+  const below = document.body.getBoundingClientRect().bottom - window.innerHeight;
+  root.style.setProperty('--page-below', `${Math.max(0, below)}px`);
 }
 
 /**
@@ -250,7 +255,7 @@ const isEdge = (el) => el.classList.contains('page-edge');
  * the rest: Safari takes their color once, as soon as they are there.
  */
 export function prepareEdges(modal, card) {
-  const { surface, color: own = 'card' } = modal.dataset;
+  const { surface } = modal.dataset;
   // One that opens is not in the stack yet.
   const at = dialogStack.indexOf(modal);
   const below = at === -1 ? dialogStack.at(-1) : dialogStack[at - 1];
@@ -262,7 +267,7 @@ export function prepareEdges(modal, card) {
     const behind = below?.style.getPropertyValue(`--edge-${side}`) || 'var(--page)';
     let color = `color-mix(in srgb, ${behind}, #000 var(--shade-amount))`;
     if (stacksOn(modal, below)) color = behind;
-    if (surface === 'full') color = `var(--${own})`;
+    if (surface === 'full') color = 'var(--page)';
     const isEnd = surface !== 'dialog' && side === 'bottom';
     if (isEnd && surface === 'sheet') color = 'var(--sheet)';
     modal.style.setProperty(`--edge-${side}`, color);

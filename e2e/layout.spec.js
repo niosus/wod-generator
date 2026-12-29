@@ -1753,7 +1753,7 @@ test('the panel gets the strips of a single sheet, whatever is open over it', as
 
   for (const [upper, open, colors] of [
     [QUESTION, () => setupChoice(page, 'gear', 'full').click(), asked],
-    ['#scaleModal', () => callUI(page, 'openScaleModal'), ['var(--card)', 'var(--card)']]
+    ['#scaleModal', () => callUI(page, 'openScaleModal'), ['var(--page)', 'var(--page)']]
   ]) {
     await page.setViewportSize(WIDE);
     await openPanel(page);
