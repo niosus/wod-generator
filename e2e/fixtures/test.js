@@ -254,6 +254,13 @@ export async function openIntensityChart(page) {
   await expect(page.locator('[data-intensity-chart]')).toBeVisible();
 }
 
+/** Open the first question of the workout's rows. */
+export async function openQuestion(page) {
+  await page.locator('[data-ask]').first().click();
+  await expect(page.locator('.wod-options:not([hidden]) .wod-option').first()).toBeVisible();
+  await page.waitForTimeout(600); // it has unfolded and scrolled into view
+}
+
 export const MODALS = {
   advanced: {
     modal: '#advancedModal',

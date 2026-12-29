@@ -7,7 +7,10 @@ import {
   gotoApp,
   MODALS,
   openIntensityChart,
+  openQuestion,
+  openSetup,
   PHONE,
+  runningTimer,
   showToast,
   rollBtn,
   startBtn,
@@ -26,8 +29,11 @@ function withoutShortenedLabels(violation) {
   };
 }
 
+// While an EMOM or Tabata runs, the movements that wait are faded, as designed.
+const WAITING_ROW = '.wod-row-dimmed';
+
 async function seriousViolations(page, include) {
-  let builder = new AxeBuilder({ page });
+  let builder = new AxeBuilder({ page }).exclude(WAITING_ROW);
   if (include) builder = builder.include(include);
   const { violations } = await builder.analyze();
   return violations
@@ -42,28 +48,98 @@ async function seriousViolations(page, include) {
     }));
 }
 
+// What the page can look like, by name. MODALS has the dialogs.
+const STATES = {
+  'the page': async () => {},
+  Setup: openSetup,
+  'a menu of Setup': async (page) => {
+    await openSetup(page);
+    await page.locator('[data-setup-row="format"]').click();
+    await expect(page.getByRole('menu', { name: 'Format' })).toBeVisible();
+  },
+  Equipment: async (page) => {
+    await openSetup(page);
+    await page.locator('[data-setup-row="equipment"]').click();
+  },
+  'an open row': openQuestion,
+  'the timer of an AMRAP': (page) => runningTimer(page, 'AMRAP'),
+  'the timer of an EMOM': (page) => runningTimer(page, 'EMOM'),
+  'the timer when finished': (page) => runningTimer(page, 'FOR_TIME', { status: 'finished' }),
+  'the full-screen timer': MODALS.timerFocus.open
+};
+const SIZES = { 'a phone': PHONE, 'a wide screen': WIDE };
+
+for (const colorScheme of ['light', 'dark']) {
+  test.describe(`axe ${colorScheme}, on both layouts`, () => {
+    for (const [place, viewport] of Object.entries(SIZES)) {
+      test.describe(place, () => {
+        test.use({ colorScheme, viewport });
+
+        for (const [name, open] of Object.entries(STATES)) {
+          test(name, async ({ page }) => {
+            await gotoApp(page);
+            await expect(page.locator('#appLoadingPlaceholder')).toHaveCount(0);
+            await open(page);
+            await page.waitForTimeout(600);
+            expect(await seriousViolations(page)).toEqual([]);
+          });
+        }
+      });
+    }
+  });
+}
+
+// The progression graph can be zoomed, and the L and R on a figure belong to the figure.
+const SIZED_ELSEWHERE = '[data-graph-block], [data-graph-node], [data-pose-side-btn]';
+
+/** Controls whose area to tap, with what `.touch-target` and the like add, is too small. */
+const smallTargets = (page) =>
+  page.evaluate((ignored) => {
+    const top = [...document.querySelectorAll('dialog[open]')].at(-1) ?? document.body;
+    const small = [];
+    for (const el of top.querySelectorAll('button, a, [role="switch"], [role="button"], summary')) {
+      if (
+        el.closest(`[inert], .sr-only, ${ignored}`) ||
+        !el.checkVisibility({ visibilityProperty: true })
+      ) {
+        continue;
+      }
+      const { width, height } = el.getBoundingClientRect();
+      const areas = ['::before', '::after']
+        .map((part) => getComputedStyle(el, part))
+        .filter(({ content, position }) => content !== 'none' && position === 'absolute')
+        .map((area) => [area.width, area.height].map((size) => Number.parseFloat(size) || 0));
+      const isLarge = (side, size) => Math.max(size, ...areas.map((a) => a[side])) >= 43.5;
+      if (!isLarge(0, width) || !isLarge(1, height)) {
+        small.push(`${el.outerHTML.slice(0, 160)}: ${width} x ${height}`);
+      }
+    }
+    return small;
+  }, SIZED_ELSEWHERE);
+
+for (const [place, viewport] of Object.entries(SIZES)) {
+  test.describe(`on ${place} every control is at least 44px large`, () => {
+    test.use({ viewport });
+
+    for (const [name, open] of [
+      ...Object.entries(STATES),
+      ...Object.entries(MODALS).map(([id, modal]) => [`${id} modal`, modal.open]),
+      ['the intensity chart', openIntensityChart]
+    ]) {
+      test(name, async ({ page }) => {
+        await gotoApp(page);
+        await expect(page.locator('#appLoadingPlaceholder')).toHaveCount(0);
+        await open(page);
+        await page.waitForTimeout(600);
+        expect(await smallTargets(page)).toEqual([]);
+      });
+    }
+  });
+}
+
 for (const colorScheme of ['light', 'dark']) {
   test.describe(`axe ${colorScheme}`, () => {
     test.use({ colorScheme });
-
-    test('main page', async ({ page }) => {
-      await gotoApp(page);
-      await expect(page.locator('#wodCardContainer')).toBeVisible();
-      await page.waitForTimeout(800);
-      expect(await seriousViolations(page)).toEqual([]);
-    });
-
-    test('equipment page and a menu of Setup', async ({ page }) => {
-      await gotoApp(page);
-      await page.locator('[data-setup-row="format"]').click();
-      await expect(page.getByRole('menu', { name: 'Format' })).toBeVisible();
-      await page.waitForTimeout(400);
-      expect(await seriousViolations(page)).toEqual([]);
-      await page.keyboard.press('Escape');
-      await page.locator('[data-setup-row="equipment"]').click();
-      await page.waitForTimeout(600);
-      expect(await seriousViolations(page, '#setupPanel')).toEqual([]);
-    });
 
     test('intensity chart', async ({ page }) => {
       await gotoApp(page);
