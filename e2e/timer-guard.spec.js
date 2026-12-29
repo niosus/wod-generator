@@ -109,6 +109,36 @@ test('changing a setting with a running timer asks; Keep reverts it and leaves t
   expect(await readWorkout(page)).toEqual(workout);
 });
 
+test('Keep takes the thumb back to the old choice, also after a drag', async ({ page }) => {
+  await startTimer(page);
+  const control = page.locator('#setupPanel [data-segmented="duration"]');
+  const thumb = control.locator('.segmented-thumb');
+  const distance = async (value) => {
+    const [a, b] = [await thumb.boundingBox(), await duration(page, value).boundingBox()];
+    return Math.abs(a.x - b.x);
+  };
+  const center = async (value) => {
+    const box = await duration(page, value).boundingBox();
+    return [box.x + box.width / 2, box.y + box.height / 2];
+  };
+  for (const pick of [
+    () => duration(page, 'short').click(),
+    async () => {
+      await page.mouse.move(...(await center('medium')));
+      await page.mouse.down();
+      await page.mouse.move(...(await center('long')), { steps: 5 });
+      await page.mouse.up();
+    }
+  ]) {
+    await pick();
+    await expect(dialog(page)).toBeVisible();
+    await expect.poll(() => distance('medium')).toBeGreaterThan(20);
+    await dialog(page).getByRole('button', { name: 'Keep timer', exact: true }).click();
+    await expect.poll(() => distance('medium')).toBeLessThanOrEqual(1);
+    await expect(control).not.toHaveAttribute('data-dragging');
+  }
+});
+
 test('Reset applies the setting and closes the timer', async ({ page }) => {
   test.setTimeout(45_000);
   await runTimer(page);

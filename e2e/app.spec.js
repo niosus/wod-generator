@@ -7,6 +7,7 @@ import {
   readWorkout,
   MODALS,
   openIntensityChart,
+  runningTimer,
   showToast,
   PHONE,
   WIDE,
@@ -305,6 +306,32 @@ test('timer starts, advances, pauses and resumes', async ({ page }) => {
   await toggle.click();
   await expect(toggle).toHaveText(/pause/i);
   await expect(clock).not.toHaveText(paused, { timeout: 5_000 });
+});
+
+test('digits of numbers that roll, and of the clock, are equally wide', async ({ page }) => {
+  await gotoApp(page);
+  const expectTabular = async (selector) => {
+    const numbers = page.locator(selector);
+    await expect(numbers.first()).toBeVisible();
+    for (const number of await numbers.all()) {
+      await expect(number).toHaveCSS('font-variant-numeric', /tabular-nums/);
+    }
+  };
+  for (const [size, clock] of [
+    [PHONE, '#wodTimerCompactCard'],
+    [WIDE, '#wodTimerDesktopCard']
+  ]) {
+    await page.setViewportSize(size);
+    await runningTimer(page, 'AMRAP');
+    await expectTabular('.rolling-number:visible');
+    for (const number of ['[data-wod-reps-badge]', `${clock} [data-round-counter]`]) {
+      await expect(page.locator(number).first()).toHaveClass(/rolling-number/);
+    }
+    await expectTabular(`${clock} [data-timer-clock]`);
+  }
+  await page.locator('#wodTimerDesktopCard [data-timer-action="focus"]').click();
+  await expectTabular('#timerFocusModal [data-timer-clock]');
+  await expectTabular('#timerFocusModal [data-round-counter]');
 });
 
 test('light/dark theme toggle persists across reload', async ({ page }) => {
