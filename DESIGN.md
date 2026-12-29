@@ -40,15 +40,15 @@ The workout comes first at every size. On a phone it scrolls between two bars th
 | Top         | A glass capsule with Benchmarks and Progressions, and theme | The same buttons with their names, Sponsor and theme            |
 | Setup       | A sheet, opened from the bottom bar                         | A 340px column with the wordmark at the top and Roll at the end |
 | Roll, start | In the bottom bar, 56px high                                | Roll is in the column, start is beside the workout's title      |
-| Timer       | Above the workout, stays below the top buttons              | Above the workout                                               |
+| Timer       | A glass bar in the place of the bottom bar                  | A card below the workout's title, stays below the top buttons   |
 
 On a phone the logo scrolls away with the page. Only the glass buttons stay, and the workout runs under them and under the status bar. Sheets come straight out of the bottom edge: they touch the left, right and bottom edges of the screen, and only their top corners are round. Their content goes on under Safari's toolbar, and Roll floats over the list in Setup as it does over the workout.
 
 Classes for these are in `css/styles.css` ("The page frame"): `.page-header`, `.page-content`, `.page-main`, `.page-margin`, `.bottom-bar` and `.setup-column`. The bars, the workout and the footer share `--page-margin`, so their edges line up.
 
-Keep content inside the safe areas with `--safe-top`, `--safe-right`, `--safe-bottom` and `--safe-left` from `css/tokens.css` **[HIG]**. What must stay above the bottom bar uses `--bottom-inset`, which is 0 on a wide screen.
+Keep content inside the safe areas with `--safe-top`, `--safe-right`, `--safe-bottom` and `--safe-left` from `css/tokens.css` **[HIG]**. What must stay above the bottom bar, or the timer's bar in its place, uses `--bottom-inset`, which is 0 on a wide screen.
 
-Bars are `position: fixed`. A sticky bar would jump when a dialog pins the page on a touch screen.
+Bars are `position: fixed`. A sticky bar would jump when a dialog pins the page on a touch screen. Only the timer's card on a wide screen is sticky.
 
 ### Breakpoints
 
@@ -86,7 +86,8 @@ Fira Code is only for literal machine text, such as a share link. It isn't for r
 | Role                              | Classes                                       | Size       |
 | --------------------------------- | --------------------------------------------- | ---------- |
 | Clock, focus view                 | `text-7xl sm:text-8xl font-bold tabular-nums` | 72px, 96px |
-| Clock, docked                     | `text-5xl font-bold tabular-nums`             | 48px       |
+| Clock, card on a wide screen      | `.timer-card .timer-clock`                    | 64px       |
+| Clock, phone's timer bar          | `.timer-bar .timer-clock`                     | 34px       |
 | Workout title                     | `.wod-title`                                  | 32px       |
 | Dialog title                      | `text-lg font-bold`                           | 18px       |
 | Movement and its reps             | `.wod-row-name`                               | 17px       |
@@ -122,14 +123,13 @@ Status colors mark the timer and the movement choices:
 
 | Color   | Meaning                                                                 | Text classes                             |
 | ------- | ----------------------------------------------------------------------- | ---------------------------------------- |
-| Amber   | Timer rest and countdown                                                | `text-amber-800 dark:text-amber-300`     |
-| Orange  | Optional gear and its swaps                                             | `text-orange-800 dark:text-orange-300`   |
+| Orange  | Timer rest and countdown. Optional gear and its swaps                   | `text-orange-800 dark:text-orange-300`   |
 | Rose    | Missing gear, errors, destructive actions, and the timer's last seconds | `text-rose-700 dark:text-rose-300`       |
 | Emerald | Timer finished. An easier version of a movement                         | `text-emerald-700 dark:text-emerald-300` |
 
 - Text needs a contrast of at least 4.5:1, or 3:1 when it is bold or at least 18pt **[HIG]**. We use 4.5:1 for all text below 24px.
 - Don't use these for text: `volt-600` on white (4.10:1), `zinc-500` on `zinc-100` (4.40:1), or `zinc-500` on `zinc-900` (3.67:1).
-- Never rely on color alone. Pair it with a word or an icon **[HIG]**. The timer says "Rest" as well as turning amber.
+- Never rely on color alone. Pair it with a word or an icon **[HIG]**. The timer says "Rest" as well as turning orange.
 - The options for a movement are neutral. Their status color marks the question that opened them.
 - No gradients, glows, or background patterns.
 
@@ -157,7 +157,9 @@ Only things that float have a shadow: the top and bottom buttons, dialogs, menus
 | Control                                        | Height                                            |
 | ---------------------------------------------- | ------------------------------------------------- |
 | Bottom bar, Roll                               | 56px                                              |
-| Timer controls, text fields                    | `h-11` (44px)                                     |
+| Phone's timer bar                              | 72px, more with the current movement              |
+| Controls in the timer's bar and card           | 50px and 52px, icon buttons 44px                  |
+| Text fields                                    | `h-11` (44px)                                     |
 | Secondary and icon buttons, segmented controls | `h-11`, or `h-9` (36px) with an extended hit area |
 
 - Buttons that sit together have the same height. Show priority with style, not size **[HIG]**.
@@ -166,6 +168,13 @@ Only things that float have a shadow: the top and bottom buttons, dialogs, menus
 - Draw segmented controls with `segmented()` from `src/ui/segmented.js`. Where their words have no room beside each other, the options are below each other: no word is broken or cut off. Take the classes of filters from `src/ui/control-classes.js`. A selected "Optional" gear button has an orange background. Its text matches the other options. Use `touch-target` to extend a hit area.
 - A button that floats is a `.float-button`, and `.float-icon` when it has only an icon.
 - An icon-only button needs an `aria-label`. Use Lucide icons through `icon()`, at `w-4 h-4`.
+
+### Timer
+
+- One tap on Start opens the timer and begins the countdown. Hidden with time left, the start button shows that time and continues.
+- The bar has the clock, the one control its format needs and pause. AMRAP: count a round. For time: Finish. EMOM and Tabata: the current movement on a line of its own, and the next one where there is room. The rest (sound, reset, End) is in the full-screen timer, which a tap on the clock opens.
+- The phase is a word in a `.timer-phase` chip with its own background, so its color can be read on glass: `--tint` for work, orange for rest and the countdown, rose for the last seconds, green when finished. The clock stays `--ink`, and its digits change without motion.
+- Nothing moves when a number changes: four digits in the clock, room for "rounds" also when it says "round", and "Next" on a line of its own.
 
 ### Movement row
 

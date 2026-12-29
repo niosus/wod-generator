@@ -223,7 +223,10 @@ rest, scrolled and with a sheet open.
   1024px) and `#setupSheet`, keeping its page, scroll position and focus. An open
   sheet closes at once when the window gets wide (`closeModalAtOnce`; the width
   is in `wide-screen.js`). When the user closes Movements, `focusMovementsRow` gives
-  the focus to its row. It also writes the bottom bar's height to `--bar-height`.
+  the focus to its row.
+- `bar-heights.js`: writes the heights of the bottom bar and of the timer's bar and card to
+  `--bar-height`, `--timer-bar-height` and `--timer-card-height`. `--bottom-inset` and
+  `--top-inset` follow from them.
 - `header.js`: the version badge, the light/dark button and `syncNativeStatusBar`.
   The button's result is saved as "follow the device" when the device shows the
   same (`nextTheme`).
@@ -234,18 +237,26 @@ rest, scrolled and with a sheet open.
 - `toast.js`: the toast, centered above `--bottom-inset`. Its message is always
   text.
 - `timer-reset-guard.js`: the running-timer guard and its `<dialog>`. Escape
-  is caught first, in the capture phase, and Keep is the default.
+  is caught first, in the capture phase, and Keep is the default. A timer that was
+  hidden with time left counts too.
 
 `UI` keeps the private names (`_guardTimerFromSettingsChange`,
 `_acceptedSettings`, …) as delegating methods and accessors.
 
 ## Timer, actions and extensions
 
-- `timer/timer-dock.js`: the two start buttons (`#wodTimeCapBadge` in the bottom
-  bar, `#wodStartBtn` beside the title), the timer dock, its focus-modal content and its cue
-  effects, plus `bindTimerDock`. The functions were moved from `ui.js` as they
-  were. Those that need the facade take `ui` first and call back through it,
-  and the timer's render keys (`_lastFocusKey`, …) stay on `UI`.
+- `timer/timer-start.js`: the two start buttons (`#wodTimeCapBadge` in the bottom
+  bar, `#wodStartBtn` beside the title) and how the timer comes and goes. Whether it
+  is open is the class `timer-open` on the root; CSS shows the bar or the card. The
+  class changes first and the motion follows, so a tap never waits.
+- `timer/timer-dock.js`: the phone's timer bar (`#wodTimerCompactCard`), the wide card
+  (`#wodTimerDesktopCard`), the focus-modal content and the cue effects, plus
+  `bindTimerDock`. `UI.startWorkoutTimer` opens the timer and starts it,
+  `UI.openWorkoutTimer` only opens it, `UI.closeWorkoutTimer` pauses and hides it.
+  In the phone's bar the second tap of a double tap on Start or Finish does nothing.
+  `[data-timer-part]` marks what only some formats show: `rounds`, `finish` and `now`.
+  Functions that need the facade take `ui` first and call back through it, and the
+  timer's render keys (`_lastFocusKey`, …) stay on `UI`.
 - `actions/workout-actions.js`: share setup, roll, and reset
   preferences (`bindWorkoutActions`). Sharing a workout is `modals/share-modal.js`,
   a sheet drawn from the registry in `src/sharing/share-actions.js`.

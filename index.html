@@ -315,11 +315,8 @@
                adds its Log button before Share. -->
           <div class="flex items-center gap-2 shrink-0">
             <button id="wodStartBtn" type="button" data-start-timer
-              class="max-lg:hidden press hover-layer disabled:opacity-40 min-h-11 px-4 rounded-full bg-fill text-base font-semibold text-ink tabular-nums flex items-center gap-1.5 whitespace-nowrap"
-              aria-expanded="false" aria-controls="wodTimerSection">
-              <span data-cap-icon="play" class="inline-flex"><i data-lucide="play" class="w-4 h-4 fill-current"></i></span>
-              <span data-cap-icon="timer" class="hidden"><i data-lucide="timer" class="w-4 h-4"></i></span>
-              <span data-cap-icon="pause" class="hidden"><i data-lucide="pause" class="w-4 h-4"></i></span>
+              class="max-lg:hidden press hover-layer disabled:opacity-40 min-h-11 px-4 rounded-full bg-fill text-base font-semibold text-ink tabular-nums flex items-center gap-1.5 whitespace-nowrap">
+              <i data-lucide="play" class="w-4 h-4 fill-current"></i>
               <span data-start-text>Start</span>
             </button>
             <button id="shareWodBtn" type="button" aria-label="Share" title="Share"
@@ -328,6 +325,58 @@
             </button>
           </div>
         </div>
+
+        <!-- THE TIMER ON A WIDE SCREEN: between the title and the movements, and in view while
+             they scroll. On a phone it is the bar next to #bottomBar. src/ui/timer/ fills both. -->
+        <aside id="wodTimerSection" aria-label="Workout timer" class="timer-dock">
+          <div id="wodTimerDesktopCard" class="timer-card">
+            <div data-round-glow class="round-glow" aria-hidden="true"></div>
+            <div class="timer-card-main">
+              <span data-timer-clock class="timer-clock"></span>
+              <div class="timer-controls">
+                <div data-timer-part="rounds" hidden class="timer-stepper">
+                  <button type="button" data-timer-action="round-minus" aria-label="Remove a round" title="Remove a round"
+                    class="timer-step press hover-layer">
+                    <i data-lucide="minus"></i>
+                  </button>
+                  <span class="timer-count">
+                    <span data-round-counter aria-live="polite" aria-atomic="true">0</span>
+                    <span data-timer-round-word class="timer-round-word"></span>
+                  </span>
+                  <button type="button" data-timer-action="round-plus" aria-label="Add a round" title="Add a round"
+                    class="timer-step timer-plus press hover-layer">
+                    <i data-lucide="plus"></i>
+                  </button>
+                </div>
+                <button type="button" data-timer-action="finish" data-timer-part="finish" hidden
+                  class="timer-finish press hover-layer">Finish</button>
+                <button type="button" data-timer-action="toggle" class="timer-toggle press">
+                  <span data-timer-toggle-icon="play" class="inline-flex"><i data-lucide="play" class="fill-current"></i></span>
+                  <span data-timer-toggle-icon="pause" class="hidden"><i data-lucide="pause" class="fill-current"></i></span>
+                  <span data-timer-toggle-icon="restart" class="hidden"><i data-lucide="rotate-ccw"></i></span>
+                  <span data-timer-toggle-label class="sr-only">Start</span>
+                </button>
+                <button type="button" data-timer-action="focus" aria-label="Full-screen timer" title="Full-screen timer"
+                  class="timer-icon press hover-layer">
+                  <i data-lucide="maximize-2"></i>
+                </button>
+                <button type="button" data-timer-action="close" aria-label="Close timer" title="Close timer"
+                  class="timer-icon press hover-layer">
+                  <i data-lucide="x"></i>
+                </button>
+              </div>
+            </div>
+            <div class="timer-status">
+              <span data-timer-phase class="timer-phase"></span>
+              <span data-timer-secondary class="tabular-nums"></span>
+            </div>
+            <div data-timer-part="now" hidden class="timer-now">
+              <p><span>Now</span> <b data-timer-active-line></b></p>
+              <p data-timer-next><span>Next</span> <span data-timer-next-line></span></p>
+            </div>
+            <div class="timer-track"><div data-timer-progress></div></div>
+          </div>
+        </aside>
 
         <!-- Dimmed while the workout is out of date -->
         <div id="wodCardBody">
@@ -367,196 +416,6 @@
       Sponsor
     </a>
       </div><!-- /#wodPrimaryColumn -->
-
-      <!-- OPTIONAL WORKOUT TIMER, above the workout. On a phone it stays below the top buttons. -->
-      <aside id="wodTimerSection" aria-label="Workout Timer"
-        class="hidden order-first max-lg:sticky top-[calc(var(--header-height)+8px)] z-20 min-w-0">
-
-        <!-- COMPACT TOP STICKY BAR (Mobile / Tablet < lg) -->
-        <div id="wodTimerCompactCard"
-          class="lg:hidden bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-md dark:shadow-xl relative overflow-hidden transition-colors">
-          <div data-round-glow class="round-glow" aria-hidden="true"></div>
-
-          <!-- Clock and main controls, then the current movement; one row from sm -->
-          <div class="flex flex-wrap items-center gap-2 p-3">
-            <span data-timer-clock
-              class="mr-auto sm:mr-2 text-5xl font-bold tracking-tight tabular-nums leading-none text-zinc-950 dark:text-zinc-50 shrink-0">
-              15:00
-            </span>
-
-            <div class="flex items-center gap-2 shrink-0 sm:order-last">
-              <button type="button" data-timer-action="toggle"
-                class="w-11 h-11 rounded-lg bg-zinc-950 hover:bg-zinc-800 dark:bg-volt dark:hover:bg-volt-400 text-white dark:text-zinc-950 flex items-center justify-center transition shrink-0"
-                title="Start or pause timer" aria-label="Start or pause timer">
-                <span data-timer-toggle-icon="play" class="inline-flex items-center"><i data-lucide="play" class="w-4 h-4 fill-current"></i></span>
-                <span data-timer-toggle-icon="pause" class="hidden items-center"><i data-lucide="pause" class="w-4 h-4"></i></span>
-                <span data-timer-toggle-icon="restart" class="hidden items-center"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></span>
-              </button>
-              <button type="button" data-timer-action="focus"
-                class="w-11 h-11 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition shrink-0"
-                title="Full-screen timer" aria-label="Full-screen timer">
-                <i data-lucide="maximize-2" class="w-4 h-4"></i>
-              </button>
-              <button type="button" data-timer-action="close"
-                class="w-11 h-11 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition shrink-0"
-                title="Close timer" aria-label="Close timer">
-                <i data-lucide="x" class="w-4 h-4"></i>
-              </button>
-            </div>
-
-            <div class="basis-full sm:basis-0 flex-1 min-w-0 flex items-center gap-2">
-              <div class="flex-1 min-w-0">
-                <span data-timer-phase class="inline-block"></span>
-                <p data-timer-active-line class="empty:hidden text-base font-bold text-zinc-950 dark:text-zinc-50 leading-snug"></p>
-                <p data-timer-compact-right class="empty:hidden text-xs text-zinc-600 dark:text-zinc-400"></p>
-              </div>
-              <button type="button" data-timer-action="reset"
-                class="w-11 h-11 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition shrink-0"
-                title="Reset timer" aria-label="Reset timer">
-                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-              </button>
-              <button type="button" data-timer-action="mute"
-                class="w-11 h-11 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition shrink-0"
-                title="Toggle sound" aria-label="Toggle sound">
-                <span data-timer-mute-icon="on" class="inline-flex items-center"><i data-lucide="volume-2" class="w-4 h-4"></i></span>
-                <span data-timer-mute-icon="off" class="hidden items-center"><i data-lucide="volume-x" class="w-4 h-4"></i></span>
-              </button>
-            </div>
-
-            <!-- AMRAP rounds or the For Time finish button (hidden while empty) -->
-            <div data-timer-context-row class="hidden order-last basis-full items-center gap-3">
-              <!-- AMRAP round readout (animated by src/ui/round-feedback.js) -->
-              <span data-timer-compact-rounds class="hidden min-w-0">
-                <span data-round-pop class="inline-flex items-center gap-1 text-base font-bold text-zinc-950 dark:text-zinc-50">
-                  Rounds: <span data-round-counter class="round-counter leading-tight tabular-nums">0</span>
-                </span>
-              </span>
-              <button type="button" data-timer-action="round-minus" data-timer-round-minus
-                class="round-tap hidden ml-auto w-11 h-11 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-lg font-bold text-zinc-950 dark:text-zinc-50 items-center justify-center transition shrink-0"
-                title="Subtract round" aria-label="Subtract round">
-                −
-              </button>
-              <button type="button" data-timer-context-btn
-                class="round-tap hidden h-11 px-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 text-sm font-semibold transition whitespace-nowrap shrink-0">
-                +1 round
-              </button>
-            </div>
-          </div>
-
-          <div class="h-1 w-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
-            <div data-timer-progress class="h-full w-full origin-left bg-zinc-950 dark:bg-volt transition-transform duration-150" style="transform: scaleX(0);"></div>
-          </div>
-        </div>
-
-        <!-- CARD (Wide Screen lg+) -->
-        <div id="wodTimerDesktopCard"
-          class="hidden lg:flex flex-col bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 relative overflow-hidden transition-colors">
-          <div data-round-glow class="round-glow" aria-hidden="true"></div>
-
-          <!-- Header Row -->
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span data-timer-phase
-                class="px-2 py-0.5 rounded-lg text-xs font-semibold bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950 whitespace-nowrap">
-                AMRAP
-              </span>
-            </div>
-
-            <div class="flex items-center gap-2 shrink-0">
-              <button type="button" data-timer-action="mute"
-                class="touch-target w-9 h-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition"
-                title="Toggle sound" aria-label="Toggle sound">
-                <span data-timer-mute-icon="on" class="inline-flex items-center"><i data-lucide="volume-2" class="w-4 h-4"></i></span>
-                <span data-timer-mute-icon="off" class="hidden items-center"><i data-lucide="volume-x" class="w-4 h-4"></i></span>
-              </button>
-              <button type="button" data-timer-action="focus"
-                class="touch-target w-9 h-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition"
-                title="Full-screen timer" aria-label="Full-screen timer">
-                <i data-lucide="maximize-2" class="w-4 h-4"></i>
-              </button>
-              <button type="button" data-timer-action="close"
-                class="touch-target w-9 h-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition"
-                title="Close timer" aria-label="Close timer">
-                <i data-lucide="x" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </div>
-
-          <!-- Primary Digital Clock -->
-          <div class="my-6 text-center">
-            <div data-timer-subphase class="mb-2 text-sm text-zinc-600 dark:text-zinc-400 empty:hidden"></div>
-            <div data-timer-clock
-              class="text-5xl font-bold tracking-tight tabular-nums text-zinc-950 dark:text-zinc-50 leading-none">
-              15:00
-            </div>
-            <div data-timer-secondary
-              class="mt-2 text-sm text-zinc-600 dark:text-zinc-400 tabular-nums">
-              15:00 total
-            </div>
-            <div class="mt-4 h-1 w-full rounded-full bg-zinc-200/80 dark:bg-zinc-800 overflow-hidden">
-              <div data-timer-progress class="h-full w-full origin-left bg-zinc-950 dark:bg-volt transition-transform duration-150" style="transform: scaleX(0);"></div>
-            </div>
-          </div>
-
-          <!-- Workout-Tailored Station / Round / Cap Context -->
-          <div data-timer-station-box class="hidden space-y-4 mb-6">
-            <div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs text-zinc-600 dark:text-zinc-400">Now</span>
-                <span data-timer-ascending-pill class="hidden text-xs font-semibold text-volt-700 dark:text-volt"></span>
-              </div>
-              <p data-timer-active-line class="text-base font-bold text-zinc-950 dark:text-zinc-50 leading-snug"></p>
-            </div>
-            <div data-timer-next-wrap class="hidden">
-              <span class="text-xs text-zinc-600 dark:text-zinc-400">Next</span>
-              <p data-timer-next-line class="text-base text-zinc-600 dark:text-zinc-400 leading-snug"></p>
-            </div>
-          </div>
-
-          <!-- AMRAP Round Stepper -->
-          <div data-timer-amrap-box
-            class="hidden mb-6 flex items-center justify-between gap-2">
-            <div>
-              <span class="text-sm text-zinc-600 dark:text-zinc-400 block">Rounds</span>
-              <span data-round-counter class="round-counter text-3xl font-bold tabular-nums text-zinc-950 dark:text-zinc-50 leading-tight">0</span>
-            </div>
-            <div class="flex items-center gap-3">
-              <button type="button" data-timer-action="round-minus" aria-label="Subtract round"
-                class="round-tap w-11 h-11 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-lg font-bold text-zinc-950 dark:text-zinc-50 transition">
-                −
-              </button>
-              <button type="button" data-timer-action="round-plus"
-                class="round-tap h-11 px-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-950 dark:text-zinc-50 text-sm font-semibold transition">
-                +1 round
-              </button>
-            </div>
-          </div>
-
-          <!-- FOR TIME Finish Action -->
-          <div data-timer-fortime-box class="hidden mb-3">
-            <button type="button" data-timer-action="finish"
-              class="w-full h-11 px-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm font-semibold text-zinc-950 dark:text-zinc-50 flex items-center justify-center gap-1.5 transition">
-              <span>Finish</span>
-            </button>
-          </div>
-
-          <!-- Primary Controls -->
-          <div class="flex items-center gap-3">
-            <button type="button" data-timer-action="toggle"
-              class="flex-1 h-11 px-4 rounded-lg bg-zinc-950 hover:bg-zinc-800 dark:bg-volt dark:hover:bg-volt-400 active:scale-[0.98] text-white dark:text-zinc-950 font-semibold text-sm flex items-center justify-center gap-1.5 transition">
-              <span data-timer-toggle-icon="play" class="inline-flex items-center"><i data-lucide="play" class="w-4 h-4 fill-current"></i></span>
-              <span data-timer-toggle-icon="pause" class="hidden items-center"><i data-lucide="pause" class="w-4 h-4"></i></span>
-              <span data-timer-toggle-icon="restart" class="hidden items-center"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></span>
-              <span data-timer-toggle-label>Start</span>
-            </button>
-            <button type="button" data-timer-action="reset"
-              class="w-11 h-11 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm font-semibold text-zinc-950 dark:text-zinc-50 flex items-center justify-center transition"
-              title="Reset timer" aria-label="Reset timer">
-              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-            </button>
-          </div>
-        </div>
-      </aside>
     </div>
   </main>
 
@@ -595,14 +454,46 @@
       <i data-lucide="refresh-cw"></i>
       <span data-roll-label>Roll</span>
     </button>
-    <button id="wodTimeCapBadge" type="button" data-start-timer class="float-button press glass disabled:opacity-40"
-      aria-expanded="false" aria-controls="wodTimerSection">
-      <span data-cap-icon="play" class="inline-flex"><i data-lucide="play" class="fill-current"></i></span>
-      <span data-cap-icon="timer" class="hidden"><i data-lucide="timer"></i></span>
-      <span data-cap-icon="pause" class="hidden"><i data-lucide="pause"></i></span>
+    <button id="wodTimeCapBadge" type="button" data-start-timer class="float-button press glass disabled:opacity-40">
+      <i data-lucide="play" class="fill-current"></i>
       <span data-start-text></span>
     </button>
   </div>
+
+  <!-- THE TIMER ON A PHONE: takes the place of the bottom bar while it is open. The iPhone app
+       adds its Log button after the buttons at its end. -->
+  <aside id="wodTimerCompactCard" aria-label="Workout timer" class="timer-bar glass">
+    <div data-round-glow class="round-glow" aria-hidden="true"></div>
+    <button type="button" data-timer-action="focus" title="Full-screen timer" class="timer-bar-open">
+      <span class="timer-bar-clock">
+        <span data-timer-clock class="timer-clock"></span>
+        <i data-lucide="chevron-up"></i>
+      </span>
+      <span data-timer-phase class="timer-phase"></span>
+      <span class="sr-only">Full-screen timer</span>
+    </button>
+    <div class="timer-controls">
+      <button type="button" data-timer-action="finish" data-timer-part="finish" hidden
+        class="timer-finish press hover-layer">Finish</button>
+      <button type="button" data-timer-action="round-plus" data-timer-context-btn data-timer-part="rounds" hidden
+        class="timer-rounds press hover-layer">
+        <span data-round-counter aria-live="polite" aria-atomic="true">0</span>
+        <span data-timer-round-word class="timer-round-word"></span>
+        <span class="sr-only">Add a round</span>
+        <span class="timer-plus"><i data-lucide="plus"></i></span>
+      </button>
+      <button type="button" data-timer-action="toggle" class="timer-toggle press">
+        <span data-timer-toggle-icon="play" class="inline-flex"><i data-lucide="play" class="fill-current"></i></span>
+        <span data-timer-toggle-icon="pause" class="hidden"><i data-lucide="pause" class="fill-current"></i></span>
+        <span data-timer-toggle-icon="restart" class="hidden"><i data-lucide="rotate-ccw"></i></span>
+        <span data-timer-toggle-label class="sr-only">Start</span>
+      </button>
+    </div>
+    <div data-timer-part="now" hidden class="timer-now">
+      <p><span>Now</span> <b data-timer-active-line></b></p>
+      <p data-timer-next><span>Next</span> <span data-timer-next-line></span></p>
+    </div>
+  </aside>
 
   <!-- SETUP ON A PHONE. #setupPanel moves in here -->
   <dialog id="setupSheet" aria-labelledby="setupSheetTitle" tabindex="-1" autofocus
@@ -792,10 +683,7 @@
       <!-- Focus Header -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
-          <span data-timer-phase
-            class="px-2 py-0.5 rounded-lg text-xs font-semibold bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950 whitespace-nowrap">
-            AMRAP
-          </span>
+          <span data-timer-phase class="timer-phase"></span>
           <span id="timerFocusDialogLabel" class="sr-only">Gym clock</span>
           <span id="timerFocusWodTitle"
             class="text-sm font-semibold text-zinc-600 dark:text-zinc-400">
@@ -826,16 +714,16 @@
         </div>
         <div data-timer-secondary class="mt-3 text-sm text-zinc-600 dark:text-zinc-400 tabular-nums">
         </div>
-        <div class="mt-4 h-1.5 w-full rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
-          <div data-timer-progress class="h-full w-full origin-left bg-zinc-950 dark:bg-volt transition-transform duration-150" style="transform: scaleX(0);"></div>
+        <div class="timer-track">
+          <div data-timer-progress></div>
         </div>
       </div>
 
       <!-- AMRAP round counter (AMRAP only, revealed once the clock runs; animated by src/ui/round-feedback.js) -->
       <div data-timer-round-strip class="hidden flex-col items-center -mt-3 mb-4">
         <span class="text-sm text-zinc-600 dark:text-zinc-400">Rounds</span>
-        <span data-round-counter
-          class="round-counter text-5xl font-bold tabular-nums text-zinc-950 dark:text-zinc-50 leading-tight">0</span>
+        <span data-round-counter aria-live="polite" aria-atomic="true"
+          class="text-5xl font-bold text-zinc-950 dark:text-zinc-50 leading-tight">0</span>
       </div>
 
       <!-- Active / Workout Movements Context -->
@@ -866,6 +754,11 @@
           title="Reset timer">
           <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
           <span class="hidden sm:inline">Reset</span>
+        </button>
+        <button type="button" data-timer-action="close"
+          class="h-11 px-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm font-semibold text-zinc-950 dark:text-zinc-50 transition"
+          title="Pause and hide the timer">
+          End
         </button>
       </div>
     </div>

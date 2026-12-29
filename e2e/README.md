@@ -38,7 +38,9 @@ A refactor that should change nothing must pass **without** updating snapshots.
   non-dialog overlays above an open dialog, the footer About control.
 - `e2e/layout.spec.js` – the bars, the Setup column and sheet from 320px to
   1440px: large text, safe areas, turning the phone, the loading placeholder.
-- `e2e/screenshots.spec.js` – page, workout card, Setup and each modal, light and dark,
+- `e2e/timer-bar.spec.js` – the timer's bar on a phone and its card on a wide screen: what
+  they cover, and that they fit from 320px and with large text.
+- `e2e/screenshots.spec.js` – page, workout card, Setup, the running timer and each modal, light and dark,
   390×844 and 1280×800.
 - `e2e/fixtures/share-links.json` – share links in every historic format
   (binary v2, `u.`, `z.`, `?cfg=`). These stand for links already shared in the

@@ -1,168 +1,77 @@
-// Workout timer dock (compact and desktop cards), its focus modal content and
-// cue effects. Functions that need the facade take `ui` first and call back
-// through it, so UI stays the public surface.
+// The workout timer: the phone's bar (#wodTimerCompactCard), the wide card
+// (#wodTimerDesktopCard), the content of the focus modal and the cue effects. Functions that
+// need the facade take `ui` first and call back through it, so UI stays the public surface.
 
 import { html } from 'lit-html';
 import { keyed } from 'lit-html/directives/keyed.js';
 import { AppState, BiomechanicalStickAnimator, WorkoutTimer } from '../../core/index.js';
-import { titleCase } from '../labels.js';
+import { shortTarget, titleCase } from '../labels.js';
 import * as timerFocusModal from '../modals/timer-focus-modal.js';
-import { reducedMotion } from '../motion.js';
+import { animateHeight, MS, play, reducedMotion, stop } from '../motion.js';
 import { renderOwned } from '../render-owned.js';
 import { RoundFeedback } from '../round-feedback.js';
+import { measureBar } from '../shell/bar-heights.js';
+import { isWide, wideScreen } from '../wide-screen.js';
+import {
+  animateTimerClose,
+  animateTimerOpen,
+  focusStart,
+  focusToggle,
+  isTimerShown,
+  renderStartButtons
+} from './timer-start.js';
 
-export function toggleWorkoutTimer(ui) {
-  if (ui._isTimerOpen) {
-    ui.closeWorkoutTimer();
-  } else {
-    ui.openWorkoutTimer();
-  }
-}
-
-export function animateWorkspaceFlip(applyLayoutFn) {
-  const col = document.getElementById('wodPrimaryColumn');
-  const firstRect = col ? col.getBoundingClientRect() : null;
-
-  if (col && col._flipTimer) {
-    clearTimeout(col._flipTimer);
-    col._flipTimer = null;
-  }
-
-  applyLayoutFn();
-
-  if (!col || !firstRect) return;
-  const lastRect = col.getBoundingClientRect();
-  const dx = firstRect.left - lastRect.left;
-  const dy = firstRect.top - lastRect.top;
-
-  if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
-
-  col.style.transition = 'none';
-  col.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
-  col.style.willChange = 'transform';
-  void col.offsetWidth;
-
-  requestAnimationFrame(() => {
-    col.style.transition = 'transform 0.34s cubic-bezier(0.16, 1, 0.3, 1)';
-    col.style.transform = 'translate3d(0, 0, 0)';
-  });
-
-  const cleanup = () => {
-    col.style.transition = '';
-    col.style.transform = '';
-    col.style.willChange = '';
-    if (col._flipTimer) {
-      clearTimeout(col._flipTimer);
-      col._flipTimer = null;
-    }
-  };
-  col.addEventListener('transitionend', cleanup, { once: true });
-  col._flipTimer = setTimeout(cleanup, 380);
-}
-
-export function clearTimerExitStyles(timerSection) {
-  if (!timerSection) return;
-  if (timerSection._closeTimeout) {
-    clearTimeout(timerSection._closeTimeout);
-    timerSection._closeTimeout = null;
-  }
-  timerSection.classList.remove('timer-dock-exit');
-  timerSection.style.position = '';
-  timerSection.style.top = '';
-  timerSection.style.left = '';
-  timerSection.style.width = '';
-  timerSection.style.zIndex = '';
-  timerSection.style.pointerEvents = '';
-}
-
-export function openWorkoutTimer(ui) {
+/** Make the timer ready for the shown workout. False when there is nothing to time. */
+function prepareTimer(ui) {
   const wod = AppState.currentWod;
-  if (ui.isOutdated || !wod || !wod.items || wod.items.length === 0) return;
-  if (ui._isTimerOpen) return;
-  if (!WorkoutTimer.getPlan() || WorkoutTimer.getPlan().wod !== wod) {
-    WorkoutTimer.setWorkout(wod, { preserveIfSame: true });
-  }
-
-  ui._isTimerOpen = true;
-  const timerSection = document.getElementById('wodTimerSection');
-
-  ui._clearTimerExitStyles(timerSection);
-
-  ui._animateWorkspaceFlip(() => {
-    if (timerSection) {
-      timerSection.classList.remove('hidden', 'timer-dock-enter');
-      void timerSection.offsetWidth;
-      timerSection.classList.add('timer-dock-enter');
-    }
-  });
-
-  if (timerSection) timerSection._lastSnapKey = null;
-  ui._lastTimeCapKey = null;
-  ui._lastTimerHighlightKey = null;
-  ui.renderTimerSnapshot(WorkoutTimer.getSnapshot());
+  if (ui.isOutdated || !wod?.items?.length) return false;
+  if (WorkoutTimer.getPlan()?.wod !== wod) WorkoutTimer.setWorkout(wod, { preserveIfSame: true });
+  return true;
 }
 
+/** Start or continue the timer, and open it. */
+export function startWorkoutTimer(ui) {
+  if (!prepareTimer(ui)) return;
+  if (!WorkoutTimer.isActive()) WorkoutTimer.startOrPause();
+  ui.openWorkoutTimer();
+  focusToggle(); // the start button is gone
+}
+
+/** Open the timer as it is. */
+export function openWorkoutTimer(ui) {
+  if (ui._isTimerOpen || !prepareTimer(ui)) return;
+  ui._isTimerOpen = true;
+  forgetRendered(ui);
+  ui.renderTimerSnapshot(WorkoutTimer.getSnapshot());
+  animateTimerOpen(isWide());
+}
+
+/** Pause the timer and hide it. One that has finished starts over the next time. */
 export function closeWorkoutTimer(ui) {
   if (!ui._isTimerOpen) return;
   ui._isTimerOpen = false;
   ui.closeTimerFocusModal();
 
-  if (WorkoutTimer.isActive()) {
-    WorkoutTimer.startOrPause();
-  }
+  if (WorkoutTimer.isActive()) WorkoutTimer.startOrPause();
+  if (WorkoutTimer.getStatus() === 'finished') WorkoutTimer.reset();
   WorkoutTimer.suspendAudio(0);
 
-  const timerSection = document.getElementById('wodTimerSection');
-  if (timerSection) timerSection._lastSnapKey = null;
-  ui._lastTimeCapKey = null;
-  ui._lastTimerHighlightKey = null;
-
-  const timerRect =
-    timerSection && !timerSection.classList.contains('hidden')
-      ? timerSection.getBoundingClientRect()
-      : null;
-
-  ui._clearTimerExitStyles(timerSection);
-
-  if (timerSection && timerRect && timerRect.width > 0) {
-    ui._animateWorkspaceFlip(() => {
-      timerSection.classList.remove('timer-dock-enter');
-      timerSection.style.position = 'fixed';
-      timerSection.style.top = `${timerRect.top}px`;
-      timerSection.style.left = `${timerRect.left}px`;
-      timerSection.style.width = `${timerRect.width}px`;
-      timerSection.style.zIndex = '15';
-      timerSection.style.pointerEvents = 'none';
-    });
-  }
-
-  if (timerSection) {
-    if (timerRect && timerRect.width > 0) {
-      void timerSection.offsetWidth;
-      timerSection.classList.add('timer-dock-exit');
-      const finalizeClose = () => {
-        if (ui._isTimerOpen) return;
-        timerSection.classList.add('hidden');
-        ui._clearTimerExitStyles(timerSection);
-      };
-      timerSection.addEventListener('animationend', finalizeClose, { once: true });
-      timerSection._closeTimeout = setTimeout(finalizeClose, 280);
-    } else {
-      timerSection.classList.add('hidden');
-    }
-  }
-
+  forgetRendered(ui);
   ui.syncTimerRowHighlights(null);
-  ui._updateTimeCapBadgeState(false, WorkoutTimer.getSnapshot());
+  animateTimerClose(isWide());
+}
+
+/** Draw everything again the next time. */
+function forgetRendered(ui) {
+  for (const card of timerCards()) card._lastSnapKey = null;
+  ui._lastTimerHighlightKey = null;
 }
 
 // The focus view duplicates the inline timer cards. While it is open they show
 // a blank placeholder instead of live data (their size is kept, so the page
 // does not jump). See .timer-card-covered in styles.css.
 function setTimerCardsCovered(covered) {
-  ['wodTimerCompactCard', 'wodTimerDesktopCard'].forEach((id) => {
-    document.getElementById(id)?.classList.toggle('timer-card-covered', covered);
-  });
+  for (const card of timerCards()) card.classList.toggle('timer-card-covered', covered);
 }
 
 export function openTimerFocusModal(ui) {
@@ -178,6 +87,7 @@ export function closeTimerFocusModal(ui) {
   setTimerCardsCovered(false);
   timerFocusModal.closeTimerFocusModal(() => {
     ui._lastFocusKey = null;
+    if (!ui._isTimerOpen) focusStart(); // closed by End: the bar or card is gone too
   });
 }
 
@@ -197,6 +107,7 @@ export function handleTimerAction(ui, action) {
       break;
     case 'close':
       ui.closeWorkoutTimer();
+      focusStart();
       break;
     case 'finish':
       WorkoutTimer.finishNow();
@@ -210,21 +121,11 @@ export function handleTimerAction(ui, action) {
   }
 }
 
-export function setText(el, val) {
-  const str = val == null ? '' : String(val);
-  if (el && el.textContent !== str) {
-    el.textContent = str;
-  }
+function setText(el, text) {
+  if (el.textContent !== text) el.textContent = text;
 }
 
-export function setClass(el, cls) {
-  if (el && el.className !== cls) {
-    el.className = cls;
-  }
-}
-
-export function setIconState(root, selector, activeKey) {
-  if (!root) return;
+function setIconState(root, selector, activeKey) {
   root.querySelectorAll(selector).forEach((el) => {
     const key = el.getAttribute(selector.slice(1, -1));
     const isMatch = key === activeKey;
@@ -237,87 +138,97 @@ export function setIconState(root, selector, activeKey) {
   });
 }
 
-const clockText = (seconds) => WorkoutTimer.formatClock(seconds).replace(/^0/, '');
+const TOGGLES = {
+  idle: ['play', 'Start'],
+  countdown: ['pause', 'Pause'],
+  running: ['pause', 'Pause'],
+  paused: ['play', 'Resume'],
+  finished: ['restart', 'Restart']
+};
 
-/**
- * Draw the start buttons: #wodTimeCapBadge in the phone's bottom bar and #wodStartBtn
- * beside the title on a wide screen. They show the time left once the timer is started,
- * also while it is closed.
- * @param {object} ui the UI facade
- * @param {boolean} isOpen whether the timer is open
- * @param {object | null} snap from WorkoutTimer
- */
-export function updateTimeCapBadgeState(ui, isOpen, snap) {
-  const wod = AppState.currentWod;
-  const length = wod?.items?.length ? `${wod.minutes}:00` : '';
-  const isRunning = snap?.status === 'running' || snap?.status === 'countdown';
-  const hasStarted = isRunning || snap?.status === 'paused';
-  const left = hasStarted ? clockText(snap.totalSec - snap.elapsedSec) : '';
-  const stateKey = [isOpen, isRunning, left, length, wod?.format].join(':');
-  if (ui._lastTimeCapKey === stateKey) return;
-  ui._lastTimeCapKey = stateKey;
+/** Which part of a timer card the format needs now, besides the clock. */
+function partsOf({ format, status }) {
+  const isUnderWay = status === 'running' || status === 'paused';
+  return {
+    // Counting only starts with the clock, not while it says "Get ready".
+    rounds: format === 'AMRAP' && (isUnderWay || status === 'finished'),
+    finish: format === 'FOR_TIME' && isUnderWay,
+    now: (format === 'EMOM' || format === 'INTERVALS') && (isUnderWay || status === 'countdown')
+  };
+}
 
-  const label = hasStarted
-    ? `${isRunning ? 'Timer' : 'Continue timer'}, ${left} left`
-    : `Start timer, ${length}${wod?.format === 'FOR_TIME' ? ' cap' : ''}`;
-  for (const [id, idleText] of [
-    ['wodTimeCapBadge', length],
-    ['wodStartBtn', 'Start']
-  ]) {
-    const button = document.getElementById(id);
-    button.classList.toggle('hidden', !length);
-    button.setAttribute('aria-label', label);
-    button.setAttribute('aria-expanded', String(isOpen));
-    ui._setText(button.querySelector('[data-start-text]'), left || idleText);
-    ui._setIconState(button, '[data-cap-icon]', !isOpen ? 'play' : isRunning ? 'pause' : 'timer');
-  }
+const timerCards = () =>
+  ['wodTimerCompactCard', 'wodTimerDesktopCard'].map((id) => document.getElementById(id));
+
+/** The current movement and the next one, or nothing where there is none. */
+function targetsOf(snap) {
+  if (snap.activeItemIndex === 'all') return ['All movements every minute', ''];
+  return [shortTarget(snap.liveTargetText), shortTarget(snap.nextTargetText)];
+}
+
+/** The parts of the phone's bar or the wide card that differ between formats. */
+function renderCardParts(card, snap) {
+  setText(card.querySelector('[data-timer-round-word]'), snap.rounds === 1 ? 'round' : 'rounds');
+
+  const parts = partsOf(snap);
+  const [now, next] = targetsOf(snap);
+  const key = [parts.rounds, parts.finish, parts.now, now, next].join('|');
+  if (card._partsKey === key) return;
+  card._partsKey = key;
+
+  const nowEl = card.querySelector('[data-timer-active-line]');
+  const isNew = nowEl.textContent !== now;
+  const change = () => {
+    for (const part of card.querySelectorAll('[data-timer-part]')) {
+      part.hidden = !parts[part.dataset.timerPart];
+    }
+    setText(nowEl, now);
+    setText(card.querySelector('[data-timer-next-line]'), next);
+    card.querySelector('[data-timer-next]').hidden = !next;
+    stop(card, 'height'); // for the true height
+    measureBar(card); // the current row is scrolled clear of the bar next
+  };
+  if (!isTimerShown()) return change();
+  animateHeight(card, change);
+  if (isNew) play(nowEl, [{ opacity: 0.2 }, { opacity: 1 }], { ms: MS.quick, key: 'text' });
+}
+
+/** The buttons and the round count of the full-screen timer. */
+function renderFocusControls(modal, snap) {
+  const { rounds, finish } = partsOf(snap);
+  const isAmrap = snap.format === 'AMRAP';
+  const minus = modal.querySelector('[data-timer-round-minus]');
+  minus.classList.toggle('hidden', !rounds);
+  minus.classList.toggle('inline-flex', rounds);
+  // For AMRAP its space is reserved before the start, so nothing jumps when the clock starts.
+  const strip = modal.querySelector('[data-timer-round-strip]');
+  strip.classList.toggle('hidden', !isAmrap);
+  strip.classList.toggle('flex', isAmrap);
+  strip.classList.toggle('invisible', isAmrap && !rounds);
+  // While an AMRAP clock is live, "+1 round" is the primary action.
+  modal.querySelector('[data-timer-controls]').dataset.roundMode =
+    rounds && snap.status !== 'finished' ? 'live' : '';
+  const button = modal.querySelector('[data-timer-context-btn]');
+  button.classList.toggle('hidden', !rounds && !finish);
+  setText(button, isAmrap ? '+1 round' : 'Finish');
 }
 
 export function renderTimerSnapshot(ui, snap) {
-  ui._updateTimeCapBadgeState(ui._isTimerOpen, snap);
+  renderStartButtons(AppState.currentWod, WorkoutTimer.getPlan(), snap);
   if (!snap) return;
   if (!ui._isTimerOpen && !ui._isTimerFocusOpen) return;
 
-  const roots = [
-    ui._isTimerOpen ? document.getElementById('wodTimerSection') : null,
-    ui._isTimerFocusOpen ? document.getElementById('timerFocusModal') : null
-  ].filter(Boolean);
+  const modal = ui._isTimerFocusOpen ? document.getElementById('timerFocusModal') : null;
+  const cards = ui._isTimerOpen ? timerCards() : [];
 
   // Authoritative round count for every counter (no-op when already showing it;
   // animated changes arrive earlier through the `round` cue).
   RoundFeedback.sync(snap.rounds || 0);
 
-  const tonePhaseClasses = {
-    idle: 'bg-zinc-100 dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50',
-    countdown: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
-    work: 'bg-zinc-950 text-white dark:bg-volt dark:text-zinc-950',
-    rest: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
-    warning: 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
-    done: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-  };
-
-  const toneProgressClasses = {
-    idle: 'bg-zinc-400 dark:bg-zinc-600',
-    countdown: 'bg-amber-500',
-    work: 'bg-zinc-950 dark:bg-volt',
-    rest: 'bg-amber-500 dark:bg-amber-400',
-    warning: 'bg-rose-500',
-    done: 'bg-emerald-500'
-  };
-
-  const isRunning = snap.status === 'running' || snap.status === 'countdown';
-  const toggleIconKey = isRunning ? 'pause' : snap.status === 'finished' ? 'restart' : 'play';
-  const toggleLabelText = isRunning
-    ? 'Pause'
-    : snap.status === 'paused'
-      ? 'Resume'
-      : snap.status === 'finished'
-        ? 'Restart'
-        : 'Start';
-  const muteIconKey = snap.isMuted ? 'off' : 'on';
+  const [toggleIcon, toggleLabel] = TOGGLES[snap.status];
+  // Always four digits, so that nothing beside the clock moves.
+  const clock = snap.primaryDisplay.padStart(5, '0');
   const ratio = Math.round(Math.max(0, Math.min(1, (snap.progressPct || 0) / 100)) * 1000) / 1000;
-  const nextTransform = `scaleX(${ratio})`;
-  const progressClass = `h-full w-full origin-left transition-transform duration-150 ${toneProgressClasses[snap.phaseTone] || toneProgressClasses.work}`;
   const snapKey = [
     snap.status,
     snap.format,
@@ -333,168 +244,32 @@ export function renderTimerSnapshot(ui, snap) {
     snap.isMuted ? 1 : 0
   ].join('|');
 
-  roots.forEach((root) => {
-    if (root._lastSnapKey === snapKey) return;
+  for (const root of [...cards, modal]) {
+    if (!root || root._lastSnapKey === snapKey) continue;
     root._lastSnapKey = snapKey;
 
-    root.querySelectorAll('[data-timer-clock]').forEach((el) => {
-      ui._setText(el, snap.primaryDisplay);
+    const each = (name, draw) => root.querySelectorAll(`[data-timer-${name}]`).forEach(draw);
+    each('clock', (el) => setText(el, clock));
+    each('secondary', (el) => setText(el, snap.secondaryDisplay || ''));
+    each('phase', (el) => {
+      setText(el, snap.phaseLabel);
+      el.dataset.tone = snap.phaseTone;
     });
-    root.querySelectorAll('[data-timer-secondary]').forEach((el) => {
-      ui._setText(el, snap.secondaryDisplay || '');
+    each('subphase', (el) => setText(el, snap.subPhaseLabel || ''));
+    each('progress', (el) => {
+      el.style.transform = `scaleX(${ratio})`;
+      el.dataset.tone = snap.phaseTone;
     });
-    root.querySelectorAll('[data-timer-phase]').forEach((el) => {
-      ui._setText(el, snap.phaseLabel);
-      ui._setClass(
-        el,
-        `shrink-0 px-2 py-0.5 rounded-lg text-xs font-semibold whitespace-nowrap ${tonePhaseClasses[snap.phaseTone] || tonePhaseClasses.idle}`
-      );
-    });
-    root.querySelectorAll('[data-timer-subphase]').forEach((el) => {
-      ui._setText(el, snap.subPhaseLabel || '');
-    });
-    root.querySelectorAll('[data-timer-progress]').forEach((el) => {
-      if (el.style.transform !== nextTransform) {
-        el.style.transform = nextTransform;
-      }
-      ui._setClass(el, progressClass);
-    });
-    root.querySelectorAll('[data-timer-toggle-label]').forEach((el) => {
-      ui._setText(el, toggleLabelText);
-    });
-    ui._setIconState(root, '[data-timer-toggle-icon]', toggleIconKey);
-    ui._setIconState(root, '[data-timer-mute-icon]', muteIconKey);
+    each('toggle-label', (el) => setText(el, toggleLabel));
+    setIconState(root, '[data-timer-toggle-icon]', toggleIcon);
+    setIconState(root, '[data-timer-mute-icon]', snap.isMuted ? 'off' : 'on');
 
-    // Active / next movement lines
-    root.querySelectorAll('[data-timer-active-line]').forEach((el) => {
-      if (snap.liveTargetText) {
-        ui._setText(el, snap.liveTargetText);
-      } else if (snap.format === 'AMRAP') {
-        // The AMRAP round readout lives in its own animated element.
-        ui._setText(el, '');
-      } else if (snap.format === 'FOR_TIME') {
-        ui._setText(el, snap.secondaryDisplay || '');
-      } else {
-        ui._setText(el, '');
-      }
-    });
-
-    root.querySelectorAll('[data-timer-next-line]').forEach((el) => {
-      ui._setText(el, snap.nextTargetText || '');
-    });
-
-    root.querySelectorAll('[data-timer-compact-right]').forEach((el) => {
-      // For Time shows its cap in the active line, so it needs nothing here.
-      if (snap.format === 'AMRAP' || snap.format === 'FOR_TIME') {
-        ui._setText(el, '');
-        el.classList.add('hidden');
-      } else {
-        el.classList.remove('hidden');
-        ui._setText(
-          el,
-          snap.nextTargetText ? `Next: ${snap.nextTargetText}` : snap.secondaryDisplay || ''
-        );
-      }
-    });
-
-    // Round counting only exists once the AMRAP clock has actually started
-    // (not while idle or during the get-ready countdown).
-    const isAmrap = snap.format === 'AMRAP';
-    const roundsActive =
-      isAmrap &&
-      (snap.status === 'running' || snap.status === 'paused' || snap.status === 'finished');
-    root.querySelectorAll('[data-timer-round-minus]').forEach((btn) => {
-      btn.classList.toggle('hidden', !roundsActive);
-      btn.classList.toggle('inline-flex', roundsActive);
-    });
-    // Compact card round readout.
-    root.querySelectorAll('[data-timer-compact-rounds]').forEach((el) => {
-      el.classList.toggle('hidden', !roundsActive);
-    });
-    // Focus view round counter strip. For AMRAP its space is reserved before
-    // the start (invisible) so the card does not jump when the clock starts.
-    root.querySelectorAll('[data-timer-round-strip]').forEach((el) => {
-      el.classList.toggle('hidden', !isAmrap);
-      el.classList.toggle('flex', isAmrap);
-      el.classList.toggle('invisible', isAmrap && !roundsActive);
-    });
-    // Focus view: while an AMRAP clock is live, "+1 Round" is the primary action.
-    const roundModeLive = isAmrap && (snap.status === 'running' || snap.status === 'paused');
-    root.querySelectorAll('[data-timer-controls]').forEach((el) => {
-      const mode = roundModeLive ? 'live' : '';
-      if ((el.dataset.roundMode || '') !== mode) el.dataset.roundMode = mode;
-    });
-
-    // The compact card's second row holds only these round and finish controls.
-    const showContextRow =
-      roundsActive ||
-      (snap.format === 'FOR_TIME' && (snap.status === 'running' || snap.status === 'paused'));
-    root.querySelectorAll('[data-timer-context-row]').forEach((el) => {
-      el.classList.toggle('hidden', !showContextRow);
-      el.classList.toggle('flex', showContextRow);
-    });
-
-    const compactCard = root.querySelector('#wodTimerCompactCard');
-    if (compactCard) {
-      const compactReset = compactCard.querySelector('[data-timer-action="reset"]');
-      if (compactReset) {
-        const hideReset = snap.status === 'idle';
-        compactReset.classList.toggle('hidden', hideReset);
-        compactReset.classList.toggle('flex', !hideReset);
-      }
-    }
-
-    // Contextual mobile / focus button (+1 Rnd for AMRAP, Finish for For Time)
-    root.querySelectorAll('[data-timer-context-btn]').forEach((btn) => {
-      if (snap.format === 'AMRAP') {
-        btn.classList.toggle('hidden', !roundsActive);
-        ui._setText(btn, '+1 round');
-      } else if (
-        snap.format === 'FOR_TIME' &&
-        (snap.status === 'running' || snap.status === 'paused')
-      ) {
-        btn.classList.remove('hidden');
-        ui._setText(btn, 'Finish');
-      } else {
-        btn.classList.add('hidden');
-      }
-    });
-  });
+    if (root === modal) renderFocusControls(modal, snap);
+    else renderCardParts(root, snap);
+  }
 
   if (ui._extensionsInitialized) {
     ui._notifyExtensions('onTimerSnapshot', snap);
-  }
-
-  // Desktop side card contextual panels
-  const desktopCard = document.getElementById('wodTimerDesktopCard');
-  if (desktopCard) {
-    const desktopKey = `${snap.format}|${snap.status}|${snap.nextTargetText || ''}|${snap.ascendingTarget || ''}`;
-    if (desktopCard._lastDesktopKey !== desktopKey) {
-      desktopCard._lastDesktopKey = desktopKey;
-      const stationBox = desktopCard.querySelector('[data-timer-station-box]');
-      const nextWrap = desktopCard.querySelector('[data-timer-next-wrap]');
-      const ascPill = desktopCard.querySelector('[data-timer-ascending-pill]');
-      const amrapBox = desktopCard.querySelector('[data-timer-amrap-box]');
-      const forTimeBox = desktopCard.querySelector('[data-timer-fortime-box]');
-
-      const isStationFormat = snap.format === 'EMOM' || snap.format === 'INTERVALS';
-      if (stationBox) stationBox.classList.toggle('hidden', !isStationFormat);
-      if (nextWrap) nextWrap.classList.toggle('hidden', !snap.nextTargetText);
-      if (ascPill) {
-        ascPill.classList.toggle('hidden', !snap.ascendingTarget);
-        if (snap.ascendingTarget) ui._setText(ascPill, snap.ascendingTarget);
-      }
-      if (amrapBox) {
-        const started =
-          snap.status === 'running' || snap.status === 'paused' || snap.status === 'finished';
-        amrapBox.classList.toggle('hidden', snap.format !== 'AMRAP' || !started);
-      }
-      if (forTimeBox) {
-        const showFinish =
-          snap.format === 'FOR_TIME' && (snap.status === 'running' || snap.status === 'paused');
-        forTimeBox.classList.toggle('hidden', !showFinish);
-      }
-    }
   }
 
   ui.syncTimerRowHighlights(snap);
@@ -577,7 +352,7 @@ export function syncTimerRowHighlights(ui, snap) {
     if (!ui._isTimerFocusOpen && rows[snap.activeItemIndex]) {
       BiomechanicalStickAnimator.playPreview(rows[snap.activeItemIndex]);
     }
-    if (window.innerWidth < 1024 && (snap.status === 'running' || snap.status === 'countdown')) {
+    if (!isWide() && (snap.status === 'running' || snap.status === 'countdown')) {
       const activeRow = rows[snap.activeItemIndex];
       if (activeRow && typeof activeRow.scrollIntoView === 'function') {
         activeRow.scrollIntoView({
@@ -653,39 +428,6 @@ export function renderTimerFocusMovements(ui, snap) {
   renderOwned(keyed(focusRender, checklistTemplate(wod.items)), area);
 }
 
-export function pulseOnce(el, animClass) {
-  if (!el) return;
-  el.classList.remove(animClass);
-  void el.offsetWidth;
-  el.classList.add(animClass);
-  el.addEventListener(
-    'animationend',
-    () => {
-      el.classList.remove(animClass);
-    },
-    { once: true }
-  );
-}
-
-export function animateTimerRefresh(ui) {
-  if (!ui._isTimerOpen) return;
-  const timerSection = document.getElementById('wodTimerSection');
-  if (!timerSection) return;
-
-  [
-    document.getElementById('wodTimerCompactCard'),
-    document.getElementById('wodTimerDesktopCard')
-  ].forEach((card) => {
-    ui._pulseOnce(card, 'wod-card-refresh');
-  });
-
-  timerSection
-    .querySelectorAll('[data-timer-active-line], [data-timer-secondary]')
-    .forEach((el) => {
-      ui._pulseOnce(el, 'text-pulse');
-    });
-}
-
 export function handleTimerCue(ui, cue, snap) {
   if (!cue) return;
   if (cue.type === 'round') {
@@ -693,28 +435,13 @@ export function handleTimerCue(ui, cue, snap) {
     RoundFeedback.bump(cue.delta, cue.rounds);
     return;
   }
-  if (cue.type === 'countdown_pip') {
-    document
-      .querySelectorAll('#wodTimerSection [data-timer-clock], #timerFocusModal [data-timer-clock]')
-      .forEach((el) => {
-        el.classList.remove('timer-warning-tick');
-        void el.offsetWidth;
-        el.classList.add('timer-warning-tick');
-      });
-    return;
-  }
+  if (cue.type === 'countdown_pip') return; // the last seconds have their color
 
-  const pulseTargets = [
-    document.getElementById('wodTimerCompactCard'),
-    document.getElementById('wodTimerDesktopCard'),
-    document.getElementById('timerFocusCard')
-  ].filter(Boolean);
-
-  pulseTargets.forEach((el) => {
+  for (const el of [...timerCards(), document.getElementById('timerFocusCard')]) {
     el.classList.remove('timer-cue-pulse');
     void el.offsetWidth;
     el.classList.add('timer-cue-pulse');
-  });
+  }
 
   if (cue.type === 'complete' || cue.type === 'time_cap') {
     ui._notifyExtensions('onWorkoutFinished', {
@@ -725,16 +452,37 @@ export function handleTimerCue(ui, cue, snap) {
   }
 }
 
+const DOUBLE_TAP_MS = 400;
+
 /**
- * Wire the start buttons (they open the timer), the timer controls in the dock
- * and in the focus modal.
+ * After Start other buttons of the phone's bar are under the finger, and after Finish as
+ * well. The second tap of a double tap is not meant for them.
+ * @returns {{ expect: (e: Event, ...actions: string[]) => void, isOne: (e: Event, action?: string) => boolean }}
+ */
+function doubleTapGuard() {
+  let tap = null;
+  return {
+    expect: (e, ...actions) => (tap = { actions, at: e.timeStamp }),
+    // `detail` is 0 for the keyboard. There is no `action` beside the buttons.
+    isOne: (e, action) =>
+      e.detail > 0 && !!tap?.actions.includes(action) && e.timeStamp - tap.at < DOUBLE_TAP_MS
+  };
+}
+
+/**
+ * Wire the start buttons, and the controls of the timer's bar, card and focus modal.
  * @param {object} deps
  * @param {object} deps.ui the UI facade
  */
 export function bindTimerDock({ ui }) {
   // Workout Timer Entry & Delegated Controls
+  const secondTap = doubleTapGuard();
   for (const id of ['wodTimeCapBadge', 'wodStartBtn']) {
-    document.getElementById(id).addEventListener('click', () => ui.toggleWorkoutTimer());
+    document.getElementById(id).addEventListener('click', (e) => {
+      // The pill is over the bar's Pause and, to the left of it, its clock.
+      secondTap.expect(e, 'toggle', 'focus');
+      ui.startWorkoutTimer();
+    });
   }
 
   const handleTimerContainerClick = (e) => {
@@ -755,10 +503,27 @@ export function bindTimerDock({ ui }) {
     }
   };
 
-  const timerSection = document.getElementById('wodTimerSection');
-  if (timerSection) {
-    timerSection.addEventListener('click', handleTimerContainerClick);
-  }
+  const [bar, card] = timerCards();
+  bar.addEventListener('click', (e) => {
+    const action = e.target.closest('[data-timer-action]')?.dataset.timerAction;
+    if (secondTap.isOne(e, action)) return;
+    if (action === 'finish') secondTap.expect(e, 'focus'); // the clock grows into its place
+    handleTimerContainerClick(e);
+  });
+  card.addEventListener('click', handleTimerContainerClick);
+  // Turning the phone hides the one that has the focus. The browser may have taken the focus
+  // from it by then.
+  let lastFocused = null;
+  document.addEventListener('focusin', (e) => (lastFocused = e.target));
+  // A press elsewhere takes the focus away on purpose.
+  document.addEventListener('pointerdown', (e) => {
+    if (!timerCards().some((el) => el.contains(e.target))) lastFocused = null;
+  });
+  wideScreen().addEventListener('change', () => {
+    const active = document.activeElement;
+    const had = active === document.body ? lastFocused : active;
+    if (ui._isTimerOpen && timerCards().some((el) => el.contains(had))) focusToggle();
+  });
 
   timerFocusModal.bindTimerFocusModal({ ui: ui, onTimerClick: handleTimerContainerClick });
 }

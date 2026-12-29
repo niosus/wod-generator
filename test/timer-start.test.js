@@ -1,0 +1,154 @@
+// Starting, hiding and continuing the timer: what the start buttons say, and what the UI
+// does with the real timer.
+import './setup-globals.js';
+import { after, beforeEach, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { loadIndexHtml } from './helpers/app-dom.js';
+
+// lit-html reads `document` when it loads, so the DOM must exist before the import.
+const window = loadIndexHtml();
+globalThis.HTMLDialogElement = window.HTMLDialogElement;
+globalThis.ResizeObserver = window.ResizeObserver;
+let wide = false;
+window.matchMedia = (query) => ({
+  matches: query === '(min-width: 1024px)' && wide,
+  addEventListener() {}
+});
+window.scrollTo = () => {};
+
+const { AppState, WorkoutGenerator, WorkoutTimer } = await import('../src/core/index.js');
+const { UI } = await import('../src/ui/ui.js');
+const { renderStartButtons, startButtonText } = await import('../src/ui/timer/timer-start.js');
+
+const byId = (id) => document.getElementById(id);
+const isOpen = () => document.documentElement.classList.contains('timer-open');
+const label = () => byId('wodTimeCapBadge').getAttribute('aria-label');
+
+const wod16 = { minutes: 16, format: 'AMRAP', items: [{}] };
+const plan = { totalSeconds: 960 };
+
+test('the start button shows the length, then the time left', () => {
+  assert.deepEqual(startButtonText(wod16, plan, { status: 'idle' }), {
+    text: '16:00',
+    label: 'Start timer, 16:00'
+  });
+  assert.deepEqual(startButtonText(wod16, plan, { status: 'paused', elapsedSec: 60 }), {
+    text: '15:00',
+    label: 'Continue timer, 15:00 left'
+  });
+});
+
+test('the start button has no leading zero, and says when the length is a cap', () => {
+  const forTime = { ...wod16, format: 'FOR_TIME' };
+  assert.equal(startButtonText(forTime, plan, null).label, 'Start timer, 16:00 cap');
+  assert.equal(startButtonText(wod16, plan, { status: 'paused', elapsedSec: 480 }).text, '8:00');
+  // A finished timer starts over.
+  assert.equal(startButtonText(wod16, plan, { status: 'finished', elapsedSec: 960 }).text, '16:00');
+});
+
+test('both start buttons say the same, and go when there is no workout', () => {
+  const shown = (...args) => {
+    renderStartButtons(...args);
+    assert.equal(byId('wodStartBtn').getAttribute('aria-label'), label());
+    return ['wodTimeCapBadge', 'wodStartBtn'].map((id) => byId(id).textContent.trim());
+  };
+  assert.deepEqual(shown(wod16, plan, { status: 'idle' }), ['16:00', 'Start']);
+  assert.deepEqual(shown(wod16, plan, { status: 'paused', elapsedSec: 60 }), ['15:00', '15:00']);
+  renderStartButtons({ minutes: 16, items: [] }, plan, null);
+  for (const id of ['wodTimeCapBadge', 'wodStartBtn']) {
+    assert.ok(byId(id).classList.contains('hidden'));
+  }
+});
+
+test('the start buttons are written only when they change', () => {
+  const button = byId('wodTimeCapBadge');
+  const seen = new window.MutationObserver(() => {});
+  const at = (elapsedSec) => renderStartButtons(wod16, plan, { status: 'running', elapsedSec });
+  at(60);
+  seen.observe(button, {
+    attributeFilter: ['aria-label'],
+    childList: true,
+    characterData: true,
+    subtree: true
+  });
+  at(60);
+  assert.equal(seen.takeRecords().length, 0);
+  at(61);
+  assert.notEqual(seen.takeRecords().length, 0);
+  seen.disconnect();
+});
+
+await UI.init();
+after(() => WorkoutTimer.stopLoop()); // the engine is real
+
+beforeEach(() => {
+  AppState.format = 'AMRAP';
+  UI.closeWorkoutTimer();
+  WorkoutTimer.reset();
+  UI.displayWod(WorkoutGenerator.generate());
+});
+
+for (const [name, isWide, start, toggle] of [
+  ['phone', false, 'wodTimeCapBadge', '#wodTimerCompactCard [data-timer-action="toggle"]'],
+  ['wide', true, 'wodStartBtn', '#wodTimerDesktopCard [data-timer-action="toggle"]']
+]) {
+  test(`${name}: one tap on start opens the timer, begins the countdown and moves the focus`, () => {
+    wide = isWide;
+    byId(start).click();
+    assert.equal(WorkoutTimer.getStatus(), 'countdown');
+    assert.ok(UI._isTimerOpen && isOpen());
+    assert.equal(document.activeElement, document.querySelector(toggle));
+
+    document.querySelector('#wodTimerDesktopCard [data-timer-action="close"]').click();
+    assert.equal(WorkoutTimer.getStatus(), 'paused');
+    assert.ok(!UI._isTimerOpen && !isOpen());
+    assert.match(label(), /^Continue timer, \d+:00 left$/);
+    assert.equal(document.activeElement, byId(start));
+
+    byId(start).click();
+    assert.equal(WorkoutTimer.getStatus(), 'countdown');
+  });
+}
+
+test('opening the timer does not start it, as after a reload', () => {
+  WorkoutTimer.restoreState({ elapsedMs: 60_000, countdownMs: 0, rounds: 2 });
+  UI.openWorkoutTimer();
+  assert.equal(WorkoutTimer.getStatus(), 'paused');
+  assert.ok(isOpen());
+});
+
+test('start does nothing while the workout is out of date or empty', () => {
+  UI.markWodOutdated(true);
+  UI.startWorkoutTimer();
+  assert.equal(WorkoutTimer.getStatus(), 'idle');
+  assert.ok(!isOpen());
+
+  UI.displayWod({ ...WorkoutGenerator.generate(), items: [] });
+  UI.startWorkoutTimer();
+  assert.equal(WorkoutTimer.getStatus(), 'idle');
+  assert.ok(!isOpen());
+});
+
+test('closing a finished timer resets it', () => {
+  UI.startWorkoutTimer();
+  WorkoutTimer.restoreState({ elapsedMs: 60_000, countdownMs: 0, rounds: 2 });
+  WorkoutTimer.finishNow();
+  UI.closeWorkoutTimer();
+  assert.equal(WorkoutTimer.getStatus(), 'idle');
+  assert.match(label(), /^Start timer/);
+});
+
+test('a hidden timer is cleared when a setting changes, so Roll has nothing to ask', () => {
+  WorkoutTimer.restoreState({ elapsedMs: 60_000, countdownMs: 0, rounds: 2 });
+  assert.equal(UI._hasTimerInProgress(), true);
+  UI._runWithTimerResetAllowed(() => UI.markWodOutdated(true)); // "Reset timer"
+  assert.equal(UI._hasTimerInProgress(), false);
+  assert.match(label(), /^Start timer/);
+});
+
+test('a new workout closes the timer', () => {
+  UI.startWorkoutTimer();
+  UI.displayWod(WorkoutGenerator.generate());
+  assert.ok(!isOpen());
+  assert.equal(WorkoutTimer.getStatus(), 'idle');
+});

@@ -1,7 +1,7 @@
 // A started workout timer survives a reload (and so a tab discard or the iOS
 // app being killed): it comes back on the same workout, PAUSED, no earlier
 // than it was. See src/ui/timer/timer-restore.js.
-import { test, expect, gotoApp, readWorkout, rollBtn, startBtn } from './fixtures/test.js';
+import { test, expect, gotoApp, readWorkout, rollBtn, startTimer } from './fixtures/test.js';
 
 const SNAPSHOT_KEY = 'wodroll_timer_snapshot_v1';
 
@@ -9,7 +9,7 @@ test.use({ viewport: { width: 1280, height: 800 } });
 
 const timerSection = (page) => page.locator('#wodTimerSection');
 const toggle = (page) => page.locator('[data-timer-action="toggle"]:visible').first();
-const resetBtn = (page) => page.locator('[data-timer-action="reset"]:visible').first();
+const resetBtn = (page) => page.locator('#timerFocusModal [data-timer-action="reset"]');
 const clock = (page) => page.locator('[data-timer-clock]:visible').first();
 const phase = (page) => page.locator('[data-timer-phase]:visible').first();
 const stored = (page) =>
@@ -21,11 +21,8 @@ const toSeconds = (text) => {
 };
 const readClock = async (page) => toSeconds(await clock(page).textContent());
 
-async function startTimer(page) {
-  await startBtn(page).click();
-  await expect(timerSection(page)).toBeVisible();
-  await toggle(page).click();
-  await expect(toggle(page)).toHaveText(/pause/i);
+async function runTimer(page) {
+  await startTimer(page);
   await expect(phase(page)).not.toHaveText(/get ready/i, { timeout: 10_000 });
 }
 
@@ -41,7 +38,7 @@ test('a running timer is restored paused after a reload, no earlier than it was'
   test.setTimeout(45_000);
   await gotoApp(page);
   const workout = await readWorkout(page);
-  await startTimer(page);
+  await runTimer(page);
 
   // Which way does this format's clock run?
   const c0 = await readClock(page);
@@ -73,7 +70,7 @@ test('a running timer is restored paused after a reload, no earlier than it was'
 test('a paused timer comes back at the same time', async ({ page }) => {
   test.setTimeout(45_000);
   await gotoApp(page);
-  await startTimer(page);
+  await runTimer(page);
   await page.waitForTimeout(1200);
   await toggle(page).click();
   await expect(toggle(page)).toHaveText(/resume/i);
@@ -92,7 +89,7 @@ test('the restored workout is the one the timer ran on, not a new roll', async (
   await rollBtn(page).click();
   await expect.poll(() => readWorkout(page)).not.toEqual(first);
   const rolled = await readWorkout(page);
-  await startTimer(page);
+  await runTimer(page);
 
   // A fresh load would roll yet another workout.
   await reload(page);
@@ -103,8 +100,10 @@ test('the restored workout is the one the timer ran on, not a new roll', async (
 test('after a reset, a reload restores nothing', async ({ page }) => {
   test.setTimeout(45_000);
   await gotoApp(page);
-  await startTimer(page);
+  await runTimer(page);
+  await page.locator('[data-timer-action="focus"]:visible').click(); // Reset is there
   await resetBtn(page).click();
+  await page.locator('#closeTimerFocusBtn').click();
   await expect(toggle(page)).toHaveText(/start/i);
   expect(await stored(page)).toBeNull();
 
@@ -124,7 +123,7 @@ test('a corrupt snapshot is ignored and removed', async ({ page }) => {
 test('a restored timer counts as started: rolling asks, and Reset clears it', async ({ page }) => {
   test.setTimeout(45_000);
   await gotoApp(page);
-  await startTimer(page);
+  await runTimer(page);
   await reload(page);
   await expect(toggle(page)).toHaveText(/resume/i);
   const restored = await readWorkout(page);

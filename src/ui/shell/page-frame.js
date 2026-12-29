@@ -1,7 +1,9 @@
 // The page frame: where Setup is, the phone's Setup sheet, and the bottom bar.
 // Setup is one element (#setupPanel) that moves between the column of a wide screen
 // and the sheet, so every id in it exists once and it keeps its state.
+import { watchBarHeights } from './bar-heights.js';
 import { closeMenu } from '../menu.js';
+import { timerToggle } from '../timer/timer-start.js';
 import { giveFocus } from '../focus.js';
 import {
   ESCAPE_PRIORITY,
@@ -65,25 +67,15 @@ export function closeSetup() {
 
 /**
  * Call after the user has closed Movements. The focus goes to its row. When Setup shows its
- * other page, or is not open on a phone, the row is out of reach: then to the way there.
+ * other page, or is not open on a phone, the row is out of reach: then to the way there. On a
+ * phone the timer's bar hides that as well.
  */
 export function focusMovementsRow() {
-  const ways = [byId('openAdvancedModalBtn'), firstButton(), byId('openSetupBtn')];
+  const ways = [byId('openAdvancedModalBtn'), firstButton(), byId('openSetupBtn'), timerToggle()];
   for (const button of ways) {
     giveFocus(button);
     if (document.activeElement === button) return;
   }
-}
-
-/** Keep --bar-height equal to the bottom bar's height: with large text it has two rows. */
-function watchBarHeight() {
-  if (typeof ResizeObserver === 'undefined') return;
-  new ResizeObserver(([{ contentRect }]) => {
-    // 0 on a wide screen, where the bar is not drawn.
-    if (contentRect.height > 0) {
-      document.documentElement.style.setProperty('--bar-height', `${contentRect.height}px`);
-    }
-  }).observe(byId('bottomBar'));
 }
 
 /**
@@ -98,7 +90,7 @@ export function bindPageFrame({ ui }) {
     placeSetupPanel(e.matches); // first: it closes the sheet below Movements
     reshapeModals();
   });
-  watchBarHeight();
+  watchBarHeights();
 
   const close = () => ui.closeSetup();
   const [modal, card] = sheetParts();

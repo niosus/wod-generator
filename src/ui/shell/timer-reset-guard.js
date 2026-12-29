@@ -1,5 +1,5 @@
 // RUNNING-TIMER GUARD
-// A started timer (counting down, running or paused) is not thrown away by a
+// A started timer (counting down, running or paused, open or hidden) is not thrown away by a
 // settings change or a new roll without asking first. The question is the
 // native <dialog id="timerResetDialog"> in index.html; "Keep timer" is the
 // default (focused, and what Escape or any other close request means).
@@ -19,13 +19,11 @@ export const setAcceptedSettings = (settings) => {
 };
 
 /**
- * @param {boolean} isTimerOpen whether the timer dock is open
+ * Whether there is time left to continue, also while the timer is hidden.
  * @param {{ getStatus(): string }} timer WorkoutTimer
  */
-export function hasTimerInProgress(isTimerOpen, timer) {
-  if (!isTimerOpen || !timer) return false;
-  const status = timer.getStatus();
-  return status === 'countdown' || status === 'running' || status === 'paused';
+export function hasTimerInProgress(timer) {
+  return ['countdown', 'running', 'paused'].includes(timer.getStatus());
 }
 
 /** @param {object} state AppState */

@@ -12,6 +12,7 @@ import {
   openIntensityChart,
   openSetup,
   PHONE,
+  runningTimer,
   WIDE
 } from './fixtures/test.js';
 
@@ -92,9 +93,21 @@ for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
         );
       });
 
+      for (const format of ['AMRAP', 'EMOM']) {
+        test(`${format} timer`, async ({ page }) => {
+          await prepare(page);
+          await runningTimer(page, format);
+          await expect(page).toHaveScreenshot(
+            `timer-${format.toLowerCase()}-${vpName}-${colorScheme}.png`,
+            shotOptions(page)
+          );
+        });
+      }
+
       for (const [name, m] of Object.entries(MODALS)) {
         test(`${name} modal`, async ({ page }) => {
           await prepare(page);
+          if (name === 'timerFocus') await runningTimer(page, 'AMRAP');
           await m.open(page);
           await expect(page.locator(m.modal)).toBeVisible();
           await page.waitForTimeout(600); // open transition

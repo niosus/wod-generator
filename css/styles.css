@@ -60,7 +60,7 @@ html {
   width: 100%;
   scrollbar-gutter: stable;
   /* What is scrolled to, or focused, stays between the top buttons and the bottom bar. */
-  scroll-padding: calc(var(--header-height) + 8px) 0 calc(var(--bottom-inset) + 8px);
+  scroll-padding: calc(var(--top-inset) + 8px) 0 calc(var(--bottom-inset) + 8px);
 }
 
 body {
@@ -1370,6 +1370,433 @@ body {
   }
 }
 
+/* The workout timer (src/ui/timer/): on a phone a bar in the place of the bottom bar, on a
+   wide screen a card between the title and the movements. `.timer-open` is on the root while
+   it is open (timer-start.js). Closed, the bar keeps its box: its height is known before it
+   opens, and it can be seen while it moves away. */
+@layer components {
+  .timer-bar {
+    position: fixed;
+    z-index: 30;
+    inset: auto var(--page-margin) var(--bar-bottom);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 6px;
+    min-height: 72px;
+    padding: 6px 11px 6px 6px;
+    border-radius: 36px;
+    container: timer-bar / inline-size;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .timer-open .timer-bar {
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  @media (max-width: 1023.98px) {
+    .timer-open {
+      --bottom-inset: calc(var(--timer-bar-height) + var(--bar-bottom));
+    }
+
+    .timer-open .bottom-bar {
+      visibility: hidden;
+    }
+
+    .timer-open .bottom-bar > * {
+      pointer-events: none;
+    }
+  }
+
+  /* Opens the full-screen timer. */
+  .timer-bar-open {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3px;
+    min-height: 60px;
+    padding-left: 16px;
+    border-radius: 30px;
+  }
+
+  .timer-bar-clock {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .timer-bar-clock > svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* With large text it stops growing: it is large enough, and the buttons need the room. */
+  .timer-clock {
+    font-size: min(2.125rem, 44px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Its own background, so that its color can be read on glass. */
+  .timer-phase {
+    flex-shrink: 0;
+    padding: 1px 8px;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    background: var(--fill);
+    color: var(--ink);
+  }
+
+  .timer-phase[data-tone="work"] {
+    background: color-mix(in srgb, var(--tint) 12%, var(--card));
+    color: var(--tint);
+  }
+
+  .timer-phase:is([data-tone="rest"], [data-tone="countdown"]) {
+    background: var(--orange-bg);
+    color: var(--orange);
+  }
+
+  .timer-phase[data-tone="warning"] {
+    background: var(--rose-bg);
+    color: var(--rose);
+  }
+
+  .timer-phase[data-tone="done"] {
+    background: var(--green-bg);
+    color: var(--green);
+  }
+
+  .timer-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .timer-rounds,
+  .timer-finish,
+  .timer-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 50px;
+    padding: 0 18px;
+    border-radius: 9999px;
+    background-color: rgba(120, 120, 128, 0.18);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .timer-rounds {
+    padding: 0 9px 0 16px;
+  }
+
+  [data-timer-part][hidden],
+  .timer-now > [hidden] {
+    display: none;
+  }
+
+  /* As wide as "rounds", also for one round. */
+  .timer-round-word {
+    display: inline-grid;
+  }
+
+  .timer-round-word::after {
+    content: "rounds";
+    height: 0;
+    visibility: hidden;
+  }
+
+  .timer-plus {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    background-color: var(--card);
+  }
+
+  .timer-rounds > .timer-plus {
+    width: 32px;
+    height: 32px;
+    margin-left: 3px;
+    border-radius: 9999px;
+  }
+
+  .timer-plus > svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2.5;
+  }
+
+  .timer-toggle {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    border-radius: 9999px;
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+
+  .timer-toggle svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .timer-now {
+    order: 1;
+    flex: 1 0 100%;
+    min-width: 0;
+    padding: 4px 12px 10px 16px;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+  }
+
+  .timer-bar [data-timer-next] {
+    display: none;
+  }
+
+  /* 320px: the number and the plus say enough. */
+  @container timer-bar (width < 20.5rem) {
+    .timer-round-word,
+    .timer-bar-clock > svg {
+      display: none;
+    }
+  }
+
+  /* On a phone on its side the movements stand beside the clock, and the next one as well. */
+  @container timer-bar (width >= 34rem) {
+    .timer-bar-open {
+      flex-grow: 0;
+    }
+
+    .timer-now {
+      order: 0;
+      flex: 1 1 0;
+      padding: 4px 12px;
+    }
+
+    .timer-controls {
+      order: 1;
+    }
+
+    .timer-bar [data-timer-next]:not([hidden]) {
+      display: block;
+    }
+  }
+
+  .timer-dock {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .timer-bar {
+      display: none;
+    }
+
+    /* Its room is kept, so the title stays as it is. */
+    .timer-open #wodStartBtn {
+      visibility: hidden;
+    }
+
+    .timer-open .timer-dock {
+      display: block;
+      position: relative;
+      z-index: 20;
+      margin-bottom: 1rem;
+    }
+
+    /* On its way out it takes no room any more, see timer-start.js. */
+    .timer-dock.is-leaving {
+      display: block;
+      position: absolute;
+      z-index: 20;
+      inset: var(--leaving-from) 0 auto;
+      pointer-events: none;
+    }
+
+    #wodCardContainer {
+      position: relative;
+    }
+
+    /* In a very low window there would be too little left of the movements. */
+    @media (min-height: 30em) {
+      .timer-open {
+        --top-inset: calc(var(--header-height) + 8px + var(--timer-card-height));
+      }
+
+      .timer-open .timer-dock {
+        position: sticky;
+        top: calc(var(--header-height) + 8px);
+      }
+
+      /* The room kept for the card counts as out of view, also for what is on the card. The
+         focus must not scroll the page there, so this moves its buttons below that room. */
+      .timer-card button {
+        scroll-margin-block: calc(-1 * var(--timer-card-height)) var(--timer-card-height);
+      }
+
+      /* The movements end below the card instead of showing up around and above it. */
+      .timer-dock::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: calc(-1 * (var(--header-height) + 8px)) -4px -16px;
+        background: linear-gradient(var(--page) calc(100% - 16px), transparent);
+      }
+
+      /* Over that, while it is not there yet. */
+      .wod-head,
+      #sharedWodNotice {
+        position: relative;
+        z-index: 21;
+      }
+    }
+  }
+
+  .timer-card {
+    position: relative;
+    padding: 16px 16px 20px 24px;
+    border-radius: var(--radius-card);
+    background: var(--card);
+    box-shadow: var(--float-shadow);
+  }
+
+  .timer-card-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 8px;
+  }
+
+  .timer-card .timer-clock {
+    font-size: min(4rem, 96px);
+  }
+
+  .timer-card .timer-controls {
+    gap: 8px;
+  }
+
+  .timer-card .timer-toggle {
+    width: 52px;
+    height: 52px;
+  }
+
+  .timer-stepper {
+    gap: 0;
+    min-height: 52px;
+    padding: 0 4px;
+  }
+
+  .timer-step {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+  }
+
+  .timer-step > svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2.5;
+  }
+
+  .timer-count {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    min-width: 6.5rem; /* two digits, so that − stays in its place */
+    padding: 0 8px;
+  }
+
+  .timer-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+  }
+
+  .timer-icon > svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .timer-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin-top: 10px;
+    color: var(--sub);
+  }
+
+  /* "Next" has its own line: beside "Now" it would only fit at times, and the card would
+     change its height with each work and rest. */
+  .timer-card .timer-now {
+    padding: 10px 8px 0 0;
+  }
+
+  .timer-card .timer-now span {
+    color: var(--sub);
+  }
+
+  .timer-track {
+    height: 6px;
+    margin-top: 16px;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: var(--fill);
+  }
+
+  /* In line with the glyph of the button above its end. */
+  .timer-card .timer-track {
+    margin: 14px 8px 0 0;
+  }
+
+  [data-timer-progress] {
+    height: 100%;
+    transform: scaleX(0);
+    transform-origin: 0 0;
+    border-radius: inherit;
+    background: var(--faint);
+    transition: transform var(--ms-quick) var(--ease);
+  }
+
+  [data-timer-progress][data-tone="work"] {
+    background: var(--blue);
+  }
+
+  [data-timer-progress]:is([data-tone="rest"], [data-tone="countdown"]) {
+    background: #f59e0b;
+  }
+
+  [data-timer-progress][data-tone="warning"] {
+    background: #f43f5e;
+  }
+
+  [data-timer-progress][data-tone="done"] {
+    background: #10b981;
+  }
+}
+
 /* Setup (src/ui/settings/setup-panel.js): two pages side by side in one viewport,
    and Roll under it. In a container with a height of its own the pages scroll,
    else the panel is as tall as the page it shows. */
@@ -1798,7 +2225,7 @@ summary,
 
 /* Reduced motion: no movement anywhere. Animations and transitions end at
    once in their final state: text pulses, modal open/close, the
-   alternatives bar, the timer dock and cues, the reveal and skeleton. The
+   alternatives bar, the timer cues, the reveal and skeleton. The
    stick-figure canvases draw a still frame (animator.js). */
 @media (prefers-reduced-motion: reduce) {
   .wod-skeleton-bar {
@@ -1950,118 +2377,21 @@ summary,
   content: "\200b";
 }
 
-/* Subtle pulse for timer text updates */
-@keyframes textUpdatePulse {
-  0% {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  45% {
-    opacity: 0.78;
-    transform: scale(1.02);
-  }
-
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.text-pulse {
-  transform-origin: left center;
-  animation: textUpdatePulse 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-span.text-pulse {
-  display: inline-block;
-}
-
-/* ============================================================================
-   WORKOUT TIMER DOCK & VISUAL CUES
-   ============================================================================ */
-@keyframes timerDockEnter {
-  0% {
-    opacity: 0;
-    transform: translateY(-8px) scale(0.985);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.timer-dock-enter {
-  animation: timerDockEnter 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes timerDockExit {
-  0% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-8px) scale(0.985);
-  }
-}
-
-.timer-dock-exit {
-  animation: timerDockExit 0.26s cubic-bezier(0.2, 0.9, 0.3, 1) both;
-}
-
+/* A new minute, work or rest, half time and the end. */
 @keyframes timerCuePulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.38);
-    transform: scale(1);
+  from {
+    outline: 2px solid var(--blue);
+    outline-offset: 0;
   }
-  45% {
-    box-shadow: 0 0 0 7px rgba(2, 132, 199, 0);
-    transform: scale(1.012);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(2, 132, 199, 0);
-    transform: scale(1);
-  }
-}
 
-@keyframes timerCuePulseDark {
-  0% {
-    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.42);
-    transform: scale(1);
-  }
-  45% {
-    box-shadow: 0 0 0 8px rgba(56, 189, 248, 0);
-    transform: scale(1.012);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0);
-    transform: scale(1);
-  }
-}
-
-@keyframes timerWarningFlash {
-  0% {
-    transform: scale(1);
-  }
-  40% {
-    transform: scale(1.03);
-  }
-  100% {
-    transform: scale(1);
+  to {
+    outline: 2px solid transparent;
+    outline-offset: 7px;
   }
 }
 
 .timer-cue-pulse {
-  animation: timerCuePulse 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-html.dark .timer-cue-pulse {
-  animation: timerCuePulseDark 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.timer-warning-tick {
-  animation: timerWarningFlash 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: timerCuePulse 0.55s var(--ease) both;
 }
 
 .wod-row-active {
@@ -2197,19 +2527,6 @@ canvas[data-demo-ladder-pose],
    AMRAP round-count feedback (driven by src/ui/round-feedback.js)
    ========================================================================= */
 
-/* Rolling counter: old and new digits are stacked in one grid cell, so the
-   box always sizes itself to the widest number (no fixed widths, no measuring). */
-.round-counter {
-  display: inline-grid;
-  overflow: hidden;
-  justify-items: center;
-  vertical-align: bottom;
-}
-
-.round-counter > span {
-  grid-area: 1 / 1;
-}
-
 /* Rapid tapping must never trigger double-tap zoom or the tap highlight. */
 .round-tap {
   touch-action: manipulation;
@@ -2329,11 +2646,7 @@ html.dark
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
-  color: #71717a;
+  font-size: 0.875rem;
+  color: var(--ink);
   pointer-events: none;
-}
-
-html.dark .timer-card-covered::after {
-  color: #a1a1aa;
 }
