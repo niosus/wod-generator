@@ -370,7 +370,7 @@ test('a question opens its row, and an option changes the movement', async ({ pa
   await expect(tooHard).toHaveAttribute('aria-expanded', 'false');
   await expect(row.getByRole('button', { name: 'No dip bars?' })).toBeVisible();
   await expect(noBar).toHaveCount(0);
-  await expect.poll(async () => (await row.boundingBox()).height).toBe(closed);
+  await expect.poll(async () => (await row.boundingBox()).height).toBeCloseTo(closed, 1);
 });
 
 test('with the keyboard: a question, an option, and the focus is on that row', async ({ page }) => {

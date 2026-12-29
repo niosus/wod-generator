@@ -179,12 +179,15 @@ export async function openSetup(page) {
   await atRest(page.locator('#setupSheetCard'));
 }
 
-/** Wait until `card` has stopped moving. */
+/** Wait until `card` and what is in it have stopped moving. */
 export async function atRest(card) {
   await expect(card).toBeVisible();
-  await card.evaluate((el) =>
-    Promise.all(el.getAnimations().map((animation) => animation.finished))
-  );
+  await card.evaluate((el) => {
+    const ending = el
+      .getAnimations({ subtree: true })
+      .filter((animation) => animation.effect.getComputedTiming().endTime !== Infinity);
+    return Promise.allSettled(ending.map((animation) => animation.finished));
+  });
 }
 
 export async function gotoApp(page, path = '') {
