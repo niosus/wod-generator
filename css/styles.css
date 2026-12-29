@@ -1884,6 +1884,9 @@ body {
     flex-direction: column;
     gap: 12px;
     min-height: 0;
+    /* Room for the ring around the phase when it changes. */
+    margin-top: -9px;
+    padding-top: 9px;
     overflow-y: auto;
     touch-action: pan-y pinch-zoom;
   }
@@ -2045,6 +2048,10 @@ body {
     border-radius: inherit;
     touch-action: manipulation;
     transition: background-color var(--ms-quick) var(--ease);
+  }
+
+  .timer-tap-area:focus-visible {
+    outline-offset: -5px;
   }
 
   .timer-tap-count {
@@ -2315,6 +2322,7 @@ body {
     .timer-full:not([data-main="tap"]) .timer-full-clock {
       align-self: center;
       max-height: 100%;
+      padding-top: 9px;
       overflow-y: auto;
     }
 

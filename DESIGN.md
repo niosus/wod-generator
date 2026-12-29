@@ -83,18 +83,18 @@ Inter for everything. Use `tabular-nums` for the clock and for any number that c
 
 Fira Code is only for literal machine text, such as a share link. It isn't for reps, loads, times, or labels.
 
-| Role                              | Classes                                       | Size       |
-| --------------------------------- | --------------------------------------------- | ---------- |
-| Clock, focus view                 | `text-7xl sm:text-8xl font-bold tabular-nums` | 72px, 96px |
-| Clock, card on a wide screen      | `.timer-card .timer-clock`                    | 64px       |
-| Clock, phone's timer bar          | `.timer-bar .timer-clock`                     | 34px       |
-| Workout title                     | `.wod-title`                                  | 32px       |
-| Dialog title                      | `text-lg font-bold`                           | 18px       |
-| Movement and its reps             | `.wod-row-name`                               | 17px       |
-| Load, minute, reps per side       | `.wod-row-meta`                               | 16px       |
-| Text fields                       | `text-base`                                   | 16px       |
-| Body text, buttons, setup options | `text-sm`, with `font-semibold` on controls   | 14px       |
-| Secondary details                 | `text-xs`                                     | 12px       |
+| Role                              | Classes                                     | Size                                |
+| --------------------------------- | ------------------------------------------- | ----------------------------------- |
+| Clock, full screen                | `.timer-full .timer-clock`                  | up to 112px, 210px on a wide screen |
+| Clock, card on a wide screen      | `.timer-card .timer-clock`                  | 64px                                |
+| Clock, phone's timer bar          | `.timer-bar .timer-clock`                   | 34px                                |
+| Workout title                     | `.wod-title`                                | 32px                                |
+| Dialog title                      | `text-lg font-bold`                         | 18px                                |
+| Movement and its reps             | `.wod-row-name`                             | 17px                                |
+| Load, minute, reps per side       | `.wod-row-meta`                             | 16px                                |
+| Text fields                       | `text-base`                                 | 16px                                |
+| Body text, buttons, setup options | `text-sm`, with `font-semibold` on controls | 14px                                |
+| Secondary details                 | `text-xs`                                   | 12px                                |
 
 - 12px is the smallest text. Apple's minimum on iOS is 11pt and its default is 17pt **[HIG]**.
 - Never put something people need mid-workout below 16px.
@@ -131,7 +131,7 @@ Status colors mark the timer and the movement choices:
 - Don't use these for text: `volt-600` on white (4.10:1), `zinc-500` on `zinc-100` (4.40:1), or `zinc-500` on `zinc-900` (3.67:1).
 - Never rely on color alone. Pair it with a word or an icon **[HIG]**. The timer says "Rest" as well as turning orange.
 - The options for a movement are neutral. Their status color marks the question that opened them.
-- No gradients, glows, or background patterns.
+- No gradients, glows, or background patterns. The wave of a counted round is the exception.
 
 ## Shape
 
@@ -172,8 +172,11 @@ Only things that float have a shadow: the top and bottom buttons, dialogs, menus
 ### Timer
 
 - One tap on Start opens the timer and begins the countdown. Hidden with time left, the start button shows that time and continues.
-- The bar has the clock, the one control its format needs and pause. AMRAP: count a round. For time: Finish. EMOM and Tabata: the current movement on a line of its own, and the next one where there is room. The rest (sound, reset, End) is in the full-screen timer, which a tap on the clock opens.
+- The bar has the clock, the one control its format needs and pause. AMRAP: count a round. For time: Finish. EMOM and Tabata: the current movement on a line of its own, and the next one where there is room. The rest (sound, reset, End) is in the full-screen timer. A tap on the clock opens it, or pulling the bar up. The arrow, Escape or dragging it down closes it.
+- The full-screen timer is read from two meters away: the clock, then the round count or the current movement. The largest area is the one to tap, for a round or Finish. It is filled only while a tap counts, and outlined in the countdown and while paused. Then small + and − correct the count, and Finish is a button. When finished it shows the result, in green, or in rose at the time cap.
+- With large text the clock and the movements scroll. The area to tap and the buttons always stay in view.
 - The phase is a word in a `.timer-phase` chip with its own background, so its color can be read on glass: `--tint` for work, orange for rest and the countdown, rose for the last seconds, green when finished. The clock stays `--ink`, and its digits change without motion.
+- A round more rolls the number, colors it blue for a second and sends a faint blue wave from the finger over the timer. A round less is amber, without a wave. With reduced motion only the color changes.
 - Nothing moves when a number changes: four digits in the clock, room for "rounds" also when it says "round", and "Next" on a line of its own.
 
 ### Movement row
@@ -200,15 +203,16 @@ Only things that float have a shadow: the top and bottom buttons, dialogs, menus
 
 ### Dialogs
 
-| Content                       | Phone        | Wide                                             |
-| ----------------------------- | ------------ | ------------------------------------------------ |
-| Confirmation                  | Small dialog | Dialog, `max-w-sm`                               |
-| Share                         | Sheet        | Dialog, `max-w-sm`                               |
-| Movement details, timer focus | Sheet        | Dialog, `max-w-xl`                               |
-| Benchmarks                    | Sheet        | Dialog, `max-w-4xl`                              |
-| Setup                         | Sheet        | The column on the left                           |
-| Movements                     | Sheet        | Panel beside Setup, 47rem, 72px of the page stay |
-| Progressions graph            | Full screen  | Dialog, `max-w-6xl xl:max-w-7xl`                 |
+| Content            | Phone        | Wide                                             |
+| ------------------ | ------------ | ------------------------------------------------ |
+| Confirmation       | Small dialog | Dialog, `max-w-sm`                               |
+| Share              | Sheet        | Dialog, `max-w-sm`                               |
+| Movement details   | Sheet        | Dialog, `max-w-xl`                               |
+| Full-screen timer  | Full screen  | Full screen, two columns                         |
+| Benchmarks         | Sheet        | Dialog, `max-w-4xl`                              |
+| Setup              | Sheet        | The column on the left                           |
+| Movements          | Sheet        | Panel beside Setup, 47rem, 72px of the page stay |
+| Progressions graph | Full screen  | Dialog, `max-w-6xl xl:max-w-7xl`                 |
 
 - On a phone a sheet that opens from another sheet stacks on it, as in iOS. The lower one stays open, 10px of it are seen above the new one, and it is 16px narrower on each side and darker. Dragging the upper one down brings it forward. In the dark the upper sheet is a shade lighter (`--over-sheet`, `--over-card`, `--over-fill`).
 - On a wide screen Movements slides out from under Setup and is not modal: Setup stays in use, its row is marked, and the page behind is dimmed.
@@ -221,14 +225,14 @@ Use motion to show what changed, not as decoration. Keep it under 350ms, or 400m
 
 ## Hierarchy
 
-| View             | Most important element                |
-| ---------------- | ------------------------------------- |
-| Workout          | The title, then the list of movements |
-| Timer            | The clock, then the current movement  |
-| Movement details | The animation                         |
-| Setup            | The options themselves                |
-| Benchmarks       | The list                              |
-| Progressions     | The graph                             |
+| View             | Most important element                                  |
+| ---------------- | ------------------------------------------------------- |
+| Workout          | The title, then the list of movements                   |
+| Timer            | The clock, then the round count or the current movement |
+| Movement details | The animation                                           |
+| Setup            | The options themselves                                  |
+| Benchmarks       | The list                                                |
+| Progressions     | The graph                                               |
 
 ## Exceptions
 
