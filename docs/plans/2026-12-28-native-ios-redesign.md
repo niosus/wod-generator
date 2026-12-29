@@ -8,7 +8,7 @@
 
 **Tech stack:** ES modules, lit-html, Tailwind 3 with CSS variables, Web Animations API, native `<dialog>`, `node:test` with happy-dom, Playwright, Biome. No new dependency.
 
-**Spec:** [native iOS redesign](../specs/2026-12-28-native-ios-redesign-design.md). Look and motion values: [mockup](../specs/2026-12-28-native-ios-redesign-mockup/index.html). Read its CSS for values, don't copy its code.
+**Spec:** [native iOS redesign](../specs/2026-12-28-native-ios-redesign-design.md). Look and motion values: a mockup, which Task 12 deletes. They are in [css/tokens.css](../../css/tokens.css).
 
 ## Global constraints
 

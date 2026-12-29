@@ -2,7 +2,7 @@
 
 Status: approved on 2026-12-28. Written against v4.10.4.
 
-Mockup: [2026-12-28-native-ios-redesign-mockup/index.html](2026-12-28-native-ios-redesign-mockup/index.html). Open it in a browser and click through it. It settles how things look and move. This document settles behavior, and wins where the two disagree. The mockup is throwaway code, so don't copy from it.
+How things look and move is in [DESIGN.md](../../DESIGN.md), with the values in [css/tokens.css](../../css/tokens.css). This document settles behavior.
 
 Items marked **(call)** were decided while writing this down and were not discussed with the owner first.
 
@@ -129,7 +129,7 @@ The same settings appear in the left column and in the phone's Setup sheet.
 - **End** and close pause the timer and hide it, as closing does today. The start button then shows the time left and continues from there. Reset starts over **(call)**.
 - After a reload the timer comes back paused, as today.
 
-By format **(call: the mockup only shows AMRAP)**:
+By format **(call)**:
 
 | Format       | In place of the rounds                                                                     |
 | ------------ | ------------------------------------------------------------------------------------------ |
@@ -164,7 +164,7 @@ On a phone, a sheet that opens from another sheet comes up over it. The lower on
 
 ## Look
 
-The mockup holds the values. They become shared tokens for light and dark, not one-off values.
+The values are shared tokens for light and dark in `css/tokens.css`, not one-off values.
 
 - **Font:** the system font, which is San Francisco on Apple devices. Inter stays as the fallback.
 - **Color:** iOS grouped greys, with WODROLL blue as the accent. The iOS blue is too light for text on white. Roll is black in light mode and blue in dark mode.
@@ -194,7 +194,7 @@ Every action that changes what is on screen moves, briefly and in one style. Mov
 | Pause, play, sound           | The icons change with a small pop.                                                                                                                          |
 | Any press                    | The control shrinks slightly under the finger.                                                                                                              |
 
-- About 0.2s for small changes, and 0.3 to 0.4s for things that travel. Content moves by 8px at most, and scales by a few percent at most. Only sheets, sliding pages, the growing timer bar and rows making room travel further. All of it uses the mockup's curve. These become shared tokens.
+- About 0.2s for small changes, and 0.3 to 0.4s for things that travel. Content moves by 8px at most, and scales by a few percent at most. Only sheets, sliding pages, the growing timer bar and rows making room travel further. All of it uses one curve. These are shared tokens.
 - When a swap changes the reps of other rows, those numbers roll too.
 - The text next to a rolling number, such as "per side" or the movement's name, stays still. Digits have equal widths at all times, not only while rolling. When a digit is added or removed, the text slides by that one digit's width.
 - Screen readers get the new number at once, never the digits in between.
@@ -214,8 +214,7 @@ Every action that changes what is on screen moves, briefly and in one style. Mov
 
 - Work happens in small PRs, one stack on top of `main`, each run locally for the owner. Nothing is merged before the stack is complete.
 - The whole stack goes to `main` at once, as 5.0.0.
-- Before that: tests and accessibility checks pass, new screenshots are reviewed, and the owner has tried it in Safari on an iPhone. The mockup was only tested in Chrome, so check blur, safe areas and dragging in Safari early.
-- The mockup file is deleted before the release **(call)**.
+- Before that: tests and accessibility checks pass, new screenshots are reviewed, and the owner has tried it in Safari on an iPhone. Check blur, safe areas and dragging in Safari early.
 
 Afterwards, as separate designs: move the iOS app to 5.0 and give its Logbook and Log buttons a place, then draw its bars with real Liquid Glass.
 
