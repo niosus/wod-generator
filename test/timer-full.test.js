@@ -30,8 +30,14 @@ const textOf = (selector) => $(selector).textContent.replace(/\s+/g, ' ').trim()
 const rounds = () => WorkoutTimer.getSnapshot().rounds;
 /** Taps far enough apart not to be one double tap. */
 let now = 0;
-const tap = (selector, { after = 1000, detail = 1 } = {}) => {
-  const click = new window.MouseEvent('click', { bubbles: true, cancelable: true, detail });
+const tap = (selector, { after = 1000, detail = 1, x = 0, y = 0 } = {}) => {
+  const click = new window.MouseEvent('click', {
+    bubbles: true,
+    cancelable: true,
+    detail,
+    clientX: x,
+    clientY: y
+  });
   now += after;
   Object.defineProperty(click, 'timeStamp', { value: now });
   $(selector).dispatchEvent(click);
@@ -123,6 +129,16 @@ test('For time has Finish in its place, and then the result', () => {
   assert.match(textOf('[data-timer-tap-hint]'), /^Under the \d+:00 cap$/);
   assert.equal($(AREA).getAttribute('aria-disabled'), 'true');
   assert.equal(textOf('[data-timer-action="toggle"]'), 'Restart');
+});
+
+test('after Finish the timer starts over at once, but not by a double tap', () => {
+  const restart = '[data-timer-action="toggle"]';
+  show('FOR_TIME');
+  tap(AREA, { x: 200, y: 700 });
+  tap(restart, { after: 150, x: 200, y: 716 }); // the second tap landed lower
+  assert.equal(WorkoutTimer.getStatus(), 'finished');
+  tap(restart, { after: 300, x: 200, y: 780 });
+  assert.notEqual(WorkoutTimer.getStatus(), 'finished');
 });
 
 test('an EMOM and a Tabata show the current movement, and then that it is over', () => {

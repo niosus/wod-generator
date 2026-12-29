@@ -5,23 +5,22 @@ import { keyed } from 'lit-html/directives/keyed.js';
 import { BiomechanicalStickAnimator, MOVEMENTS_DB, WorkoutGenerator } from '../core/index.js';
 import { giveFocus } from './focus.js';
 import { prescriptionLine, titleCase } from './labels.js';
-import { animateHeight, flip, MS, play, reducedMotion, stop } from './motion.js';
+import { animateHeights, flip, MS, play, reducedMotion, stop } from './motion.js';
 import { renderOwned } from './render-owned.js';
 import { setRollingText } from './rolling-number.js';
 import { segmented } from './segmented.js';
 import { createSwapHistory } from './swap-history.js';
+import { changeWorkout } from './workout-change.js';
 import { emptyListTemplate, optionsOf, wodRowTemplate } from './workout-row.js';
 
 // Render state of the movement list. `generation` changes on every new workout so
-// lit rebuilds the rows (and their entry animation replays) instead of patching
-// them. `rowOpts[i]` holds per-row render options; `rowTemplates[i]` caches each
-// row's last template so updating one row leaves the others untouched. `open` is the
+// lit draws new rows instead of patching the old ones, which fade out. `rowTemplates[i]`
+// caches each row's last template so updating one row leaves the others untouched. `open` is the
 // one row with a question open; `leaving` has the options of rows that are closing,
 // which stay as they were until the row has closed over them.
 const list = {
   wod: null,
   generation: 0,
-  rowOpts: [],
   rowTemplates: [],
   /** @type {{ idx: number, question: import('./workout-row.js').Question, options: object[] } | null} */
   open: null,
@@ -68,7 +67,7 @@ function refreshRowTemplate(idx) {
   }
   const open = list.open?.idx === idx ? list.open : (list.leaving.get(idx) ?? null);
   const undo = history.lastRow() === idx;
-  list.rowTemplates[idx] = wodRowTemplate(item, idx, { ...list.rowOpts[idx], open, undo });
+  list.rowTemplates[idx] = wodRowTemplate(item, idx, { open, undo });
 }
 
 const INTENSITY_OPTIONS = [
@@ -133,13 +132,13 @@ function drawChoicePoses(root) {
 
 /** Render a freshly rolled (or shared) workout into the card. */
 export function renderWorkoutCard(wod, { animate = true, playPreview = true } = {}) {
-  const cardContainer = document.getElementById('wodCardContainer');
-  if (animate && cardContainer) {
-    cardContainer.classList.remove('wod-card-refresh');
-    void cardContainer.offsetWidth;
-    cardContainer.classList.add('wod-card-refresh');
-  }
+  const draw = () => drawWorkout(wod, playPreview);
+  const parts = { title: document.getElementById('wodTitleSection'), list: getListEl() };
+  if (animate) changeWorkout(parts, draw);
+  else draw();
+}
 
+function drawWorkout(wod, playPreview) {
   document.getElementById('wodTitle').textContent = titleCase(wod.title);
   setRollingText(document.getElementById('wodPrescriptionHeader'), prescriptionLine(wod), {
     animate: false
@@ -157,9 +156,6 @@ export function renderWorkoutCard(wod, { animate = true, playPreview = true } = 
   list.generation += 1;
   list.open = null;
   list.leaving = new Map();
-  list.rowOpts = wod.items.map((_, index) =>
-    animate ? { animated: true, delayStyle: `animation-delay: ${index * 90}ms;` } : {}
-  );
   list.rowTemplates = [];
   wod.items.forEach((_, idx) => {
     refreshRowTemplate(idx);
@@ -232,20 +228,6 @@ export function applyWodIntensity(wod, tier) {
 // Opening and changing rows
 // ---------------------------------------------------------------------------
 
-/**
- * Run `change`, then move each of `rows` from its old height to its new one.
- * `animateHeight` measures before and after its change, so the calls are nested: every row
- * is measured around the same single `change`.
- */
-function moveHeights(rows, change) {
-  const moves = [];
-  const measureAround = (inner, row) => () => {
-    moves.push(animateHeight(row, inner));
-  };
-  rows.reduce(measureAround, change)();
-  return Promise.all(moves);
-}
-
 const elementsAfter = (el) => {
   const siblings = [...el.parentElement.children];
   return siblings.slice(siblings.indexOf(el) + 1);
@@ -288,6 +270,7 @@ function dropLeaving(listEl, indexes, closed) {
 export function openRowQuestion(wod, idx, question = 'scale') {
   const listEl = getListEl();
   if (!listEl || list.wod !== wod) return;
+  stop(listEl, 'height'); // of a new workout: the list has to grow with its row
   const opens = idx !== null && optionsOf(wod.items[idx], question).length > 0;
   const indexes = [...new Set([list.open?.idx, opens ? idx : undefined])].filter(
     (i) => i !== undefined
@@ -295,7 +278,7 @@ export function openRowQuestion(wod, idx, question = 'scale') {
   if (opens && list.open?.idx === idx && list.open.question === question) return;
 
   const rows = indexes.map((i) => getRowEl(listEl, i));
-  const moved = moveHeights(rows, () => {
+  const moved = animateHeights(rows, () => {
     closeOpenRow();
     if (opens) {
       list.leaving.delete(idx);
@@ -352,6 +335,7 @@ export function updateWodRow(wod, idx, { onUpdated } = {}) {
   if (!listEl || list.wod !== wod) return;
   const rowEl = getRowEl(listEl, idx);
   if (!rowEl) return;
+  stop(listEl, 'height'); // of a new workout
 
   let closed;
   const wasOpen = list.open?.idx === idx;
@@ -368,7 +352,7 @@ export function updateWodRow(wod, idx, { onUpdated } = {}) {
   };
   // The row's own height moves what is below it. Other rows may change theirs at once.
   flip([...listEl.children, ...elementsAfter(listEl)], () => {
-    closed = moveHeights([rowEl], draw);
+    closed = animateHeights([rowEl], draw);
   });
   dropLeaving(listEl, [idx], closed);
   if (wasOpen) showAgain(rowEl, closed);

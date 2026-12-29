@@ -122,9 +122,7 @@ test('rows keep re-rendering after lucide.createIcons() runs over the page', () 
     scaleDown: { movement: alternative, text: 'easier' }
   };
   const el = freshContainer();
-  const opts = { animated: true, delayStyle: 'animation-delay: 90ms;' };
-
-  const open = { ...opts, ...opened(item, 'gear') };
+  const open = opened(item, 'gear');
   render(wodRowTemplate(item, 0, open), el);
   const svgCount = el.querySelectorAll('svg').length;
   assert.ok(svgCount >= 2, 'row icons are inline SVG');
@@ -134,7 +132,7 @@ test('rows keep re-rendering after lucide.createIcons() runs over the page', () 
   const rowEl = el.querySelector('[data-wod-row-index]');
 
   // Second render: close the row.
-  render(wodRowTemplate(item, 0, opts), el);
+  render(wodRowTemplate(item, 0), el);
   assert.equal(el.querySelector('[data-wod-row-index]'), rowEl, 'row element is reused');
   assert.equal(el.querySelector('[data-swap-item-index]'), null);
   assert.ok(el.querySelector('[data-ask="gear"] svg.lucide-repeat'));
@@ -148,7 +146,6 @@ test('rows keep re-rendering after lucide.createIcons() runs over the page', () 
   assert.equal(el.querySelector('[data-wod-prescription-text]').textContent.trim(), '12 reps');
   assert.equal(el.querySelectorAll('svg').length, svgCount);
   assert.ok(rowEl.classList.contains('wod-row-active'));
-  assert.equal(rowEl.getAttribute('style'), 'animation-delay: 90ms;');
 });
 
 test('each question has its own options, and an option says what gear it needs', () => {

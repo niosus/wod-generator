@@ -29,6 +29,7 @@ const {
   openModalEl,
   registerEscapeClose
 } = await import('../src/ui/modals/modal-base.js');
+const { BiomechanicalStickAnimator } = await import('../src/animator/animator.js');
 const { renderLucideIcons } = await import('../src/ui/lucide-icons.js');
 
 const setBody = (markup) => {
@@ -215,6 +216,16 @@ test('a sheet slides up over its whole height, a dialog barely moves', async (t)
     await animations.finishAll();
   }
   wide = false;
+});
+
+test('the figures of the page move again as soon as a sheet closes', async (t) => {
+  const animations = fakeAnimations(t);
+  const { modal, card } = setUpSurface();
+  openModalEl(modal, card);
+  assert.equal(BiomechanicalStickAnimator._getTopActiveRoot() === modal, true);
+  closeModalEl(modal, card);
+  assert.equal(BiomechanicalStickAnimator._getTopActiveRoot() === null, true);
+  await animations.finishAll();
 });
 
 test('a card is marked while it moves, and not when it is there', async (t) => {

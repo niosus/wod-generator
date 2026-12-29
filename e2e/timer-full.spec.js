@@ -433,6 +433,25 @@ test.describe('with a finger', () => {
     }
   });
 
+  test('when the text gets small again, it scrolls only where it has to', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await ready(page);
+    await runningTimer(page, 'AMRAP');
+    await openFull(page);
+    const card = page.locator(CARD);
+    const read = page.locator('.timer-read');
+    await expect(card).not.toHaveAttribute('data-scrolls');
+    await setTextSize(page, '200%');
+    await expect(card).toHaveAttribute('data-scrolls');
+    // Looking again does not lose the place.
+    await read.evaluate((el) => el.scrollTo(0, 40));
+    await setTextSize(page, '190%');
+    await page.waitForTimeout(100);
+    expect(await read.evaluate((el) => el.scrollTop)).toBeGreaterThan(30);
+    await setTextSize(page, '100%');
+    await expect(card).not.toHaveAttribute('data-scrolls');
+  });
+
   test('taps that go on across the finish add no rounds, and later + does', async ({ page }) => {
     await ready(page);
     await showWorkout(page, 'AMRAP');

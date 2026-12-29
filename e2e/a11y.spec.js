@@ -10,6 +10,7 @@ import {
   PHONE,
   showToast,
   rollBtn,
+  startBtn,
   startTimer,
   WIDE
 } from './fixtures/test.js';
@@ -347,6 +348,22 @@ test.describe('reduced motion', () => {
     const a = await frame();
     await page.waitForTimeout(500);
     expect(await frame()).toBe(a);
+  });
+
+  test('nothing travels with reduced motion', async ({ page }) => {
+    await gotoApp(page);
+    await rollBtn(page).click();
+    await startBtn(page).click();
+    expect(
+      await page.evaluate(
+        () =>
+          document
+            .getAnimations()
+            .filter((a) =>
+              a.effect.getKeyframes().some((k) => k.transform && k.transform !== 'none')
+            ).length
+      )
+    ).toBe(0);
   });
 });
 

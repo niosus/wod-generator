@@ -206,6 +206,17 @@ test('every roll button says Update while the workout is outdated', () => {
   assert.deepEqual([...new Set(rollLabels())], ['Roll']);
 });
 
+test('Update fades in on every roll button, once', (t) => {
+  const faded = [];
+  t.mock.method(window.Element.prototype, 'animate', function () {
+    if (this.matches('[data-roll-label]')) faded.push(this.textContent);
+    return { finished: Promise.resolve(), cancel() {} };
+  });
+  markWodOutdated(true);
+  markWodOutdated(true);
+  assert.deepEqual(faded, ['Update', 'Update']);
+});
+
 test('the equipment page: one page can be reached at a time, and the focus goes along', () => {
   assert.equal(page('equipment').inert, true);
   assert.equal(page('root').inert, false);

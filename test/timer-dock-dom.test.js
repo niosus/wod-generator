@@ -144,3 +144,23 @@ test('rounds: the count and its word', () => {
   assert.deepEqual(texts('[data-round-counter]'), ['12', '12']);
   assert.deepEqual(texts('[data-timer-round-word]'), ['rounds', 'rounds']);
 });
+
+test('an icon that takes the place of another one pops in, and only that one', (t) => {
+  const popped = [];
+  t.mock.method(window.Element.prototype, 'animate', function () {
+    if (this.matches('[data-timer-toggle-icon]')) popped.push(this);
+    return { finished: Promise.resolve(), cancel() {} };
+  });
+  const names = () => popped.splice(0).map((el) => el.dataset.timerToggleIcon);
+  for (const card of CARDS) card._lastSnapKey = null; // as when the timer opens
+  render('AMRAP', 'countdown');
+  assert.deepEqual(names(), []);
+  render('AMRAP', 'running');
+  assert.deepEqual(names(), []);
+  render('AMRAP', 'paused');
+  assert.deepEqual(names(), ['play', 'play']); // on the bar and on the card
+  render('AMRAP', 'running', { primaryDisplay: '14:59' });
+  assert.deepEqual(names(), ['pause', 'pause']);
+  render('AMRAP', 'running', { primaryDisplay: '14:58' });
+  assert.deepEqual(names(), []);
+});

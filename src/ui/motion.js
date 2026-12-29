@@ -10,6 +10,10 @@ export function reducedMotion() {
   return Boolean(globalThis.window?.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 }
 
+/** Whether `el` can be animated now. */
+export const canMove = (el) =>
+  !reducedMotion() && !globalThis.document?.hidden && Boolean(el.animate);
+
 // The running animation of each key, per element.
 const running = new WeakMap();
 
@@ -38,17 +42,20 @@ function fromHere(el, keyframes) {
  * and the new one starts where that one is.
  * @param {Element} el
  * @param {Keyframe[]} keyframes
- * @param {{ ms?: number, key?: string }} [opts]
+ * @param {{ ms?: number, delay?: number, key?: string }} [opts] until `delay` ms have passed,
+ *   `el` shows the first keyframe
  * @returns {Promise<void>} resolves when the animation ends or is replaced
  */
-export function play(el, keyframes, { ms = MS.move, key } = {}) {
+export function play(el, keyframes, { ms = MS.move, delay = 0, key } = {}) {
   const replacing = key !== undefined && running.get(el)?.has(key);
-  const animates = !reducedMotion() && !globalThis.document?.hidden && Boolean(el.animate);
+  const animates = canMove(el);
   const frames = replacing && animates ? fromHere(el, keyframes) : keyframes;
   if (replacing) stop(el, key);
   if (!animates) return Promise.resolve();
 
-  const animation = el.animate(frames, { duration: ms, easing: EASE });
+  const timing = { duration: ms, easing: EASE };
+  if (delay) Object.assign(timing, { delay, fill: 'backwards' });
+  const animation = el.animate(frames, timing);
   if (key !== undefined) {
     if (!running.has(el)) running.set(el, new Map());
     running.get(el).set(key, animation);
@@ -58,6 +65,17 @@ export function play(el, keyframes, { ms = MS.move, key } = {}) {
   };
   return animation.finished.then(done, done);
 }
+
+/** Let an icon come in that has just taken the place of another one. */
+export const pop = (el) =>
+  play(
+    el,
+    [
+      { opacity: 0.4, transform: 'scale(0.9)' },
+      { opacity: 1, transform: 'none' }
+    ],
+    { ms: MS.quick, key: 'pop' }
+  );
 
 /**
  * Run `change`, then move `el` from its old height to its new one.
@@ -80,6 +98,22 @@ export function animateHeight(el, change) {
     ],
     { key: 'height' }
   );
+}
+
+/**
+ * Run `change`, then move each of `els` from its old height to its new one. `animateHeight`
+ * measures before and after its change, so the calls are nested around the same one.
+ * @param {HTMLElement[]} els
+ * @param {() => void} change
+ * @returns {Promise<void[]>}
+ */
+export function animateHeights(els, change) {
+  const moves = [];
+  const measureAround = (inner, el) => () => {
+    moves.push(animateHeight(el, inner));
+  };
+  els.reduce(measureAround, change)();
+  return Promise.all(moves);
 }
 
 /**

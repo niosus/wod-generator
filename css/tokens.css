@@ -16,7 +16,6 @@
   --sub: #5f5f65;
   /* Icons and lines only, never text. */
   --faint: #8e8e93;
-  --line: rgba(60, 60, 67, 0.16);
   --sep: rgba(60, 60, 67, 0.18);
   --tint: #0369a1;
   --blue: #0284c7;
@@ -118,7 +117,6 @@
   --ink: #fff;
   --sub: #a1a1a8;
   --faint: #7c7c82;
-  --line: rgba(120, 120, 128, 0.32);
   --sep: rgba(140, 140, 150, 0.3);
   --tint: #38bdf8;
   --blue: #38bdf8;

@@ -3,7 +3,6 @@
 // open question. Which
 // row is open, and how it moves, is in workout-card.js.
 import { html, nothing } from 'lit-html';
-import { classMap } from 'lit-html/directives/class-map.js';
 import { keyed } from 'lit-html/directives/keyed.js';
 import { repeat } from 'lit-html/directives/repeat.js';
 import { EQUIPMENT_CATALOG, gearNames, gearOf } from '../data/index.js';
@@ -171,21 +170,15 @@ function movementTemplate(item) {
  * @param {object} item
  * @param {number} index
  * @param {object} [opts]
- * @param {boolean} [opts.animated] play the staggered entry animation
- * @param {string} [opts.delayStyle] inline style with the animation delay
  * @param {OpenOptions | null} [opts.open] the question that is open, with its options
  * @param {boolean} [opts.undo] the row was changed last
  */
 export function wodRowTemplate(item, index, opts = {}) {
-  const { animated = false, delayStyle, open = null, undo = false } = opts;
+  const { open = null, undo = false } = opts;
   const questions = questionsOf(item);
   const isOpen = (id) => open?.question === id && !open.leaving;
   return html`
-      <div
-        data-wod-row-index=${index}
-        class="wod-row ${classMap({ 'wod-item-animated': animated })}"
-        style=${delayStyle ?? nothing}
-      >
+      <div data-wod-row-index=${index} class="wod-row">
         <button
           type="button"
           class="wod-row-open"
@@ -215,6 +208,6 @@ export function wodRowTemplate(item, index, opts = {}) {
 
 export const emptyListTemplate = () => html`
         <p class="wod-rows-empty">
-          No movements are turned on. <button type="button" data-open-adv-from-empty class="touch-target">Choose equipment</button>
+          No movements are turned on. <button type="button" data-open-adv-from-empty class="touch-target press">Choose equipment</button>
         </p>
       `;

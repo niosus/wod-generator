@@ -179,12 +179,15 @@ export async function openSetup(page) {
   await atRest(page.locator('#setupSheetCard'));
 }
 
-/** Wait until `card` has stopped moving. */
+/** Wait until `card` and what is in it have stopped moving. */
 export async function atRest(card) {
   await expect(card).toBeVisible();
-  await card.evaluate((el) =>
-    Promise.all(el.getAnimations().map((animation) => animation.finished))
-  );
+  await card.evaluate((el) => {
+    const ending = el
+      .getAnimations({ subtree: true })
+      .filter((animation) => animation.effect.getComputedTiming().endTime !== Infinity);
+    return Promise.allSettled(ending.map((animation) => animation.finished));
+  });
 }
 
 export async function gotoApp(page, path = '') {
@@ -227,6 +230,15 @@ export const setupChoice = (page, name, value) =>
 export async function pickFromMenu(page, row, value) {
   await page.locator(`[data-setup-row="${row}"]`).click();
   await page.locator(`[role="menu"] [data-value="${value}"]`).click();
+}
+
+/** Setup > Workouts, and close Setup again. */
+export async function pickWorkouts(page, label) {
+  await openSetup(page);
+  await page.locator('[data-setup-row="mode"]').click();
+  await page.locator('[role="menu"]').getByText(label, { exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
 }
 
 /** Setup > Movements. */

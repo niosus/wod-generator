@@ -425,6 +425,8 @@ function closeSurface(modal, card, onAfterClose) {
   modal._isClosing = closing;
   stepAside(modal);
   releasePage(modal);
+  // The figures of the page move again, and those of a new workout are drawn.
+  BiomechanicalStickAnimator.removeActiveRoot(modal);
   moveSurface(modal, card, false).then(() => {
     // Reopened meanwhile, and maybe closing again.
     if (modal._isClosing !== closing) return;

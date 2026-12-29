@@ -2,6 +2,7 @@
 // workout" notice banner (#sharedWodNotice).
 
 import { titleCase } from '../labels.js';
+import { flip } from '../motion.js';
 
 /** Drop a `cfg` query parameter or `#cfg=` hash once the settings change. */
 export function clearConfigUrl() {
@@ -37,10 +38,17 @@ export function showSharedNotice(wod) {
   }
 }
 
+/** Hide the banner. What is below it moves up. */
+function hideSharedNotice() {
+  const notice = document.getElementById('sharedWodNotice');
+  if (!notice || notice.classList.contains('hidden')) return;
+  const below = document.querySelectorAll('#wodCardContainer, #heroWodSection ~ *, #appFooter');
+  flip([...below], () => notice.classList.add('hidden'));
+}
+
 /** Hide the banner and drop the shared workout from the URL. */
 export function clearSharedUrl() {
-  const notice = document.getElementById('sharedWodNotice');
-  if (notice) notice.classList.add('hidden');
+  hideSharedNotice();
   if (window.history && window.history.replaceState) {
     try {
       const url = new URL(window.location.href);
@@ -64,9 +72,6 @@ export function clearSharedUrl() {
 export function bindSharedNotice() {
   const dismissNoticeBtn = document.getElementById('dismissSharedNoticeBtn');
   if (dismissNoticeBtn) {
-    dismissNoticeBtn.addEventListener('click', () => {
-      const notice = document.getElementById('sharedWodNotice');
-      if (notice) notice.classList.add('hidden');
-    });
+    dismissNoticeBtn.addEventListener('click', hideSharedNotice);
   }
 }

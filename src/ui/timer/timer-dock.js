@@ -6,7 +6,7 @@ import { AppState, BiomechanicalStickAnimator, WorkoutTimer } from '../../core/i
 import { titleCase } from '../labels.js';
 import { getActiveModalCount } from '../modals/modal-base.js';
 import * as timerFocusModal from '../modals/timer-focus-modal.js';
-import { animateHeight, MS, play, reducedMotion, stop } from '../motion.js';
+import { animateHeight, MS, play, pop, reducedMotion, stop } from '../motion.js';
 import { RoundFeedback, tapOrigin } from '../round-feedback.js';
 import { measureBar } from '../shell/bar-heights.js';
 import { isWide, wideScreen } from '../wide-screen.js';
@@ -122,7 +122,7 @@ export function handleTimerAction(ui, action) {
   }
 }
 
-function setIconState(root, selector, activeKey) {
+function setIconState(root, selector, activeKey, animate) {
   root.querySelectorAll(selector).forEach((el) => {
     const key = el.getAttribute(selector.slice(1, -1));
     const isMatch = key === activeKey;
@@ -131,6 +131,7 @@ function setIconState(root, selector, activeKey) {
     }
     if (el.classList.contains('inline-flex') !== isMatch) {
       el.classList.toggle('inline-flex', isMatch);
+      if (isMatch && animate) pop(el);
     }
   });
 }
@@ -207,6 +208,7 @@ export function renderTimerSnapshot(ui, snap) {
 
   for (const root of [...cards, modal]) {
     if (!root || root._lastSnapKey === snapKey) continue;
+    const wasDrawn = Boolean(root._lastSnapKey);
     root._lastSnapKey = snapKey;
 
     const each = (name, draw) => root.querySelectorAll(`[data-timer-${name}]`).forEach(draw);
@@ -222,8 +224,8 @@ export function renderTimerSnapshot(ui, snap) {
       el.dataset.tone = snap.phaseTone;
     });
     each('toggle-label', (el) => setText(el, toggleLabel));
-    setIconState(root, '[data-timer-toggle-icon]', toggleIcon);
-    setIconState(root, '[data-timer-mute-icon]', snap.isMuted ? 'off' : 'on');
+    setIconState(root, '[data-timer-toggle-icon]', toggleIcon, wasDrawn);
+    setIconState(root, '[data-timer-mute-icon]', snap.isMuted ? 'off' : 'on', wasDrawn);
 
     if (root === modal) renderTapArea(modal, snap);
     else renderCardParts(root, snap);
@@ -281,7 +283,7 @@ export function syncTimerRowHighlights(ui, snap) {
         const tag = document.createElement('span');
         tag.dataset.timerRowTag = 'now';
         tag.className =
-          'text-xs font-bold px-2 py-0.5 rounded-lg bg-volt-700 text-white dark:bg-volt dark:text-zinc-950 whitespace-nowrap';
+          'text-xs font-bold px-2 py-0.5 rounded-lg bg-tint text-on-primary whitespace-nowrap';
         tag.textContent = snap.ascendingTarget ? `Now ${snap.ascendingTarget}` : 'Now';
         badgeRow.prepend(tag);
       }
@@ -293,7 +295,7 @@ export function syncTimerRowHighlights(ui, snap) {
           const tag = document.createElement('span');
           tag.dataset.timerRowTag = 'next';
           tag.className =
-            'text-xs font-semibold px-2 py-0.5 rounded-lg bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 whitespace-nowrap';
+            'text-xs font-semibold px-2 py-0.5 rounded-lg bg-fill text-ink whitespace-nowrap';
           tag.textContent = 'Next';
           badgeRow.prepend(tag);
         }
@@ -385,8 +387,9 @@ export function bindTimerDock({ ui }) {
     const actionBtn = e.target.closest('[data-timer-action]');
     const area = e.target.closest('[data-timer-context-btn]');
     // Taps that go on when the time is over change neither the result nor start again.
+    const isAmrap = WorkoutTimer.getPlan()?.format === 'AMRAP';
     if (WorkoutTimer.getStatus() !== 'finished') {
-      if (area || actionBtn?.dataset.timerAction === 'round-plus') noteCountingTap(e);
+      if (isAmrap && (area || actionBtn?.dataset.timerAction === 'round-plus')) noteCountingTap(e);
     } else if (area || AFTER_COUNTING.includes(actionBtn?.dataset.timerAction)) {
       if (isStillCounting(e)) return;
     }
@@ -397,8 +400,12 @@ export function bindTimerDock({ ui }) {
       return;
     }
     if (!area || area.getAttribute('aria-disabled') === 'true') return;
-    if (WorkoutTimer.getPlan()?.format === 'AMRAP') WorkoutTimer.adjustRounds(1);
-    else WorkoutTimer.finishNow();
+    if (isAmrap) {
+      WorkoutTimer.adjustRounds(1);
+      return;
+    }
+    ignoreSecondTap(e);
+    WorkoutTimer.finishNow();
   };
 
   for (const card of timerCards()) card.addEventListener('click', handleTimerContainerClick);
