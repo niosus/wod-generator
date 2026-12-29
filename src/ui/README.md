@@ -41,6 +41,9 @@ Keep these:
 | The hooks `onInit`, `onWodDisplayed`, `onTimerSnapshot`, `onWorkoutFinished`                      | To start, and follow workout and timer    |
 | `AppState`, `UI`, `WorkoutTimer`, `WorkoutSharing` in what `onInit` gets                          | What it reads and calls                   |
 
+`public/.well-known/apple-app-site-association` lets links to wodroll.app open the app.
+`test/app-links.test.js` checks it, and the deploy checks that it is online.
+
 The script in the head of `index.html` sets `.native-app` on the root there, before the
 first paint. `.web-only` and `.app-only` hide what the other one shows.
 
