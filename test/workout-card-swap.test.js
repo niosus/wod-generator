@@ -3,7 +3,6 @@
 import './setup-globals.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { setTimeout as wait } from 'node:timers/promises';
 import { Window } from 'happy-dom';
 import { rollMany } from './helpers/structure.js';
 
@@ -11,16 +10,14 @@ import { rollMany } from './helpers/structure.js';
 const window = new Window({ url: 'http://localhost/' });
 globalThis.window = window;
 globalThis.document = window.document;
-globalThis.requestAnimationFrame = (fn) => setTimeout(fn, 0);
 
 const core = await import('../src/core/index.js');
 const { BiomechanicalStickAnimator } = await import('../src/animator/index.js');
 const card = await import('../src/ui/workout-card.js');
-const { plainPrescription, rowReps } = await import('../src/ui/labels.js');
+const { prescriptionLine, repsAndSides, withoutInterval } = await import('../src/ui/labels.js');
 
 document.body.innerHTML = `
   <div id="wodCardContainer">
-    <span id="wodBadgeType"></span>
     <h2 id="wodTitle"></h2>
     <p id="wodStimulusText"></p>
     <p id="wodLogicText"></p>
@@ -29,13 +26,22 @@ document.body.innerHTML = `
   </div>`;
 const listEl = document.getElementById('wodMovementsList');
 
+/** Open the first question of the workout, or the given one of a row, and pick `selector`. */
+function pick(question, selector) {
+  const ask = listEl.querySelector(question);
+  if (!ask) return null;
+  ask.click();
+  listEl.querySelector(selector).click();
+  return Number(ask.dataset.askIndex);
+}
+
 let wod;
 card.bindWorkoutCard({
   getWod: () => wod,
   ui: { updateWodRow: (idx) => card.updateWodRow(wod, idx) }
 });
 
-test('after a swap every row shows its new reps', async (t) => {
+test('after a swap every row shows its new reps', (t) => {
   // happy-dom has no canvas to draw on.
   t.mock.method(BiomechanicalStickAnimator, 'registerCanvas', () => {});
   t.mock.method(BiomechanicalStickAnimator, 'unregisterCanvasesIn', () => {});
@@ -43,37 +49,37 @@ test('after a swap every row shows its new reps', async (t) => {
   let othersChanged = 0;
   for (wod of rollMany(core, 'full', 60, 21, { format: 'FOR_TIME' })) {
     card.renderWorkoutCard(wod, { animate: false, playPreview: false });
-    const button = listEl.querySelector('[data-swap-item-index], [data-scale-item-index]');
-    if (!button) continue;
-    const swapped = Number(button.dataset.swapItemIndex ?? button.dataset.scaleItemIndex);
-    const others = () => wod.items.filter((_, i) => i !== swapped).map((it) => it.repsDisplay);
-    const before = others();
-    button.click();
-    await wait(150);
+    const reps = () => wod.items.map((it) => it.repsDisplay);
+    const before = reps();
+    const swapped = pick('[data-ask]', '[data-swap-item-index], [data-scale-item-index]');
+    if (swapped === null) continue;
     swaps++;
-    if (others().join() !== before.join()) othersChanged++;
+    if (reps().some((text, i) => i !== swapped && text !== before[i])) othersChanged++;
 
     const rows = [...listEl.querySelectorAll('[data-wod-row-index]')];
     assert.deepEqual(
       rows.map((row) => row.querySelector('[data-wod-reps-badge]')?.textContent ?? ''),
-      wod.items.map((it) => rowReps(it.repsDisplay) || ''),
+      wod.items.map((it) => repsAndSides(it.repsDisplay).total),
       wod.items.map((it) => it.movement.id).join()
     );
-    const choices = (row) =>
-      [...row.querySelectorAll('[data-swap-mov-id]')].map((el) => el.dataset.swapMovId);
     rows.forEach((row, i) => {
-      const offered = (wod.items[i].alternativeOptions ?? []).map((o) => o.movement.id);
-      for (const id of choices(row)) assert.ok(offered.includes(id), `row ${i} offers ${id}`);
+      const { scaleDown } = wod.items[i];
+      const ask = row.querySelector('[data-ask="scale"]');
+      assert.equal(Boolean(ask), Boolean(scaleDown), `row ${i}`);
+      if (!ask) return;
+      ask.click();
+      const [option] = row.querySelectorAll('[data-wod-option-text]');
+      assert.equal(option.textContent, withoutInterval(scaleDown.text));
     });
     assert.equal(
       document.getElementById('wodPrescriptionHeader').textContent,
-      plainPrescription(wod)
+      prescriptionLine(wod)
     );
   }
   assert.ok(swaps > 20 && othersChanged > 5, `${swaps} swaps, ${othersChanged} changed others`);
 });
 
-test('after a Death By swap the heading gives the new ladder', async (t) => {
+test('after a Death By swap the heading gives the new ladder', (t) => {
   t.mock.method(BiomechanicalStickAnimator, 'registerCanvas', () => {});
   t.mock.method(BiomechanicalStickAnimator, 'unregisterCanvasesIn', () => {});
   const { WorkoutGenerator, CLASSICAL_BENCHMARKS } = core;
@@ -83,9 +89,8 @@ test('after a Death By swap the heading gives the new ladder', async (t) => {
   card.renderWorkoutCard(wod, { animate: false, playPreview: false });
   const header = document.getElementById('wodPrescriptionHeader');
   assert.match(header.textContent, /Min 1 = 5 Cal/);
-  listEl.querySelector('[data-swap-mov-id="run"]').click();
-  await wait(150);
-  assert.equal(header.textContent, 'Ascending EMOM, Min 1 = 80, +20 m/Min Until Failure');
+  pick('[data-ask="gear"]', '[data-swap-mov-id="run"]');
+  assert.match(header.textContent, /^Ascending EMOM, Min 1 = 80, \+20 m\/Min Until Failure, /);
 });
 
 test('a new intensity shows the new reps at once, per side in its own element', (t) => {
@@ -104,11 +109,10 @@ test('a new intensity shows the new reps at once, per side in its own element', 
       card.applyWodIntensity(wod, tier);
       const rows = [...listEl.querySelectorAll('[data-wod-row-index]')];
       rows.forEach((row, i) => {
-        const reps = rowReps(wod.items[i].repsDisplay);
-        assert.equal(row.querySelector('[data-wod-reps-badge]')?.textContent ?? '', reps);
-        const side = reps.match(/\([^()]*L\/R\)$/)?.[0] ?? '';
-        assert.equal(row.querySelector('[data-wod-per-side]')?.textContent ?? '', side);
-        if (side) sides++;
+        const { total, perSide } = repsAndSides(wod.items[i].repsDisplay);
+        assert.equal(row.querySelector('[data-wod-reps-badge]')?.textContent ?? '', total);
+        assert.equal(row.querySelector('[data-wod-per-side]')?.textContent ?? '', perSide);
+        if (/\d per side/.test(perSide)) sides++;
         rolls += row.querySelectorAll('[data-wod-reps-badge] [data-from]').length;
       });
     }

@@ -15,9 +15,12 @@ import {
   WIDE
 } from './fixtures/test.js';
 
+// A workout of five movements: many tests here need a page that scrolls.
+test.use({ seed: 10 });
+
 const SMALL = { width: 320, height: 568 };
 const LANDSCAPE = { width: 844, height: 390 };
-/** Low enough for any workout to scroll. */
+/** Low enough for the workout to scroll. */
 const LOW = { ...WIDE, height: 400 };
 
 const sheet = (page) => page.locator('#setupSheet');
@@ -440,6 +443,68 @@ test('no sideways scrolling at 320px, also with text at 200%', async ({ page }) 
   }
 });
 
+/** The words of `el`'s text that a line break splits. */
+const brokenWords = (el) => {
+  const broken = [];
+  const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  while (texts.nextNode()) {
+    const { data } = texts.currentNode;
+    // A line may break after a hyphen.
+    for (const { 0: word, index } of data.matchAll(/[^\s-]+-?/g)) {
+      const range = document.createRange();
+      range.setStart(texts.currentNode, index);
+      range.setEnd(texts.currentNode, index + word.length);
+      const lines = new Set([...range.getClientRects()].map((rect) => Math.round(rect.top)));
+      if (lines.size > 1) broken.push(word);
+    }
+  }
+  return broken;
+};
+
+test('large text breaks no word of a segmented control or a movement, and cuts none off', async ({
+  page
+}) => {
+  for (const size of [SMALL, PHONE, { width: 1024, height: 768 }]) {
+    await page.setViewportSize(size);
+    await loaded(page);
+    for (const text of ['100%', '150%', '200%']) {
+      await setTextSize(page, text);
+      await openSetup(page);
+      const at = `${size.width}px, ${text}`;
+      for (const name of ['gear', 'duration', 'intensity']) {
+        for (const option of await page.locator(`[data-segmented="${name}"] button`).all()) {
+          const label = `${at}, ${await option.textContent()}`;
+          expect(await option.evaluate(brokenWords), label).toEqual([]);
+          const fits = (el) => el.scrollWidth <= Math.ceil(el.getBoundingClientRect().width) + 1;
+          expect(await option.evaluate(fits), label).toBe(true);
+        }
+      }
+      await page.keyboard.press('Escape');
+      await expect(page.locator('dialog[open]')).toHaveCount(0);
+      expect(await page.locator('#wodMovementsList').evaluate(brokenWords), at).toEqual([]);
+      expect(await page.locator('#wodTitle').evaluate(brokenWords), at).toEqual([]);
+    }
+  }
+});
+
+test('options below each other: the thumb is on the chosen one', async ({ page }) => {
+  await page.setViewportSize(SMALL);
+  await loaded(page);
+  await setTextSize(page, '200%');
+  await openSetup(page);
+  const control = page.locator('#setupPanel [data-segmented="gear"]');
+  for (const value of ['full', 'bodyweight']) {
+    const option = setupChoice(page, 'gear', value);
+    await option.click();
+    await atRest(control.locator('.segmented-thumb'));
+    const thumb = await control.locator('.segmented-thumb').boundingBox();
+    const box = await option.boundingBox();
+    expect(Math.abs(thumb.y - box.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(thumb.height - box.height)).toBeLessThanOrEqual(1);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+});
+
 test('with text at 200% Movements fits a small phone and the panel at 1024px', async ({ page }) => {
   for (const size of [SMALL, { width: 1024, height: 768 }]) {
     await page.setViewportSize(size);
@@ -795,7 +860,9 @@ test('the loading page has the shapes of the loaded one', async ({ page }) => {
     }
   };
   const place = async (selector) => {
-    const { x, y, width } = await page.locator(selector).first().boundingBox();
+    const element = page.locator(selector).first();
+    await expect(element).toBeVisible(); // Setup moves into its column just after the resizing
+    const { x, y, width } = await element.boundingBox();
     return [x, y, width].map(Math.round);
   };
   await page.setViewportSize(PHONE);
@@ -808,6 +875,20 @@ test('the loading page has the shapes of the loaded one', async ({ page }) => {
       [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet)
   );
   const shapes = {};
+  // How far down they are depends on the lines that the title takes.
+  const sideways = async (selector) => {
+    const { x, width } = await page.locator(selector).first().boundingBox();
+    return [x, width];
+  };
+  const BELOW_TITLE = {
+    '[data-shape="share"]': '#shareWodBtn',
+    '[data-shape="rows"]': '#wodMovementsList',
+    '[data-shape="rows"] .wod-figure': '#wodMovementsList .wod-figure'
+  };
+  const below = [];
+  for (const shape of Object.keys(BELOW_TITLE)) {
+    below.push(await sideways(`#appLoadingPlaceholder ${shape}`));
+  }
   for (const [name, size] of Object.entries({ phone: PHONE, wide: WIDE })) {
     await page.setViewportSize(size);
     for (const shape of Object.keys(PAIRS[name])) {
@@ -816,6 +897,11 @@ test('the loading page has the shapes of the loaded one', async ({ page }) => {
   }
   release();
   await expect(page.locator('#appLoadingPlaceholder')).toHaveCount(0);
+  await page.setViewportSize(PHONE);
+  await atRest(page.locator('#wodCardContainer'));
+  for (const [i, real] of Object.values(BELOW_TITLE).entries()) {
+    expect(await sideways(real), real).toEqual(below[i]);
+  }
   for (const [name, size] of Object.entries({ phone: PHONE, wide: WIDE })) {
     await page.setViewportSize(size);
     for (const [shape, real] of Object.entries(PAIRS[name])) {

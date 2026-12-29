@@ -197,6 +197,9 @@ function showDialog(modal) {
   // Focus the dialog itself (it carries autofocus and tabindex=-1), not its
   // first control, so a search field doesn't pop the on-screen keyboard.
   if (document.activeElement !== modal) modal.focus({ preventScroll: true });
+  // showModal() may scroll the window to the dialog. A pinned page has nothing to scroll,
+  // and a sheet over it would stay that much too high.
+  if (pinnedBody) window.scrollTo({ top: 0, behavior: 'instant' });
   if (!modal._dialogEventsBound) {
     modal._dialogEventsBound = true;
     // Escape is handled by the keydown listener below (which cancels the

@@ -10,7 +10,7 @@ the rest.
 
 1. **One module per feature.** It exports `render*` functions that draw the
    feature and a `bind*` function that wires its events, plus any action the
-   rest of the app calls (`toggleWodAltBar`, `updateWodRow`, …).
+   rest of the app calls (`openRowQuestion`, `updateWodRow`, …).
 2. **State goes in explicitly.** Pass the data to render (`wod`, `item`, …) as
    arguments. A module may keep private render state (such as which row is
    animating), but it doesn't read `AppState`; `bind*` takes a getter instead.
@@ -133,10 +133,23 @@ A modal module keeps its own open state and exports `open*` / `close*` /
 (the movement matrix of Movements, the timer focus modal's timer
 display) is passed in as callbacks from the facade.
 
+## The workout's rows
+
+`workout-row.js` has the templates of a row, its questions and its options.
+`workout-card.js` draws them, keeps which question is open and moves what changed.
+
+`openRowQuestion(wod, idx, question)` opens "Too hard?" (`scale`) or "No kettlebell?"
+(`gear`) of one row and closes the one that was open; `null` closes it. `updateWodRow` draws
+the new movement at once and only then moves it into place, so the next tap always finds the
+finished row. Options that are still on their way out are `inert`.
+
+The iPhone app puts its Log button before `#shareWodBtn`, so that button needs a parent with
+room for one more.
+
 ## Shared classes and labels
 
 `control-classes.js` has the classes of the filters. `labels.js` turns generated
-workout text into display text (sentence case, reps without the interval). The
+workout text into display text (title case for names, reps without the interval). The
 shared image in `src/sharing/` uses it too, so it must not import `core/index.js`.
 
 ## Segmented controls
@@ -145,6 +158,8 @@ shared image in `src/sharing/` uses it too, so it must not import `core/index.js
 be dragged. Render it with the chosen `value` and handle the buttons' `click`;
 `bindSegmentedDrag`, bound once on `document.body`, turns a drag into a click.
 Keep the same container between renders, or the thumb jumps instead of sliding.
+With long words (`data-long`) and too little room for them, as with large text on a small
+phone, the options are below each other. Then they are tapped, not dragged.
 
 ## Menus
 
@@ -297,7 +312,7 @@ markup in `index.html`, because it finds no `<i data-lucide>` in lit subtrees.
 
 ## Tests
 
-`test/workout-card-dom.test.js`, `test/modals-dom.test.js`,
+`test/workout-card-dom.test.js`, `test/workout-card-rows.test.js`, `test/modals-dom.test.js`,
 `test/settings-dom.test.js`, `test/shell-dom.test.js` and
 `test/progression-graph-dom.test.js` render templates into
 [happy-dom](https://github.com/capricorn86/happy-dom) under `node:test`. Set

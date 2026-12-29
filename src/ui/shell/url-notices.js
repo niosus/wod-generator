@@ -1,6 +1,8 @@
 // The page URL's shared-config and shared-workout parts, and the "shared
 // workout" notice banner (#sharedWodNotice).
 
+import { titleCase } from '../labels.js';
+
 /** Drop a `cfg` query parameter or `#cfg=` hash once the settings change. */
 export function clearConfigUrl() {
   if (typeof window !== 'undefined' && window.history && window.history.replaceState) {
@@ -30,7 +32,7 @@ export function showSharedNotice(wod) {
   const notice = document.getElementById('sharedWodNotice');
   const noticeTitle = document.getElementById('sharedWodTitleNotice');
   if (notice && noticeTitle) {
-    noticeTitle.textContent = wod.title;
+    noticeTitle.textContent = titleCase(wod.title);
     notice.classList.remove('hidden');
   }
 }

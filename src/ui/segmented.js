@@ -16,6 +16,9 @@ const attributes = (attrs = {}) =>
     }
   });
 
+// With large text CSS puts options with such words below each other (css/styles.css).
+const hasLongWord = (options) => options.some(({ label }) => /\S{7}/.test(label));
+
 /**
  * One choice out of a few. The buttons fire normal `click` events, also at the
  * end of a drag; the caller re-renders with the new `value`.
@@ -37,6 +40,7 @@ export function segmented({ name, label, value, options, role = 'group', disable
     class="segmented"
     data-segmented=${name}
     data-tone=${options[index]?.tone ?? nothing}
+    data-long=${hasLongWord(options) ? options.length : nothing}
     role=${role}
     aria-label=${label}
     style=${styleMap({ '--index': String(Math.max(index, 0)), '--count': String(options.length) })}
@@ -58,6 +62,12 @@ export function segmented({ name, label, value, options, role = 'group', disable
     )}
   </div>`;
 }
+
+/** Whether the options are below each other. A drag is for the page then. */
+const isStacked = (control) => {
+  const [first, second] = control.querySelectorAll('button');
+  return Boolean(second) && second.getBoundingClientRect().top > first.getBoundingClientRect().top;
+};
 
 const isChosen = (button) =>
   button.getAttribute('aria-pressed') === 'true' || button.getAttribute('aria-checked') === 'true';
@@ -124,7 +134,7 @@ export function bindSegmentedDrag(root) {
     if (!down.isPrimary || down.button !== 0) return;
     endGesture?.();
     const control = down.target.closest('[data-segmented]');
-    if (!control || control.querySelector('button:disabled')) return;
+    if (!control || control.querySelector('button:disabled') || isStacked(control)) return;
     let dragging = false;
 
     const move = (event) => {

@@ -5,6 +5,7 @@
 import { html } from 'lit-html';
 import { keyed } from 'lit-html/directives/keyed.js';
 import { AppState, BiomechanicalStickAnimator, WorkoutTimer } from '../../core/index.js';
+import { titleCase } from '../labels.js';
 import * as timerFocusModal from '../modals/timer-focus-modal.js';
 import { reducedMotion } from '../motion.js';
 import { renderOwned } from '../render-owned.js';
@@ -167,7 +168,9 @@ function setTimerCardsCovered(covered) {
 export function openTimerFocusModal(ui) {
   ui._lastFocusKey = null;
   setTimerCardsCovered(true);
-  timerFocusModal.openTimerFocusModal(AppState.currentWod ? AppState.currentWod.title || '' : null);
+  timerFocusModal.openTimerFocusModal(
+    AppState.currentWod ? titleCase(AppState.currentWod.title) : null
+  );
   ui.renderTimerSnapshot(WorkoutTimer.getSnapshot());
 }
 
