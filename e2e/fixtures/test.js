@@ -111,6 +111,7 @@ export const startBtn = (page) => page.locator('#wodTimeCapBadge:visible, #wodSt
 export async function startTimer(page) {
   await startBtn(page).click();
   await expect(page.locator('[data-timer-action="toggle"]:visible')).toHaveAccessibleName('Pause');
+  await page.waitForTimeout(400); // until then the phone's bar takes a tap for a double tap
 }
 
 /** Show a generated workout of `format`, with three movements or more. */
@@ -259,7 +260,7 @@ export const MODALS = {
     modal: '#timerFocusModal',
     open: async (page) => {
       const focusBtn = page.locator('[data-timer-action="focus"]:visible');
-      if (!(await focusBtn.isVisible())) await startBtn(page).click();
+      if (!(await focusBtn.isVisible())) await startTimer(page);
       await focusBtn.click();
     },
     close: '#closeTimerFocusBtn'

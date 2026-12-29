@@ -110,6 +110,13 @@ test.describe('on a phone', () => {
       .toBe(true);
   });
 
+  test('a tap beside the buttons of a restored bar does nothing', async ({ page }) => {
+    await gotoApp(page);
+    await runningTimer(page, 'AMRAP', { status: 'paused' }); // opened without Start
+    await page.locator(BAR).click({ position: { x: 4, y: 30 } });
+    await expect(page.locator('#timerFocusModal')).toBeHidden();
+  });
+
   test('a sheet covers the bar', async ({ page }) => {
     await gotoApp(page);
     await startTimer(page);
@@ -128,16 +135,16 @@ test.describe('with a finger', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: PHONE });
 
   /**
-   * Tap twice in the middle of what `selector` shows. The taps don't wait for the page, so
-   * they are `pause` apart however slow it is.
+   * Tap twice on what `selector` shows, `across` its width. The taps don't wait for the page,
+   * so they are `pause` apart however slow it is.
    */
-  async function doubleTap(page, selector, pause) {
+  async function doubleTap(page, selector, pause, across = 0.5) {
     const { x, y, width, height } = await box(page, selector);
     const client = await page.context().newCDPSession(page);
     const touch = (type, touchPoints) =>
       client.send('Input.dispatchTouchEvent', { type, touchPoints });
     const tap = () => [
-      touch('touchStart', [{ x: x + width / 2, y: y + height / 2 }]),
+      touch('touchStart', [{ x: x + width * across, y: y + height / 2 }]),
       touch('touchEnd', [])
     ];
     const first = tap();
@@ -163,6 +170,22 @@ test.describe('with a finger', () => {
         await expect(toggle(page)).toHaveAccessibleName('Resume');
         await endTimer(page);
       }
+    });
+  }
+
+  // The left part of the start pill is over the bar's clock, which opens the full-screen timer.
+  for (const width of [320, 390]) {
+    test(`a double tap on the left of Start stays in the bar, at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 740 });
+      await gotoApp(page);
+      await expect(page.locator('#appLoadingPlaceholder')).toHaveCount(0);
+      await showWorkout(page, 'AMRAP');
+      await doubleTap(page, '#wodTimeCapBadge', 60, 0.25);
+      await expect(toggle(page)).toHaveAccessibleName('Pause');
+      await page.waitForTimeout(500);
+      await expect(page.locator('#timerFocusModal')).toBeHidden();
+      await page.locator(`${BAR} [data-timer-action="focus"]`).tap();
+      await expect(page.locator('#timerFocusModal')).toBeVisible();
     });
   }
 
@@ -211,6 +234,24 @@ test('the focus goes to the timer when what had it is gone', async ({ page }) =>
   await page.keyboard.press('Escape');
   await expect(page.locator('#advancedModal')).toBeHidden();
   await expect(toggle(page)).toBeFocused();
+});
+
+test('the focus stays away from the timer after a click elsewhere', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  await gotoApp(page);
+  await startTimer(page);
+  await expect(toggle(page)).toBeFocused();
+  await page.mouse.click(5, 400); // the empty margin
+  await expect(page.locator('body')).toBeFocused();
+  // Resolves after the app has heard of the change: its listener is older.
+  await page.evaluate(() => {
+    globalThis.turned = new Promise((resolve) =>
+      matchMedia('(min-width: 1024px)').addEventListener('change', resolve, { once: true })
+    );
+  });
+  await page.setViewportSize(PHONE);
+  await page.evaluate(() => globalThis.turned);
+  await expect(page.locator('body')).toBeFocused();
 });
 
 test('on a wide screen the card is below the title, and stays in view', async ({ page }) => {

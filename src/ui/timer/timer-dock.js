@@ -455,17 +455,17 @@ export function handleTimerCue(ui, cue, snap) {
 const DOUBLE_TAP_MS = 400;
 
 /**
- * After Start another button of the phone's bar is under the finger, and after Finish as
- * well. The second tap of a double tap is not meant for it.
- * @returns {{ expect: (e: Event, action: string) => void, isOne: (e: Event, action: string) => boolean }}
+ * After Start other buttons of the phone's bar are under the finger, and after Finish as
+ * well. The second tap of a double tap is not meant for them.
+ * @returns {{ expect: (e: Event, ...actions: string[]) => void, isOne: (e: Event, action?: string) => boolean }}
  */
 function doubleTapGuard() {
   let tap = null;
   return {
-    expect: (e, action) => (tap = { action, at: e.timeStamp }),
-    // `detail` is 0 for the keyboard.
+    expect: (e, ...actions) => (tap = { actions, at: e.timeStamp }),
+    // `detail` is 0 for the keyboard. There is no `action` beside the buttons.
     isOne: (e, action) =>
-      e.detail > 0 && tap?.action === action && e.timeStamp - tap.at < DOUBLE_TAP_MS
+      e.detail > 0 && !!tap?.actions.includes(action) && e.timeStamp - tap.at < DOUBLE_TAP_MS
   };
 }
 
@@ -479,7 +479,8 @@ export function bindTimerDock({ ui }) {
   const secondTap = doubleTapGuard();
   for (const id of ['wodTimeCapBadge', 'wodStartBtn']) {
     document.getElementById(id).addEventListener('click', (e) => {
-      secondTap.expect(e, 'toggle');
+      // The pill is over the bar's Pause and, to the left of it, its clock.
+      secondTap.expect(e, 'toggle', 'focus');
       ui.startWorkoutTimer();
     });
   }
@@ -514,6 +515,10 @@ export function bindTimerDock({ ui }) {
   // from it by then.
   let lastFocused = null;
   document.addEventListener('focusin', (e) => (lastFocused = e.target));
+  // A press elsewhere takes the focus away on purpose.
+  document.addEventListener('pointerdown', (e) => {
+    if (!timerCards().some((el) => el.contains(e.target))) lastFocused = null;
+  });
   wideScreen().addEventListener('change', () => {
     const active = document.activeElement;
     const had = active === document.body ? lastFocused : active;
