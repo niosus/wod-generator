@@ -7,11 +7,11 @@ import { giveFocus } from './focus.js';
 import { prescriptionLine, titleCase } from './labels.js';
 import { animateHeights, flip, MS, play, reducedMotion, stop } from './motion.js';
 import { renderOwned } from './render-owned.js';
-import { setRollingText } from './rolling-number.js';
 import { segmented } from './segmented.js';
 import { createSwapHistory } from './swap-history.js';
 import { changeWorkout } from './workout-change.js';
 import { emptyListTemplate, optionsOf, wodRowTemplate } from './workout-row.js';
+import { lineTemplate } from './wrapping.js';
 
 // Render state of the movement list. `generation` changes on every new workout so
 // lit draws new rows instead of patching the old ones, which fade out. `rowTemplates[i]`
@@ -34,6 +34,13 @@ const history = createSwapHistory();
 
 const getListEl = () => document.getElementById('wodMovementsList');
 const getRowEl = (listEl, idx) => listEl.querySelector(`[data-wod-row-index="${idx}"]`);
+
+/** Draw the line under the title. Its numbers roll, unless the workout is a new one. */
+const renderPrescription = (wod) =>
+  renderOwned(
+    keyed(list.generation, lineTemplate(prescriptionLine(wod))),
+    document.getElementById('wodPrescriptionHeader')
+  );
 
 /** Fade in the new text of an element whose text just changed. */
 const fadeIn = (el) => play(el, [{ opacity: 0.2 }, { opacity: 1 }], { ms: MS.quick, key: 'text' });
@@ -139,9 +146,8 @@ export function renderWorkoutCard(wod, { animate = true, playPreview = true } = 
 
 function drawWorkout(wod, playPreview) {
   document.getElementById('wodTitle').textContent = titleCase(wod.title);
-  setRollingText(document.getElementById('wodPrescriptionHeader'), prescriptionLine(wod), {
-    animate: false
-  });
+  list.generation += 1;
+  renderPrescription(wod);
 
   document.getElementById('wodStimulusText').textContent = wod.stimulus;
   document.getElementById('wodLogicText').textContent = wod.logic;
@@ -152,7 +158,6 @@ function drawWorkout(wod, playPreview) {
   BiomechanicalStickAnimator.unregisterCanvasesIn(listEl);
   list.wod = wod;
   history.clear();
-  list.generation += 1;
   list.open = null;
   list.leaving = new Map();
   list.rowTemplates = [];
@@ -212,7 +217,7 @@ export function applyWodIntensity(wod, tier) {
 
   WorkoutGenerator.rescaleWodIntensity(wod, normalized);
 
-  setRollingText(document.getElementById('wodPrescriptionHeader'), prescriptionLine(wod));
+  renderPrescription(wod);
 
   const listEl = getListEl();
   if (listEl && list.wod === wod) {
@@ -341,7 +346,7 @@ export function updateWodRow(wod, idx, { onUpdated } = {}) {
   const draw = () => {
     if (wasOpen) closeOpenRow();
     refreshAllRows(listEl, rowEl);
-    setRollingText(document.getElementById('wodPrescriptionHeader'), prescriptionLine(wod));
+    renderPrescription(wod);
     const canvas = rowEl.querySelector('canvas[data-ik-pose]');
     BiomechanicalStickAnimator.registerCanvas(canvas, canvas.dataset.ikPose, { mode: 'preview' });
     onUpdated?.();

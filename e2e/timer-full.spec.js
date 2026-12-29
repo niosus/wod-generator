@@ -156,6 +156,8 @@ test('it fills the screen as a part of the page, with the strip at the top on a 
   await page.setViewportSize({ width: 390, height: 600 });
   await gotoApp(page);
   await startTimer(page);
+  // Paused, because the wide card gets a line more when the countdown is over.
+  await page.locator('[data-timer-action="toggle"]:visible').click();
   for (const size of [
     { width: 390, height: 600 },
     { width: 1280, height: 500 }
@@ -179,6 +181,30 @@ test('it fills the screen as a part of the page, with the strip at the top on a 
     expect(await scrollY(page)).toBe(before);
   }
 });
+
+for (const width of [390, 1280]) {
+  test(`it covers the page, so nothing is dimmed on its way in or out, at ${width}px`, async ({
+    page
+  }) => {
+    await page.setViewportSize({ width, height: 700 });
+    await gotoApp(page);
+    await startTimer(page);
+    await page.evaluate((selector) => {
+      const modal = document.querySelector(selector);
+      window.colors = [];
+      const look = () => {
+        if (modal.offsetHeight > 0) window.colors.push(getComputedStyle(modal).backgroundColor);
+        requestAnimationFrame(look);
+      };
+      look();
+    }, MODAL);
+    await openFull(page);
+    await page.locator('#closeTimerFocusBtn').click();
+    await closed(page);
+    const colors = await page.evaluate(() => [...new Set(window.colors)]);
+    expect(colors).toEqual(['rgba(0, 0, 0, 0)']);
+  });
+}
 
 test('End on a scrolled wide page leaves the movements where they are', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 500 });

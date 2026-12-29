@@ -3,6 +3,7 @@
 // cue effects. Functions that need the facade take `ui` first and call back through it, so UI
 // stays the public surface.
 import { AppState, BiomechanicalStickAnimator, WorkoutTimer } from '../../core/index.js';
+import { giveFocus } from '../focus.js';
 import { titleCase } from '../labels.js';
 import { getActiveModalCount } from '../modals/modal-base.js';
 import * as timerFocusModal from '../modals/timer-focus-modal.js';
@@ -83,9 +84,12 @@ export function closeTimerFocusModal(ui) {
     ui._lastFocusKey = null;
   });
   if (!ui._isTimerOpen) return;
-  // The dialog gives the focus back to what opened it. That is hidden when the phone was
-  // turned meanwhile, and nothing had the focus when it was pulled up.
-  if (!shownCard().contains(document.activeElement)) focusToggle();
+  // The dialog gives the focus back to what opened it, in Safari with a ring also after a
+  // drag. That is hidden when the phone was turned meanwhile, and nothing had the focus when
+  // it was pulled up.
+  const { activeElement } = document;
+  if (shownCard().contains(activeElement)) giveFocus(activeElement);
+  else focusToggle();
   // Its row may have changed out of sight.
   ui._lastTimerHighlightKey = null;
   ui.syncTimerRowHighlights(WorkoutTimer.getSnapshot());
@@ -154,16 +158,20 @@ function renderCardParts(card, snap) {
 
   const parts = partsOf(snap);
   const [now, next] = targetsOf(snap);
-  const key = [parts.rounds, parts.finish, parts.now, now, next].join('|');
+  const key = [...Object.values(parts), now, next].join('|');
   if (card._partsKey === key) return;
   card._partsKey = key;
 
   const nowEl = card.querySelector('[data-timer-active-line]');
   const isNew = nowEl.textContent !== now;
+  const appeared = [];
   const change = () => {
     for (const part of card.querySelectorAll('[data-timer-part]')) {
-      part.hidden = !parts[part.dataset.timerPart];
+      const isShown = parts[part.dataset.timerPart];
+      if (isShown && part.hidden) appeared.push(part);
+      part.hidden = !isShown;
     }
+    card.toggleAttribute('data-can-end', parts.end);
     setText(nowEl, now);
     setText(card.querySelector('[data-timer-next-line]'), next);
     card.querySelector('[data-timer-next]').hidden = !next;
@@ -173,6 +181,9 @@ function renderCardParts(card, snap) {
   if (!isTimerShown()) return change();
   animateHeight(card, change);
   if (isNew) play(nowEl, [{ opacity: 0.2 }, { opacity: 1 }], { ms: MS.quick, key: 'text' });
+  for (const part of appeared) {
+    play(part, [{ opacity: 0 }, { opacity: 1 }], { ms: MS.quick, key: 'part' });
+  }
 }
 
 export function renderTimerSnapshot(ui, snap) {

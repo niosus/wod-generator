@@ -240,7 +240,7 @@ test('a new workout starts with every row closed', () => {
 
 test('the line under the title says format, rules and kind', () => {
   const [tabata] = rollMany(core, 'full', 1, 3, { format: 'INTERVALS' });
-  assert.equal(prescriptionLine(tabata), 'Tabata, 20s work / 10s rest, Generated workout');
+  assert.equal(prescriptionLine(tabata), 'Tabata, 20s work / 10s rest');
   assert.equal(prescriptionLine(cindy()), 'AMRAP, Max Rounds & Reps, Girls benchmark');
   // Only the interval: here "Rest" begins a sentence of its own.
   assert.match(prescriptionLine(benchmark('barbara')), /\(Rest Exactly 3 Minutes/);

@@ -1049,7 +1049,7 @@ test('over another sheet, in a dialog and in one that fills the screen, the edge
   await endTimer(page);
   await rollBtn(page).click();
   await restingBox(page, '#timerResetDialog');
-  await expect.poll(() => edges(page)).toEqual([LIGHT_DIMMED, LIGHT_DIMMED]);
+  await expect.poll(() => edges(page)).toEqual([LIGHT_DIMMED, null]);
 });
 
 // Safari takes the color once, as soon as the strip is there.
@@ -1151,7 +1151,7 @@ test('the strips leave as soon as the closing starts, and are back when it is op
   await endTimer(page);
   await rollBtn(page).click();
   await restingBox(page, '#timerResetDialog');
-  expect(await stripsAfter('#timerResetDialog', 'nothing')).toEqual({ isShown: true, strips: 2 });
+  expect(await stripsAfter('#timerResetDialog', 'nothing')).toEqual({ isShown: true, strips: 1 });
   expect(await stripsAfter('#timerResetDialog', 'escape')).toEqual({ isShown: true, strips: 0 });
 });
 

@@ -249,36 +249,34 @@ export async function moveCard(card, keyframes, ms) {
 const isEdge = (el) => el.classList.contains('page-edge');
 
 /**
- * Put strips at the top and bottom edge of the screen, in the color of what is there
- * (css/styles.css): the card where it fills the screen, else the dimmed page. What comes up
- * from the bottom has none there: it goes on below the window. The strips don't fade with
- * the rest: Safari takes their color once, as soon as they are there.
+ * Put a strip at the top edge of the screen, in the color of what is there
+ * (css/styles.css): the card where it fills the screen, else the dimmed page. It doesn't fade
+ * with the rest: Safari takes its color once, as soon as it is there. The bottom edge has
+ * none: everything goes on below the window there.
  */
-export function prepareEdges(modal, card) {
+export function prepareEdge(modal, card) {
   const { surface } = modal.dataset;
   // One that opens is not in the stack yet.
   const at = dialogStack.indexOf(modal);
   const below = at === -1 ? dialogStack.at(-1) : dialogStack[at - 1];
+  // Over another dialog, what is dimmed is what that one shows at the edge. A sheet over a
+  // sheet dims nothing there.
+  const behind = below?.style.getPropertyValue('--edge-top') || 'var(--page)';
+  let color = `color-mix(in srgb, ${behind}, #000 var(--shade-amount))`;
+  if (stacksOn(modal, below)) color = behind;
+  if (surface === 'full') color = 'var(--page)';
+  modal.style.setProperty('--edge-top', color);
+
   const parent = surface === 'full' ? card : modal;
-  const has = [...parent.children].filter(isEdge).map((el) => el.dataset.edge);
-  for (const side of ['top', 'bottom']) {
-    // Over another dialog, what is dimmed is what that one shows at this edge. A sheet
-    // over a sheet dims nothing there.
-    const behind = below?.style.getPropertyValue(`--edge-${side}`) || 'var(--page)';
-    let color = `color-mix(in srgb, ${behind}, #000 var(--shade-amount))`;
-    if (stacksOn(modal, below)) color = behind;
-    if (surface === 'full') color = 'var(--page)';
-    const isEnd = surface !== 'dialog' && side === 'bottom';
-    if (isEnd && surface === 'sheet') color = 'var(--sheet)';
-    modal.style.setProperty(`--edge-${side}`, color);
-    if (isEnd || has.includes(side)) continue;
-    const edge = document.createElement('div');
-    edge.className = 'page-edge';
-    edge.dataset.edge = side;
-    edge.setAttribute('aria-hidden', 'true');
-    parent.prepend(edge);
-  }
+  if ([...parent.children].some(isEdge)) return;
+  const edge = document.createElement('div');
+  edge.className = 'page-edge';
+  edge.setAttribute('aria-hidden', 'true');
+  parent.prepend(edge);
 }
+
+/** Whether `modal` covers all of the page here, so that there is nothing to dim. */
+const coversPage = (modal) => modal.dataset.surface === 'full' && slidesUp(modal);
 
 /** Move the card in or out, and the dimming of the page (the dialog's background) with it. */
 function moveSurface(modal, card, isOpening) {
@@ -295,11 +293,13 @@ function moveSurface(modal, card, isOpening) {
   // A drag leaves the card where the finger let go.
   const dragged = card.style.transform ? { ...shown, transform: card.style.transform } : shown;
   const clear = { backgroundColor: 'transparent' };
-  const dimmed = modal.hasAttribute('data-stacked') ? clear : { backgroundColor: 'var(--shade)' };
-  const moves = [
-    moveCard(card, isOpening ? [away, shown] : [dragged, away], ms),
-    play(modal, isOpening ? [clear, dimmed] : [dimmed, clear], { ms, key: SURFACE_MOTION })
-  ];
+  const moves = [moveCard(card, isOpening ? [away, shown] : [dragged, away], ms)];
+  if (!coversPage(modal)) {
+    const dimmed = modal.hasAttribute('data-stacked') ? clear : { backgroundColor: 'var(--shade)' };
+    moves.push(
+      play(modal, isOpening ? [clear, dimmed] : [dimmed, clear], { ms, key: SURFACE_MOTION })
+    );
+  }
   card.style.transform = '';
   return Promise.all(moves);
 }
@@ -374,7 +374,7 @@ export function openModalEl(modal, card) {
   modal.classList.add('flex');
   if (isSurface) {
     endStepAside(modal);
-    prepareEdges(modal, card);
+    prepareEdge(modal, card);
   } else {
     modal.classList.add('backdrop-fade-in');
     if (card) {
@@ -515,8 +515,8 @@ export function registerEscapeClose(modalId, priority, close) {
 }
 
 /**
- * Close the modal when its backdrop (the element with `modalId` itself, or a dimmed strip
- * at the edge of the screen) is clicked. A drag that begins on the card and ends outside
+ * Close the modal when its backdrop (the element with `modalId` itself, or the dimmed
+ * strip at the top of the screen) is clicked. A drag that begins on the card and ends outside
  * it, such as a text selection, also sends a click there, but doesn't count.
  */
 export function bindBackdropClose(modalId, close) {

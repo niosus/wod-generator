@@ -15,6 +15,7 @@ import {
   withoutInterval
 } from './labels.js';
 import { rolling } from './rolling-number.js';
+import { nameTemplate } from './wrapping.js';
 
 /** @typedef {'scale' | 'gear'} Question */
 /** @typedef {{ movement: object, text: string, repVal?: unknown }} Option */
@@ -100,7 +101,7 @@ function optionTemplate({ movement, text }, index, question) {
           : nothing
       }
       <span class="wod-option-text">
-        <span data-wod-option-text class="wod-option-name">${label}</span>
+        <span data-wod-option-text class="wod-option-name">${nameTemplate(label)}</span>
         ${gear ? html`<span class="wod-option-gear">${gear}</span>` : nothing}
       </span>
       <span class="wod-option-use" aria-hidden="true">Use</span>
@@ -145,7 +146,7 @@ function movementTemplate(item) {
         <span class="wod-row-text">
           <span class="wod-row-name">${
             total ? html`<b data-wod-reps-badge ${rolling(total)}></b> ` : nothing
-          }<span data-wod-prescription-text>${withoutInterval(item.prescriptionText)}</span></span>
+          }<span data-wod-prescription-text>${nameTemplate(withoutInterval(item.prescriptionText))}</span></span>
           <span data-wod-row-meta class="wod-row-meta">
             ${
               minute

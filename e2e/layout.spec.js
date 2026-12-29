@@ -7,6 +7,7 @@ import {
   expect,
   atRest,
   DEFAULT_SEED,
+  endTimer,
   gotoApp,
   MODALS,
   openSetup,
@@ -251,6 +252,38 @@ test.describe('with a finger', () => {
     }
   });
 
+  // Safari shows only what is part of the page under its toolbar, see above.
+  test('a dialog is centered in the window, and dims the page below it as well', async ({
+    page
+  }) => {
+    await loaded(page);
+    await startTimer(page);
+    await endTimer(page);
+    await page.evaluate(() => window.scrollTo(0, 60));
+    await rollBtn(page).click();
+    const card = page.locator('#timerResetCard');
+    await atRest(card);
+    const { height } = page.viewportSize();
+    const box = await card.boundingBox();
+    expect(box.y + box.height / 2).toBeCloseTo(height / 2, 0);
+    const modal = page.locator('#timerResetDialog');
+    await expect(modal).toHaveCSS('position', 'absolute');
+    const { bottom, scrollY: held } = await modal.evaluate((el) => ({
+      bottom: el.getBoundingClientRect().bottom - window.innerHeight,
+      scrollY: window.scrollY
+    }));
+    expect(bottom).toBe(110);
+    // Safari's toolbar fades into the color of the body.
+    const color = (selector) =>
+      page.locator(selector).evaluate((el) => getComputedStyle(el).backgroundColor);
+    const strip = await color('#timerResetDialog > .page-edge');
+    expect(await color('body')).toBe(strip);
+    expect(await color('.page-content')).not.toBe(strip);
+    await page.locator('#timerResetKeepBtn').click();
+    await expect(modal).toBeHidden();
+    expect(await scrollY(page)).toBe(held);
+  });
+
   test('Roll floats over Setup: it takes taps, and the list beside it as well', async ({
     page
   }) => {
@@ -311,7 +344,7 @@ test.describe('with a finger', () => {
     page
   }) => {
     await loaded(page);
-    await page.evaluate(() => window.scrollTo(0, 100));
+    await page.evaluate(() => window.scrollTo(0, 60));
     const place = async (selector) => {
       await atRest(page.locator(`${selector} > .surface`));
       return page.locator(selector).evaluate((el) => {
@@ -328,7 +361,7 @@ test.describe('with a finger', () => {
     expect(await place('#scaleModal')).toEqual([0, -16, 0, 110]);
     await page.keyboard.press('Escape');
     await expect(page.locator('dialog[open]')).toHaveCount(0);
-    expect(await scrollY(page)).toBe(100);
+    expect(await scrollY(page)).toBe(60);
 
     await MODALS.scale.open(page);
     await place('#scaleModal');
@@ -337,7 +370,7 @@ test.describe('with a finger', () => {
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
     await expect(page.locator('dialog[open]')).toHaveCount(0);
-    expect(await scrollY(page)).toBe(100);
+    expect(await scrollY(page)).toBe(60);
   });
 
   /**
@@ -1326,7 +1359,7 @@ test.describe('with a finger, in Safari', () => {
     const top = () =>
       page.evaluate(() =>
         [...document.querySelectorAll('dialog[open]')].map((dialog) => {
-          const edge = dialog.querySelector(':scope > .page-edge[data-edge="top"]');
+          const edge = dialog.querySelector(':scope > .page-edge');
           return getComputedStyle(edge).backgroundColor;
         })
       );
@@ -1830,51 +1863,49 @@ test.describe('reduced motion', () => {
 
 // --- What the strips, a message and the focus ring do ---
 
-/** The colors of the strips at the top and bottom edge that `dialog` asks for. */
-const edges = (page, dialog) =>
-  page
-    .locator(dialog)
-    .evaluate((el) => ['top', 'bottom'].map((side) => el.style.getPropertyValue(`--edge-${side}`)));
+/** The color of the strip at the top edge that `dialog` asks for. */
+const edge = (page, dialog) =>
+  page.locator(dialog).evaluate((el) => el.style.getPropertyValue('--edge-top'));
 
 const QUESTION = '#timerResetDialog';
 
-test('crossing 1024px with a question over Benchmarks leaves the strips as they were', async ({
+test('crossing 1024px with a question over Benchmarks leaves the strip as it was', async ({
   page
 }) => {
   await page.setViewportSize(PHONE);
   await loaded(page);
   await startTimer(page);
   await MODALS.benchmarks.open(page);
-  const alone = await edges(page, '#benchmarksModal');
+  const alone = await edge(page, '#benchmarksModal');
   await page.locator('[data-load-benchmark]').first().click();
   await expect(page.locator(QUESTION)).toBeVisible();
-  const asked = await edges(page, QUESTION);
+  const asked = await edge(page, QUESTION);
   for (const size of [WIDE, PHONE, WIDE, PHONE]) {
     await page.setViewportSize(size);
     await expect(page.locator('#bottomBar')).toHaveCSS('display', size === PHONE ? 'flex' : 'none');
-    expect(await edges(page, '#benchmarksModal')).toEqual(alone);
-    expect(await edges(page, QUESTION)).toEqual(asked);
+    expect(await edge(page, '#benchmarksModal')).toEqual(alone);
+    expect(await edge(page, QUESTION)).toEqual(asked);
   }
   await page.keyboard.press('Escape');
   await expect(page.locator(QUESTION)).toBeHidden();
-  expect(await edges(page, '#benchmarksModal')).toEqual(alone);
+  expect(await edge(page, '#benchmarksModal')).toEqual(alone);
 });
 
-test('the panel gets the strips of a single sheet, whatever is open over it', async ({ page }) => {
+test('the panel gets the strip of a single sheet, whatever is open over it', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await loaded(page);
   await startTimer(page);
   await MODALS.benchmarks.open(page);
-  const single = await edges(page, '#benchmarksModal');
+  const single = await edge(page, '#benchmarksModal');
   await page.locator('[data-load-benchmark]').first().click();
   await expect(page.locator(QUESTION)).toBeVisible();
-  const asked = await edges(page, QUESTION);
+  const asked = await edge(page, QUESTION);
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
 
   for (const [upper, open, colors] of [
     [QUESTION, () => setupChoice(page, 'gear', 'full').click(), asked],
-    ['#scaleModal', () => callUI(page, 'openScaleModal'), ['var(--page)', 'var(--page)']]
+    ['#scaleModal', () => callUI(page, 'openScaleModal'), 'var(--page)']
   ]) {
     await page.setViewportSize(WIDE);
     await openPanel(page);
@@ -1886,12 +1917,12 @@ test('the panel gets the strips of a single sheet, whatever is open over it', as
         'display',
         size === PHONE ? 'flex' : 'none'
       );
-      if (size === PHONE) expect(await edges(page, '#advancedModal'), upper).toEqual(single);
-      if (size === PHONE) expect(await edges(page, upper), upper).toEqual(colors);
+      if (size === PHONE) expect(await edge(page, '#advancedModal'), upper).toEqual(single);
+      if (size === PHONE) expect(await edge(page, upper), upper).toEqual(colors);
     }
     await page.keyboard.press('Escape');
     await expect(page.locator(upper)).toBeHidden();
-    expect(await edges(page, '#advancedModal'), upper).toEqual(single);
+    expect(await edge(page, '#advancedModal'), upper).toEqual(single);
     await page.keyboard.press('Escape');
     await expectPageIsFree(page);
   }

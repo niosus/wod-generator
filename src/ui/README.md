@@ -113,9 +113,9 @@ and `--window-top` follows the page, so it leaves from where it was seen even wh
 page moves. For that time it ends where the page does (`--overhang-out`), so that the page
 does not get longer. Opening it again takes over from where it is.
 
-On a phone `sheet` and `full` are not fixed: they are `absolute`, part of the page, at the place
+On a phone no surface is fixed: they are `absolute`, part of the page, at the place
 where the window is (`--window-top`), and they go on `--sheet-overhang` below the
-window. iOS Safari draws only what is part of the scrolling page under its toolbar.
+window. A `dialog` has as much padding there, so its card stays in the middle of the window. iOS Safari draws only what is part of the scrolling page under its toolbar.
 Everything fixed, or in something fixed, it cuts off at the edge of the window, and
 fills the rest with one color. So `lockBodyScroll` does not pin the body for a surface
 either: it hides the root's overflow, puts the page back when it moves, and
@@ -123,13 +123,17 @@ either: it hides the root's overflow, puts the page back when it moves, and
 `--sheet-end`, so that its last line can be scrolled clear of the toolbar.
 
 Safari colors the area behind its status bar like the fixed element at that edge, but
-ignores one as large as the window, such as the dialog. So there are 8px strips,
-`.page-edge`: at the top of a sheet, and at both ends of `dialog`, in the color of the
-dimmed page (a tap on them counts as one on the backdrop); and at the top of the card of
-`full`, in its color. Safari takes their color once, as soon as they are there. So they don't fade
-in, and when light or dark changes they are taken out for a moment (`.recoloring`,
-`shell/header.js`). They leave as soon as the surface starts to close, while it is a
-`popover`: Safari then brightens that area together with the page. The iPhone app doesn't need them.
+ignores one as large as the window, such as the dialog. So there is an 8px strip,
+`.page-edge`: at the top of a sheet and of a `dialog`, in the color of the
+dimmed page (a tap on it counts as one on the backdrop); and at the top of the card of
+`full`, in its color. There is none at the bottom: Safari would fill the area under its toolbar
+with that color, over the page. The toolbar itself fades into the color of the body, so behind a
+`dialog` the body has the dimmed color too (css/styles.css). Safari takes its color once, as soon as it is there. So it doesn't fade
+in, and when light or dark changes it is taken out for a moment (`.recoloring`,
+`shell/header.js`). It leaves as soon as the surface starts to close, while it is a
+`popover`: Safari then brightens that area together with the page. The iPhone app doesn't need it.
+
+What covers the whole page dims nothing. Its card has a shadow (`--cover-shadow`) while it moves.
 
 ### Sheets over sheets
 
@@ -204,6 +208,9 @@ meanwhile takes over from what is seen.
 `control-classes.js` has the classes of the filters. `labels.js` turns generated
 workout text into display text (title case for names, reps without the interval). The
 shared image in `src/sharing/` uses it too, so it must not import `core/index.js`.
+
+`wrapping.js` says where these texts may break into lines: use `nameTemplate(text)` for the name
+of a movement and `lineTemplate(line)` for the line under the title.
 
 ## Segmented controls
 

@@ -240,7 +240,6 @@ test('the line under the title says what kind of workout it is', () => {
   assert.match(lineOf(benchmark('murph')), /, Hero benchmark$/);
   for (const format of ['AMRAP', 'EMOM', 'FOR_TIME', 'INTERVALS']) {
     const [wod] = rollMany(core, 'full', 1, 21, { format });
-    assert.match(lineOf(wod), /, Generated workout$/);
-    assert.doesNotMatch(lineOf({ ...wod, items: [] }), /workout/, 'nothing was generated');
+    assert.doesNotMatch(lineOf(wod), /workout|benchmark/i);
   }
 });

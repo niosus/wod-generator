@@ -5,6 +5,7 @@ import { CLASSICAL_BENCHMARKS, MOVEMENTS_DB, WorkoutGenerator } from '../../core
 import { chipClass } from '../control-classes.js';
 import { icon } from '../icon.js';
 import { plainPrescription, titleCase } from '../labels.js';
+import { nameTemplate } from '../wrapping.js';
 import {
   ESCAPE_PRIORITY,
   bindBackdropClose,
@@ -69,11 +70,11 @@ export function benchmarkCardTemplate(bm, eligible) {
           ${eligible ? nothing : html`<span class="font-semibold text-rose">Needs other gear</span>`}
         </div>
         <div class="flex flex-wrap gap-x-3">
-          <span>${plainPrescription(bm)}</span>
+          <span class="text-balance">${nameTemplate(plainPrescription(bm))}</span>
           <span class="tabular-nums whitespace-nowrap">${WorkoutGenerator.getClockBadgeLabel(bm)}</span>
         </div>
         <ul class="mt-1">
-          ${bm.items.map((it) => html`<li>${it.label}</li>`)}
+          ${bm.items.map((it) => html`<li class="text-balance">${nameTemplate(it.label)}</li>`)}
         </ul>
       </div>
       ${icon('chevron-right', 'w-[1.125rem] h-[1.125rem] shrink-0 text-faint')}

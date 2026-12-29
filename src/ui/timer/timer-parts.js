@@ -17,6 +17,8 @@ export function partsOf(snap) {
     // Counting only starts with the clock, not while it says "Get ready".
     rounds: format === 'AMRAP' && (isUnderWay || status === 'finished'),
     finish: format === 'FOR_TIME' && isUnderWay,
+    // Not beside a running clock, where a tap could miss the round or Finish.
+    end: status !== 'running' && status !== 'countdown',
     now: hasStations(snap) && (isUnderWay || status === 'countdown')
   };
 }

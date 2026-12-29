@@ -7,6 +7,7 @@ import { AppState, BiomechanicalStickAnimator, WorkoutTimer } from '../../core/i
 import { repsAndSides, withoutInterval } from '../labels.js';
 import { MS, play } from '../motion.js';
 import { renderOwned } from '../render-owned.js';
+import { nameTemplate } from '../wrapping.js';
 import { hasStations, roundWord, setText, targetsOf } from './timer-parts.js';
 
 const clockText = (seconds) => WorkoutTimer.formatClock(seconds).replace(/^0/, '');
@@ -80,7 +81,7 @@ const currentTemplate = (item, now, next) => html`
   <div class="timer-current">
     <span class="timer-figure"><canvas id="timerFocusCanvas" width="72" height="72"></canvas></span>
     <div class="timer-current-text">
-      <p class="timer-current-name">${now}</p>
+      <p class="timer-current-name">${nameTemplate(now)}</p>
       ${detailsOf(item).map((detail) => html`<p>${detail}</p>`)}
       ${next ? html`<p class="timer-current-next">Next: ${next}</p>` : nothing}
     </div>
@@ -92,7 +93,7 @@ const listTemplate = (items) => html`
       const { total } = repsAndSides(item.repsDisplay);
       const name = withoutInterval(item.prescriptionText || item.movement?.name);
       return html`<li>
-        ${total ? html`<b>${total}</b>` : nothing} ${name}
+        ${total ? html`<b>${total}</b>` : nothing} ${nameTemplate(name)}
         ${detailsOf(item).map((detail) => html`<span class="timer-moves-detail">${detail}</span>`)}
       </li>`;
     })}

@@ -11,6 +11,7 @@ import {
 } from '../../core/index.js';
 import { icon } from '../icon.js';
 import { animateHeight, MS, play, reducedMotion } from '../motion.js';
+import { nameTemplate } from '../wrapping.js';
 import {
   ESCAPE_PRIORITY,
   bindBackdropClose,
@@ -62,7 +63,7 @@ function relationRowTemplate(targetId, canApply, data) {
         <canvas data-demo-ladder-pose=${targetMov.poseType} width="52" height="52" class="w-12 h-12 block"></canvas>
       </div>
       <div class="min-w-0 flex-1">
-        <div class="text-base font-semibold text-ink break-words leading-tight">${targetMov.name}</div>
+        <div class="text-base font-semibold text-ink break-words leading-tight text-balance">${nameTemplate(targetMov.name)}</div>
         <div class="flex flex-wrap gap-x-2 text-sm text-sub leading-snug">
           <span>${eqName}</span>
           ${targetMov.difficulty === 'hard' ? html`<span class=${RX_CLASS}>Rx+</span>` : nothing}

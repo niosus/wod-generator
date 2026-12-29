@@ -105,6 +105,7 @@ The system font for everything, which is San Francisco on Apple devices. Inter i
 - Use weights 400, 600, and 700. 800 is for the workout title and the reps, 900 for the wordmark.
 - Write labels in sentence case, without `uppercase` or `tracking-wider`. Names of workouts and movements are in title case.
 - Let text wrap instead of truncating it. The layout must still work with text enlarged to 200% **[HIG]**. The clock, the titles and the wordmark stop growing before they leave the screen, and no word of a title is broken.
+- The lines of a title, of the line under it and of a movement's name are about equally long. Short words in brackets and words with a hyphen stay in one piece. A paragraph doesn't end in a line of one word.
 
 ## Color
 
@@ -154,7 +155,7 @@ Status colors have a text color and a background that goes with it:
 | Menus                                            | 22px, their options 16px |
 | Figures and options in a row                     | 14 to 18px               |
 
-Only things that float have a shadow: the top and bottom buttons, the timer's bar and card, dialogs, menus, and the toast. Over the workout it is `--float-shadow`. It is small, because the edges of the screen would cut off a larger one.
+Only things that float have a shadow: the top and bottom buttons, the timer's bar and card, dialogs, menus, and the toast. So does what covers the whole page, while it moves (`--cover-shadow`). Over the workout it is `--float-shadow`. It is small, because the edges of the screen would cut off a larger one.
 
 ## Components
 
@@ -188,7 +189,7 @@ Only things that float have a shadow: the top and bottom buttons, the timer's ba
 ### Timer
 
 - One tap on Start opens the timer and begins the countdown. Hidden with time left, the start button shows that time and continues.
-- The bar has the clock, the one control its format needs and pause. AMRAP: count a round. For time: Finish. EMOM and Tabata: the current movement on a line of its own, and the next one where there is room. The rest (sound, reset, End) is in the full-screen timer. A tap on the clock opens it, or pulling the bar up. The arrow, Escape or dragging it down closes it.
+- The bar has the clock, the one control its format needs and pause. AMRAP: count a round. For time: Finish. EMOM and Tabata: the current movement on a line of its own, and the next one where there is room. While the timer isn't running the bar also has End, which hides it and keeps the time. The rest (sound, reset) is in the full-screen timer. A tap on the clock opens it, or pulling the bar up. The arrow, Escape or dragging it down closes it.
 - The full-screen timer is read from two meters away: the clock, then the round count or the current movement. The largest area is the one to tap, for a round or Finish. It is filled only while a tap counts, and outlined in the countdown and while paused. Then small + and − correct the count, and Finish is a button. When finished it shows the result, in green, or in rose at the time cap.
 - With large text the clock gets smaller, and the clock and the movements scroll, wherever the swipe begins. Then only the header drags the sheet down. The area to tap and the buttons always stay in view.
 - Taps that go on when the time is over count nothing and don't start again, until the finger has paused for a second.
@@ -239,6 +240,7 @@ Only things that float have a shadow: the top and bottom buttons, the timer's ba
 
 - A sheet or dialog closes with its close button, a tap outside and Escape, a sheet also when its header is dragged down. Every drag has a button that does the same.
 - On a phone a sheet that opens from another sheet stacks on it, as in iOS. The lower one stays open, 10px of it are seen above the new one, and it is 16px narrower on each side and darker. Dragging the upper one down brings it forward. In the dark the upper sheet is a shade lighter (`--over-sheet`, `--over-card`, `--over-fill`).
+- What covers the whole page doesn't dim it.
 - What fills a phone's screen has the color of the page (`--page`), which Safari's toolbar fades into. The graph is on a `--card` area there.
 - On a wide screen Movements slides out from under Setup and is not modal: Setup stays in use, its row is marked, and the page behind is dimmed.
 - Only movement details and the timer reset confirmation open over another dialog on a wide screen. For anything else, close the first **[HIG]**.

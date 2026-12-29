@@ -29,6 +29,14 @@ const settled = (page) =>
         .map((a) => a.finished.catch(() => {}))
     )
   );
+/** Draw the timer of `runningTimer` as paused. */
+const drawPaused = (page) =>
+  page.evaluate(async () => {
+    const { UI, WorkoutTimer } = await new Promise((onInit) => {
+      globalThis.WodrollExtensions.register({ id: 'pause-test', onInit });
+    });
+    UI.renderTimerSnapshot({ ...WorkoutTimer.getSnapshot(), status: 'paused' });
+  });
 const setTextSize = (page, size) =>
   page.evaluate((s) => {
     document.documentElement.style.fontSize = s;
@@ -80,6 +88,43 @@ test.describe('on a phone', () => {
     await expect(page.locator(BAR)).toBeVisible();
     await expect(page.locator('#bottomBar')).toBeHidden();
   });
+
+  // At 320px the buttons may take a second row.
+  for (const width of [320, 360, 375, 390]) {
+    test(`a paused timer can be ended from the bar, at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 740 });
+      await gotoApp(page);
+      const end = page.locator(`${BAR} [data-timer-action="end"]`);
+      for (const format of ['AMRAP', 'FOR_TIME', 'EMOM']) {
+        await runningTimer(page, format, { rounds: 12 });
+        await expect(end).toBeHidden();
+        const running = await box(page, BAR);
+        await drawPaused(page);
+        await settled(page);
+        await expect(end).toBeInViewport({ ratio: 1 });
+        const paused = await box(page, BAR);
+        if (width > 320) expect(paused, format).toEqual(running);
+        const buttons = await page.locator(`${BAR} button:visible`).evaluateAll((all) =>
+          all.map((el) => {
+            const { left, right, top, bottom } = el.getBoundingClientRect();
+            return { left, right, top, bottom };
+          })
+        );
+        for (const [i, a] of buttons.entries()) {
+          expect(a.left).toBeGreaterThanOrEqual(paused.x);
+          expect(a.right).toBeLessThanOrEqual(paused.x + paused.width);
+          for (const b of buttons.slice(i + 1)) {
+            const isApart =
+              a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+            expect(isApart, format).toBe(true);
+          }
+        }
+        await end.click();
+        await expect(page.locator(BAR)).toBeHidden();
+        await expect(startBtn(page)).toBeFocused();
+      }
+    });
+  }
 
   test('the end of the page and messages stay clear of the bar', async ({ page }) => {
     await gotoApp(page);
@@ -364,12 +409,14 @@ test('counting rounds moves nothing in the bar or the card', async ({ page }) =>
     const places = () =>
       page.locator(selector).evaluate((el) =>
         // The pill in the bar may grow to its left, where there is nothing.
-        [...el.querySelectorAll('button:not(.timer-rounds), .timer-plus, [data-timer-clock]')].map(
-          (e) => {
-            const { x, y } = e.getBoundingClientRect();
-            return [x, y].map(Math.round);
-          }
-        )
+        [
+          ...el.querySelectorAll(
+            'button:not(.timer-rounds, .timer-end), .timer-plus, [data-timer-clock]'
+          )
+        ].map((e) => {
+          const { x, y } = e.getBoundingClientRect();
+          return [x, y].map(Math.round);
+        })
       );
     const before = await places();
     for (const rounds of [10, 11, 12]) {
