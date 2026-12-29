@@ -2,11 +2,11 @@
 
 Two layers guard the app against regressions. Neither changes app behaviour.
 
-| Command                   | What it runs                                                                     | Speed    |
-| ------------------------- | -------------------------------------------------------------------------------- | -------- |
-| `npm test`                | Kinematics audit + all `node:test` unit and snapshot tests in `test/`            | ~1 s     |
-| `npm run test:e2e`        | Playwright (Chromium) against the **built** site (`vite build` + `vite preview`) | ~20 s    |
-| `npm run test:e2e:docker` | Same, inside the pinned Playwright Linux image, including screenshot comparisons | ~1–2 min |
+| Command                   | What it runs                                                                     | Speed     |
+| ------------------------- | -------------------------------------------------------------------------------- | --------- |
+| `npm test`                | Kinematics audit + all `node:test` unit and snapshot tests in `test/`            | ~30 s     |
+| `npm run test:e2e`        | Playwright (Chromium) against the **built** site (`vite build` + `vite preview`) | ~4 min    |
+| `npm run test:e2e:docker` | Same, inside the pinned Playwright Linux image, including screenshot comparisons | 10–20 min |
 
 ## Unit snapshots (`test/`)
 

@@ -182,7 +182,7 @@ The one-time reformat commit is listed in `.git-blame-ignore-revs`. GitHub's bla
 
 | Command                   | What it runs                                                                                                                                               |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm test`                | The fast suite (about a second): the [kinematics audit](#kinematics-audit) plus the `node:test` unit and snapshot tests in `test/`.                        |
+| `npm test`                | The fast suite (half a minute): the [kinematics audit](#kinematics-audit) plus the `node:test` unit and snapshot tests in `test/`.                         |
 | `npm run test:e2e`        | Playwright (Chromium) against the built site. Needs the browser once: `npx playwright install chromium`. Screenshot comparisons are skipped outside Linux. |
 | `npm run test:e2e:docker` | The same, inside the pinned Playwright Linux image (needs Docker), including the screenshot comparisons. This matches CI.                                  |
 
