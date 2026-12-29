@@ -500,14 +500,10 @@ function closeRegistered(modalId) {
  * @param {string} modalId
  * @param {number} priority from ESCAPE_PRIORITY
  * @param {() => void} close
- * @param {() => boolean} [isShown] for what is not a modal, and so has no `hidden` class
+ * @param {() => boolean} [isShown] only for what is part of the page and no modal, such as
+ *   the sidebar: closeAllModals() leaves it open
  */
-export function registerEscapeClose(
-  modalId,
-  priority,
-  close,
-  isShown = () => isModalShown(document.getElementById(modalId))
-) {
+export function registerEscapeClose(modalId, priority, close, isShown) {
   escapeEntries.push({ modalId, priority, close, isShown });
   escapeEntries.sort((a, b) => a.priority - b.priority);
   if (escapeListenerBound || typeof window === 'undefined') return;
@@ -517,7 +513,9 @@ export function registerEscapeClose(
     const top = dialogStack.at(-1)?.id;
     const entry =
       escapeEntries.find(({ modalId }) => modalId === top) ??
-      escapeEntries.find((candidate) => candidate.isShown());
+      escapeEntries.find(({ modalId, isShown }) =>
+        isShown ? isShown() : isModalShown(document.getElementById(modalId))
+      );
     if (!entry) return;
     // Cancel the native close request, so the <dialog> closes animated.
     e.preventDefault();
@@ -527,8 +525,8 @@ export function registerEscapeClose(
 
 /** Close every modal that is shown. The timer-reset question is not one: it needs its answer. */
 export function closeAllModals() {
-  for (const { modalId, close } of escapeEntries) {
-    if (isModalShown(document.getElementById(modalId))) close();
+  for (const { modalId, close, isShown } of escapeEntries) {
+    if (!isShown && isModalShown(document.getElementById(modalId))) close();
   }
 }
 

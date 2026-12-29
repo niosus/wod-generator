@@ -80,7 +80,7 @@ button to a finger.
   capture phase.
 
 To add a modal, give it a slot in `ESCAPE_PRIORITY`. `UI.closeAllModals` closes every
-registered one.
+registered one, but not Setup beside the workout, which is part of the page.
 
 The app modals are native `<dialog class="app-modal">`s opened with
 `showModal()`, each with `aria-labelledby` on its title, `tabindex="-1"` and

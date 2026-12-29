@@ -39,14 +39,14 @@ The variables at the top of `css/styles.css`, such as `--bg-subtle` and `--accen
 
 The workout comes first at every size. It scrolls under buttons that float over it. On a wide screen Setup is a sidebar on the left that pushes the workout aside. It is closed at first, stays open until it is closed, and the browser remembers that.
 
-| Part        | Phone, below `lg`                                           | Wide, from `lg` (1024px)                                        |
-| ----------- | ----------------------------------------------------------- | --------------------------------------------------------------- |
-| Workout     | Up to 640px wide, 16px margins                              | Up to 640px wide, centered in the space beside Setup            |
-| Logo        | At the top left, in line with the top buttons               | Above the workout's title, in line with its left edge           |
-| Top         | A glass capsule with Benchmarks and Progressions, and theme | Setup at the left. The same buttons with their names, Sponsor and theme at the right |
-| Setup       | A sheet, opened from the bottom bar                         | A 340px sidebar, opened from the top left, closed with its button or Escape |
+| Part        | Phone, below `lg`                                           | Wide, from `lg` (1024px)                                                                   |
+| ----------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Workout     | Up to 640px wide, 16px margins                              | Up to 640px wide, centered in the space beside Setup                                       |
+| Logo        | At the top left, in line with the top buttons               | Above the workout's title, in line with its left edge                                      |
+| Top         | A glass capsule with Benchmarks and Progressions, and theme | Setup at the left. The same buttons with their names, Sponsor and theme at the right       |
+| Setup       | A sheet, opened from the bottom bar                         | A 340px sidebar, opened from the top left, closed with its button or Escape                |
 | Roll, start | In the bottom bar, 56px high                                | Roll floats at the bottom, centered under the workout. Start is beside the workout's title |
-| Timer       | A glass bar in the place of the bottom bar                  | A card below the workout's title, stays below the top buttons   |
+| Timer       | A glass bar in the place of the bottom bar                  | A card below the workout's title, stays below the top buttons                              |
 
 The logo scrolls away with the page, and only the buttons that float stay. While the timer is open Roll is hidden at every size, because it would be in the way of a workout. On a phone the workout runs under the glass buttons and under the status bar. Sheets come straight out of the bottom edge: they touch the left, right and bottom edges of the screen, and only their top corners are round. Their content goes on under Safari's toolbar, and Roll floats over the list in Setup as it does over the workout.
 
@@ -254,12 +254,12 @@ Only things that float have a shadow: the top and bottom buttons, the timer's ba
 
 Every action that changes what is on screen moves, briefly and in one style. The movement shows where something came from or went. It is felt more than noticed.
 
-| Token         | Time  | Use                                                      |
-| ------------- | ----- | -------------------------------------------------------- |
-| `--ms-quick`  | 200ms | A press, a color, an icon that changes                   |
-| `--ms-dialog` | 300ms | Dialogs and menus                                        |
+| Token         | Time  | Use                                                                   |
+| ------------- | ----- | --------------------------------------------------------------------- |
+| `--ms-quick`  | 200ms | A press, a color, an icon that changes                                |
+| `--ms-dialog` | 300ms | Dialogs and menus                                                     |
 | `--ms-move`   | 340ms | Thumbs, rows making room, rolling numbers, sliding pages, the sidebar |
-| `--ms-sheet`  | 400ms | Sheets, the panel, the full-screen timer                 |
+| `--ms-sheet`  | 400ms | Sheets, the panel, the full-screen timer                              |
 
 - All of it uses the curve `--ease`. In scripts use `play` with `MS` from `src/ui/motion.js`.
 - Content moves by 8px at most and scales by a few percent. Only sheets, sliding pages, the sidebar and what it pushes aside, the growing timer bar and rows making room travel further. No bounce.

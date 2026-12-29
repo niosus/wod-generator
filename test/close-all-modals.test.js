@@ -72,3 +72,14 @@ test('an open menu is closed, also without a sheet around it', () => {
   const menu = document.querySelector('[role="menu"]');
   assert.ok(!menu || menu.inert);
 });
+
+test('Setup beside the workout covers nothing, so it stays open and the focus stays put', () => {
+  const root = document.documentElement;
+  root.classList.add('setup-open');
+  const opener = byId('openBenchmarksModalBtn');
+  opener.focus();
+  UI.closeAllModals();
+  assert.ok(root.classList.contains('setup-open'));
+  assert.equal(document.activeElement, opener);
+  root.classList.remove('setup-open');
+});
