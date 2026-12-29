@@ -192,14 +192,15 @@ whether the workout on screen is out of date. Every `[data-roll-label]` then say
 "Update" instead of "Roll". The rest of `settings/`:
 
 - `equipment-grid.js`: the list with the Have / Opt / Off switches.
-- `pool-summary.js`: how many workouts match, or a warning that none do.
+- `pool-summary.js`: how many workouts match, or a warning that none do. The warning is also
+  at the end of the equipment list and, on a phone, of Movements (`[data-pool-warning]`).
 - `movement-matrix.js`: the filters, movement cards and intensity chart of
   Movements (`modals/advanced-modal.js`).
 
 `UI.openSetup(page)` and `UI.closeSetup()` go to the panel and back. A new workout
 (`UI.displayWod`) closes the sheet, and Movements. On a wide screen the panel stays as it is.
 Lit draws the panel again on each change, so what other code sets on it (`inert`,
-`aria-expanded`, the text of `#setupPoolText`) is not bound in the template. The Movements
+`aria-expanded`, the text of `#setupPoolText` and `[data-pool-warning]`) is not bound in the template. The Movements
 row has `aria-expanded` only on a wide screen, where it stays in view and also closes them.
 
 Their `render*` functions take `AppState` (or the part they draw) as an

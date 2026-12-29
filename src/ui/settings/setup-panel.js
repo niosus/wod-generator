@@ -204,6 +204,7 @@ const equipmentPage = (state) => html`
     </div>
     <div class="setup-scroll">
       <div id="equipmentGrid" class="surface-group">${equipmentList(state.equipmentStates)}</div>
+      <p data-pool-warning class="pool-warning" role="status"></p>
     </div>
   </div>
 `;

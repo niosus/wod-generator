@@ -2519,6 +2519,22 @@ body {
     color: var(--sub);
   }
 
+  /* That nothing matches, below a long list. It stays in view while the list scrolls, above
+     the list's end padding. */
+  .pool-warning:not(:empty) {
+    position: sticky;
+    z-index: 10;
+    bottom: 0;
+    margin-top: 1rem;
+    padding: 0.75rem 16px;
+    border-radius: var(--radius-card);
+    background: var(--rose-bg);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--rose);
+  }
+
   /* On the page above the list, so the way back is always in view. */
   .setup-bar {
     display: flex;
