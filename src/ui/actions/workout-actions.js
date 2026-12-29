@@ -49,7 +49,9 @@ export function bindWorkoutActions({ ui }) {
       )
     )
       return;
-    localStorage.removeItem(STORAGE_KEY);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {} // blocked: nothing was saved
     ui.clearConfigUrl();
     AppState.theme = 'system';
     AppState.equipmentStates = { ...DEFAULT_EQUIPMENT_STATES };

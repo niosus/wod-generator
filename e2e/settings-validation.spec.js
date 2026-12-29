@@ -121,3 +121,18 @@ test('settings saved in version 4 fill in Setup', async ({ page }) => {
   await expectSetup(page);
   await expect(page.locator('html')).toHaveClass(/\bdark\b/);
 });
+
+test('Reset settings works when storage is blocked', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('blocked', 'SecurityError');
+      }
+    });
+  });
+  await gotoApp(page);
+  await setupChoice(page, 'duration', 'long').click();
+  await page.locator('#resetPrefsBtn').click();
+  await expect(page.getByText('Settings reset.')).toBeVisible();
+  await expect(setupChoice(page, 'duration', 'medium')).toHaveAttribute('aria-checked', 'true');
+});
