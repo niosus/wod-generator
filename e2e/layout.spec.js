@@ -860,6 +860,43 @@ test('both start buttons follow the timer', async ({ page }) => {
   await expect(startBtn(page)).toHaveText(left);
 });
 
+for (const reducedMotion of ['no-preference', 'reduce']) {
+  test.describe(`motion: ${reducedMotion}`, () => {
+    test.use({ reducedMotion });
+
+    test('at the end of the page About opens in view, above the bottom bar', async ({ page }) => {
+      const button = page.locator('#appFooterAboutBtn');
+      const text = page.locator('#appFooterAboutPanel p');
+      for (const size of [PHONE, SMALL, LOW]) {
+        await page.setViewportSize(size);
+        await loaded(page);
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        // Where the page is in each frame: it moves up only, and with less motion at once.
+        await page.evaluate(() => {
+          window.places = [];
+          const note = () => {
+            const { scrollY } = window;
+            if (window.places.at(-1) !== scrollY) window.places.push(scrollY);
+            requestAnimationFrame(note);
+          };
+          note();
+        });
+        await button.click();
+        await expect(text).toBeInViewport({ ratio: 1 });
+        const bar = await page.locator('#bottomBar').boundingBox();
+        const { y, height } = await text.boundingBox();
+        expect(y + height).toBeLessThanOrEqual(bar?.y ?? size.height);
+        const places = await page.evaluate(() => window.places);
+        expect(places).toEqual([...places].sort((a, b) => a - b));
+        if (reducedMotion === 'reduce') expect(places.length).toBeLessThanOrEqual(2);
+        else expect(places.length).toBeGreaterThan(1);
+        await button.click();
+        await expect(text).toBeHidden();
+      }
+    });
+  });
+}
+
 test('what gets the keyboard focus is not under a bar', async ({ page }) => {
   for (const size of [PHONE, LANDSCAPE]) {
     await page.setViewportSize(size);

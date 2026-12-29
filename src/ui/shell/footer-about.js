@@ -1,8 +1,23 @@
-// The footer's "About" disclosure. It used to be a <details> whose <summary>
-// also held the GitHub link (interactive content inside <summary>). Now the row
-// is a plain div: the About button is the control (aria-expanded), a click
-// anywhere else on the row still toggles, as before, and the link just opens.
-// `open` on the wrapper keeps Tailwind's `group-open:` chevron rotation.
+// The footer's "About": its button opens and closes the text, and so does a click anywhere
+// else on the row, except on the GitHub link.
+// `open` on the wrapper turns the chevron (Tailwind's `group-open:`).
+
+// While the text unfolds at the end of the page, the page goes up with it, or it would be
+// below the bottom bar.
+let growing = null;
+
+function keepInView(panel) {
+  growing = new ResizeObserver(() => {
+    panel.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  });
+  growing.observe(panel);
+  const observer = growing;
+  const unfolded = panel.getAnimations().map((animation) => animation.finished);
+  Promise.allSettled(unfolded).then(() => {
+    // One frame more, for the last change of its height.
+    requestAnimationFrame(() => setTimeout(() => observer.disconnect()));
+  });
+}
 
 /** @param {boolean} open */
 export function setFooterAboutOpen(open) {
@@ -13,6 +28,8 @@ export function setFooterAboutOpen(open) {
   wrap.toggleAttribute('open', open);
   btn.setAttribute('aria-expanded', String(open));
   panel.classList.toggle('is-collapsed', !open);
+  growing?.disconnect();
+  if (open) keepInView(panel);
 }
 
 export function bindFooterAbout() {
