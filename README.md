@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://niosus.github.io/wod-generator/">
+  <a href="https://wodroll.app/">
     <img src="./docs/banner.gif" alt="WODROLL — HIIT & Functional Fitness WOD Generator: animated stick figures doing a kettlebell swing, pull-up and squat" width="100%" />
   </a>
 </p>
@@ -14,11 +14,11 @@ Generate competition-grade HIIT and Functional Fitness workouts tailored to your
 
 <br clear="both" />
 
-[![Live App](https://img.shields.io/badge/LAUNCH_APP-Live_on_GitHub_Pages-38bdf8?style=for-the-badge&logo=vercel&logoColor=09090b&labelColor=09090b)](https://niosus.github.io/wod-generator/) [![Vite](https://img.shields.io/badge/Bundled_with-Vite_%2B_Tailwind-27272a?style=for-the-badge&labelColor=09090b)](./vite.config.js) [![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge&labelColor=09090b)](./LICENSE)
+[![Live App](https://img.shields.io/badge/LAUNCH_APP-Live_on_GitHub_Pages-38bdf8?style=for-the-badge&logo=vercel&logoColor=09090b&labelColor=09090b)](https://wodroll.app/) [![Vite](https://img.shields.io/badge/Bundled_with-Vite_%2B_Tailwind-27272a?style=for-the-badge&labelColor=09090b)](./vite.config.js) [![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge&labelColor=09090b)](./LICENSE)
 
 [![Kinematics Audit](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fniosus%2Fwod-generator%2Fbadges%2Fkinematics.json&style=for-the-badge&labelColor=09090b)](https://github.com/niosus/wod-generator/actions/workflows/ci.yml) [![Movements](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fniosus%2Fwod-generator%2Fbadges%2Fmovements.json&style=for-the-badge&labelColor=09090b)](./src/data/movements.js) [![Benchmarks](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fniosus%2Fwod-generator%2Fbadges%2Fbenchmarks.json&style=for-the-badge&labelColor=09090b)](./src/data/benchmarks.js)
 
-[**Open Live App in Browser**](https://niosus.github.io/wod-generator/) · [**Development**](#development) · [**Architecture**](#architecture)
+[**Open Live App in Browser**](https://wodroll.app/) · [**Development**](#development) · [**Architecture**](#architecture)
 
 ---
 
@@ -204,7 +204,7 @@ Screenshot baselines are updated with `npm run test:e2e:update-screenshots` (Doc
 ## 🌐 Live Application
 
 Experience WODROLL live in your browser:
-👉 **[https://niosus.github.io/wod-generator/](https://niosus.github.io/wod-generator/)**
+👉 **[https://wodroll.app/](https://wodroll.app/)**
 
 ---
 

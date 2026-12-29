@@ -1,6 +1,6 @@
 {
   "name": "wodroll",
-  "version": "5.0.1",
+  "version": "5.0.2",
   "description": "Biomechanical HIIT & Functional Fitness WOD Generator",
   "type": "module",
   "scripts": {
@@ -15,7 +15,7 @@
     "lint": "biome check .",
     "format": "biome check --write ."
   },
-  "homepage": "https://niosus.github.io/wod-generator/",
+  "homepage": "https://wodroll.app/",
   "repository": {
     "type": "git",
     "url": "https://github.com/niosus/wod-generator.git"
