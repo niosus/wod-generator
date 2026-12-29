@@ -1465,9 +1465,9 @@ const WorkoutSharing = {
   },
 
   /**
-   * Read a link that was opened in the running page, as in the iPhone app. A link from a newer
-   * version can need a movement, benchmark or format this one lacks: that is 'unknown'. The
-   * page's own address (loadWodFromUrl) puts another movement there instead.
+   * Read any link to the site, not only the page's own address. A link from a newer version can
+   * need a movement, benchmark or format this one lacks: that is 'unknown'. loadWodFromUrl puts
+   * another movement there instead.
    * @param {string} href
    * @returns {Promise<{ kind: 'workout', wod: object } | { kind: 'setup', config: object }
    *   | { kind: 'unknown' | 'invalid' | 'none' }>}

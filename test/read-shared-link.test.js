@@ -1,4 +1,4 @@
-// Reading a link from its address, as the iPhone app does with a link that was tapped.
+// Reading a link that is not the page's own address.
 import './setup-globals.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

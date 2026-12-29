@@ -34,7 +34,8 @@ Keep these:
 | `#wodTimerCompactCard [data-timer-context-btn]` and `#timerFocusCard [data-timer-action="reset"]` | Log goes after them, in the same parent   |
 | `#wodTimerDesktopCard`                                                                            | Log goes at its end                       |
 | `UI.displayWod`, `showToast`, `showSharedNotice`, `applyTheme`, `_guardTimerFromWorkoutReplace`   | A workout from the logbook or a link      |
-| `UI.openSharedLink`                                                                               | A link to the website opened in the app   |
+| `WorkoutSharing.readSharedLink`, `UI.closeAllModals`                                              | A link to the website opened in the app   |
+| `UI._hasTimerInProgress`, `_confirmTimerReset`, `_runWithTimerResetAllowed`                       | To ask before a link resets the timer     |
 | `UI.renderEquipmentGrid`, `renderParameterControls`, `renderMovementMatrix`                       | Settings from a link                      |
 | `UI._openModalEl`, `_closeModalEl` and `UI.close…Modal`                                           | Its screens, and going back               |
 | The variables at the top of `css/styles.css`                                                      | Colors of its screens                     |
@@ -78,7 +79,8 @@ button to a finger.
   priority number. The timer-reset `<dialog>` catches Escape before all of them, in the
   capture phase.
 
-To add a modal, give it a slot in `ESCAPE_PRIORITY`.
+To add a modal, give it a slot in `ESCAPE_PRIORITY`. `UI.closeAllModals` closes every
+registered one.
 
 The app modals are native `<dialog class="app-modal">`s opened with
 `showModal()`, each with `aria-labelledby` on its title, `tabindex="-1"` and

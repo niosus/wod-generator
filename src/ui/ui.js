@@ -18,6 +18,7 @@ import {
   renderWorkoutCard,
   updateWodRow
 } from './workout-card.js';
+import { closeMenu } from './menu.js';
 import * as modalBase from './modals/modal-base.js';
 import * as advancedModal from './modals/advanced-modal.js';
 import * as benchmarksModal from './modals/benchmarks-modal.js';
@@ -30,7 +31,6 @@ import { bindEquipmentGrid } from './settings/equipment-grid.js';
 import * as movementMatrix from './settings/movement-matrix.js';
 import { renderSelectionPoolSummary } from './settings/pool-summary.js';
 import * as setupPanel from './settings/setup-panel.js';
-import { openSharedLink } from './actions/open-link.js';
 import * as workoutActions from './actions/workout-actions.js';
 import { bindCanvasHoverDelegation } from './canvas-hover.js';
 import * as extensions from './extensions.js';
@@ -237,11 +237,6 @@ const UI = {
 
   async shareConfig() {
     return workoutActions.shareConfig(this);
-  },
-
-  // A link opened while the page runs, as in the iPhone app.
-  openSharedLink(href) {
-    return openSharedLink(this, href);
   },
 
   openShareModal() {
@@ -466,6 +461,12 @@ const UI = {
 
   unlockBodyScroll() {
     modalBase.unlockBodyScroll();
+  },
+
+  /** Close every sheet, dialog and menu over the page, so that the workout is seen. */
+  closeAllModals() {
+    closeMenu();
+    modalBase.closeAllModals();
   },
 
   // Used by the iOS wrapper (WodrollExtensions) for its own modals.
