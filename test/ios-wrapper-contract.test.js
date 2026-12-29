@@ -1,5 +1,6 @@
 // What the iPhone app (wodroll-app) relies on in the page: the places its
 // overlay adds buttons to, and how the page knows it runs inside the app.
+import './setup-globals.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -13,6 +14,12 @@ test('the iPhone app finds the places for its buttons', () => {
   assert.ok(document.querySelector('#wodTimerCompactCard [data-timer-context-btn]'));
   assert.ok(document.getElementById('wodTimerDesktopCard'));
   assert.ok(document.querySelector('#timerFocusCard [data-timer-action="reset"]'));
+});
+
+test('the iPhone app can open a link', async () => {
+  loadIndexHtml();
+  const { UI } = await import('../src/ui/ui.js');
+  assert.equal(typeof UI.openSharedLink, 'function');
 });
 
 // Capacitor injects window.Capacitor before the page's scripts run.
