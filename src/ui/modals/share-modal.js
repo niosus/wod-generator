@@ -1,7 +1,9 @@
 // Share sheet: draws the rows of src/sharing/share-actions.js and runs the tapped one.
 // lit-html; see ../README.md.
-import { html } from 'lit-html';
+import { html, nothing } from 'lit-html';
+import { renderFrame } from '../../animator/index.js';
 import {
+  IMAGE_THEMES,
   createShareContext,
   getAvailableShareGroups,
   getShareActionById,
@@ -9,6 +11,7 @@ import {
 } from '../../sharing/share-actions.js';
 import { icon } from '../icon.js';
 import { renderOwned } from '../render-owned.js';
+import { segmented } from '../segmented.js';
 import { showToast } from '../shell/toast.js';
 import {
   ESCAPE_PRIORITY,
@@ -22,10 +25,19 @@ import { bindSheetDrag } from './sheet-drag.js';
 
 const DONE_RESET_MS = 1800;
 
+/** @typedef {{ theme: string, src: string, failed?: boolean }} ShareImage */
+
+const THEME_OPTIONS = IMAGE_THEMES.map((value) => ({
+  value,
+  label: value === 'light' ? 'Light' : 'Dark'
+}));
+
 /**
  * The open sheet, or null. Async steps compare their `ctx` with `session.ctx`, so a
  * late result can never touch a newer sheet.
- * @type {null | { ctx: object, groups: object[], rows: Map<string, 'busy' | 'done'>, timers: Map<string, number> }}
+ * `image` is what the preview shows: its `src` stays the last picture until the next is drawn.
+ * @type {null | { ctx: object, groups: object[], rows: Map<string, 'busy' | 'done'>,
+ *   timers: Map<string, number>, image: ShareImage, urls: Map<string, string> }}
  */
 let session = null;
 
@@ -50,9 +62,24 @@ const rowTemplate = (action, state) => html`
   </button>
 `;
 
-export function shareSheetTemplate(groups, rows = new Map()) {
+const imageTemplate = ({ theme, src, failed }) => html`
+  <div class="share-preview">
+    ${src ? html`<img src=${src} alt="Preview of the workout image" draggable="false" />` : nothing}
+    ${failed ? html`<p>The image could not be drawn.</p>` : nothing}
+  </div>
+  ${segmented({
+    name: 'share-theme',
+    label: 'Image theme',
+    value: theme,
+    options: THEME_OPTIONS
+  })}
+`;
+
+/** @param {ShareImage} [image] */
+export function shareSheetTemplate(groups, rows = new Map(), image = { theme: 'dark', src: '' }) {
   return groups.map(
     (group) => html`
+      ${group.id === 'image' ? imageTemplate(image) : nothing}
       <div role="group" aria-label=${group.label} class="surface-group" style="--row-inset: 3rem">
         ${group.actions.map((action) => rowTemplate(action, rows.get(action.id) ?? 'idle'))}
       </div>
@@ -61,7 +88,33 @@ export function shareSheetTemplate(groups, rows = new Map()) {
 }
 
 function draw() {
-  if (session) renderOwned(shareSheetTemplate(session.groups, session.rows), getBody());
+  if (session) {
+    renderOwned(shareSheetTemplate(session.groups, session.rows, session.image), getBody());
+  }
+}
+
+/** Show the picture in the context's theme: exactly the file that the image rows send. */
+async function showImage(ctx) {
+  const { theme } = ctx;
+  let blob = null;
+  try {
+    blob = await ctx.getBlob();
+  } catch (err) {
+    console.error('Share image error:', err);
+  }
+  if (!session || session.ctx !== ctx || ctx.theme !== theme) return;
+  if (blob && !session.urls.has(theme)) session.urls.set(theme, URL.createObjectURL(blob));
+  session.image = { theme, src: session.urls.get(theme) ?? '', failed: !blob };
+  draw();
+}
+
+function chooseTheme(theme) {
+  const { ctx } = session;
+  if (theme === ctx.theme) return;
+  ctx.setTheme(theme);
+  session.image = { ...session.image, theme };
+  draw();
+  showImage(ctx);
 }
 
 function setRow(ctx, id, state) {
@@ -115,7 +168,7 @@ export function openShareModal(wod) {
 
   let ctx;
   try {
-    ctx = createShareContext(wod);
+    ctx = createShareContext(wod, undefined, renderFrame.isLightTheme() ? 'light' : 'dark');
   } catch (err) {
     console.error('Share sheet error:', err);
     showToast('Could not prepare this workout for sharing.', 'error');
@@ -127,9 +180,12 @@ export function openShareModal(wod) {
     ctx,
     groups: getAvailableShareGroups(getShareCapabilities()),
     rows: new Map(),
-    timers: new Map()
+    timers: new Map(),
+    image: { theme: ctx.theme, src: '' },
+    urls: new Map()
   };
   draw();
+  if (session.groups.some((group) => group.id === 'image')) showImage(ctx);
   openModalEl(modal, document.getElementById('shareModalCard'));
   return true;
 }
@@ -138,6 +194,8 @@ export function openShareModal(wod) {
 export function closeShareModal(ctx = null) {
   if (!session || (ctx && session.ctx !== ctx)) return;
   for (const timer of session.timers.values()) clearTimeout(timer);
+  // The picture on screen stays while the sheet slides away.
+  for (const url of session.urls.values()) URL.revokeObjectURL(url);
   session = null;
   closeModalEl(getModal(), document.getElementById('shareModalCard'));
 }
@@ -156,6 +214,8 @@ export function bindShareModal({ ui }) {
   });
 
   getBody().addEventListener('click', (e) => {
+    const theme = e.target.closest('[data-segmented="share-theme"] [data-value]');
+    if (theme && session) chooseTheme(theme.dataset.value);
     const row = e.target.closest('[data-share-action]');
     const action = row && getShareActionById(row.dataset.shareAction);
     if (action && session) runShareAction(action, session.ctx);

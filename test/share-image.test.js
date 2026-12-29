@@ -15,15 +15,17 @@ const benchmark = (id) =>
   WorkoutGenerator.formatBenchmarkWod(CLASSICAL_BENCHMARKS.find((b) => b.id === id));
 
 /** Render `wod` and return the text it drew, in order, and the fonts it used. */
-function renderCard(wod, shareUrl = '') {
+function renderCard(wod, shareUrl = '', isLight = undefined) {
   const texts = [];
   const fonts = new Set();
+  const fills = [];
   const state = {
     measureText: (text) => ({ width: String(text).length * 12 }),
     fillText: (text) => {
       texts.push(text);
       fonts.add(state.font);
     },
+    fillRect: () => fills.push(state.fillStyle),
     createLinearGradient: () => assert.fail('the card has no gradients')
   };
   const ctx = new Proxy(state, { get: (target, key) => target[key] ?? (() => {}) });
@@ -33,11 +35,11 @@ function renderCard(wod, shareUrl = '') {
     createElement: () => ({ getContext: () => ctx })
   };
   try {
-    WorkoutSharing.renderWodCardCanvas(wod, shareUrl);
+    WorkoutSharing.renderWodCardCanvas(wod, shareUrl, isLight);
   } finally {
     globalThis.document = originalDocument;
   }
-  return { texts, fonts: [...fonts] };
+  return { texts, fonts: [...fonts], background: fills[0] };
 }
 
 const count = (texts, text) => texts.filter((t) => t === text).length;
@@ -114,6 +116,22 @@ test('a figure label sits in its box whatever text alignment the canvas had', ()
   drawFigure.call(BiomechanicalStickAnimator, ctx, frame);
   assert.equal(drawn.length, 1);
   assert.deepEqual(drawn[0].slice(1), ['alphabetic', 'left']);
+});
+
+test('the chosen theme colors the card and its figures, whatever the app shows', () => {
+  const figures = [];
+  const original = BiomechanicalStickAnimator.renderFrame;
+  BiomechanicalStickAnimator.renderFrame = (_ctx, _frame, isLight) => figures.push(isLight);
+  try {
+    const wod = benchmark('fran');
+    // The app is light in these tests.
+    assert.equal(renderCard(wod).background, '#ffffff');
+    assert.equal(renderCard(wod, '', true).background, '#ffffff');
+    assert.equal(renderCard(wod, '', false).background, '#18181b');
+    assert.deepEqual(figures, [true, true, true, true, false, false]);
+  } finally {
+    BiomechanicalStickAnimator.renderFrame = original;
+  }
 });
 
 test('share image renders without movements', () => {

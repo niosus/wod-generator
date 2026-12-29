@@ -100,35 +100,33 @@ test('registry: ids unique, groups/capabilities valid, copy present', () => {
 test('capabilities: bare desktop browser offers copy/save/text only', () => {
   const { env } = fakeEnv({ clipboardWrite: true });
   assert.deepEqual(ids(getAvailableShareGroups(getShareCapabilities(env))), [
-    'copy-link',
+    'copy-text',
     'copy-image',
-    'save-image',
-    'copy-text'
+    'save-image'
   ]);
 });
 
 test('capabilities: mobile with native share + files adds both share rows', () => {
   const { env } = fakeEnv({ share: true, canShareFiles: true, clipboardWrite: true });
   assert.deepEqual(ids(getAvailableShareGroups(getShareCapabilities(env))), [
-    'share-link',
-    'copy-link',
+    'share-text',
+    'copy-text',
     'share-image',
     'copy-image',
-    'save-image',
-    'copy-text'
+    'save-image'
   ]);
 });
 
 test('capabilities: share without file support hides only "Share image"', () => {
   const { env } = fakeEnv({ share: true, canShareFiles: false });
   const available = ids(getAvailableShareGroups(getShareCapabilities(env)));
-  assert.ok(available.includes('share-link'));
+  assert.ok(available.includes('share-text'));
   assert.ok(!available.includes('share-image'));
 });
 
-test('capabilities: nothing available still leaves copy link + text', () => {
+test('capabilities: nothing available still leaves copying the description and link', () => {
   const available = ids(getAvailableShareGroups(getShareCapabilities({})));
-  assert.deepEqual(available, ['copy-link', 'copy-text']);
+  assert.deepEqual(available, ['copy-text']);
 });
 
 test('capabilities: throwing canShare never breaks detection', () => {
@@ -177,7 +175,7 @@ test('context: slow inputs computed once, shared across actions', async () => {
   assert.equal(await ctx.getText(), 'text|https://u');
 });
 
-test('context: link failure still renders card and text, but getUrl rejects', async () => {
+test('context: link failure still renders the card, but there is no text without its link', async () => {
   const ctx = createShareContext(
     wod,
     fakeSharing({
@@ -189,7 +187,32 @@ test('context: link failure still renders card and text, but getUrl rejects', as
   ctx.prepare(); // must not cause an unhandled rejection
   await assert.rejects(ctx.getUrl(), /encode failed/);
   assert.deepEqual(await ctx.getBlob(), { blob: true });
-  assert.equal(await ctx.getText(), 'text|');
+  await assert.rejects(ctx.getText(), /encode failed/);
+});
+
+test('context: the image is drawn once per theme, and actions use the chosen one', async () => {
+  const drawn = [];
+  const ctx = createShareContext(
+    wod,
+    fakeSharing({
+      renderWodCardBlob: async (_wod, _url, isLight) => {
+        drawn.push(isLight);
+        return { isLight };
+      }
+    }),
+    'light'
+  );
+  assert.equal(ctx.theme, 'light');
+  assert.deepEqual(await ctx.getBlob(), { isLight: true });
+  ctx.setTheme('dark');
+  assert.equal(ctx.theme, 'dark');
+  const { env, calls } = fakeEnv({ clipboardWrite: true });
+  await getShareActionById('copy-image').run(ctx, env);
+  assert.deepEqual(await calls.clipboardWrite[0][0].items['image/png'], { isLight: false });
+  ctx.setTheme('light');
+  await ctx.getBlob();
+  assert.deepEqual(drawn, [true, false]);
+  assert.throws(() => ctx.setTheme('sepia'), /theme/);
 });
 
 test('context: requires a workout', () => {
@@ -232,12 +255,12 @@ test('copy-image propagates a render failure', async () => {
   await assert.rejects(getShareActionById('copy-image').run(ctx, env), /canvas failed/);
 });
 
-test('share-link passes title/text/url and asks the sheet to close', async () => {
+test('share-text sends the description with its link and asks the sheet to close', async () => {
   const { env, calls } = fakeEnv({ share: true });
   const ctx = createShareContext(wod, fakeSharing());
-  const result = await getShareActionById('share-link').run(ctx, env);
+  const result = await getShareActionById('share-text').run(ctx, env);
   assert.deepEqual(calls.share, [
-    { title: 'WODROLL: Iron Lungs', text: 'summary', url: 'https://example.test/?wod=abc' }
+    { title: 'WODROLL: Iron Lungs', text: 'text|https://example.test/?wod=abc' }
   ]);
   assert.equal(result.close, true);
 });
@@ -248,13 +271,13 @@ test('native share: dismissing the sheet is a cancel, any other error is a failu
   abort.env.navigator.share = async () => {
     throw Object.assign(new Error('x'), { name: 'AbortError' });
   };
-  assert.deepEqual(await getShareActionById('share-link').run(ctx, abort.env), { cancelled: true });
+  assert.deepEqual(await getShareActionById('share-text').run(ctx, abort.env), { cancelled: true });
 
   const denied = fakeEnv({ share: true });
   denied.env.navigator.share = async () => {
     throw Object.assign(new Error('x'), { name: 'NotAllowedError' });
   };
-  await assert.rejects(getShareActionById('share-link').run(ctx, denied.env), /x/);
+  await assert.rejects(getShareActionById('share-text').run(ctx, denied.env), /x/);
 });
 
 test('share-image shares a PNG file and refuses when canShare says no', async () => {

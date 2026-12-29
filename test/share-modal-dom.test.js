@@ -51,19 +51,47 @@ test('sheet renders one row per available action, grouped, and re-renders in pla
     rows.every((r) => r.dataset.state === 'idle' && r.getAttribute('aria-busy') === 'false')
   );
 
-  const copyLink = rows.find((r) => r.dataset.shareAction === 'copy-link');
-  render(shareSheetTemplate(groups, new Map([['copy-link', 'done']])), host);
-  const after = host.querySelector('[data-share-action="copy-link"]');
-  assert.equal(after, copyLink, 'same element, patched in place (keeps focus)');
+  const copyText = rows.find((r) => r.dataset.shareAction === 'copy-text');
+  render(shareSheetTemplate(groups, new Map([['copy-text', 'done']])), host);
+  const after = host.querySelector('[data-share-action="copy-text"]');
+  assert.equal(after, copyText, 'same element, patched in place (keeps focus)');
   assert.equal(after.dataset.state, 'done');
   assert.ok(after.querySelector('svg.lucide-check'));
   assert.match(after.textContent, /Copied!/);
 
-  render(shareSheetTemplate(groups, new Map([['copy-link', 'busy']])), host);
+  render(shareSheetTemplate(groups, new Map([['copy-text', 'busy']])), host);
   assert.equal(after.getAttribute('aria-busy'), 'true');
   render(shareSheetTemplate(groups), host);
   assert.equal(after.dataset.state, 'idle');
-  assert.ok(after.querySelector('svg.lucide-link'));
+  assert.ok(after.querySelector('svg.lucide-copy'));
+});
+
+test('the image and its theme are shown above what can be done with it', () => {
+  const host = document.createElement('div');
+  const groups = getAvailableShareGroups(allCaps);
+  const show = (image) => render(shareSheetTemplate(groups, new Map(), image), host);
+
+  show({ theme: 'dark', src: '' });
+  assert.equal(host.querySelector('.share-preview img'), null, 'not drawn yet');
+  const chosen = () => host.querySelector('[role="radio"][aria-checked="true"]').dataset.value;
+  assert.equal(chosen(), 'dark');
+
+  show({ theme: 'light', src: 'blob:light' });
+  const img = host.querySelector('.share-preview img');
+  assert.equal(img.getAttribute('src'), 'blob:light');
+  assert.ok(img.alt);
+  assert.equal(chosen(), 'light');
+  const order = [...host.querySelectorAll('.share-preview, [data-segmented], [data-share-action]')];
+  assert.deepEqual(
+    order.map((el) => el.dataset.shareAction ?? el.dataset.segmented ?? 'preview'),
+    ['share-text', 'copy-text', 'preview', 'share-theme', 'share-image', 'copy-image', 'save-image']
+  );
+
+  show({ theme: 'light', src: '', failed: true });
+  assert.match(host.querySelector('.share-preview').textContent, /could not/i);
+
+  render(shareSheetTemplate(getAvailableShareGroups(getShareCapabilities({}))), host);
+  assert.equal(host.querySelector('.share-preview'), null, 'no image actions, no image');
 });
 
 test('markup: one workout Share button, a labelled dialog sheet, no leftover Copy button', () => {

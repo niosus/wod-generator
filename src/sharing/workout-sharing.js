@@ -1680,8 +1680,11 @@ const WorkoutSharing = {
     }
   },
 
-  /** The workout as a 1080px square, laid out like the workout card (see DESIGN.md). */
-  renderWodCardCanvas(wod, shareUrl = '') {
+  /**
+   * The workout as a 1080px square, laid out like the workout card (see DESIGN.md).
+   * `isLight` is the theme of the image; without it, the app's.
+   */
+  renderWodCardCanvas(wod, shareUrl = '', isLight = renderFrame.isLightTheme()) {
     if (!wod || typeof document === 'undefined') return null;
     const SIZE = 1080;
     const canvas = document.createElement('canvas');
@@ -1690,8 +1693,9 @@ const WorkoutSharing = {
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
 
-    const theme = renderFrame.isLightTheme()
+    const theme = isLight
       ? {
+          isLight,
           card: '#ffffff',
           row: '#f4f4f5',
           figure: '#ffffff',
@@ -1701,6 +1705,7 @@ const WorkoutSharing = {
           secondary: '#52525b'
         }
       : {
+          isLight,
           card: '#18181b',
           row: 'rgba(39, 39, 42, 0.5)',
           figure: '#09090b',
@@ -1866,7 +1871,7 @@ const WorkoutSharing = {
       ctx.translate(figureX, figureY);
       ctx.scale(figure / 200, figure / 200);
       const frame = BiomechanicalStickAnimator.computePose(mov.poseType, 1200);
-      BiomechanicalStickAnimator.renderFrame(ctx, frame);
+      BiomechanicalStickAnimator.renderFrame(ctx, frame, theme.isLight);
       ctx.restore();
     }
     this.drawRoundedRect(ctx, figureX, figureY, figure, figure, 18);
@@ -1918,8 +1923,8 @@ const WorkoutSharing = {
     ctx.restore();
   },
 
-  async renderWodCardBlob(wod, shareUrl = '') {
-    const canvas = this.renderWodCardCanvas(wod, shareUrl);
+  async renderWodCardBlob(wod, shareUrl = '', isLight = undefined) {
+    const canvas = this.renderWodCardCanvas(wod, shareUrl, isLight);
     if (!canvas || typeof canvas.toBlob !== 'function') {
       throw new Error('Canvas toBlob unavailable');
     }
@@ -1931,7 +1936,7 @@ const WorkoutSharing = {
     });
   },
 
-  /** One-line description used as the `text` of native share sheets. */
+  /** One-line description that goes with a shared image. */
   buildWodSummary(wod) {
     const clockLabel = WorkoutGenerator.getClockBadgeLabel(wod);
     return `${wod.title} (${wod.badgeFormat}${clockLabel ? ' • ' + clockLabel : ''}) - ${wod.prescriptionHeader}`;
