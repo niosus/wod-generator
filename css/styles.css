@@ -1945,6 +1945,7 @@ body {
     flex: 0 1 auto;
     min-height: 3.5rem;
     overflow-y: auto;
+    container-type: inline-size;
     border-radius: var(--radius-card);
     background: var(--card);
     touch-action: pan-y pinch-zoom;
@@ -2015,7 +2016,8 @@ body {
   }
 
   .timer-current-name {
-    font-size: 1.75rem;
+    /* Large text must not break a word. */
+    font-size: min(1.75rem, 13cqi);
     font-weight: 700;
     line-height: 1.15;
     letter-spacing: -0.02em;
@@ -2267,7 +2269,7 @@ body {
     }
 
     .timer-current-name {
-      font-size: 2.5rem;
+      font-size: min(2.5rem, 13cqi);
     }
 
     .timer-current-text {
