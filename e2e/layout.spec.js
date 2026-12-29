@@ -1580,7 +1580,7 @@ test('the timer question works over the panel, and a roll closes the panel', asy
   await expect(question).toBeHidden();
   await expect(panel(page)).toBeVisible();
   await expect(page.locator('#movementAnimatedGrid [data-mov-card]')).toHaveCount(minimal);
-  await expect(setupChoice(page, 'gear', 'full')).toBeFocused();
+  await expect(setupChoice(page, 'gear', 'minimal')).toBeFocused(); // the one that stays
   await setupChoice(page, 'gear', 'full').click();
   await page.locator('#timerResetConfirmBtn').click();
   await expect(question).toBeHidden();

@@ -4,6 +4,7 @@
 import { html, nothing } from 'lit-html';
 import { ref } from 'lit-html/directives/ref.js';
 import { styleMap } from 'lit-html/directives/style-map.js';
+import { giveFocus } from './focus.js';
 
 /** Sideways movement in px before a press becomes a drag. */
 const DRAG_START = 6;
@@ -58,6 +59,13 @@ export function segmented({ name, label, value, options, disabled = false }) {
       >${o.label}</button>`
     )}
   </div>`;
+}
+
+/** After a choice was taken back, the focus goes from the option tried to the chosen one. */
+export function focusChosen() {
+  const control = document.activeElement?.closest('[data-segmented]');
+  const chosen = control?.querySelector('[tabindex="0"]');
+  if (chosen && chosen !== document.activeElement) giveFocus(chosen);
 }
 
 /** Whether the options are below each other. A drag is for the page then. */

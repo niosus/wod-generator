@@ -139,6 +139,31 @@ test('Keep takes the thumb back to the old choice, also after a drag', async ({ 
   }
 });
 
+test('after Keep the focus is on the choice that stays, not on the one tried', async ({ page }) => {
+  await startTimer(page);
+  const control = page.locator('#setupPanel [data-segmented="duration"]');
+  const keep = dialog(page).getByRole('button', { name: 'Keep timer', exact: true });
+  for (const pick of [
+    async () => {
+      await duration(page, 'medium').focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(keep).toBeFocused();
+      await page.keyboard.press('Enter');
+    },
+    async () => {
+      await duration(page, 'short').click();
+      await keep.click();
+    }
+  ]) {
+    await pick();
+    await expect(dialog(page)).toBeHidden();
+    await expect(duration(page, 'medium')).toBeFocused();
+    // One Tab stop: the next key leaves the control.
+    await page.keyboard.press('Tab');
+    await expect(control.locator(':focus')).toHaveCount(0);
+  }
+});
+
 test('Reset applies the setting and closes the timer', async ({ page }) => {
   test.setTimeout(45_000);
   await runTimer(page);

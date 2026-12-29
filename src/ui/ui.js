@@ -24,7 +24,7 @@ import * as demoModal from './modals/movement-demo-modal.js';
 import * as scaleModal from './modals/scale-modal.js';
 import * as shareModal from './modals/share-modal.js';
 import * as timerFocusModal from './modals/timer-focus-modal.js';
-import { bindSegmented } from './segmented.js';
+import { bindSegmented, focusChosen } from './segmented.js';
 import { bindEquipmentGrid } from './settings/equipment-grid.js';
 import * as movementMatrix from './settings/movement-matrix.js';
 import { renderSelectionPoolSummary } from './settings/pool-summary.js';
@@ -275,7 +275,10 @@ const UI = {
     return timerGuard.guardSettingsChange({
       timerInProgress: () => this._hasTimerInProgress(),
       onReset: () => this.markWodOutdated(true),
-      onKeep: (accepted) => this._restoreGeneratorSettings(accepted)
+      onKeep: (accepted) => {
+        this._restoreGeneratorSettings(accepted);
+        focusChosen();
+      }
     });
   },
 
