@@ -189,6 +189,20 @@ test.describe('with a finger', () => {
     });
   }
 
+  // End is where the clock was.
+  test('a double tap on the clock opens the full-screen timer and leaves it open', async ({
+    page
+  }) => {
+    await gotoApp(page);
+    await expect(page.locator('#appLoadingPlaceholder')).toHaveCount(0);
+    await startTimer(page);
+    await doubleTap(page, `${BAR} [data-timer-action="focus"]`, 150);
+    await page.waitForTimeout(500);
+    await expect(page.locator('#timerFocusModal')).toBeVisible();
+    await page.locator('#timerFocusModal [data-timer-action="end"]').tap();
+    await expect(startBtn(page)).toBeVisible();
+  });
+
   test('a double tap on Finish does not open the full-screen timer', async ({ page }) => {
     await gotoApp(page);
     await expect(page.locator('#appLoadingPlaceholder')).toHaveCount(0);
