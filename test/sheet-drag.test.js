@@ -220,13 +220,32 @@ test('a tap, a swipe down and one to the side pull nothing up', () => {
 test('a pull that begins on a button does not press it, and the next click does', () => {
   const { bar, seen } = setUpPull();
   const button = bar.firstElementChild;
+  const click = (detail) =>
+    button.dispatchEvent(
+      new window.MouseEvent('click', { bubbles: true, cancelable: true, detail })
+    );
   drag(button, { from: 700, to: 600 });
-  button.click(); // the browser may send one where a mouse was pressed and let go
+  click(1); // the browser may send one where a mouse was pressed and let go
   assert.equal(seen.clicks, 0);
   pointer('pointerdown', button, 700);
   pointer('pointerup', button, 700);
-  button.click();
+  click(1);
   assert.equal(seen.clicks, 1);
+});
+
+test('after a pull the keyboard works at once, and a finger soon after', async () => {
+  const { bar, seen } = setUpPull();
+  const button = bar.firstElementChild;
+  const click = (detail) =>
+    button.dispatchEvent(
+      new window.MouseEvent('click', { bubbles: true, cancelable: true, detail })
+    );
+  drag(button, { from: 700, to: 600 });
+  click(0);
+  assert.equal(seen.clicks, 1);
+  await new Promise((resolve) => setTimeout(resolve, 150));
+  click(1); // from assistive technology, without a pointerdown
+  assert.equal(seen.clicks, 2);
 });
 
 test('a sheet that is on its way out is caught where it is', (t) => {

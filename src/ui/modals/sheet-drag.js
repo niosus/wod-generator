@@ -8,6 +8,8 @@ const DRAG_START = 6;
 const SPEED_WINDOW = 100;
 /** A sheet pulled up less than this goes back, in px. */
 const PULL_OPENS = 40;
+/** For this long after a pull a click may still belong to it, in ms. */
+const PULL_CLICK = 100;
 /** Faster than this is a flick, in px per ms. */
 const FLICK = 0.5;
 
@@ -116,13 +118,14 @@ function followPointer(down, { card, isDrag, begin, isGone, moved, letGo, cancel
  * @param {HTMLElement} deps.card
  * @param {HTMLElement} deps.handle its buttons and fields don't start a drag
  * @param {() => void} deps.close closes the modal; goes on from where the finger let go
+ * @param {() => boolean} [deps.canDrag] false while the handle scrolls instead
  */
-export function bindSheetDrag({ modal, card, handle, close }) {
+export function bindSheetDrag({ modal, card, handle, close, canDrag = () => true }) {
   let cancelDrag = null;
 
   handle.addEventListener('pointerdown', (down) => {
     if (!down.isPrimary || down.button !== 0 || down.target.closest('button, input, a')) return;
-    if (!slidesUp(modal)) return;
+    if (!slidesUp(modal) || !canDrag()) return;
     cancelDrag?.();
     let dy = 0;
 
@@ -166,10 +169,18 @@ export function bindSheetDrag({ modal, card, handle, close }) {
 export function bindSheetPull({ modal, card, handle, open, close }) {
   let cancelPull = null;
   let wasPulled = false;
+  let forgetting = null;
+  const forgetPull = () => {
+    clearTimeout(forgetting);
+    forgetting = setTimeout(() => (wasPulled = false), PULL_CLICK);
+  };
+  document.addEventListener('pointerup', forgetPull);
+  document.addEventListener('pointercancel', forgetPull);
 
   handle.addEventListener('pointerdown', (down) => {
     if (!down.isPrimary || down.button !== 0) return;
     cancelPull?.();
+    clearTimeout(forgetting);
     wasPulled = false;
     let start = 0;
     cancelPull = followPointer(down, {
@@ -191,11 +202,11 @@ export function bindSheetPull({ modal, card, handle, open, close }) {
     });
   });
 
-  // A mouse that is let go over the button it pressed clicks it.
+  // A mouse that is let go over the button it pressed clicks it. `detail` is 0 for the keyboard.
   handle.addEventListener(
     'click',
     (event) => {
-      if (!wasPulled) return;
+      if (!wasPulled || event.detail === 0) return;
       wasPulled = false;
       event.stopPropagation();
     },
