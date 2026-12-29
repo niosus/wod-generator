@@ -186,6 +186,12 @@ const WorkoutTimer = {
     this._emitTick();
   },
 
+  /** Whether `setWorkout(wod, { preserveIfSame: true })` would start the clock over. */
+  wouldReset(wod) {
+    const next = this.buildPlan(wod);
+    return !(this._plan && next && this._isSamePlan(this._plan, next));
+  },
+
   _isSamePlan(a, b) {
     if (!a || !b || a.format !== b.format || a.totalSeconds !== b.totalSeconds) return false;
     if (a.format === 'INTERVALS') {

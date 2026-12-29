@@ -291,7 +291,8 @@ rest, scrolled and with a sheet open.
 - `platform.js`: whether the page runs in the iPhone app.
 - `timer-reset-guard.js`: the running-timer guard and its `<dialog>`. Escape
   is caught first, in the capture phase, and Keep is the default. A timer that was
-  hidden with time left counts too.
+  hidden with time left counts too. Intensity asks too where it would
+  start the clock over, as with other Tabata intervals.
 
 `UI` keeps the private names (`_guardTimerFromSettingsChange`,
 `_acceptedSettings`, …) as delegating methods and accessors.

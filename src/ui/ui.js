@@ -283,15 +283,17 @@ const UI = {
     });
   },
 
-  // For actions that replace the workout on purpose. Returns true when the
-  // action must stop; "Reset timer" re-runs it with the guard lifted.
+  // For actions that reset the timer on purpose. Returns true when the action
+  // must stop; "Reset timer" re-runs it with the guard lifted.
   _guardTimerFromWorkoutReplace(
     rerun,
-    message = 'Rolling a new workout will reset your running timer.'
+    message = 'Rolling a new workout will reset your running timer.',
+    onKeep
   ) {
     return timerGuard.guardWorkoutReplace({
       timerInProgress: () => this._hasTimerInProgress(),
       rerun,
+      onKeep,
       message
     });
   },
@@ -378,6 +380,18 @@ const UI = {
 
   applyWodIntensity(tier) {
     const wod = AppState.currentWod;
+    // Other intervals would start a running Tabata over.
+    const resets =
+      wod && this._hasTimerInProgress() && WorkoutTimer.wouldReset({ ...wod, intensity: tier });
+    if (
+      resets &&
+      this._guardTimerFromWorkoutReplace(
+        () => this.applyWodIntensity(tier),
+        'Changing this will reset your running timer.',
+        focusChosen
+      )
+    )
+      return;
     if (!applyWodIntensity(wod, tier)) return;
     WorkoutTimer.setWorkout(wod, { preserveIfSame: true });
   },

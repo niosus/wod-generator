@@ -7,6 +7,7 @@ import {
   pickFromMenu,
   readWorkout,
   setupChoice,
+  showWorkout,
   rollBtn,
   startBtn,
   openSetup,
@@ -341,4 +342,58 @@ test.describe('scrolled down', () => {
       expect(await page.evaluate(() => window.__timerPrompts)).toBe(2);
     });
   }
+});
+
+test.describe('intensity', () => {
+  const tier = (page, value) => page.locator(`[data-wod-intensity="${value}"]`);
+  const keep = (page) => dialog(page).getByRole('button', { name: 'Keep timer', exact: true });
+
+  test('that changes the intervals of a running Tabata asks first', async ({ page }) => {
+    await showWorkout(page, 'INTERVALS');
+    const workout = await readWorkout(page);
+    await startTimer(page);
+    const thumb = page.locator('#wodIntensityChoiceGrid .segmented-thumb');
+    const before = await thumb.boundingBox();
+
+    // By a tap, then by the arrow keys.
+    for (const pick of [
+      async () => {
+        await tier(page, 'high').click();
+        await keep(page).click();
+      },
+      async () => {
+        await tier(page, 'standard').focus();
+        await page.keyboard.press('ArrowRight');
+        await expect(keep(page)).toBeFocused();
+        await page.keyboard.press('Enter');
+      }
+    ]) {
+      await pick();
+      await expect(dialog(page)).toBeHidden();
+      await expect(tier(page, 'standard')).toHaveAttribute('aria-checked', 'true');
+      await expect(tier(page, 'standard')).toBeFocused();
+      await expect.poll(async () => (await thumb.boundingBox()).x).toBeCloseTo(before.x, 0);
+      await expect(toggle(page)).toHaveAccessibleName('Pause');
+      expect(await readWorkout(page)).toEqual(workout);
+    }
+
+    await tier(page, 'high').click();
+    await expect(dialog(page)).toHaveAccessibleDescription(
+      'Changing this will reset your running timer.'
+    );
+    await dialog(page).getByRole('button', { name: 'Reset timer', exact: true }).click();
+    await expect(tier(page, 'high')).toHaveAttribute('aria-checked', 'true');
+    await expect(timerSection(page).locator('[data-timer-action="toggle"]:visible')).not.toHaveText(
+      /pause/i
+    );
+  });
+
+  test('that leaves the clock as it is asks nothing', async ({ page }) => {
+    await showWorkout(page, 'AMRAP');
+    await startTimer(page);
+    await tier(page, 'high').click();
+    await expect(tier(page, 'high')).toHaveAttribute('aria-checked', 'true');
+    await expect(toggle(page)).toHaveAccessibleName('Pause');
+    expect(await page.evaluate(() => window.__timerPrompts)).toBe(0);
+  });
 });
