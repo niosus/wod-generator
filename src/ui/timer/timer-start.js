@@ -45,18 +45,13 @@ export function startButtonText(wod, plan, snap) {
 export function renderStartButtons(wod, plan, snap) {
   const isEmpty = !plan || !wod?.items?.length;
   const { text, label } = isEmpty ? {} : startButtonText(wod, plan, snap);
-  const isIdle = !hasStarted(snap);
-  for (const [id, idleText] of [
-    ['wodTimeCapBadge', text],
-    ['wodStartBtn', 'Start']
-  ]) {
+  for (const id of ['wodTimeCapBadge', 'wodStartBtn']) {
     const button = byId(id);
     button.classList.toggle('hidden', isEmpty);
     if (isEmpty) continue;
     // This runs on every tick, and mostly nothing has changed.
     const textEl = button.querySelector('[data-start-text]');
-    const shown = isIdle ? idleText : text;
-    if (textEl.textContent !== shown) textEl.textContent = shown;
+    if (textEl.textContent !== text) textEl.textContent = text;
     if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
   }
 }
