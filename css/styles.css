@@ -1931,6 +1931,11 @@ body {
     color: var(--sub);
   }
 
+  /* Its gap would move the other one off the middle. */
+  .timer-full-status > :empty {
+    display: none;
+  }
+
   /* The result says it all. */
   .timer-full[data-status="finished"] .timer-full-status {
     visibility: hidden;
