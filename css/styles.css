@@ -7,9 +7,7 @@
 /* The names older screens use. Each follows its token in both themes. */
 :root {
   --bg-app: var(--page);
-  --bg-card: var(--card);
   --bg-subtle: #f1f5f9;
-  --bg-canvas: #f1f5f9;
   --border-subtle: var(--sep);
   --border-strong: #cbd5e1;
   --text-main: var(--ink);
@@ -21,7 +19,6 @@
 
 html.dark {
   --bg-subtle: #18181b;
-  --bg-canvas: #09090b;
   --border-strong: #3f3f46;
   --accent-primary: #38bdf8;
   --accent-volt: #38bdf8;
@@ -705,11 +702,6 @@ body {
     min-height: 0;
     overflow-y: auto;
     padding: 0.25rem 1rem 1rem;
-  }
-
-  .surface-footer {
-    flex-shrink: 0;
-    padding: 0.5rem 1rem 1rem;
   }
 
   /* What fills the screen has the corners of a sheet while it is not there yet. */
