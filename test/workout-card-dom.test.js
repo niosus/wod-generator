@@ -140,12 +140,12 @@ test('rows keep re-rendering after lucide.createIcons() runs over the page', () 
   renderLucideIcons();
 
   // Third render: open it again with new text; classes added outside lit survive.
-  rowEl.classList.add('wod-row-active');
+  rowEl.classList.add('from-outside');
   render(wodRowTemplate({ ...item, prescriptionText: '12 reps' }, 0, open), el);
   assert.ok(el.querySelector('[data-swap-item-index]'));
   assert.equal(el.querySelector('[data-wod-prescription-text]').textContent.trim(), '12 reps');
   assert.equal(el.querySelectorAll('svg').length, svgCount);
-  assert.ok(rowEl.classList.contains('wod-row-active'));
+  assert.ok(rowEl.classList.contains('from-outside'));
 });
 
 test('each question has its own options, and an option says what gear it needs', () => {
@@ -169,7 +169,7 @@ test('each question has its own options, and an option says what gear it needs',
     [...el.querySelectorAll('.wod-option-text')].map((o) => o.textContent.trim().split(/\s{2,}/));
 
   render(wodRowTemplate(item, 0), el);
-  assert.deepEqual(asks(), ['Too hard?', 'No rings?']);
+  assert.deepEqual(asks(), ['Too hard?', 'No gear?']);
   assert.deepEqual(options(), []);
 
   // The same movement answers both questions, so both offer it.
@@ -203,8 +203,8 @@ test('the top of a row is one button that opens the details', () => {
   assert.equal(button.dataset.demoMov, movement.id);
   assert.equal(button.dataset.wodRow, '3');
   const name = button.textContent.replace(/\s+/g, ' ').trim();
-  assert.ok(name.startsWith(`12 ${movement.name} Min 2 24/16 kg 6 per side Rx+`), name);
-  assert.ok(button.querySelector('[data-wod-row-meta]'), 'where the timer puts "Now" and "Next"');
+  assert.ok(name.startsWith(`12 ${movement.name} 24/16 kg 6 per side Rx+`), name);
+  assert.equal(el.querySelector('.wod-row-foot').textContent.trim(), 'Min 2');
 });
 
 test('Tabata rows leave the interval to the prescription header', () => {

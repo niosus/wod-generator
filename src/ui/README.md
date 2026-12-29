@@ -185,18 +185,22 @@ A modal module keeps its own open state and exports `open*` / `close*` /
 
 ## The workout's rows
 
-`workout-row.js` has the templates of a row, its questions, "Undo" and its options.
+`workout-row.js` has the templates of a row, its questions, its minute, Undo and its options.
 `workout-card.js` draws them, keeps which question is open and moves what changed.
 
-`openRowQuestion(wod, idx, question)` opens "Too hard?" (`scale`) or "No kettlebell?"
+`openRowQuestion(wod, idx, question)` opens "Too hard?" (`scale`) or "No gear?"
 (`gear`) of one row and closes the one that was open; `null` closes it. `updateWodRow` draws
 the new movement at once and only then moves it into place, so the next tap always finds the
 finished row. Options that are still on their way out are `inert`.
 
-`swap-history.js` keeps the workout as it was before each swap. `workout-card.js` pushes to
-it before both kinds of swap (an option of a row, and one picked in the movement's details)
-and clears it when a new workout is drawn. "Undo", on the row changed last, takes one swap
-back in place and draws it through `updateWodRow`. The intensity picked last stays.
+`swap-history.js` makes both kinds of swap (an option of a row, and one picked in the
+movement's details) and keeps the workout as it was before each. `workout-card.js` clears it
+when a new workout is drawn. Undo, on every changed row, takes back the last swap of that row:
+the workout goes back to before it, and the swaps made since are made again. The intensity
+picked last stays. `updateWodRow` then draws the row.
+
+The options lie outside `.wod-row-main`, which is a grid on a wide card. While they close they
+are `position: absolute`, and a grid would put them at the top of the row.
 
 `workout-change.js` moves from the workout before to a new one: a roll, a benchmark. The new
 one is in the page first. The old rows, and a copy of the old title, lie over it as `.wod-old`
@@ -388,7 +392,7 @@ markup in `index.html`, because it finds no `<i data-lucide>` in lit subtrees.
   directive from `rolling-number.js`, or call `setRollingText` on an element
   lit doesn't draw into.
 - Adding classes, inline styles or extra child elements to lit-owned nodes is
-  fine (the timer's row highlights do this). For a `class` attribute that has a
+  fine. For a `class` attribute that has a
   binding, use `classMap` so lit leaves classes it didn't set alone.
 - One container is owned by one `render()` call. Don't mix `render()` and
   `innerHTML` on the same container.

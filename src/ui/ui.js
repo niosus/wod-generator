@@ -58,7 +58,6 @@ const UI = {
     return movementMatrix.isMovementGridDirty();
   },
   _isTimerOpen: false,
-  _lastTimerActiveRow: null,
   _lastFocusKey: null,
   get _initialPlaceholderState() {
     return loadingPlaceholder.getPlaceholderState();
@@ -78,7 +77,6 @@ const UI = {
   get _timerResetPrompt() {
     return timerGuard.getPendingPrompt();
   },
-  _lastTimerHighlightKey: null,
 
   async init() {
     AppState.loadFromStorage();
@@ -417,9 +415,7 @@ const UI = {
     // Static icons outside the card's lit-rendered parts; lit templates use icon().
     lucide.createIcons();
 
-    this._lastTimerActiveRow = null;
     this._lastFocusKey = null;
-    this._lastTimerHighlightKey = null;
     WorkoutTimer.setWorkout(wod);
     this.closeWorkoutTimer();
 
@@ -441,7 +437,6 @@ const UI = {
     updateWodRow(wod, idx, {
       onUpdated: () => {
         this._lastFocusKey = null;
-        this._lastTimerHighlightKey = null;
         WorkoutTimer.setWorkout(wod, { preserveIfSame: true });
       }
     });
@@ -687,10 +682,6 @@ const UI = {
 
   renderTimerSnapshot(snap) {
     return timerDock.renderTimerSnapshot(this, snap);
-  },
-
-  syncTimerRowHighlights(snap) {
-    return timerDock.syncTimerRowHighlights(this, snap);
   },
 
   renderTimerFocusMovements(snap) {

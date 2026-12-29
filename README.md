@@ -51,7 +51,7 @@ Generate competition-grade HIIT and Functional Fitness workouts tailored to your
       <h3>📦 15 Kinds of Gear &amp; Scaling</h3>
       <ul>
         <li><b>3-State Equipment Control:</b> Set <b>Have</b>, <b>Opt</b>, or <b>Off</b> for each of the 15 items (Bodyweight/Floor, Running Area, Pull-Up Bar, Gymnastic Rings, Parallel/Dip Bars, Kettlebell, Dumbbells, Barbell &amp; Plates, BikeErg, RowErg, SkiErg, Jump Rope, Plyo Box, Wall Ball, Bench) plus <i>Bodyweight</i>, <i>Minimal</i>, and <i>Full gym</i> presets.</li>
-        <li><b>Collision-Free Substitutions:</b> <b>No kettlebell?</b> on a movement offers others of the same pattern for the gear you have. <b>Undo</b> takes a swap back.</li>
+        <li><b>Collision-Free Substitutions:</b> <b>No gear?</b> on a movement offers others of the same pattern for the gear you have. Each swapped movement has a button that takes its swap back.</li>
         <li><b>Scaling Ladders:</b> <b>Too hard?</b> offers easier versions, step by step, and the progression graph shows how all movements build on each other.</li>
       </ul>
     </td>
@@ -71,7 +71,7 @@ Generate competition-grade HIIT and Functional Fitness workouts tailored to your
 
 ## 🎛️ Page Workflow at a Glance
 
-1. **The workout comes first:** Opening the app rolls a workout right away, with figures, reps, loads and **Coach's notes**. **Too hard?** and **No kettlebell?** open easier versions and swaps for other gear, and **Undo** takes a swap back. Tap a movement for its form demo and progressions.
+1. **The workout comes first:** Opening the app rolls a workout right away, with figures, reps, loads and **Coach's notes**. **Too hard?** and **No gear?** open easier versions and swaps for other gear, and the arrow beside them takes a swap back. Tap a movement for its form demo and progressions.
 2. **Set it up and roll again:** **Setup** has the gear (`Bodyweight` / `Minimal` / `Full gym`), the length (`10 min` / `15 min` / `25+ min`), the format, the kind of workout and hard movements. **Equipment** and **Movements** in it choose from all 15 gear items and every movement. On a phone it is a sheet that opens from the bottom bar, on a wide screen a column on the left.
 3. **Train with the timer:** One tap on start counts down and runs the clock for the format. Tap the clock, or the full-screen button on a wide screen, for the full screen, and tap its large area to count a round.
 4. **Share it:** **Share** copies a compact `?wod=...` link, copies, saves or shares a **1080×1080 PNG card**, or copies the workout as text. **Copy setup link** in Setup shares your equipment and settings with `?cfg=...`.

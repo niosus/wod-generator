@@ -1,7 +1,6 @@
-// One movement row of the workout card: the button that opens the details, the questions
-// below it ("Too hard?", "No kettlebell?") with "Undo", and the options that answer the
-// open question. Which
-// row is open, and how it moves, is in workout-card.js.
+// One movement row of the workout card: the button that opens the details, the line below it
+// (the minute of an EMOM, "Too hard?", "No gear?" and Undo), and the options that answer the
+// open question. Which row is open, and how it moves, is in workout-card.js.
 import { html, nothing } from 'lit-html';
 import { keyed } from 'lit-html/directives/keyed.js';
 import { repeat } from 'lit-html/directives/repeat.js';
@@ -37,16 +36,13 @@ const swapsOf = (item) => {
 export const optionsOf = (item, question) =>
   question === 'gear' ? swapsOf(item) : item.scaleDown ? [item.scaleDown] : [];
 
-/** Shorter names for the question, which shares its line. */
-const ASKED_NAMES = { gym_rings: 'rings' };
-
 /** The gear a row's swaps are for: of a bench press, maybe only the bench. */
 const missingGearName = ({ movement, uncertainGear }) => {
   const uncertain = uncertainGear?.length > 0;
   const names = (uncertain ? uncertainGear : gearOf(movement))
     .map((id) => EQUIPMENT_CATALOG.find((gear) => gear.id === id))
     .filter(Boolean)
-    .map((gear) => ASKED_NAMES[gear.id] ?? gearInSentence(gear));
+    .map(gearInSentence);
   return names.join(uncertain ? ' or ' : ' + ') || 'gear';
 };
 
@@ -56,7 +52,9 @@ function questionsOf(item) {
     { id: 'scale', text: 'Too hard?', icon: 'arrow-down', tone: 'green' },
     {
       id: 'gear',
-      text: `No ${missingGearName(item)}?`,
+      text: 'No gear?',
+      // Which gear, for those who don't see the row around it.
+      label: `No gear? Swap ${missingGearName(item)}`,
       icon: 'repeat',
       tone: item.isMissingGear ? 'rose' : 'orange'
     }
@@ -66,15 +64,18 @@ function questionsOf(item) {
 
 const panelId = (index) => `wodRowOptions${index}`;
 
-const questionTemplate = ({ id, text, icon: iconName, tone }, index, isOpen) => html`<button
+const pillTemplate = ({ text, icon: iconName }) => html`<span>${icon(iconName)}${text}</span>`;
+
+const questionTemplate = (question, index, isOpen) => html`<button
       type="button"
       class="wod-ask"
-      data-ask=${id}
+      data-ask=${question.id}
       data-ask-index=${index}
-      data-tone=${tone}
+      data-tone=${question.tone}
+      aria-label=${question.label ?? nothing}
       aria-expanded=${isOpen ? 'true' : 'false'}
       aria-controls=${panelId(index)}
-    ><span>${icon(iconName)}${text}</span></button>`;
+    >${pillTemplate(question)}</button>`;
 
 const undoTemplate = (index) => html`<button
       type="button"
@@ -82,7 +83,7 @@ const undoTemplate = (index) => html`<button
       data-undo-swap=${index}
       data-tone="neutral"
       aria-label="Undo swap"
-    ><span>${icon('undo-2')}Undo</span></button>`;
+    >${pillTemplate({ text: '', icon: 'undo-2' })}</button>`;
 
 function optionTemplate({ movement, text }, index, question) {
   const label = withoutInterval(text);
@@ -137,10 +138,7 @@ export function rowOptionsTemplate(item, index, open) {
 function movementTemplate(item) {
   const mov = item.movement;
   const { total, perSide } = repsAndSides(item.repsDisplay);
-  const minute = minuteLabel(item.emomMinuteBadge);
-  const hasSwaps = optionsOf(item, 'gear').length > 0;
-  // The question about the gear names it already.
-  const gear = hasSwaps ? '' : unnamedGear(mov);
+  const gear = unnamedGear(mov);
   return html`
         <span class="wod-figure"><canvas data-ik-pose=${mov.poseType} width="56" height="56"></canvas></span>
         <span class="wod-row-text">
@@ -148,11 +146,6 @@ function movementTemplate(item) {
             total ? html`<b data-wod-reps-badge ${rolling(total)}></b> ` : nothing
           }<span data-wod-prescription-text>${nameTemplate(withoutInterval(item.prescriptionText))}</span></span>
           <span data-wod-row-meta class="wod-row-meta">
-            ${
-              minute
-                ? html`<span data-wod-emom-badge class="wod-row-key">${minute}</span>`
-                : nothing
-            }
             ${
               item.loadBadge
                 ? html`<span data-wod-load-badge class="wod-row-key">${item.loadBadge}</span>`
@@ -166,21 +159,43 @@ function movementTemplate(item) {
         </span>`;
 }
 
+/** The line below the movement: its minute and the buttons. */
+function footTemplate(item, index, isOpen, undo) {
+  const minute = minuteLabel(item.emomMinuteBadge);
+  const questions = questionsOf(item);
+  const hasButtons = undo || questions.length > 0;
+  if (!minute && !hasButtons) return nothing;
+  return html`<div class="wod-row-foot">
+          ${minute ? html`<span data-wod-emom-badge class="wod-minute">${minute}</span>` : nothing}
+          ${
+            hasButtons
+              ? html`<div class="wod-row-asks">
+            ${repeat(
+              questions,
+              ({ id }) => id,
+              (question) => questionTemplate(question, index, isOpen(question.id))
+            )}
+            ${undo ? undoTemplate(index) : nothing}
+          </div>`
+              : nothing
+          }
+        </div>`;
+}
+
 /**
  * One movement row.
  * @param {object} item
  * @param {number} index
  * @param {object} [opts]
  * @param {OpenOptions | null} [opts.open] the question that is open, with its options
- * @param {boolean} [opts.undo] the row was changed last
+ * @param {boolean} [opts.undo] the row was changed
  */
 export function wodRowTemplate(item, index, opts = {}) {
   const { open = null, undo = false } = opts;
-  const questions = questionsOf(item);
   const isOpen = (id) => open?.question === id && !open.leaving;
   return html`
       <div data-wod-row-index=${index} class="wod-row">
-        <button
+        <div class="wod-row-main"><button
           type="button"
           class="wod-row-open"
           data-demo-mov=${item.movement.id}
@@ -190,18 +205,7 @@ export function wodRowTemplate(item, index, opts = {}) {
           ${keyed(item.movement.id, movementTemplate(item))}
           ${icon('chevron-right', 'wod-row-chevron')}
         </button>
-        ${
-          questions.length > 0 || undo
-            ? html`<div class="wod-row-asks">
-          ${repeat(
-            questions,
-            ({ id }) => id,
-            (question) => questionTemplate(question, index, isOpen(question.id))
-          )}
-          ${undo ? undoTemplate(index) : nothing}
-        </div>`
-            : nothing
-        }
+        ${footTemplate(item, index, isOpen, undo)}</div>
         ${rowOptionsTemplate(item, index, open)}
       </div>
     `;

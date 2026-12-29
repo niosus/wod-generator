@@ -79,17 +79,17 @@ From top to bottom: shared-workout notice when there is one, title with a round 
 - Figure, reps, name, load, reps per side, and a chevron. Rows are separated by a thin line with space around it.
 - The EMOM minute, the "Rx+" mark, and the gear when the name doesn't say it stay on the row, as today. They wrap onto their own line when space is short **(call)**.
 - Tapping the row opens the movement's details.
-- Below the name are up to two buttons: "Too hard?" (green) and "No kettlebell?" (orange when the gear is optional, rose when it is off, with "Not in your gear").
+- At the right are up to two buttons: "Too hard?" (green) and "No gear?" (orange when the gear is optional, rose when it is off, with "Not in your gear"). They are below the name on a phone and beside it on a wide card. The minute of an EMOM is a label under the figure. _Changed after the first iPhone check._
 - Tapping one expands the row with the options for that question. Tapping it again, or the other one, closes it. One row is open at a time.
 - An option shows its figure, reps, name and the gear it needs, or "No gear". Tapping it swaps the movement, closes the row and highlights it for a moment.
-- The new movement gets its own buttons, worked out again as today. If it has an easier version, "Too hard?" is there again. If it needs gear that is optional or off, "No …?" is there again. So a movement can be scaled or swapped step by step until nothing easier is left.
-- The row changed last also shows "Undo", after those buttons. It puts the workout back as it was before that swap, because one swap can change other rows' reps and the workout's name **(call)**:
-  - After an undo, the swap before it can be undone, and so on.
+- The new movement gets its own buttons, worked out again as today. If it has an easier version, "Too hard?" is there again. If it needs gear that is optional or off, "No gear?" is there again. So a movement can be scaled or swapped step by step until nothing easier is left.
+- Every changed row also has an Undo icon after those buttons. It takes back that row's last swap, with what the swap did to other rows' reps and the workout's name **(call)**. _Changed after the first iPhone check; before, only the row changed last had it._
+  - After an undo, the swap of that row before it can be undone, and so on. The swaps of other rows stay.
   - The intensity picked since then stays.
   - A movement changed from its details can be undone too.
   - A roll or a reload clears it.
 - Rows start closed, so today's close buttons, "Easier" and "Swap" links and "Hide options" go away.
-- While an EMOM or Tabata runs, today's "Now" and "Next" tags and dimming stay.
+- While an EMOM or Tabata runs, the rows look the same: the timer says what is now and next. _Changed after the first iPhone check._
 
 ## Setup
 

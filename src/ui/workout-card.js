@@ -73,8 +73,7 @@ function refreshRowTemplate(idx) {
     list.open = options.length > 0 ? { ...list.open, options } : null;
   }
   const open = list.open?.idx === idx ? list.open : (list.leaving.get(idx) ?? null);
-  const undo = history.lastRow() === idx;
-  list.rowTemplates[idx] = wodRowTemplate(item, idx, { open, undo });
+  list.rowTemplates[idx] = wodRowTemplate(item, idx, { open, undo: history.has(idx) });
 }
 
 const INTENSITY_OPTIONS = [
@@ -372,25 +371,10 @@ export function updateWodRow(wod, idx, { onUpdated } = {}) {
   if (asks) play(asks, [{ opacity: 0 }, { opacity: 1 }], { key: 'asks' });
   // Else a second change starts from the faded tint.
   stop(rowEl, 'changed');
-  play(
-    rowEl,
-    [
-      { backgroundColor: 'var(--row-changed)' },
-      { backgroundColor: 'var(--row-rest, transparent)' }
-    ],
-    { ms: CHANGED_MS, key: 'changed' }
-  );
-}
-
-/** Swap row `idx` to another movement and refresh the workout metadata. */
-function swapRowMovement(wod, idx, movement, repVal) {
-  history.push(wod, idx);
-  const item = wod.items[idx];
-  item.movement = movement;
-  if (repVal !== undefined) item.customScheme = repVal;
-  delete item.benchmarkCustomLabel;
-  WorkoutGenerator.refreshWodCollisionFreeMetadata(wod);
-  WorkoutGenerator.renameAfterSwap(wod);
+  play(rowEl, [{ backgroundColor: 'var(--row-changed)' }, { backgroundColor: 'transparent' }], {
+    ms: CHANGED_MS,
+    key: 'changed'
+  });
 }
 
 /**
@@ -403,7 +387,6 @@ export function applyLadderMovementToWod(wod, idx, targetMovId) {
   const targetMov = MOVEMENTS_DB.find((m) => m.id === targetMovId);
   if (!targetMov) return false;
 
-  history.push(wod, idx);
   const currentItem = wod.items[idx];
   let nextCustomScheme = null;
   if (currentItem.customScheme !== null && currentItem.customScheme !== undefined) {
@@ -417,12 +400,7 @@ export function applyLadderMovementToWod(wod, idx, targetMovId) {
     );
   }
 
-  currentItem.movement = targetMov;
-  currentItem.customScheme = nextCustomScheme;
-  delete currentItem.benchmarkCustomLabel;
-
-  WorkoutGenerator.refreshWodCollisionFreeMetadata(wod);
-  WorkoutGenerator.renameAfterSwap(wod);
+  history.swap(wod, idx, { movement: targetMov, customScheme: nextCustomScheme });
   return true;
 }
 
@@ -457,18 +435,16 @@ export function bindWorkoutCard({ getWod, ui }) {
 
   const listEl = getListEl();
   const pick = (idx, { movement, repVal }) => {
-    const wod = getWod();
-    swapRowMovement(wod, idx, movement, repVal);
+    history.swap(getWod(), idx, { movement, customScheme: repVal });
     ui.updateWodRow(idx);
     // The option is gone, and with it the focus.
     focusRow(idx);
   };
 
-  const undo = () => {
-    const idx = history.undo(getWod());
-    if (idx === null) return;
+  const undo = (idx) => {
+    if (!history.undo(getWod(), idx)) return;
     ui.updateWodRow(idx);
-    // The button is gone or in another row.
+    // The button may be gone.
     const rowEl = getRowEl(listEl, idx);
     giveFocus(rowEl.querySelector('[data-ask]') ?? rowEl.querySelector('[data-demo-mov]'));
   };
@@ -489,8 +465,9 @@ export function bindWorkoutCard({ getWod, ui }) {
       return;
     }
 
-    if (e.target.closest('[data-undo-swap]') && wod) {
-      undo();
+    const undoBtn = e.target.closest('[data-undo-swap]');
+    if (undoBtn && wod) {
+      undo(Number(undoBtn.dataset.undoSwap));
       return;
     }
 

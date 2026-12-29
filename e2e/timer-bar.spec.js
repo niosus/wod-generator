@@ -140,21 +140,6 @@ test.describe('on a phone', () => {
     expect(toast.y + toast.height).toBeLessThanOrEqual(bar.y);
   });
 
-  test('the current movement is scrolled clear of the bar', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 480 });
-    await gotoApp(page);
-    await runningTimer(page, 'EMOM', { elapsed: 118, status: 'paused' });
-    await toggle(page).click();
-    await expect(page.locator('[data-timer-phase]:visible')).toHaveText(/^Minute 3 /);
-    await expect
-      .poll(async () => {
-        const row = await box(page, '[data-wod-row-index="2"].wod-row-active');
-        const bar = await box(page, BAR);
-        return row.y > 0 && row.y + row.height <= bar.y;
-      })
-      .toBe(true);
-  });
-
   test('a tap beside the buttons of a restored bar does nothing', async ({ page }) => {
     await gotoApp(page);
     await runningTimer(page, 'AMRAP', { status: 'paused' }); // opened without Start

@@ -29,11 +29,8 @@ function withoutShortenedLabels(violation) {
   };
 }
 
-// While an EMOM or Tabata runs, the movements that wait are faded, as designed.
-const WAITING_ROW = '.wod-row-dimmed';
-
 async function seriousViolations(page, include) {
-  let builder = new AxeBuilder({ page }).exclude(WAITING_ROW);
+  let builder = new AxeBuilder({ page });
   if (include) builder = builder.include(include);
   const { violations } = await builder.analyze();
   return violations

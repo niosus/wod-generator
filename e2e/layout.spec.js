@@ -1,7 +1,6 @@
 // The page frame at phone, wide, small and landscape sizes: the bars, the Setup
 // column and sheet, and what happens when the window changes between them.
-import { EQUIPMENT_CATALOG } from '../src/data/equipment.js';
-import { gearInSentence } from '../src/ui/labels.js';
+import { MOVEMENTS_DB } from '../src/data/movements.js';
 import {
   test,
   expect,
@@ -12,6 +11,7 @@ import {
   MODALS,
   openSetup,
   PHONE,
+  showWorkout,
   readWorkout,
   rollBtn,
   setupChoice,
@@ -2010,37 +2010,70 @@ test.describe('the row of Movements gets the focus back', () => {
   });
 });
 
-test('no question leaves its row, whatever gear it names', async ({ page }) => {
+test('the buttons of a row are on one line at its end, clear of the words', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await loaded(page);
-  await MODALS.benchmarks.open(page);
-  await page.locator('#benchmarksModal').getByText('Cindy').first().click();
-  await expect(page.locator('dialog[open]')).toHaveCount(0);
-  // A swap, so that the row has Undo too.
-  const row = page.locator('[data-wod-row-index="0"]');
-  await row.locator('[data-ask="scale"]').click();
-  await row.locator('[data-scale-item-index]').click();
-  await expect(row.locator('[data-undo-swap]')).toBeVisible();
-
-  for (const width of [320, 375, 402]) {
-    await page.setViewportSize({ width, height: 800 });
-    const names = [...EQUIPMENT_CATALOG.map(gearInSentence), 'rings'];
-    const outside = await row.evaluate((el, gear) => {
-      const style = getComputedStyle(el);
-      const box = el.getBoundingClientRect();
-      const left = box.left + Number.parseFloat(style.paddingLeft);
-      const right = box.right - Number.parseFloat(style.paddingRight);
-      const text = el.querySelector('[data-ask="gear"] > span').lastChild;
-      const asks = [...el.querySelectorAll('.wod-ask')];
-      return gear.filter((name) => {
-        text.textContent = `No ${name}?`;
-        return asks.some((ask) => {
-          const rect = ask.getBoundingClientRect();
-          return rect.left < left - 0.5 || rect.right > right + 0.5;
-        });
+  await showWorkout(page, 'EMOM');
+  // One row with all three buttons and the minute.
+  await page.evaluate(
+    async (pullups) => {
+      const { AppState, UI, WorkoutGenerator } = await new Promise((onInit) => {
+        globalThis.WodrollExtensions.register({ id: 'questions-test', onInit });
       });
-    }, names);
-    expect(outside, `${width}px`).toEqual([]);
+      const wod = AppState.currentWod;
+      wod.items[0].movement = pullups;
+      WorkoutGenerator.refreshWodCollisionFreeMetadata(wod);
+      UI.displayWod(wod, { animate: false });
+    },
+    MOVEMENTS_DB.find((m) => m.id === 'pullups')
+  );
+  const row = page
+    .locator('.wod-row', { has: page.locator('[data-ask="scale"]') })
+    .filter({ has: page.locator('[data-ask="gear"]') })
+    .first();
+  await expect(row).toBeVisible();
+  const index = await row.getAttribute('data-wod-row-index');
+  await page.evaluate(async (idx) => {
+    const { AppState, UI } = await new Promise((onInit) => {
+      globalThis.WodrollExtensions.register({ id: 'undo-test', onInit });
+    });
+    // To the same movement: it keeps its questions.
+    const { movement } = AppState.currentWod.items[idx];
+    UI.openMovementDemoModal(movement.id, { wodRowIndex: idx });
+    UI.applyLadderMovementToWod(movement.id);
+  }, Number(index));
+  await expect(page.locator(`[data-undo-swap="${index}"]`)).toBeVisible();
+
+  for (const [width, isBeside] of [
+    [320, false],
+    [375, false],
+    [402, false],
+    [1280, true]
+  ]) {
+    await page.setViewportSize({ width, height: 800 });
+    const found = await page.locator(`[data-wod-row-index="${index}"]`).evaluate((el) => {
+      const rectOf = (selector) => el.querySelector(selector).getBoundingClientRect();
+      const style = getComputedStyle(el);
+      const { left, right } = el.getBoundingClientRect();
+      const asks = [...el.querySelectorAll('.wod-ask')].map((ask) => ask.getBoundingClientRect());
+      const [text, figure, minute] = ['.wod-row-text', '.wod-figure', '.wod-minute'].map(rectOf);
+      return {
+        lines: new Set(asks.map(({ top }) => Math.round(top))).size,
+        isInside:
+          asks[0].left >= left + Number.parseFloat(style.paddingLeft) &&
+          asks.at(-1).right <= right - Number.parseFloat(style.paddingRight) + 0.5,
+        isBeside: asks[0].top < text.bottom && asks[0].left >= text.right,
+        isBelow: asks[0].top >= text.bottom - 1 && asks[0].left >= minute.right,
+        minuteIsUnderFigure: minute.top >= figure.bottom && minute.left === figure.left
+      };
+    });
+    expect(found, `${width}px`).toEqual({
+      lines: 1,
+      isInside: true,
+      isBeside,
+      isBelow: !isBeside,
+      minuteIsUnderFigure: true
+    });
   }
 });
 

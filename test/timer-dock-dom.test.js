@@ -20,7 +20,7 @@ const TARGETS = {
 
 let ui;
 beforeEach(() => {
-  ui = { _isTimerOpen: true, syncTimerRowHighlights() {}, _notifyExtensions() {} };
+  ui = { _isTimerOpen: true, _notifyExtensions() {} };
 });
 
 function render(format, status, more = {}) {

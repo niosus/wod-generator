@@ -2,12 +2,11 @@
 // (#wodTimerDesktopCard), what the full screen (timer-full.js) has in common with them, and the
 // cue effects. Functions that need the facade take `ui` first and call back through it, so UI
 // stays the public surface.
-import { AppState, BiomechanicalStickAnimator, WorkoutTimer } from '../../core/index.js';
+import { AppState, WorkoutTimer } from '../../core/index.js';
 import { giveFocus } from '../focus.js';
 import { titleCase } from '../labels.js';
-import { getActiveModalCount } from '../modals/modal-base.js';
 import * as timerFocusModal from '../modals/timer-focus-modal.js';
-import { animateHeight, MS, play, pop, reducedMotion, stop } from '../motion.js';
+import { animateHeight, MS, play, pop, stop } from '../motion.js';
 import { RoundFeedback, tapOrigin } from '../round-feedback.js';
 import { measureBar } from '../shell/bar-heights.js';
 import { isWide, wideScreen } from '../wide-screen.js';
@@ -43,7 +42,7 @@ export function startWorkoutTimer(ui) {
 export function openWorkoutTimer(ui) {
   if (ui._isTimerOpen || !prepareTimer(ui)) return;
   ui._isTimerOpen = true;
-  forgetRendered(ui);
+  forgetRendered();
   ui.renderTimerSnapshot(WorkoutTimer.getSnapshot());
   animateTimerOpen(isWide());
 }
@@ -58,15 +57,13 @@ export function closeWorkoutTimer(ui) {
   if (WorkoutTimer.getStatus() === 'finished') WorkoutTimer.reset();
   WorkoutTimer.suspendAudio(0);
 
-  forgetRendered(ui);
-  ui.syncTimerRowHighlights(null);
+  forgetRendered();
   animateTimerClose(isWide());
 }
 
 /** Draw everything again the next time. */
-function forgetRendered(ui) {
+function forgetRendered() {
   for (const card of timerCards()) card._lastSnapKey = null;
-  ui._lastTimerHighlightKey = null;
 }
 
 export function openTimerFocusModal(ui) {
@@ -90,9 +87,6 @@ export function closeTimerFocusModal(ui) {
   const { activeElement } = document;
   if (shownCard().contains(activeElement)) giveFocus(activeElement);
   else focusToggle();
-  // Its row may have changed out of sight.
-  ui._lastTimerHighlightKey = null;
-  ui.syncTimerRowHighlights(WorkoutTimer.getSnapshot());
 }
 
 export function handleTimerAction(ui, action) {
@@ -251,99 +245,8 @@ export function renderTimerSnapshot(ui, snap) {
     ui._notifyExtensions('onTimerSnapshot', snap);
   }
 
-  ui.syncTimerRowHighlights(snap);
   if (ui._isTimerFocusOpen) {
     ui.renderTimerFocusMovements(snap);
-  }
-}
-
-export function syncTimerRowHighlights(ui, snap) {
-  const listEl = document.getElementById('wodMovementsList');
-  if (!listEl) return;
-
-  const hasStationHighlight = Boolean(
-    snap &&
-      ui._isTimerOpen &&
-      (snap.format === 'EMOM' || snap.format === 'INTERVALS') &&
-      snap.status !== 'idle' &&
-      snap.status !== 'finished' &&
-      snap.activeItemIndex !== null &&
-      snap.activeItemIndex !== undefined
-  );
-
-  const highlightKey = hasStationHighlight
-    ? `${snap.activeItemIndex}:${snap.nextItemIndex ?? ''}:${snap.ascendingTarget || ''}`
-    : 'none';
-
-  if (ui._lastTimerHighlightKey === highlightKey) {
-    return;
-  }
-  ui._lastTimerHighlightKey = highlightKey;
-
-  const rows = Array.from(listEl.querySelectorAll('[data-wod-row-index]'));
-  rows.forEach((row, idx) => {
-    row.classList.remove('wod-row-active', 'wod-row-dimmed');
-    const existingTag = row.querySelector('[data-timer-row-tag]');
-    if (existingTag) existingTag.remove();
-
-    if (!hasStationHighlight) return;
-
-    const isAll = snap.activeItemIndex === 'all';
-    const isActive = isAll || snap.activeItemIndex === idx;
-    const isNext = !isAll && snap.nextItemIndex === idx;
-
-    if (isActive) {
-      row.classList.add('wod-row-active');
-      const badgeRow = row.querySelector('[data-wod-row-meta]');
-      if (badgeRow) {
-        const tag = document.createElement('span');
-        tag.dataset.timerRowTag = 'now';
-        tag.className =
-          'text-xs font-bold px-2 py-0.5 rounded-lg bg-tint text-on-primary whitespace-nowrap';
-        tag.textContent = snap.ascendingTarget ? `Now ${snap.ascendingTarget}` : 'Now';
-        badgeRow.prepend(tag);
-      }
-    } else {
-      row.classList.add('wod-row-dimmed');
-      if (isNext) {
-        const badgeRow = row.querySelector('[data-wod-row-meta]');
-        if (badgeRow) {
-          const tag = document.createElement('span');
-          tag.dataset.timerRowTag = 'next';
-          tag.className =
-            'text-xs font-semibold px-2 py-0.5 rounded-lg bg-fill text-ink whitespace-nowrap';
-          tag.textContent = 'Next';
-          badgeRow.prepend(tag);
-        }
-      }
-    }
-  });
-
-  BiomechanicalStickAnimator.notifyStateChange();
-
-  // On narrow screens, gently keep the active station in view when it switches. The page under
-  // a sheet stands still. When the full screen closes, this runs again.
-  if (
-    getActiveModalCount() === 0 &&
-    hasStationHighlight &&
-    typeof snap.activeItemIndex === 'number' &&
-    snap.activeItemIndex !== ui._lastTimerActiveRow
-  ) {
-    ui._lastTimerActiveRow = snap.activeItemIndex;
-    if (rows[snap.activeItemIndex]) {
-      BiomechanicalStickAnimator.playPreview(rows[snap.activeItemIndex]);
-    }
-    if (!isWide() && (snap.status === 'running' || snap.status === 'countdown')) {
-      const activeRow = rows[snap.activeItemIndex];
-      if (activeRow && typeof activeRow.scrollIntoView === 'function') {
-        activeRow.scrollIntoView({
-          behavior: reducedMotion() ? 'instant' : 'smooth',
-          block: 'nearest'
-        });
-      }
-    }
-  } else if (!hasStationHighlight) {
-    ui._lastTimerActiveRow = null;
   }
 }
 

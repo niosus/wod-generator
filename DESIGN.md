@@ -94,7 +94,8 @@ The system font for everything, which is San Francisco on Apple devices. Inter i
 | Workout title                | `.wod-title`               | 32px                                |
 | Title of a sheet or dialog   | `.surface-title`           | 20px                                |
 | Movement and its reps, Roll  | `.wod-row-name`            | 17px                                |
-| Load, minute, reps per side  | `.wod-row-meta`            | 16px                                |
+| Load, reps per side          | `.wod-row-meta`            | 16px                                |
+| Minute of an EMOM            | `.wod-minute`              | 13px bold                           |
 | Setup rows, text fields      | `text-base`                | 16px                                |
 | Segments, filters, questions | `text-sm font-semibold`    | 14px                                |
 | Footer, small tags           | `text-xs`                  | 12px                                |
@@ -135,7 +136,7 @@ Status colors have a text color and a background that goes with it:
 `--optional` is the thumb of "Opt", and `--off` with `--off-ink` the one of "Off". `--amber` colors a round that is taken away.
 
 - In the dark, a sheet over another sheet is a shade lighter: `--over-sheet`, `--over-card`, `--over-fill` and `--over-sub` take the place of the usual ones there, by themselves.
-- Text needs a contrast of at least 4.5:1, or 3:1 when it is bold or at least 18pt **[HIG]**. We use 4.5:1 for all text below 24px. The movements that wait while an EMOM or Tabata runs are dimmed on purpose and may be below that.
+- Text needs a contrast of at least 4.5:1, or 3:1 when it is bold or at least 18pt **[HIG]**. We use 4.5:1 for all text below 24px.
 - Never rely on color alone. Pair it with a word or an icon **[HIG]**. The timer says "Rest" as well as turning orange.
 - The options for a movement are neutral. Their status color marks the question that opened them.
 - No gradients, glows, or background patterns. The wave of a counted round is the exception.
@@ -205,16 +206,18 @@ Only things that float have a shadow: the top and bottom buttons, the timer's ba
 
 ### Movement row
 
-- All rows are in one card, with a 1px `--sep` line between them, inset by 14px. A row has no background of its own, except a faint tint for the current movement and, for a moment, for one that was just changed.
+- All rows are in one card, with a 1px `--sep` line between them, inset by 14px. A row has no background of its own, except for a moment a faint tint when it was just changed. The timer says which movement is the current one, not the list.
 - The whole top of the row opens the movement's details, with a chevron at the end.
-- The figure is 56px, on `--page`. Beside it are the reps in `--tint` and the name, both 17px and bold, then the minute, load and reps per side at 16px. "Rx+" and "Not in your gear" are on that line too.
-- Ways to change the movement are questions below it: "Too hard?" (green) and "No kettlebell?" (orange, or rose when the gear is off), which names the gear. A question looks 32px high and takes taps on 44px. A row that needs nothing has none. Gymnastic rings are just "rings" in the question, to keep it short.
-- "Undo" follows the questions, on the row changed last only. It is neutral (`--ink` on `--fill`), with the accessible name "Undo swap".
+- The figure is 56px, on `--page`. Beside it are the reps in `--tint` and the name, both 17px and bold, then the load and reps per side at 16px. "Rx+", gear that the name doesn't say and "Not in your gear" are on that line too.
+- The minute of an EMOM is a small `--tint` label under the figure and as wide, never over it.
+- Ways to change the movement are questions: "Too hard?" (green) and "No gear?" (orange, or rose when the gear is off). The accessible name of the second also says which gear. A question looks 32px high and takes taps on 44px. A row that needs nothing has none.
+- Undo is an icon after the questions, on every row that was changed. It takes back that row's last swap and leaves the other rows' swaps. It is neutral (`--ink` on `--fill`), with the accessible name "Undo swap".
+- These buttons are at the right, without gaps for the ones a row doesn't have: beside the minute, below the words, and from 36rem of card width beside the words, before the chevron. Below 22rem the questions lose their icons, so that all fit on one line.
 - Rows start closed. A question opens its options in the row, and only one is open on the page. The row scrolls into view above the bottom bar. The same question or Escape closes it, and so does picking an option.
 - An option is a button with a still figure, the reps and name, the gear it needs or "No gear", and "Use". Options are neutral: the color belongs to the question.
 - With large text the words go below the figure, where they have the whole width.
 - Names are in title case, although the generator writes some in capitals.
-- The line under the title gives the format, its rules and what the workout is: "Generated workout", "Benchmark", "Girls benchmark" or "Hero benchmark".
+- The line under the title gives the format and its rules, and for a benchmark its kind: "Benchmark", "Girls benchmark" or "Hero benchmark".
 
 ### Intensity chart
 

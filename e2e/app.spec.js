@@ -375,7 +375,7 @@ test('a question opens its row, and an option changes the movement', async ({ pa
   const row = page.locator('[data-wod-row-index="0"]');
   const name = row.locator('[data-wod-prescription-text]');
   const tooHard = row.getByRole('button', { name: 'Too hard?' });
-  const noBar = row.getByRole('button', { name: 'No pull-up bar?' });
+  const noBar = row.getByRole('button', { name: 'No gear? Swap pull-up bar' });
   const options = row.getByRole('group').getByRole('button');
   const closed = (await row.boundingBox()).height;
   await expect(name).toHaveText('Pull-Ups');
@@ -395,15 +395,39 @@ test('a question opens its row, and an option changes the movement', async ({ pa
   await expect(page.locator('dialog[open]')).toHaveCount(0);
   // The new movement has questions of its own.
   await expect(tooHard).toHaveAttribute('aria-expanded', 'false');
-  await expect(row.getByRole('button', { name: 'No dip bars?' })).toBeVisible();
+  await expect(row.getByRole('button', { name: 'No gear? Swap dip bars' })).toBeVisible();
   await expect(noBar).toHaveCount(0);
   await expect.poll(async () => (await row.boundingBox()).height).toBeCloseTo(closed, 1);
 });
 
+for (const [place, viewport] of Object.entries({ 'a phone': PHONE, 'a wide screen': WIDE })) {
+  test(`the options of a row that closes fade where they are, on ${place}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await loadCindy(page);
+    const question = page.locator('[data-ask="scale"][data-ask-index="0"]');
+    await question.click();
+    await atRest(page.locator('#wodCardContainer'));
+    const placeOf = () =>
+      page.locator('[data-wod-row-index="0"]').evaluate((row) => {
+        const { top, height } = row.querySelector('.wod-options').getBoundingClientRect();
+        return [top - row.getBoundingClientRect().top, height].map(Math.round);
+      });
+    const open = await placeOf();
+    // Read in the same task as the tap: the options are still there then.
+    const closing = await question.evaluate((el) => {
+      el.click();
+      const row = el.closest('.wod-row');
+      const { top, height } = row.querySelector('.wod-options').getBoundingClientRect();
+      return [top - row.getBoundingClientRect().top, height].map(Math.round);
+    });
+    expect(closing).toEqual(open);
+  });
+}
+
 test('with the keyboard: a question, an option, and the focus is on that row', async ({ page }) => {
   await loadCindy(page);
   const row = page.locator('[data-wod-row-index="0"]');
-  const question = row.getByRole('button', { name: 'No pull-up bar?' });
+  const question = row.getByRole('button', { name: 'No gear? Swap pull-up bar' });
   await question.focus();
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
@@ -1239,9 +1263,7 @@ for (const reducedMotion of ['reduce', 'no-preference']) {
   });
 }
 
-test('Undo takes swaps back one by one, and the focus stays on the changed row', async ({
-  page
-}) => {
+test('each swapped row has its own Undo, and the focus stays on that row', async ({ page }) => {
   await loadCindy(page);
   const before = await readWorkout(page);
   const row = (idx) => page.locator(`[data-wod-row-index="${idx}"]`);
@@ -1251,18 +1273,20 @@ test('Undo takes swaps back one by one, and the focus stays on the changed row',
     await row(idx).getByRole('group').getByRole('button').click();
   };
   await expect(undo).toHaveCount(0);
-  await swap(0);
-  const between = await readWorkout(page);
   await swap(1);
+  const onlySecond = await readWorkout(page);
+  await swap(0);
+  await expect(undo).toHaveCount(2);
+  expect((await undo.first().boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await row(1).getByRole('button', { name: 'Undo swap' }).click();
   await expect(undo).toHaveCount(1);
-  await expect(row(1).getByRole('button', { name: 'Undo swap' })).toBeVisible();
-  expect((await undo.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await swap(1);
 
-  await undo.focus();
+  await row(0).getByRole('button', { name: 'Undo swap' }).focus();
   await page.keyboard.press('Enter');
-  await expect.poll(() => readWorkout(page)).toEqual(between);
-  await expect(row(1).getByRole('button', { name: 'Too hard?' })).toBeFocused();
-  await row(0).getByRole('button', { name: 'Undo swap' }).click();
+  await expect.poll(() => readWorkout(page)).toEqual(onlySecond);
+  await expect(row(0).getByRole('button', { name: 'Too hard?' })).toBeFocused();
+  await row(1).getByRole('button', { name: 'Undo swap' }).click();
   await expect.poll(() => readWorkout(page)).toEqual(before);
   await expect(undo).toHaveCount(0);
 
