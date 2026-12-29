@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { loadIndexHtml } from './helpers/app-dom.js';
 
 // lit-html reads `document` when it loads, so the DOM must exist before the import.
-loadIndexHtml();
+const window = loadIndexHtml();
+window.matchMedia = () => ({ matches: false, addEventListener() {} }); // a phone
 
 const { AppState, DEFAULT_EQUIPMENT_STATES, EQUIPMENT_CATALOG, MOVEMENTS_DB } = await import(
   '../src/core/index.js'
@@ -89,17 +90,11 @@ test('the panel shows every setting', () => {
   assert.equal(rowValue('movements'), '');
   assert.equal(rowValue('theme'), 'Automatic');
   assert.ok(row('theme').classList.contains('app-only'));
-  for (const id of [
-    'setupPoolText',
-    'copyConfigModalBtn',
-    'resetPrefsBtn',
-    'generateWodBtn',
-    'equipmentGrid'
-  ]) {
+  for (const id of ['setupPoolText', 'copyConfigModalBtn', 'resetPrefsBtn', 'generateWodBtn']) {
     assert.ok(panel.querySelector(`#${id}`), id);
   }
   assert.equal(
-    page('equipment').querySelectorAll('[data-segmented]').length,
+    document.querySelectorAll('#equipmentGrid [data-segmented]').length,
     EQUIPMENT_CATALOG.length
   );
 });
@@ -229,7 +224,9 @@ test('the equipment page: one page can be reached at a time, and the focus goes 
   assert.equal(document.activeElement, back);
 
   // A redraw, as after every change, stays on the page.
-  page('equipment').querySelector('[data-eq-id="barbell"][data-eq-state="available"]').click();
+  document
+    .querySelector('#equipmentGrid [data-eq-id="barbell"][data-eq-state="available"]')
+    .click();
   assert.equal(page('root').inert, true);
 
   back.click();

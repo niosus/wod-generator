@@ -20,6 +20,7 @@ import {
 } from './workout-card.js';
 import { closeMenu } from './menu.js';
 import * as modalBase from './modals/modal-base.js';
+import { closeEquipment } from './modals/equipment-panel.js';
 import * as advancedModal from './modals/advanced-modal.js';
 import * as benchmarksModal from './modals/benchmarks-modal.js';
 import * as demoModal from './modals/movement-demo-modal.js';
@@ -331,12 +332,18 @@ const UI = {
     this.renderSelectionPoolSummary();
   },
 
+  // Equipment and Movements take each other's place beside Setup.
   openSetup(page = 'root') {
+    if (page === 'equipment') this.closeAdvancedModal();
     pageFrame.openSetup(page);
   },
 
   closeSetup() {
     pageFrame.closeSetup();
+  },
+
+  closeEquipment() {
+    closeEquipment();
   },
 
   renderSelectionPoolSummary() {
@@ -410,6 +417,7 @@ const UI = {
     if (sig && sig !== 'AMRAP:') AppState.addRecentWorkout(sig, wod.nameId);
     this.markWodOutdated(false);
     this.closeAdvancedModal();
+    this.closeEquipment();
     this.closeSetup();
 
     renderWorkoutCard(wod, { animate, playPreview });
@@ -488,6 +496,7 @@ const UI = {
       this.openSetup(tabId === 'equipment' ? 'equipment' : 'root');
       return;
     }
+    this.closeEquipment();
     pageFrame.makeRoomForMovements();
     advancedModal.openAdvancedModal(() => this.renderMovementMatrix());
   },

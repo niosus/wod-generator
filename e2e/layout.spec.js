@@ -169,12 +169,13 @@ test.describe('with a finger', () => {
     await page.locator('[data-setup-row="equipment"]').click();
     await page.setViewportSize(LOW);
     await expect(sheet(page)).toBeHidden();
-    await expect(page.locator('#setupColumn [data-setup-back]')).toBeInViewport();
+    await expect(page.locator('#equipmentModalCard')).toBeInViewport();
     expect(await page.evaluate(() => document.body.style.position)).toBe('');
     expect(await scrollY(page)).toBe(100);
     // Back on the phone it is in the sheet, which is closed.
     await page.setViewportSize(PHONE);
     await expect(sheet(page)).toBeHidden();
+    await expect(page.locator('dialog:visible')).toHaveCount(0);
     await openSetup(page);
     await expect(setupChoice(page, 'gear', 'minimal')).toBeInViewport();
   });
@@ -855,13 +856,15 @@ test('Roll closes Setup, rolls and shows the workout from its top', async ({ pag
   expect(await scrollY(page)).toBe(0);
 });
 
-test('on a wide screen Setup stays on its page after a roll', async ({ page }) => {
+test('on a wide screen a roll closes Equipment, and Setup stays', async ({ page }) => {
   await page.setViewportSize(WIDE);
   await loaded(page);
   await openSetup(page);
   await page.locator('[data-setup-row="equipment"]').click();
+  await atRest(page.locator('#equipmentModalCard'));
   await rollBtn(page).click();
-  await expect(page.locator('[data-setup-back]')).toBeInViewport();
+  await expect(page.locator('#equipmentModal')).toBeHidden();
+  await expect(page.locator('#setupColumn')).toBeVisible();
 });
 
 for (const size of [PHONE, { width: 844, height: 390 }, { width: 320, height: 568 }, WIDE]) {
@@ -924,8 +927,13 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
         await button.click();
         await expect(text).toBeInViewport({ ratio: 1 });
         const bar = await page.locator('#bottomBar').boundingBox();
-        const { y, height } = await text.boundingBox();
-        expect(y + height).toBeLessThanOrEqual(bar?.y ?? size.height);
+        // On a wide screen the room for Roll comes with the last of the text.
+        await expect
+          .poll(async () => {
+            const { y, height } = await text.boundingBox();
+            return y + height;
+          })
+          .toBeLessThanOrEqual(bar?.y ?? size.height);
         const places = await page.evaluate(() => window.places);
         expect(places).toEqual([...places].sort((a, b) => a - b));
         if (reducedMotion === 'reduce') expect(places.length).toBeLessThanOrEqual(2);
@@ -1429,7 +1437,7 @@ for (const size of [{ width: 1440, height: 900 }, WIDE, { width: 1024, height: 7
     expect(await page.locator(MOVEMENTS).boundingBox()).toEqual({
       ...{ x: 340, y: 0, width, height: size.height }
     });
-    await expect(page.locator(MOVEMENTS)).toHaveCSS('border-radius', '0px 32px 32px 0px');
+    await expect(page.locator(MOVEMENTS)).toHaveCSS('border-radius', '0px');
     expect(await panel(page).evaluate((el) => el.open && !el.matches(':modal, [popover]'))).toBe(
       true
     );
@@ -1514,11 +1522,87 @@ test('its button, Escape, the dimmed page and its row close the panel', async ({
     await expectPageIsFree(page);
     await expect(page.locator('#movementAnimatedGrid canvas')).toHaveCount(0);
   }
-  // From Setup's other page the row is out of reach.
+});
+
+const equipment = (page) => page.locator('#equipmentModal');
+const equipmentRow = (page) => page.locator('[data-setup-row="equipment"]');
+
+test('Equipment lies beside Setup too, with an icon for each piece of gear', async ({ page }) => {
+  for (const width of [1280, 1024]) {
+    await page.setViewportSize({ width, height: 800 });
+    await loaded(page);
+    await openSetup(page);
+    await expect(equipmentRow(page)).toHaveAttribute('aria-expanded', 'false');
+    await equipmentRow(page).click();
+    await atRest(page.locator('#equipmentModalCard'));
+    expect(await page.locator('#equipmentModalCard').boundingBox()).toEqual({
+      ...{ x: 340, y: 0, width: 480, height: 800 }
+    });
+    await expect(equipmentRow(page)).toHaveAttribute('aria-expanded', 'true');
+    await expect(equipment(page)).toBeFocused();
+    expect(await isBehindInert(page)).toEqual([true, true]);
+    // Icons and switches in line, and every name on one line.
+    const rows = await page.locator('.gear-row').evaluateAll((all) =>
+      all.map((row) => {
+        const [icon, name, control] = ['.gear-icon', '.gear-name', '.segmented'].map((selector) =>
+          row.querySelector(selector).getBoundingClientRect()
+        );
+        return [icon.left, icon.width, name.left, name.height, control.left].map(Math.round);
+      })
+    );
+    expect(rows).toHaveLength(15);
+    expect(new Set(rows.map(String)).size).toBe(1);
+    await expect(setupChoice(page, 'equipment-kettlebell', 'optional')).toHaveText('Optional');
+    // The last one can be scrolled clear of Roll.
+    await page.locator('#equipmentModalBody').evaluate((el) => el.scrollTo(0, el.scrollHeight));
+    const last = await page.locator('.gear-row').last().boundingBox();
+    expect(last.y + last.height).toBeLessThan((await rollBtn(page).boundingBox()).y);
+  }
+});
+
+test('its button, Escape, the dimmed page and its row close Equipment', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  await loaded(page);
+  await openSetup(page);
+  for (const close of [
+    () => page.locator('#closeEquipmentModalBtn').click(),
+    () => page.keyboard.press('Escape'),
+    () => page.mouse.click(WIDE.width - 60, 300),
+    () => equipmentRow(page).click()
+  ]) {
+    await equipmentRow(page).click();
+    await atRest(page.locator('#equipmentModalCard'));
+    await close();
+    await expect(equipment(page)).toBeHidden();
+    await expect(equipmentRow(page)).toBeFocused();
+    await expect(equipmentRow(page)).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#setupColumn')).toBeVisible();
+    await expectPageIsFree(page);
+  }
+});
+
+test("Equipment and Movements take each other's place", async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  await loaded(page);
   await openPanel(page);
-  await page.locator('[data-setup-row="equipment"]').click();
+  await setupChoice(page, 'gear', 'bodyweight').click();
+  const cards = page.locator('#movementAnimatedGrid [data-mov-card]');
+  await expect(cards.filter({ hasText: 'Kettlebell' })).toHaveCount(0);
+  await equipmentRow(page).click();
+  await expect(panel(page)).toBeHidden();
+  await atRest(page.locator('#equipmentModalCard'));
+  await expect(movementsRow(page)).toHaveAttribute('aria-expanded', 'false');
+  expect(await isBehindInert(page)).toEqual([true, true]);
+  await setupChoice(page, 'equipment-kettlebell', 'available').click();
+  await expect(equipmentRow(page).locator('.setup-value')).toHaveText('1 on');
+
+  await movementsRow(page).click();
+  await expect(equipment(page)).toBeHidden();
+  await atRest(page.locator(MOVEMENTS));
+  await expect(equipmentRow(page)).toHaveAttribute('aria-expanded', 'false');
+  expect(await cards.filter({ hasText: 'Kettlebell' }).count()).toBeGreaterThan(3);
   await page.keyboard.press('Escape');
-  await expect(page.locator('[data-setup-back]')).toBeFocused();
+  await expectPageIsFree(page);
 });
 
 test('Tab goes from Setup to Roll, into the panel and back, never to the page behind', async ({
@@ -1633,13 +1717,7 @@ test('a setting changed in Setup shows at once in the panel, which keeps its pla
   await expect(panel(page)).toBeVisible();
   expect(await place()).toBe(300);
 
-  await page.locator('[data-setup-row="equipment"]').click();
-  await expect(cards.filter({ hasText: 'Kettlebell' })).toHaveCount(0);
-  await setupChoice(page, 'equipment-kettlebell', 'available').click();
-  expect(await cards.filter({ hasText: 'Kettlebell' }).count()).toBeGreaterThan(3);
-  expect(await place()).toBe(300);
   // And the other way round.
-  await page.locator('[data-setup-back]').click();
   await page.locator('[data-mov-card="pushups"]').click();
   await expect(page.locator('#openAdvancedModalBtn .setup-value')).toHaveText(/changed/);
 });

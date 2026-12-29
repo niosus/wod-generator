@@ -13,6 +13,7 @@ import {
   openSetup,
   startTimer,
   endTimer,
+  equipmentView,
   PHONE,
   WIDE
 } from './fixtures/test.js';
@@ -231,7 +232,7 @@ test('Keep puts the old values back in Setup and leaves its page open', async ({
     'aria-checked',
     'true'
   );
-  await expect(page.locator('[data-setup-page="equipment"]')).toBeInViewport();
+  await expect(equipmentView(page)).toBeInViewport();
   expect(await savedPrefs(page)).toEqual(before);
   await expect(toggle(page)).toHaveText(/pause/i);
   await expectClockRunning(page);
@@ -324,7 +325,7 @@ test.describe('scrolled down', () => {
       await page.setViewportSize(viewport);
       await page.evaluate(() => window.scrollTo(0, 100));
       await openSetup(page);
-      const equipment = page.locator('[data-setup-page="equipment"]');
+      const equipment = equipmentView(page);
       await page.locator('[data-setup-row="equipment"]').click();
 
       await page.locator(button).click();

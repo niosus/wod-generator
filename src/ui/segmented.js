@@ -27,9 +27,10 @@ const hasLongWord = (options) => options.some(({ label }) => /\S{7}/.test(label)
  * @param {string} props.name value of the container's data-segmented
  * @param {string} props.label accessible name of the control
  * @param {string} props.value chosen option; no thumb when none matches
- * @param {{ value: string, label: string, fullLabel?: string, tone?: 'optional' | 'off',
+ * @param {{ value: string, label: string, fullLabel?: string, rest?: string, tone?: 'optional' | 'off',
  *   attrs?: Record<string, string> }[]} props.options `fullLabel` is read out
- *   instead of a short `label`; `tone` colors the chosen option
+ *   instead of a short `label`, and `rest` is the end that it lacks, which CSS shows where
+ *   there is room; `tone` colors the chosen option
  * @param {boolean} [props.disabled]
  */
 export function segmented({ name, label, value, options, disabled = false }) {
@@ -56,7 +57,7 @@ export function segmented({ name, label, value, options, disabled = false }) {
         aria-label=${o.fullLabel ?? nothing}
         ?disabled=${disabled}
         ${attributes(o.attrs)}
-      >${o.label}</button>`
+      >${o.label}${o.rest ? html`<span class="segmented-rest">${o.rest}</span>` : nothing}</button>`
     )}
   </div>`;
 }

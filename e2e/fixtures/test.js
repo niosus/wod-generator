@@ -227,9 +227,11 @@ export function showToast(page, message) {
   }, message);
 }
 
-/** A choice of one of Setup's segmented controls. */
+/** A choice of one of Setup's segmented controls, also of the equipment beside it. */
 export const setupChoice = (page, name, value) =>
-  page.locator(`#setupPanel [data-segmented="${name}"] [data-value="${value}"]`);
+  page.locator(
+    `:is(#setupPanel, #equipmentModal) [data-segmented="${name}"] [data-value="${value}"]`
+  );
 
 /** Pick from the menu of one of Setup's rows. */
 export async function pickFromMenu(page, row, value) {
@@ -265,6 +267,10 @@ export async function openQuestion(page) {
   await expect(page.locator('.wod-options:not([hidden]) .wod-option').first()).toBeVisible();
   await page.waitForTimeout(600); // it has unfolded and scrolled into view
 }
+
+/** Setup > Equipment: a page of the phone's sheet, or a panel beside Setup. */
+export const equipmentView = (page) =>
+  page.locator('[data-setup-page="equipment"]:not([inert]), #equipmentModal:not(.hidden)');
 
 export const MODALS = {
   advanced: {

@@ -15,6 +15,7 @@ window.scrollTo = () => {};
 
 const { AppState, WorkoutTimer } = await import('../src/core/index.js');
 const { UI } = await import('../src/ui/ui.js');
+const { openEquipment } = await import('../src/ui/modals/equipment-panel.js');
 const { isModalShown } = await import('../src/ui/modals/modal-base.js');
 
 const byId = (id) => document.getElementById(id);
@@ -28,6 +29,7 @@ after(() => WorkoutTimer.stopLoop()); // the engine is real
 const openers = {
   setupSheet: () => UI.openSetup(),
   advancedModal: () => UI.openAdvancedModal('movements'),
+  equipmentModal: openEquipment,
   movementDemoModal: () => UI.openMovementDemoModal(AppState.currentWod.items[0].movement.id),
   benchmarksModal: () => UI.openBenchmarksModal(),
   shareModal: () => UI.openShareModal(),

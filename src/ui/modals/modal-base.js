@@ -482,6 +482,7 @@ export const ESCAPE_PRIORITY = {
   benchmarks: 40,
   share: 45,
   advanced: 50,
+  equipment: 55,
   setup: 60,
   sidebar: 70
 };

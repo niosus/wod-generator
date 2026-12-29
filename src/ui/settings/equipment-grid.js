@@ -1,8 +1,30 @@
-// The list of gear on Setup's equipment page: a Have / Opt / Off switch for each.
+// The list of gear: a Have / Opt / Off switch for each. It is in the Equipment panel beside
+// Setup, or on Setup's equipment page on a phone. The icons are only in the panel, which has
+// the room.
 import { html } from 'lit-html';
 import { EQUIPMENT_CATALOG } from '../../core/index.js';
+import { icon } from '../icon.js';
 import { shortGearName } from '../labels.js';
 import { segmented } from '../segmented.js';
+
+/** By the ids of the catalog. */
+const GEAR_ICONS = {
+  bodyweight: 'person-standing',
+  running_area: 'footprints',
+  pullup_bar: 'pullup-bar',
+  gym_rings: 'gym-rings',
+  parallel_bars: 'dip-bars',
+  kettlebell: 'kettlebell',
+  dumbbell: 'dumbbell',
+  barbell: 'barbell',
+  bike_erg: 'bike',
+  row_erg: 'waves',
+  ski_erg: 'mountain-snow',
+  jump_rope: 'jump-rope',
+  plyo_box: 'box',
+  wall_ball: 'target',
+  bench: 'bench'
+};
 
 const STATE_OPTIONS = [
   { value: 'available', label: 'Have' },
@@ -10,6 +32,7 @@ const STATE_OPTIONS = [
     value: 'optional',
     label: 'Opt',
     fullLabel: 'Optional',
+    rest: 'ional',
     tone: 'optional',
     title: 'Used in workouts, with a swap offered on the card'
   },
@@ -36,8 +59,9 @@ export const equipmentList = (equipmentStates) =>
   EQUIPMENT_CATALOG.map((eq) => {
     const state = equipmentStates[eq.id] || 'off';
     return html`
-      <div class="gear-row surface-row">
-        <span class="gear-name" data-state=${state} title=${eq.name}>${shortGearName(eq)}</span>
+      <div class="gear-row surface-row" data-state=${state}>
+        ${icon(GEAR_ICONS[eq.id], 'gear-icon')}
+        <span class="gear-name" title=${eq.name}>${shortGearName(eq)}</span>
         ${segmented({
           name: `equipment-${eq.id}`,
           label: eq.name,

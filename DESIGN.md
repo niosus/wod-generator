@@ -153,7 +153,7 @@ Status colors have a text color and a background that goes with it:
 | Buttons, bars, chips, segmented controls, fields | round, `rounded-full`    |
 | Cards                                            | `--radius-card`, 24px    |
 | Dialogs                                          | `--radius-dialog`, 32px  |
-| The Movements panel beside Setup                 | none                     |
+| The panels beside Setup                          | none                     |
 | Top corners of a phone's sheet                   | `--radius-sheet`, 44px   |
 | Menus                                            | 22px, their options 16px |
 | Figures and options in a row                     | 14 to 18px               |
@@ -187,7 +187,7 @@ Only things that float have a shadow: the top and bottom buttons, the timer's ba
 - One choice out of a longer list is a row with a menu (`openMenu`). On or off is a `role="switch"`.
 - Take the classes of filters from `src/ui/control-classes.js`.
 - A button that floats is a `.float-button`, and `.float-icon` when it has only an icon.
-- An icon-only button needs an `aria-label`. Use Lucide icons through `icon()`, at 16 to 20px.
+- An icon-only button needs an `aria-label`. Use Lucide icons through `icon()`, at 16 to 22px. For gear that Lucide lacks, `src/ui/icon.js` has icons drawn with the same line.
 
 ### Timer
 
@@ -202,8 +202,9 @@ Only things that float have a shadow: the top and bottom buttons, the timer's ba
 
 ### Setup
 
-- Gear and Length are segmented controls. Format and Workouts are rows with a menu, Hard movements is a switch, Equipment slides to its list, and Movements opens its own sheet or panel.
-- Below them is how many workouts match. If none do, a warning says so. It is also at the end of the equipment list and, on a phone, of Movements, where the settings are changed that cause it.
+- Gear and Length are segmented controls. Format and Workouts are rows with a menu, Hard movements is a switch, Equipment slides to its list on a phone, and Movements opens its own sheet. On a wide screen each opens a panel beside Setup, one at a time.
+- In the Equipment panel each piece of gear has an icon, and the switches say "Optional" in full. The phone's list has no room for either.
+- Below them is how many workouts match. If none do, a warning says so. On a phone it is also at the end of the equipment list and of Movements, where the settings are changed that cause it.
 - After a change the workout is dimmed and Roll says "Update".
 
 ### Movement row

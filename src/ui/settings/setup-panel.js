@@ -1,5 +1,5 @@
-// Setup: every setting in one panel (#setupPanel), with the equipment list on a
-// second page that slides in. It also keeps whether the workout on screen still
+// Setup: every setting in one panel (#setupPanel). On a phone the equipment list is on a
+// second page that slides in, on a wide screen in a panel beside it (modals/equipment-panel.js). It also keeps whether the workout on screen still
 // matches the settings, and what the roll buttons say. The panel doesn't know
 // where it is: it fills its container, or is as tall as the page it shows.
 import { html, nothing } from 'lit-html';
@@ -7,9 +7,11 @@ import { BiomechanicalStickAnimator, MOVEMENTS_DB } from '../../core/index.js';
 import { icon } from '../icon.js';
 import { lucide } from '../lucide-icons.js';
 import { openMenu } from '../menu.js';
+import { isEquipmentOpen } from '../modals/equipment-panel.js';
 import { animateHeight, MS, play } from '../motion.js';
 import { renderOwned } from '../render-owned.js';
 import { segmented } from '../segmented.js';
+import { isWide } from '../wide-screen.js';
 import { equipmentList } from './equipment-grid.js';
 
 /** How long the row says that the setup link was copied, as long as a toast. */
@@ -191,8 +193,9 @@ const rootPage = (state) => {
   `;
 };
 
-// `inert` is set by showSetupPage(), not by lit.
-const equipmentPage = (state) => html`
+// Only on a phone. page-frame.js puts the list (#equipmentGrid) into its place. `inert` is set
+// by showSetupPage(), not by lit.
+const equipmentPage = () => html`
   <div class="setup-page" data-setup-page="equipment" inert>
     <div class="setup-bar">
       <div class="setup-bar-side">
@@ -203,7 +206,7 @@ const equipmentPage = (state) => html`
       <h2 class="setup-title">Equipment</h2>
     </div>
     <div class="setup-scroll">
-      <div id="equipmentGrid" class="surface-group">${equipmentList(state.equipmentStates)}</div>
+      <div data-equipment-place></div>
       <p data-pool-warning class="pool-warning" role="status"></p>
     </div>
   </div>
@@ -222,7 +225,7 @@ export function renderSetupPanel(state, { outdated }) {
   if (!panel) return;
   renderOwned(
     html`
-      <div class="setup-viewport">${rootPage(state)}${equipmentPage(state)}</div>
+      <div class="setup-viewport">${rootPage(state)}${equipmentPage()}</div>
       <div class="setup-footer">
         <button type="button" id="generateWodBtn" class="roll-button press">
           <span data-roll-icon>${icon('refresh-cw')}</span><span data-roll-label .textContent=${rollLabel(outdated)}></span>
@@ -231,6 +234,7 @@ export function renderSetupPanel(state, { outdated }) {
     `,
     panel
   );
+  renderOwned(equipmentList(state.equipmentStates), document.getElementById('equipmentGrid'));
 }
 
 // ---------------------------------------------------------------------------
@@ -375,12 +379,22 @@ export function bindSetupPanel({ ui, getState }) {
     row.focus({ preventScroll: true });
   };
 
+  // The same, but on a phone it is Setup's other page.
+  const toggleEquipment = (row) => {
+    if (!isWide()) showSetupPage('equipment');
+    else if (!isEquipmentOpen()) ui.openSetup('equipment');
+    else {
+      ui.closeEquipment();
+      row.focus({ preventScroll: true });
+    }
+  };
+
   const onTap = {
     '[data-segmented="gear"] button': (button) => setPreset(button.dataset.value),
     '[data-segmented="duration"] button': (button) => setRule('duration', button.dataset.value),
     '[data-setup-menu]': openRowMenu,
     '[role="switch"]': setHardMovements,
-    '[data-setup-row="equipment"]': () => showSetupPage('equipment'),
+    '[data-setup-row="equipment"]': toggleEquipment,
     '[data-setup-row="movements"]': toggleMovements,
     '[data-setup-back]': () => showSetupPage('root')
   };

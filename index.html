@@ -570,6 +570,23 @@
     </div>
   </dialog>
 
+  <!-- EQUIPMENT ON A WIDE SCREEN: a panel beside Setup. A phone has it as a page of Setup, where
+       src/ui/shell/page-frame.js moves #equipmentGrid to. -->
+  <dialog id="equipmentModal" aria-labelledby="equipmentModalTitle" tabindex="-1" autofocus
+    data-surface="sheet" data-wide="panel" class="app-modal fixed inset-0 z-50 hidden">
+    <div id="equipmentModalCard" class="surface h-full overflow-y-auto">
+      <div class="surface-handle">
+        <h2 id="equipmentModalTitle" class="surface-title">Equipment</h2>
+        <button id="closeEquipmentModalBtn" type="button" aria-label="Close" class="surface-close press">
+          <i data-lucide="x" class="w-[20px] h-[20px]"></i>
+        </button>
+      </div>
+      <div id="equipmentModalBody" class="surface-body">
+        <div id="equipmentGrid" class="surface-group"></div>
+      </div>
+    </div>
+  </dialog>
+
   <!-- MOVEMENT DEMO, CUES & SCALING PROGRESSION MODAL -->
   <dialog id="movementDemoModal" aria-labelledby="demoModalTitle" tabindex="-1" autofocus
     data-surface="sheet" class="app-modal fixed inset-0 z-[60] hidden">

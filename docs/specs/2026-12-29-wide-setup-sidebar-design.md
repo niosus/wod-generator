@@ -18,6 +18,8 @@ alone on screen, as on a phone, with Setup one click away.
   "Update" after a change, and floats over Movements too. At the end of the page it is on the line of the
   version, between the footer's texts. If it would cover one, the footer makes room and Roll is below it.
 - **Movements** has straight corners: it is a column beside Setup, not a card.
+- **Equipment** opens as such a column too, 480px wide, with an icon for each piece of gear. One of the two is
+  open at a time, and a roll closes it. On a phone it stays a page of Setup.
 - **Timer:** while its card is open Roll is hidden, as on a phone. It is back when the timer is closed or a
   setting was changed.
 - **Start** stays beside the title.

@@ -160,8 +160,9 @@ nothing changes behind Safari's status bar.
 
 ### The panel beside Setup
 
-Movements has `data-wide="panel"`: from 1024px it slides out from under `#setupColumn`. It
-is opened with `show()`, so it is not modal and not in the top layer, where it could not
+Movements and Equipment have `data-wide="panel"`: from 1024px they slide out from under
+`#setupColumn`, one at a time. Equipment is only used there, and closes when the window gets
+narrow. `--panel-width` sets the width. A panel is opened with `show()`, so it is not modal and not in the top layer, where it could not
 lie under the sidebar. `modals/side-panel.js` makes `.page-content` and `#appHeader` inert instead,
 and the page doesn't scroll. Setup stays in use, and so does Roll, which floats over the panel: what changes there is drawn in the panel
 as well. The toast and a menu of Setup stay in `<body>` and are over it.
@@ -242,14 +243,16 @@ or a resize. That tap still does what it was meant for.
 ## Setup panel
 
 `settings/setup-panel.js` draws every setting into `#setupPanel`: the first page
-and the equipment list that slides over it (`showSetupPage`). It doesn't know
+and, on a phone, the page with the equipment list that slides over it (`showSetupPage`). It doesn't know
 where the panel is: `shell/page-frame.js` moves it. It also keeps
 whether the workout on screen is out of date. Every `[data-roll-label]` then says
 "Update" instead of "Roll". The rest of `settings/`:
 
-- `equipment-grid.js`: the list with the Have / Opt / Off switches.
+- `equipment-grid.js`: the list with the Have / Opt / Off switches. It is one element,
+  `#equipmentGrid`, which `page-frame.js` moves between Setup's page and `#equipmentModal`,
+  the panel of a wide screen (`modals/equipment-panel.js`).
 - `pool-summary.js`: how many workouts match, or a warning that none do. The warning is also
-  at the end of the equipment list and, on a phone, of Movements (`[data-pool-warning]`).
+  on a phone at the end of the equipment list and of Movements (`[data-pool-warning]`).
 - `movement-matrix.js`: the filters, movement cards and intensity chart of
   Movements (`modals/advanced-modal.js`).
 

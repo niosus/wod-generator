@@ -22,6 +22,7 @@ window.matchMedia = (query) => ({
 const { AppState } = await import('../src/core/index.js');
 const { getActiveModalCount, isModalShown } = await import('../src/ui/modals/modal-base.js');
 const { reshapeModals } = await import('../src/ui/modals/reshape-modals.js');
+const { closeEquipment, isEquipmentOpen } = await import('../src/ui/modals/equipment-panel.js');
 const { closeAdvancedModal, openAdvancedModal } = await import(
   '../src/ui/modals/advanced-modal.js'
 );
@@ -152,6 +153,52 @@ test('a closed sheet keeps no mark of having lain over another one', async () =>
   assert.ok(movements.classList.contains('hidden'));
   assert.equal(movements.hasAttribute('data-stacked'), false);
   frame.closeSetup();
+});
+
+// ---------------------------------------------------------------------------
+// Equipment: a page of Setup, or a panel beside it
+// ---------------------------------------------------------------------------
+
+const equipment = byId('equipmentModal');
+const list = () => byId('equipmentGrid');
+const setupPage = (name) => panel.querySelector(`[data-setup-page="${name}"]`);
+
+test('the equipment list is on a page of Setup on a phone and in a panel on a wide screen', () => {
+  assert.ok(setupPage('equipment').contains(list()));
+  frame.openSetup('equipment');
+  assert.equal(setupPage('equipment').inert, false);
+  assert.equal(isEquipmentOpen(), false);
+  frame.closeSetup();
+
+  turn(true);
+  assert.ok(equipment.contains(list()));
+  frame.openSetup('equipment');
+  assert.equal(equipment.getAttribute('open'), '');
+  assert.equal(setupPage('root').inert, false);
+  assert.deepEqual(isInert(), [true, true]);
+  assert.equal(list().querySelectorAll('.gear-icon').length, list().children.length);
+  closeEquipment();
+  assert.deepEqual(isInert(), [false, false]);
+  assert.equal(getActiveModalCount(), 0);
+});
+
+test('open equipment stays open when the window gets wide, and closes when it gets narrow', () => {
+  frame.openSetup('equipment');
+  const button = list().querySelector('button');
+  button.focus();
+  turn(true);
+  assert.equal(isModalShown(sheet), false);
+  assert.ok(isEquipmentOpen());
+  assert.equal(document.activeElement, button);
+  assert.equal(getActiveModalCount(), 1);
+
+  turn(false);
+  assert.equal(isEquipmentOpen(), false);
+  assert.ok(equipment.classList.contains('hidden'));
+  assert.ok(setupPage('equipment').contains(list()));
+  assert.equal(setupPage('root').inert, false);
+  assert.deepEqual(isInert(), [false, false]);
+  assert.equal(getActiveModalCount(), 0);
 });
 
 test('the focus shows its ring only when the last input came from the keyboard', () => {
