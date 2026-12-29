@@ -510,9 +510,14 @@ export function bindTimerDock({ ui }) {
     handleTimerContainerClick(e);
   });
   card.addEventListener('click', handleTimerContainerClick);
-  // Turning the phone hides the one that has the focus.
+  // Turning the phone hides the one that has the focus. The browser may have taken the focus
+  // from it by then.
+  let lastFocused = null;
+  document.addEventListener('focusin', (e) => (lastFocused = e.target));
   wideScreen().addEventListener('change', () => {
-    if (timerCards().some((el) => el.contains(document.activeElement))) focusToggle();
+    const active = document.activeElement;
+    const had = active === document.body ? lastFocused : active;
+    if (ui._isTimerOpen && timerCards().some((el) => el.contains(had))) focusToggle();
   });
 
   timerFocusModal.bindTimerFocusModal({ ui: ui, onTimerClick: handleTimerContainerClick });

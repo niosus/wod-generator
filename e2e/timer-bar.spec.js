@@ -193,7 +193,14 @@ test('the focus goes to the timer when what had it is gone', async ({ page }) =>
   await gotoApp(page);
   await startTimer(page);
   await expect(toggle(page)).toBeFocused();
-  for (const size of [PHONE, WIDE]) {
+  for (const [size, isLate] of [
+    [PHONE, false],
+    [WIDE, false],
+    [PHONE, true],
+    [WIDE, true]
+  ]) {
+    // The browser may take the focus from what is hidden before the app hears of the change.
+    if (isLate) await toggle(page).blur();
     await page.setViewportSize(size);
     await expect(toggle(page)).toBeFocused();
   }
