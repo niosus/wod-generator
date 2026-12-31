@@ -369,6 +369,10 @@
                 </div>
                 <button type="button" data-timer-action="finish" data-timer-part="finish" hidden
                   class="timer-finish press hover-layer">Finish</button>
+                <button type="button" data-timer-action="restart" data-timer-paused data-away aria-label="Restart" title="Restart"
+                  class="timer-restart press hover-layer">
+                  <i data-lucide="rotate-ccw"></i>
+                </button>
                 <button type="button" data-timer-action="toggle" class="timer-toggle press">
                   <span data-timer-toggle-icon="play" class="inline-flex"><i data-lucide="play" class="fill-current"></i></span>
                   <span data-timer-toggle-icon="pause" class="hidden"><i data-lucide="pause" class="fill-current"></i></span>
@@ -379,7 +383,7 @@
                   class="timer-icon press hover-layer">
                   <i data-lucide="maximize-2"></i>
                 </button>
-                <button type="button" data-timer-action="close" aria-label="Close timer" title="Close timer"
+                <button type="button" data-timer-action="stop" aria-label="Stop and close" title="Stop and close"
                   class="timer-icon press hover-layer">
                   <i data-lucide="x"></i>
                 </button>
@@ -484,6 +488,10 @@
        adds its Log button after the buttons at its end. -->
   <aside id="wodTimerCompactCard" aria-label="Workout timer" class="timer-bar glass">
     <div class="round-wave" aria-hidden="true"></div>
+    <button type="button" data-timer-action="stop" aria-label="Stop and close" title="Stop and close"
+      class="timer-stop press hover-layer">
+      <i data-lucide="x"></i>
+    </button>
     <button type="button" data-timer-action="focus" title="Full-screen timer" class="timer-bar-open press">
       <span class="timer-bar-clock">
         <span data-timer-clock class="timer-clock"></span>
@@ -493,8 +501,6 @@
       <span class="sr-only">Full-screen timer</span>
     </button>
     <div class="timer-controls">
-      <button type="button" data-timer-action="end" data-timer-part="end" hidden title="Pause and hide the timer"
-        class="timer-end press hover-layer">End</button>
       <button type="button" data-timer-action="finish" data-timer-part="finish" hidden
         class="timer-finish press hover-layer">Finish</button>
       <button type="button" data-timer-action="round-plus" data-timer-context-btn data-timer-part="rounds" hidden
@@ -503,6 +509,10 @@
         <span data-timer-round-word class="timer-round-word"></span>
         <span class="sr-only">Add a round</span>
         <span class="timer-plus"><i data-lucide="plus"></i></span>
+      </button>
+      <button type="button" data-timer-action="restart" data-timer-paused data-away aria-label="Restart" title="Restart"
+        class="timer-restart press hover-layer">
+        <i data-lucide="rotate-ccw"></i>
       </button>
       <button type="button" data-timer-action="toggle" class="timer-toggle press">
         <span data-timer-toggle-icon="play" class="inline-flex"><i data-lucide="play" class="fill-current"></i></span>
@@ -767,8 +777,16 @@
       </div>
 
       <div class="timer-full-controls">
-        <button type="button" data-timer-action="end" title="Pause and hide the timer" class="timer-full-button press">
-          End
+        <!-- Beside the large button while it is paused -->
+        <button type="button" data-timer-action="stop" data-timer-paused data-away
+          class="timer-full-button timer-full-side press">
+          <i data-lucide="square" class="fill-current"></i>
+          <span>Stop</span>
+        </button>
+        <button type="button" data-timer-action="restart" data-timer-paused data-away
+          class="timer-full-button timer-full-side press">
+          <i data-lucide="rotate-ccw"></i>
+          <span>Restart</span>
         </button>
         <button type="button" data-timer-action="toggle" class="timer-full-button timer-full-toggle press">
           <span data-timer-toggle-icon="play" class="inline-flex"><i data-lucide="play" class="fill-current"></i></span>
@@ -776,15 +794,11 @@
           <span data-timer-toggle-icon="restart" class="hidden"><i data-lucide="rotate-ccw"></i></span>
           <span data-timer-toggle-label>Start</span>
         </button>
-        <button type="button" data-timer-action="reset" aria-label="Reset timer" title="Reset timer"
-          class="timer-full-button timer-full-reset press">
-          <i data-lucide="rotate-ccw"></i>
-        </button>
       </div>
     </div>
   </dialog>
 
-  <!-- TIMER RESET CONFIRMATION -->
+  <!-- THE QUESTION BEFORE A TIMER IS LOST. shell/timer-reset-guard.js has the words -->
   <dialog id="timerResetDialog" aria-labelledby="timerResetDialogTitle" aria-describedby="timerResetDialogDesc" tabindex="-1"
     data-surface="dialog" class="app-modal fixed inset-0 z-[70] hidden">
     <div id="timerResetCard" class="surface overflow-y-auto p-5 text-center" style="--dialog-width: 20rem">

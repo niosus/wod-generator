@@ -14,7 +14,7 @@ import {
   pickWorkouts,
   rollBtn,
   startTimer,
-  endTimer
+  askStop
 } from './fixtures/test.js';
 
 const SHARE_LINKS = JSON.parse(
@@ -516,12 +516,19 @@ test('everything works with the keyboard alone, from the length to the end of th
   await goTo('#wodTimerDesktopCard [data-timer-action="focus"]');
   await press('Enter');
   await expect(page.locator('#timerFocusModal')).toBeVisible();
-  await goTo('#timerFocusModal [data-timer-action="end"]');
+  await expect(page.locator('#timerFocusModal [data-timer-phase]')).not.toHaveText('Get ready');
+  await page.waitForTimeout(1100);
+  await goTo('#timerFocusModal [data-timer-action="toggle"]');
+  await press('Enter');
+  await goTo('#timerFocusModal [data-timer-action="stop"]', 'Shift+Tab');
+  await press('Enter');
+  await expect(focused).toHaveText('Keep going');
+  await goTo('#timerResetConfirmBtn', 'Shift+Tab');
   await press('Enter');
   await expect(page.locator('#timerFocusModal')).toBeHidden();
   await expect(page.locator('#wodTimerSection')).toBeHidden();
   await expect(page.locator('#wodStartBtn')).toBeFocused();
-  await expect(page.locator('#wodStartBtn')).toHaveAccessibleName(/^Continue timer/);
+  await expect(page.locator('#wodStartBtn')).toHaveAccessibleName(/^Start timer/);
 });
 
 test('a row that opens at the end of the screen comes up above the bottom bar', async ({
@@ -1111,9 +1118,7 @@ test('over another sheet, in a dialog and in one that fills the screen, the edge
   await page.keyboard.press('Escape');
   await expect(page.locator('#scaleModal')).toBeHidden();
 
-  await startTimer(page);
-  await endTimer(page);
-  await rollBtn(page).click();
+  await askStop(page);
   await restingBox(page, '#timerResetDialog');
   await expect.poll(() => edges(page)).toEqual([LIGHT_DIMMED, null]);
 });
@@ -1213,9 +1218,7 @@ test('the strips leave as soon as the closing starts, and are back when it is op
   expect(await stripsAfter('#scaleModal', 'escape')).toEqual({ isShown: true, strips: 0 });
   await expect(page.locator('#scaleModal')).toBeHidden();
 
-  await startTimer(page);
-  await endTimer(page);
-  await rollBtn(page).click();
+  await askStop(page);
   await restingBox(page, '#timerResetDialog');
   expect(await stripsAfter('#timerResetDialog', 'nothing')).toEqual({ isShown: true, strips: 1 });
   expect(await stripsAfter('#timerResetDialog', 'escape')).toEqual({ isShown: true, strips: 0 });

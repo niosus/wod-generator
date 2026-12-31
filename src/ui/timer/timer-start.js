@@ -19,21 +19,13 @@ const setShown = (shown) => document.documentElement.classList.toggle(OPEN, show
 
 const clockText = (seconds) => WorkoutTimer.formatClock(seconds).replace(/^0/, '');
 
-/** Counting down, running or paused. */
-const hasStarted = (snap) => ['countdown', 'running', 'paused'].includes(snap?.status);
-
 /**
- * What a start button says: the length, or the time left of a timer that was hidden.
+ * What a start button says: the length.
  * @param {object} wod
  * @param {{ totalSeconds: number }} plan from WorkoutTimer
- * @param {{ status: string, elapsedSec?: number } | null} snap from WorkoutTimer
  * @returns {{ text: string, label: string }}
  */
-export function startButtonText(wod, plan, snap) {
-  if (hasStarted(snap)) {
-    const left = clockText(plan.totalSeconds - snap.elapsedSec);
-    return { text: left, label: `Continue timer, ${left} left` };
-  }
+export function startButtonText(wod, plan) {
   const length = clockText(plan.totalSeconds);
   return {
     text: length,
@@ -42,9 +34,9 @@ export function startButtonText(wod, plan, snap) {
 }
 
 /** Draw #wodTimeCapBadge in the phone's bottom bar and #wodStartBtn beside the title. */
-export function renderStartButtons(wod, plan, snap) {
+export function renderStartButtons(wod, plan) {
   const isEmpty = !plan || !wod?.items?.length;
-  const { text, label } = isEmpty ? {} : startButtonText(wod, plan, snap);
+  const { text, label } = isEmpty ? {} : startButtonText(wod, plan);
   for (const id of ['wodTimeCapBadge', 'wodStartBtn']) {
     const button = byId(id);
     button.classList.toggle('hidden', isEmpty);

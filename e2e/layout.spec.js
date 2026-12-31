@@ -6,7 +6,7 @@ import {
   expect,
   atRest,
   DEFAULT_SEED,
-  endTimer,
+  askStop,
   gotoApp,
   MODALS,
   openSetup,
@@ -262,10 +262,9 @@ test.describe('with a finger', () => {
     page
   }) => {
     await loaded(page);
-    await startTimer(page);
-    await endTimer(page);
     await page.evaluate(() => window.scrollTo(0, 60));
-    await rollBtn(page).click();
+    await askStop(page);
+    await page.evaluate(() => window.scrollTo(0, 60));
     const card = page.locator('#timerResetCard');
     await atRest(card);
     const { height } = page.viewportSize();
@@ -873,7 +872,7 @@ for (const size of [PHONE, { width: 844, height: 390 }, { width: 320, height: 56
     await gotoApp(page);
     await startBtn(page).click();
     await page.locator('[data-timer-action="focus"]:visible').first().click();
-    for (const action of ['toggle', 'reset', 'mute', 'end']) {
+    for (const action of ['toggle', 'mute']) {
       await expect(page.locator(`#timerFocusCard [data-timer-action="${action}"]`)).toBeInViewport({
         ratio: 1
       });
@@ -881,26 +880,13 @@ for (const size of [PHONE, { width: 844, height: 390 }, { width: 320, height: 56
   });
 }
 
-test('both start buttons follow the timer', async ({ page }) => {
+test('both start buttons say how long the workout is', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await loaded(page);
   await expect(startBtn(page)).toHaveText(/^\s*\d+:00\s*$/);
   await expect(startBtn(page)).toHaveAccessibleName(/^Start timer, \d+:00( cap)?$/);
   await page.setViewportSize(WIDE);
   await expect(startBtn(page)).toHaveText(/^\s*\d+:00\s*$/);
-  await startTimer(page);
-  await expect(page.locator('#wodTimerDesktopCard [data-timer-phase]')).not.toHaveText(
-    /get ready/i,
-    { timeout: 10_000 }
-  );
-  await page.waitForTimeout(1100);
-  await page.locator('#wodTimerDesktopCard [data-timer-action="close"]').click();
-  await expect(startBtn(page)).toHaveText(/^\s*\d+:[0-5]\d\s*$/);
-  const left = (await startBtn(page).textContent()).trim();
-  expect(left).not.toMatch(/:00$/);
-  await expect(startBtn(page)).toHaveAccessibleName(`Continue timer, ${left} left`);
-  await page.setViewportSize(PHONE);
-  await expect(startBtn(page)).toHaveText(left);
 });
 
 for (const reducedMotion of ['no-preference', 'reduce']) {

@@ -43,6 +43,8 @@ const tap = (selector, { after = 1000, detail = 1, x = 0, y = 0 } = {}) => {
   $(selector).dispatchEvent(click);
 };
 
+const nextTask = () => new Promise((resolve) => setTimeout(resolve));
+
 /** Show a workout of `format` in the full screen, `status` after a minute. */
 function show(format, status = 'running', { count = 3 } = {}) {
   AppState.format = format;
@@ -107,7 +109,7 @@ test('the area does not count in the countdown, while paused and when finished',
     assert.equal($(AREA).getAttribute('aria-disabled'), 'true');
     assert.match(textOf('[data-timer-tap-hint]'), new RegExp(hint));
     // The rest is done with the small buttons.
-    const canCorrect = status !== 'countdown';
+    const canCorrect = status === 'finished';
     assert.deepEqual([$(MINUS).hidden, $(PLUS).hidden], [!canCorrect, !canCorrect]);
     if (canCorrect) {
       tap(PLUS);
@@ -131,14 +133,16 @@ test('For time has Finish in its place, and then the result', () => {
   assert.equal(textOf('[data-timer-action="toggle"]'), 'Restart');
 });
 
-test('after Finish the timer starts over at once, but not by a double tap', () => {
+test('after Finish the timer goes back to the start at once, but not by a double tap', async () => {
   const restart = '[data-timer-action="toggle"]';
   show('FOR_TIME');
   tap(AREA, { x: 200, y: 700 });
   tap(restart, { after: 150, x: 200, y: 716 }); // the second tap landed lower
+  await nextTask();
   assert.equal(WorkoutTimer.getStatus(), 'finished');
   tap(restart, { after: 300, x: 200, y: 780 });
-  assert.notEqual(WorkoutTimer.getStatus(), 'finished');
+  await nextTask();
+  assert.equal(WorkoutTimer.getStatus(), 'idle');
 });
 
 test('an EMOM and a Tabata show the current movement, and then that it is over', () => {
@@ -162,12 +166,17 @@ test('a list names every movement with its reps first', () => {
   assert.ok(rows.some((row) => /^\d/.test(row.querySelector('b')?.textContent)));
 });
 
-test('End pauses and hides the timer, and the page is let go of before anything else', () => {
+test('Stop pauses and asks, and then the page is let go of', async () => {
   for (const isWide of [false, true]) {
     wide = isWide;
     show('AMRAP');
-    tap('[data-timer-action="end"]');
+    tap('[data-timer-action="stop"]');
     assert.equal(WorkoutTimer.getStatus(), 'paused');
+    await nextTask();
+    assert.ok(UI._isTimerFocusOpen);
+    document.getElementById('timerResetConfirmBtn').click();
+    await nextTask();
+    assert.equal(WorkoutTimer.getStatus(), 'idle');
     assert.ok(!UI._isTimerOpen && !UI._isTimerFocusOpen);
     assert.equal(document.activeElement.id, isWide ? 'wodStartBtn' : 'wodTimeCapBadge');
   }

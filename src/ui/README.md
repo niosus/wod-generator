@@ -27,20 +27,23 @@ registers through `WodrollExtensions` (`extensions.js`), adds its buttons to thi
 opens its own screens over it. `test/ios-wrapper-contract.test.js` checks the places it needs.
 Keep these:
 
-| What                                                                                              | For                                       |
-| ------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `#appHeader nav` with the parent of `#themeToggleBtn` as its child                                | Logbook goes before the light/dark button |
-| `#shareWodBtn`, in a parent with room for one more button                                         | Log goes before it                        |
-| `#wodTimerCompactCard [data-timer-context-btn]` and `#timerFocusCard [data-timer-action="reset"]` | Log goes after them, in the same parent   |
-| `#wodTimerDesktopCard`                                                                            | Log goes at its end                       |
-| `UI.displayWod`, `showToast`, `showSharedNotice`, `applyTheme`, `_guardTimerFromWorkoutReplace`   | A workout from the logbook or a link      |
-| `WorkoutSharing.readSharedLink`, `UI.closeAllModals`                                              | A link to the website opened in the app   |
-| `UI._hasTimerInProgress`, `_confirmTimerReset`, `_runWithTimerResetAllowed`                       | To ask before a link resets the timer     |
-| `UI.renderEquipmentGrid`, `renderParameterControls`, `renderMovementMatrix`                       | Settings from a link                      |
-| `UI._openModalEl`, `_closeModalEl` and `UI.close…Modal`                                           | Its screens, and going back               |
-| The variables at the top of `css/styles.css`                                                      | Colors of its screens                     |
-| The hooks `onInit`, `onWodDisplayed`, `onTimerSnapshot`, `onWorkoutFinished`                      | To start, and follow workout and timer    |
-| `AppState`, `UI`, `WorkoutTimer`, `WorkoutSharing` in what `onInit` gets                          | What it reads and calls                   |
+| What                                                                                            | For                                        |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `#appHeader nav` with the parent of `#themeToggleBtn` as its child                              | Logbook goes before the light/dark button  |
+| `#wodTitle`                                                                                     | The name of the workout in its questions   |
+| `#shareWodBtn`, in a parent with room for one more button                                       | Log goes before it                         |
+| `#wodTimerCompactCard` with its parts and buttons (`data-timer-…`)                              | Its own small timer says and does the same |
+| `.timer-full-controls`                                                                          | Log goes at its end                        |
+| `#wodTimerDesktopCard`                                                                          | Log goes at its end                        |
+| `UI.displayWod`, `showToast`, `showSharedNotice`, `applyTheme`, `_guardTimerFromWorkoutReplace` | A workout from the logbook or a link       |
+| `WorkoutSharing.readSharedLink`, `UI.closeAllModals`                                            | A link to the website opened in the app    |
+| `UI._hasTimerInProgress`, `_confirmTimerReset`, `_runWithTimerResetAllowed`                     | To ask before a link resets the timer      |
+| `UI.confirmTimerStop`, `confirmTimerRestart` (each says whether to go on), `closeWorkoutTimer`  | To ask about them in its own way           |
+| `UI.renderEquipmentGrid`, `renderParameterControls`, `renderMovementMatrix`                     | Settings from a link                       |
+| `UI._openModalEl`, `_closeModalEl` and `UI.close…Modal`                                         | Its screens, and going back                |
+| The variables at the top of `css/styles.css`                                                    | Colors of its screens                      |
+| The hooks `onInit`, `onWodDisplayed`, `onTimerSnapshot`, `onWorkoutFinished`                    | To start, and follow workout and timer     |
+| `AppState`, `UI`, `WorkoutTimer`, `WorkoutSharing` in what `onInit` gets                        | What it reads and calls                    |
 
 `public/.well-known/apple-app-site-association` lets links to wodroll.app open the app.
 `test/app-links.test.js` checks it, and the deploy checks that it is online.
@@ -328,14 +331,15 @@ rest, scrolled and with a sheet open.
 - `timer/timer-dock.js`: the phone's timer bar (`#wodTimerCompactCard`), the wide card
   (`#wodTimerDesktopCard`), what the full screen has in common with them, and the cue
   effects, plus `bindTimerDock`. `UI.startWorkoutTimer` opens the timer and starts it,
-  `UI.openWorkoutTimer` only opens it, `UI.closeWorkoutTimer` pauses and hides it.
+  `UI.openWorkoutTimer` only opens it, `UI.closeWorkoutTimer` clears and hides it.
+  `UI.stopWorkoutTimer` and `UI.restartWorkoutTimer` ask first (`shell/timer-reset-guard.js`).
   `[data-timer-part]` marks what only some formats show: `rounds`, `finish` and `now`.
   Functions that need the facade take `ui` first and call back through it, and the
   timer's render keys (`_lastFocusKey`, …) stay on `UI`.
 - `timer/timer-full.js`: the rest of the full-screen timer (`#timerFocusModal`, a `full`
   sheet, `modals/timer-focus-modal.js`): the current movement or the list, and the area to
-  tap (`tapAreaOf`). All of that area counts only while the clock runs. While paused and when
-  finished, + and − correct the count.
+  tap (`tapAreaOf`). All of that area counts only while the clock runs. When finished, + and −
+  correct the count.
 - `timer/second-tap.js`: the second tap of a double tap does nothing where the first one
   has just put another button under the finger. Taps that count rounds and go on when the
   time is over do nothing either.

@@ -40,12 +40,10 @@ function render(format, status, more = {}) {
   });
 }
 
-/** The parts that show, which have to be the same on both cards. Only the bar has End. */
+/** The parts that show, which have to be the same on both cards. */
 function visible() {
   const [bar, card] = CARDS.map((el) =>
-    [...el.querySelectorAll('[data-timer-part]:not([hidden], .timer-end)')].map(
-      (p) => p.dataset.timerPart
-    )
+    [...el.querySelectorAll('[data-timer-part]:not([hidden])')].map((p) => p.dataset.timerPart)
   );
   assert.deepEqual(bar, card);
   return bar;
@@ -75,20 +73,18 @@ test('what is over shows no control for going on', () => {
   assert.deepEqual(visible(), ['rounds']);
 });
 
-test('the bar can end whatever does not run', () => {
-  const end = CARDS[0].querySelector('[data-timer-action="end"]');
-  for (const format of ['AMRAP', 'FOR_TIME', 'EMOM', 'INTERVALS']) {
-    for (const [status, canEnd] of [
-      ['idle', true],
-      ['countdown', false],
-      ['running', false],
-      ['paused', true],
-      ['finished', true]
-    ]) {
-      render(format, status);
-      assert.equal(!end.hidden, canEnd, `${format} ${status}`);
-      assert.equal(CARDS[0].hasAttribute('data-can-end'), canEnd);
+test('only while paused is there Restart, and then nothing counts', () => {
+  for (const status of ['idle', 'countdown', 'running', 'paused', 'finished']) {
+    render('AMRAP', status);
+    const isPaused = status === 'paused';
+    for (const card of CARDS) {
+      const restart = card.querySelector('[data-timer-action="restart"]');
+      assert.equal(!restart.hasAttribute('data-away'), isPaused, status);
+      const plus = card.querySelector('[data-timer-action="round-plus"]');
+      assert.equal(plus.getAttribute('aria-disabled'), String(isPaused));
     }
+    render('FOR_TIME', status);
+    assert.deepEqual(visible(), status === 'running' ? ['finish'] : []);
   }
 });
 

@@ -79,7 +79,7 @@ const problems = (page) =>
       '.timer-full-controls'
     ]
       .map((selector) => card.querySelector(selector))
-      .filter((el) => el.checkVisibility());
+      .filter((el) => el.checkVisibility({ visibilityProperty: true }));
     for (const [i, el] of parts.entries()) {
       for (const other of parts.slice(i + 1)) {
         if (over(seen(el), seen(other))) bad.push(`${name(el)} over ${name(other)}`);
@@ -88,7 +88,12 @@ const problems = (page) =>
     for (const el of card.querySelectorAll(
       'button, h2, li, p, canvas, [data-timer-clock], [data-timer-phase], .timer-tap-area > *'
     )) {
-      if (!el.checkVisibility() || !el.textContent.trim() || el.matches('.sr-only')) continue;
+      if (
+        !el.checkVisibility({ visibilityProperty: true }) ||
+        !el.textContent.trim() ||
+        el.matches('.sr-only')
+      )
+        continue;
       const box = seen(el);
       if (box.isGone) continue;
       if (box.left < 0 || box.right > innerWidth || box.top < 0 || box.bottom > innerHeight) {
@@ -107,7 +112,7 @@ const problems = (page) =>
       }
     }
     for (const el of card.querySelectorAll('button')) {
-      if (!el.checkVisibility()) continue;
+      if (!el.checkVisibility({ visibilityProperty: true })) continue;
       const { width, height } = el.getBoundingClientRect();
       if (width < 44 || height < 44) bad.push(`small: ${name(el)}`);
     }
@@ -138,9 +143,11 @@ for (const [width, height, text] of [
       await openFull(page);
       for (const status of ['countdown', 'running', 'paused', 'finished']) {
         await drawTimerAs(page, status);
+        await page.waitForTimeout(400); // the buttons have split
         expect(await problems(page), `${format} ${status}`).toEqual([]);
         expect(await hiddenAtTheEnd(page), `${format} ${status}`).toEqual([]);
-        for (const action of ['end', 'toggle', 'reset', 'mute']) {
+        const extra = status === 'paused' ? ['stop', 'restart'] : [];
+        for (const action of [...extra, 'toggle', 'mute']) {
           await expect(inFull(page, action)).toBeInViewport({ ratio: 1 });
         }
       }
@@ -150,14 +157,28 @@ for (const [width, height, text] of [
   });
 }
 
+test('Pause splits into three buttons, and does not jump', async ({ page }) => {
+  await gotoApp(page);
+  await runningTimer(page, 'FOR_TIME', { isLive: true });
+  await openFull(page);
+  const moving = await page.locator(CARD).evaluate((card) => {
+    card.querySelector('[data-timer-action="toggle"]').click();
+    return [...card.querySelectorAll('[data-timer-paused]')].map((el) =>
+      el.getAnimations().map((a) => a.transitionProperty)
+    );
+  });
+  expect(moving.length).toBeGreaterThan(0);
+  for (const properties of moving) {
+    expect(properties).toEqual(expect.arrayContaining(['flex-grow', 'opacity']));
+  }
+});
+
 test('it fills the screen as a part of the page, with the strip at the top on a phone', async ({
   page
 }) => {
   await page.setViewportSize({ width: 390, height: 600 });
   await gotoApp(page);
-  await startTimer(page);
-  // Paused, because the wide card gets a line more when the countdown is over.
-  await page.locator('[data-timer-action="toggle"]:visible').click();
+  await runningTimer(page, 'EMOM', { status: 'paused' });
   for (const size of [
     { width: 390, height: 600 },
     { width: 1280, height: 400 }
@@ -206,18 +227,21 @@ for (const width of [390, 1280]) {
   });
 }
 
-test('End on a scrolled wide page leaves the movements where they are', async ({ page }) => {
+test('Stop on a scrolled wide page leaves the movements where they are', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 500 });
   await gotoApp(page);
-  await runningTimer(page, 'EMOM');
+  await runningTimer(page, 'EMOM', { isLive: true });
   await page.evaluate(() => window.scrollTo(0, 240));
   const top = () => page.locator('#wodCardBody').evaluate((el) => el.getBoundingClientRect().top);
   const before = await top();
   await openFull(page);
+  await inFull(page, 'toggle').click();
+  await page.waitForTimeout(400);
+  await inFull(page, 'stop').click();
   // From the frame of the tap on.
   const tops = await page.evaluate(async () => {
     const seen = [];
-    document.querySelector('#timerFocusCard [data-timer-action="end"]').click();
+    document.getElementById('timerResetConfirmBtn').click();
     const body = document.getElementById('wodCardBody');
     for (let i = 0; i < 40; i++) {
       seen.push(body.getBoundingClientRect().top);
@@ -387,9 +411,7 @@ test.describe('with a finger', () => {
           const log = document.createElement('button');
           log.className = 'px-4 py-3 text-xs font-bold';
           log.textContent = 'Log';
-          document
-            .querySelector('#timerFocusCard [data-timer-action="reset"]')
-            .parentElement.append(log);
+          document.querySelector('.timer-full-controls').append(log);
         });
       }
       for (const format of ['AMRAP', 'FOR_TIME', 'EMOM', 'INTERVALS']) {
@@ -592,7 +614,7 @@ test.describe('with a finger', () => {
 
   test('a pull of less than 40px goes back, and the bar works as before', async ({ page }) => {
     await ready(page);
-    await runningTimer(page, 'AMRAP', { status: 'paused' });
+    await runningTimer(page, 'AMRAP', { isLive: true });
     const clock = `${BAR} [data-timer-action="focus"]`;
     await (await dragBy(page, clock, -30))();
     await closed(page);

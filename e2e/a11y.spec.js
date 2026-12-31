@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import {
   test,
   expect,
-  endTimer,
+  askStop,
   gotoApp,
   MODALS,
   openIntensityChart,
@@ -15,7 +15,6 @@ import {
   showToast,
   rollBtn,
   startBtn,
-  startTimer,
   WIDE
 } from './fixtures/test.js';
 
@@ -164,11 +163,9 @@ for (const colorScheme of ['light', 'dark']) {
       });
     }
 
-    test('timer reset question', async ({ page }) => {
+    test('timer question', async ({ page }) => {
       await gotoApp(page);
-      await startTimer(page);
-      await endTimer(page); // it has time left
-      await rollBtn(page).click();
+      await askStop(page);
       await expect(page.locator('#timerResetDialog')).toBeVisible();
       await page.waitForTimeout(400);
       expect(await seriousViolations(page, '#timerResetDialog')).toEqual([]);

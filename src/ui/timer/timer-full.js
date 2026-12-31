@@ -30,8 +30,8 @@ const HINTS = {
 };
 
 /**
- * The large area to tap. All of it takes taps only while the clock runs, so that a hand on a
- * paused or finished timer counts nothing. Then small buttons do the same.
+ * The large area to tap. It takes taps only while the clock runs, so that a hand on a paused or
+ * finished timer counts nothing. When it is over, small buttons correct the count.
  * @param {object} snap from WorkoutTimer
  * @returns {{ state: 'waiting' | 'live' | 'still' | 'done', word: string, hint: string } | null}
  *   null where the current movement has its place
@@ -61,16 +61,16 @@ export function renderTapArea(modal, snap) {
   const { state, word, hint } = area;
   tap.dataset.state = state;
   tap.dataset.tone = snap.phaseTone;
-  const canTap = state === 'live' || (state === 'still' && !isAmrap);
+  const canTap = state === 'live';
   tap.querySelector('[data-timer-context-btn]').setAttribute('aria-disabled', String(!canTap));
   tap.querySelector('[data-timer-tap-count]').hidden = !isAmrap;
   setText(tap.querySelector('[data-timer-tap-word]'), word);
   setText(tap.querySelector('[data-timer-tap-hint]'), hint);
 
   const [minus, plus] = tap.querySelectorAll('[data-timer-action]');
-  minus.hidden = !isAmrap || state === 'waiting';
+  minus.hidden = !isAmrap || !['live', 'done'].includes(state);
   minus.setAttribute('aria-disabled', String(!snap.rounds));
-  plus.hidden = !isAmrap || !(state === 'still' || state === 'done');
+  plus.hidden = !isAmrap || state !== 'done';
 }
 
 /** What to know besides the name: "24 / 16 kg", "6 per side". */

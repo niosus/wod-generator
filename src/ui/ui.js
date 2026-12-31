@@ -302,6 +302,15 @@ const UI = {
     return timerGuard.confirmTimerReset(message);
   },
 
+  // The iPhone app asks in its own way (src/ui/README.md).
+  confirmTimerStop() {
+    return timerGuard.confirmTimerStop(WorkoutTimer);
+  },
+
+  confirmTimerRestart() {
+    return timerGuard.confirmTimerRestart(WorkoutTimer);
+  },
+
   // ===========================================================================
   // OUTDATED STATE & SETUP PANEL (settings/setup-panel.js)
   // ===========================================================================
@@ -313,8 +322,6 @@ const UI = {
     setupPanel.markWodOutdated(isOutdated, {
       onOutdated: () => {
         this.closeWorkoutTimer();
-        // Hidden with time left it would make Roll ask again.
-        WorkoutTimer.reset();
         this.clearConfigUrl();
       }
     });
@@ -679,6 +686,14 @@ const UI = {
 
   closeWorkoutTimer() {
     return timerDock.closeWorkoutTimer(this);
+  },
+
+  stopWorkoutTimer() {
+    return timerDock.stopWorkoutTimer(this);
+  },
+
+  restartWorkoutTimer() {
+    return timerDock.restartWorkoutTimer(this);
   },
 
   openTimerFocusModal() {

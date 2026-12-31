@@ -131,18 +131,23 @@ export async function showWorkout(page, format) {
  * Show a workout of `format` with its timer open and drawn as running, but standing still.
  * @param {{ elapsed?: number, rounds?: number, status?: string }} [at]
  */
-export async function runningTimer(page, format, { elapsed = 75, rounds = 3, status } = {}) {
+export async function runningTimer(
+  page,
+  format,
+  { elapsed = 75, rounds = 3, status, isLive = false } = {}
+) {
   await showWorkout(page, format);
   await page.evaluate(
-    async ([elapsedSec, count, shown]) => {
+    async ([elapsedSec, count, shown, runs]) => {
       const { UI, WorkoutTimer } = await new Promise((onInit) => {
         globalThis.WodrollExtensions.register({ id: 'timer-test', onInit });
       });
       WorkoutTimer.restoreState({ elapsedMs: elapsedSec * 1000, countdownMs: 0, rounds: count });
       UI.openWorkoutTimer();
-      UI.renderTimerSnapshot({ ...WorkoutTimer.getSnapshot(), status: shown });
+      if (runs) WorkoutTimer.startOrPause();
+      else UI.renderTimerSnapshot({ ...WorkoutTimer.getSnapshot(), status: shown });
     },
-    [elapsed, rounds, status ?? 'running']
+    [elapsed, rounds, status ?? 'running', isLive]
   );
   await page.waitForTimeout(600); // it moves into place
 }
@@ -157,18 +162,27 @@ export function drawTimerAs(page, status) {
   }, status);
 }
 
-/** End pauses and hides the timer. A phone has it in the full-screen timer. */
+/** Stop clears the timer, and asks first when something was done. */
 export async function endTimer(page) {
-  const close = page.locator('#wodTimerDesktopCard [data-timer-action="close"]:visible');
-  if (await close.isVisible()) {
-    await close.click();
-  } else {
-    await page.locator('[data-timer-action="focus"]:visible').click();
-    await page.locator('#timerFocusModal [data-timer-action="end"]').click();
-    await expect(page.locator('#timerFocusModal')).toBeHidden();
-  }
+  await page.locator('[data-timer-action="stop"]:visible').click();
+  await answerStop(page);
   await expect(startBtn(page)).toBeVisible();
   await expect(page.locator('dialog[open]')).toHaveCount(0);
+}
+
+/** Open the question that Stop asks. */
+export async function askStop(page) {
+  await runningTimer(page, 'AMRAP', { status: 'paused' });
+  await page.locator('[data-timer-action="stop"]:visible').click();
+}
+
+/** Confirm Stop, if it asks. */
+export async function answerStop(page) {
+  const dialog = page.locator('#timerResetDialog');
+  await expect(
+    page.locator('html:not(.timer-open), #timerResetDialog[open]').first()
+  ).toBeAttached();
+  if (await dialog.isVisible()) await dialog.locator('#timerResetConfirmBtn').click();
 }
 
 /** Bring Setup into view: the phone's sheet, or the sidebar of a wide screen. */

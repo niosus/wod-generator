@@ -191,9 +191,12 @@ Only things that float have a shadow: the top and bottom buttons, the timer's ba
 
 ### Timer
 
-- One tap on Start opens the timer and begins the countdown. Hidden with time left, the start button shows that time and continues.
-- The bar has the clock, the one control its format needs and pause. AMRAP: count a round. For time: Finish. EMOM and Tabata: the current movement on a line of its own, and the next one where there is room. While the timer isn't running the bar also has End, which hides it and keeps the time. The rest (sound, reset) is in the full-screen timer. A tap on the clock opens it, or pulling the bar up. The arrow, Escape or dragging it down closes it.
-- The full-screen timer is read from two meters away: the clock, then the round count or the current movement. The largest area is the one to tap, for a round or Finish. It is filled only while a tap counts, and outlined in the countdown and while paused. Then small + and − correct the count, and Finish is a button. When finished it shows the result, in green, or in rose at the time cap.
+- One tap on Start opens the timer and begins the countdown.
+- The bar has the clock, the one control its format needs and pause. AMRAP: count a round. For time: Finish. EMOM and Tabata: the current movement on a line of its own, and the next one where there is room. Sound is in the full-screen timer. A tap on the clock opens it, or pulling the bar up. The arrow, Escape or dragging it down closes it.
+- The full-screen timer is read from two meters away: the clock, then the round count or the current movement. The largest area is the one to tap, for a round or Finish. It is filled only while a tap counts, and outlined in the countdown and while paused. When finished it shows the result, in green, or in rose at the time cap, and small + and − correct the count.
+- While the clock runs the one large button is Pause. Pausing splits it into Stop, Restart and Resume. The bar and the wide card have ✕ for Stop, always in the same place.
+- Closing the full-screen timer makes it the bar again and changes nothing. Only Stop ends a workout. It pauses, asks "Stop the workout?" and clears the timer. Restart asks "Start over?", and then the timer waits for Start. Nothing is asked when nothing is lost: before the clock runs, and when it is over.
+- Pausing the countdown takes it back.
 - With large text the clock gets smaller, and the clock and the movements scroll, wherever the swipe begins. Then only the header drags the sheet down. The area to tap and the buttons always stay in view.
 - Taps that go on when the time is over count nothing and don't start again, until the finger has paused for a second.
 - The phase is a word in a `.timer-phase` chip with its own background, so its color can be read on glass: `--tint` for work, orange for rest and the countdown, rose for the last seconds, green when finished. The clock stays `--ink`, and its digits change without motion.
