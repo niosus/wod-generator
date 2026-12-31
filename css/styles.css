@@ -1747,7 +1747,7 @@ body {
     justify-content: center;
     gap: 3px;
     min-height: 60px;
-    padding-left: 16px;
+    padding-left: 4px;
     border-radius: 30px;
   }
 
@@ -1813,7 +1813,6 @@ body {
     margin-left: auto;
   }
 
-  .timer-end,
   .timer-rounds,
   .timer-finish,
   .timer-stepper {
@@ -1829,10 +1828,6 @@ body {
     font-weight: 600;
     line-height: 1.2;
     white-space: nowrap;
-  }
-
-  .timer-end {
-    padding: 0 15px;
   }
 
   .timer-rounds {
@@ -1891,6 +1886,46 @@ body {
     height: 20px;
   }
 
+  .timer-stop,
+  .timer-restart {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+  }
+
+  .timer-restart {
+    width: 50px;
+    height: 50px;
+    background-color: rgba(120, 120, 128, 0.18);
+  }
+
+  :is(.timer-stop, .timer-restart) > svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .timer-restart[data-away] {
+    width: 0;
+    margin-left: -6px; /* the gap */
+  }
+
+  /* Rounds count while the clock runs. Until then it is only a number. */
+  .timer-rounds[aria-disabled="true"] {
+    padding-right: 10px;
+    background: none;
+  }
+
+  .timer-rounds[aria-disabled="true"] > .timer-plus {
+    display: none;
+  }
+
+  .timer-step[aria-disabled="true"] {
+    display: none;
+  }
+
   .timer-now {
     order: 1;
     flex: 1 0 100%;
@@ -1904,39 +1939,50 @@ body {
     display: none;
   }
 
-  /* 320px: the number and the plus say enough. */
-  @container timer-bar (width < 20.5rem) {
+  /* On a phone the number and the plus say enough, and so does the number while paused. */
+  @container timer-bar (width < 27rem) {
     .timer-round-word,
+    .timer-bar[data-paused] .timer-bar-clock > svg {
+      display: none;
+    }
+  }
+
+  @container timer-bar (width < 20.5rem) {
     .timer-bar-clock > svg {
       display: none;
     }
-  }
 
-  /* On a phone End needs the room that the arrow and the word "rounds" have. */
-  @container timer-bar (width < 27rem) {
-    .timer-end:not([hidden]) ~ .timer-rounds > .timer-round-word,
-    .timer-bar[data-can-end] .timer-bar-clock > svg {
-      display: none;
-    }
-
-    .timer-end:not([hidden]) ~ .timer-finish {
-      padding: 0 14px;
-    }
-  }
-
-  /* 360px: all of it still stands in one row. At 320px the buttons get a second one. */
-  @container timer-bar (width < 20.5rem) {
-    .timer-bar[data-can-end] .timer-controls {
+    .timer-bar .timer-controls {
       gap: 4px;
     }
 
-    .timer-end,
-    .timer-end:not([hidden]) ~ .timer-finish {
-      padding: 0 11px;
+    .timer-bar .timer-clock {
+      font-size: min(1.875rem, 44px);
     }
 
-    .timer-end:not([hidden]) ~ .timer-rounds {
-      padding: 0 7px 0 12px;
+    .timer-stop {
+      margin-right: -6px;
+    }
+
+    .timer-bar[data-paused] :is(.timer-toggle, .timer-restart:not([data-away])) {
+      width: 44px;
+      height: 44px;
+    }
+
+    .timer-restart[data-away] {
+      margin-left: -4px;
+    }
+
+    .timer-rounds {
+      padding: 0 5px 0 10px;
+    }
+
+    .timer-rounds[aria-disabled="true"] {
+      padding: 0 4px;
+    }
+
+    .timer-finish {
+      padding: 0 12px;
     }
   }
 
@@ -2054,15 +2100,24 @@ body {
     gap: 8px;
   }
 
-  .timer-card .timer-toggle {
+  .timer-card :is(.timer-toggle, .timer-restart:not([data-away])) {
     width: 52px;
     height: 52px;
+  }
+
+  .timer-card .timer-restart[data-away] {
+    margin-left: -8px;
   }
 
   .timer-stepper {
     gap: 0;
     min-height: 52px;
     padding: 0 4px;
+  }
+
+  .timer-card[data-paused] .timer-stepper {
+    padding: 0;
+    background: none;
   }
 
   .timer-step {
@@ -2320,13 +2375,16 @@ body {
 
   .timer-figure {
     flex: 1 1 0;
+    position: relative;
     width: 100%;
     min-height: 72px;
     max-height: 240px;
   }
 
+  /* Out of the flow: in Safari on iOS its own size could be more than the place it has. */
   .timer-figure > canvas {
-    display: block;
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: contain;
@@ -2454,45 +2512,66 @@ body {
   .timer-full-controls {
     display: flex;
     flex-shrink: 0;
-    flex-wrap: wrap;
-    gap: 10px;
+    container: timer-full-controls / inline-size;
   }
 
   .timer-full-button {
     display: flex;
+    flex: 1 1 0;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-width: 60px;
+    min-width: 0;
     min-height: 60px;
-    padding: 0 22px;
     border-radius: 9999px;
-    background-color: var(--fill);
     font-size: 1.0625rem;
     font-weight: 600;
+    white-space: nowrap;
   }
 
-  .timer-full-reset {
-    padding: 0;
+  /* Three of the same width, or none of these two. */
+  .timer-full-side {
+    margin-right: 10px;
+    overflow: clip;
+    background-color: var(--fill);
+  }
+
+  .timer-full-side[data-away] {
+    flex-grow: 0;
+    margin-right: 0;
   }
 
   .timer-full-toggle {
-    flex: 1 1 60px;
-    container-type: inline-size;
-    padding: 0;
     background-color: var(--primary);
     color: var(--on-primary);
   }
 
-  /* Without room for the word, the icon says it. Screen readers get both. */
-  @container (width < 8.5rem) {
-    .timer-full-toggle > [data-timer-toggle-label] {
+  /* Without room for the icon and the word, one of them says it. Screen readers get the word. */
+  @container timer-full-controls (width < 34rem) {
+    .timer-full-side > svg {
+      display: none;
+    }
+
+    .timer-full[data-status="paused"] .timer-full-toggle > [data-timer-toggle-label] {
       position: absolute;
       width: 1px;
       height: 1px;
       overflow: hidden;
       clip-path: inset(50%);
-      white-space: nowrap;
+    }
+  }
+
+  @container timer-full-controls (width < 15.5rem) {
+    .timer-full-side > svg {
+      display: block;
+    }
+
+    .timer-full-side > span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
   }
 
@@ -3075,6 +3154,26 @@ html:not(.native-app) .app-only + .surface-row::before {
 
 .press:active:not(:disabled, [aria-disabled="true"]) {
   transform: scale(0.975);
+}
+
+/* Pausing splits the timer's large button: these grow out of it, and go back into it. Here
+   because they are .press too. */
+[data-timer-paused] {
+  transition:
+    flex-grow var(--ms-move) var(--ease),
+    width var(--ms-move) var(--ease),
+    height var(--ms-move) var(--ease),
+    margin var(--ms-move) var(--ease),
+    opacity var(--ms-move) var(--ease),
+    transform var(--ms-quick) var(--ease),
+    background-color var(--ms-quick) var(--ease),
+    visibility 0s;
+}
+
+[data-timer-paused][data-away] {
+  visibility: hidden;
+  opacity: 0;
+  transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, 0s, var(--ms-move);
 }
 
 /* Initial Full-Page Loading Placeholder */

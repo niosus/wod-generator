@@ -86,7 +86,7 @@ test('the theme button says and shows what it does', () => {
 test('settings guard asks once for a burst, and Escape keeps the timer', async () => {
   document.body.innerHTML = `
     <dialog id="timerResetDialog" class="hidden" data-surface="dialog"><div id="timerResetCard">
-      <p id="timerResetDialogDesc"></p>
+      <h2 id="timerResetDialogTitle"></h2><p id="timerResetDialogDesc"></p>
       <button id="timerResetKeepBtn"></button><button id="timerResetConfirmBtn"></button>
     </div></dialog>`;
   const dialog = document.getElementById('timerResetDialog');

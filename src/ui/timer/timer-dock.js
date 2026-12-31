@@ -47,18 +47,43 @@ export function openWorkoutTimer(ui) {
   animateTimerOpen(isWide());
 }
 
-/** Pause the timer and hide it. One that has finished starts over the next time. */
+/** Clear the timer and hide it, without asking. */
 export function closeWorkoutTimer(ui) {
   if (!ui._isTimerOpen) return;
   ui._isTimerOpen = false;
   ui.closeTimerFocusModal();
-
-  if (WorkoutTimer.isActive()) WorkoutTimer.startOrPause();
-  if (WorkoutTimer.getStatus() === 'finished') WorkoutTimer.reset();
-  WorkoutTimer.suspendAudio(0);
+  WorkoutTimer.reset();
 
   forgetRendered();
   animateTimerClose(isWide());
+}
+
+/** End the workout. The clock is paused while the question about that is open. */
+export async function stopWorkoutTimer(ui) {
+  if (WorkoutTimer.getStatus() === 'running') WorkoutTimer.startOrPause();
+  if (!(await ui.confirmTimerStop())) return;
+  ui.closeWorkoutTimer();
+  focusStart();
+}
+
+/** Back to the start, where the timer waits for Start. */
+export async function restartWorkoutTimer(ui) {
+  if (!(await ui.confirmTimerRestart())) return;
+  WorkoutTimer.reset();
+  // The button for it is gone.
+  if (ui._isTimerFocusOpen) giveFocus(fullToggle());
+  else focusToggle();
+}
+
+const fullToggle = () => document.querySelector('#timerFocusCard [data-timer-action="toggle"]');
+
+/** The large button: start, pause, go on, or back to the start when it is over. */
+function toggleTimer(ui) {
+  const status = WorkoutTimer.getStatus();
+  if (status === 'finished') ui.restartWorkoutTimer();
+  // Before the clock runs there is nothing to pause.
+  else if (status === 'countdown') WorkoutTimer.reset();
+  else WorkoutTimer.startOrPause();
 }
 
 /** Draw everything again the next time. */
@@ -92,10 +117,10 @@ export function closeTimerFocusModal(ui) {
 export function handleTimerAction(ui, action) {
   switch (action) {
     case 'toggle':
-      WorkoutTimer.startOrPause();
+      toggleTimer(ui);
       break;
-    case 'reset':
-      WorkoutTimer.reset();
+    case 'restart':
+      ui.restartWorkoutTimer();
       break;
     case 'mute':
       WorkoutTimer.toggleMute();
@@ -103,10 +128,8 @@ export function handleTimerAction(ui, action) {
     case 'focus':
       ui.openTimerFocusModal();
       break;
-    case 'end':
-    case 'close':
-      ui.closeWorkoutTimer();
-      focusStart();
+    case 'stop':
+      ui.stopWorkoutTimer();
       break;
     case 'finish':
       WorkoutTimer.finishNow();
@@ -149,6 +172,11 @@ const shownCard = () => timerCards()[isWide() ? 1 : 0];
 /** The parts of the phone's bar or the wide card that differ between formats. */
 function renderCardParts(card, snap) {
   setText(card.querySelector('[data-timer-round-word]'), roundWord(snap.rounds));
+  const isPaused = snap.status === 'paused';
+  card.toggleAttribute('data-paused', isPaused);
+  for (const button of card.querySelectorAll('[data-timer-action^="round-"]')) {
+    button.setAttribute('aria-disabled', String(isPaused));
+  }
 
   const parts = partsOf(snap);
   const [now, next] = targetsOf(snap);
@@ -165,7 +193,6 @@ function renderCardParts(card, snap) {
       if (isShown && part.hidden) appeared.push(part);
       part.hidden = !isShown;
     }
-    card.toggleAttribute('data-can-end', parts.end);
     setText(nowEl, now);
     setText(card.querySelector('[data-timer-next-line]'), next);
     card.querySelector('[data-timer-next]').hidden = !next;
@@ -204,7 +231,7 @@ function sweepCountdown(el, snap) {
 }
 
 export function renderTimerSnapshot(ui, snap) {
-  renderStartButtons(AppState.currentWod, WorkoutTimer.getPlan(), snap);
+  renderStartButtons(AppState.currentWod, WorkoutTimer.getPlan());
   if (!snap) return;
   if (!ui._isTimerOpen && !ui._isTimerFocusOpen) return;
 
@@ -258,6 +285,8 @@ export function renderTimerSnapshot(ui, snap) {
       sweepCountdown(el, snap);
     });
     each('toggle-label', (el) => setText(el, toggleLabel));
+    // Pausing splits the large button into these and Resume (css/styles.css).
+    each('paused', (el) => el.toggleAttribute('data-away', snap.status !== 'paused'));
     setIconState(root, '[data-timer-toggle-icon]', toggleIcon, wasDrawn);
     setIconState(root, '[data-timer-mute-icon]', snap.isMuted ? 'off' : 'on', wasDrawn);
 
@@ -302,7 +331,7 @@ export function handleTimerCue(ui, cue, snap) {
 }
 
 /** What brings other buttons under the finger. */
-const CHANGES_VIEW = ['focus', 'finish', 'end', 'close'];
+const CHANGES_VIEW = ['focus', 'finish', 'toggle', 'restart', 'stop'];
 /** What a finger that still counts rounds could hit when the time is over. */
 const AFTER_COUNTING = ['round-plus', 'toggle'];
 

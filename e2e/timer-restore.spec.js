@@ -1,15 +1,7 @@
 // A started workout timer survives a reload (and so a tab discard or the iOS
 // app being killed): it comes back on the same workout, PAUSED, no earlier
 // than it was. See src/ui/timer/timer-restore.js.
-import {
-  test,
-  expect,
-  endTimer,
-  gotoApp,
-  readWorkout,
-  rollBtn,
-  startTimer
-} from './fixtures/test.js';
+import { test, expect, gotoApp, readWorkout, rollBtn, startTimer } from './fixtures/test.js';
 
 const SNAPSHOT_KEY = 'wodroll_timer_snapshot_v1';
 
@@ -17,7 +9,7 @@ test.use({ viewport: { width: 1280, height: 800 } });
 
 const timerSection = (page) => page.locator('#wodTimerSection');
 const toggle = (page) => page.locator('[data-timer-action="toggle"]:visible').first();
-const resetBtn = (page) => page.locator('#timerFocusModal [data-timer-action="reset"]');
+const resetBtn = (page) => page.locator('#timerFocusModal [data-timer-action="restart"]');
 const clock = (page) => page.locator('[data-timer-clock]:visible').first();
 const phase = (page) => page.locator('[data-timer-phase]:visible').first();
 const stored = (page) =>
@@ -109,8 +101,12 @@ test('after a reset, a reload restores nothing', async ({ page }) => {
   test.setTimeout(45_000);
   await gotoApp(page);
   await runTimer(page);
-  await page.locator('[data-timer-action="focus"]:visible').click(); // Reset is there
+  await page.waitForTimeout(1100);
+  await page.locator('[data-timer-action="focus"]:visible').click();
+  await page.locator('#timerFocusModal [data-timer-action="toggle"]').click();
+  await page.waitForTimeout(450); // Restart comes under the finger: not for a double tap
   await resetBtn(page).click();
+  await page.locator('#timerResetConfirmBtn').click();
   await page.locator('#closeTimerFocusBtn').click();
   await expect(toggle(page)).toHaveText(/start/i);
   expect(await stored(page)).toBeNull();
@@ -128,26 +124,27 @@ test('a corrupt snapshot is ignored and removed', async ({ page }) => {
   expect(await stored(page)).toBeNull();
 });
 
-test('a restored timer counts as started: rolling asks, and Reset clears it', async ({ page }) => {
+test('a restored timer counts as started: Stop asks, and clears it', async ({ page }) => {
   test.setTimeout(45_000);
   await gotoApp(page);
   await runTimer(page);
+  await page.waitForTimeout(1200);
   await reload(page);
   await expect(toggle(page)).toHaveText(/resume/i);
   const restored = await readWorkout(page);
 
-  await endTimer(page); // Roll is away while it is open
   const dialog = page.locator('#timerResetDialog');
-  await rollBtn(page).click();
+  const stop = page.locator('[data-timer-action="stop"]:visible');
+  await stop.click();
   await expect(dialog).toBeVisible();
   await page.locator('#timerResetKeepBtn').click();
   await expect(dialog).toBeHidden();
   expect(await readWorkout(page)).toEqual(restored);
   expect((await stored(page))?.status).toBe('paused');
 
-  await rollBtn(page).click();
+  await stop.click();
   await page.locator('#timerResetConfirmBtn').click();
-  await expect.poll(() => readWorkout(page)).not.toEqual(restored);
+  await expect(timerSection(page)).toBeHidden();
   expect(await stored(page)).toBeNull();
   await reload(page);
   await expect(timerSection(page)).toBeHidden();

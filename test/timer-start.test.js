@@ -1,4 +1,4 @@
-// Starting, hiding and continuing the timer: what the start buttons say, and what the UI
+// Starting, stopping and restarting the timer: what the start buttons say, and what the UI
 // does with the real timer.
 import './setup-globals.js';
 import { after, beforeEach, test } from 'node:test';
@@ -23,29 +23,24 @@ const { UI } = await import('../src/ui/ui.js');
 const { renderStartButtons, startButtonText } = await import('../src/ui/timer/timer-start.js');
 
 const byId = (id) => document.getElementById(id);
+const nextTask = () => new Promise((resolve) => setTimeout(resolve));
 const isOpen = () => document.documentElement.classList.contains('timer-open');
 const label = () => byId('wodTimeCapBadge').getAttribute('aria-label');
 
 const wod16 = { minutes: 16, format: 'AMRAP', items: [{}] };
 const plan = { totalSeconds: 960 };
 
-test('the start button shows the length, then the time left', () => {
-  assert.deepEqual(startButtonText(wod16, plan, { status: 'idle' }), {
+test('the start button shows the length', () => {
+  assert.deepEqual(startButtonText(wod16, plan), {
     text: '16:00',
     label: 'Start timer, 16:00'
-  });
-  assert.deepEqual(startButtonText(wod16, plan, { status: 'paused', elapsedSec: 60 }), {
-    text: '15:00',
-    label: 'Continue timer, 15:00 left'
   });
 });
 
 test('the start button has no leading zero, and says when the length is a cap', () => {
   const forTime = { ...wod16, format: 'FOR_TIME' };
-  assert.equal(startButtonText(forTime, plan, null).label, 'Start timer, 16:00 cap');
-  assert.equal(startButtonText(wod16, plan, { status: 'paused', elapsedSec: 480 }).text, '8:00');
-  // A finished timer starts over.
-  assert.equal(startButtonText(wod16, plan, { status: 'finished', elapsedSec: 960 }).text, '16:00');
+  assert.equal(startButtonText(forTime, plan).label, 'Start timer, 16:00 cap');
+  assert.equal(startButtonText(wod16, { totalSeconds: 480 }).text, '8:00');
 });
 
 test('both start buttons say the same, and go when there is no workout', () => {
@@ -54,9 +49,9 @@ test('both start buttons say the same, and go when there is no workout', () => {
     assert.equal(byId('wodStartBtn').getAttribute('aria-label'), label());
     return ['wodTimeCapBadge', 'wodStartBtn'].map((id) => byId(id).textContent.trim());
   };
-  assert.deepEqual(shown(wod16, plan, { status: 'idle' }), ['16:00', '16:00']);
-  assert.deepEqual(shown(wod16, plan, { status: 'paused', elapsedSec: 60 }), ['15:00', '15:00']);
-  renderStartButtons({ minutes: 16, items: [] }, plan, null);
+  assert.deepEqual(shown(wod16, plan), ['16:00', '16:00']);
+  assert.deepEqual(shown(wod16, { totalSeconds: 900 }), ['15:00', '15:00']);
+  renderStartButtons({ minutes: 16, items: [] }, plan);
   for (const id of ['wodTimeCapBadge', 'wodStartBtn']) {
     assert.ok(byId(id).classList.contains('hidden'));
   }
@@ -65,17 +60,17 @@ test('both start buttons say the same, and go when there is no workout', () => {
 test('the start buttons are written only when they change', () => {
   const button = byId('wodTimeCapBadge');
   const seen = new window.MutationObserver(() => {});
-  const at = (elapsedSec) => renderStartButtons(wod16, plan, { status: 'running', elapsedSec });
-  at(60);
+  const at = (totalSeconds) => renderStartButtons(wod16, { totalSeconds });
+  at(960);
   seen.observe(button, {
     attributeFilter: ['aria-label'],
     childList: true,
     characterData: true,
     subtree: true
   });
-  at(60);
+  at(960);
   assert.equal(seen.takeRecords().length, 0);
-  at(61);
+  at(900);
   assert.notEqual(seen.takeRecords().length, 0);
   seen.disconnect();
 });
@@ -84,6 +79,7 @@ await UI.init();
 after(() => WorkoutTimer.stopLoop()); // the engine is real
 
 beforeEach(() => {
+  wide = false;
   AppState.format = 'AMRAP';
   UI.closeWorkoutTimer();
   WorkoutTimer.reset();
@@ -94,17 +90,20 @@ for (const [name, isWide, start, toggle] of [
   ['phone', false, 'wodTimeCapBadge', '#wodTimerCompactCard [data-timer-action="toggle"]'],
   ['wide', true, 'wodStartBtn', '#wodTimerDesktopCard [data-timer-action="toggle"]']
 ]) {
-  test(`${name}: one tap on start opens the timer, begins the countdown and moves the focus`, () => {
+  test(`${name}: one tap on start opens the timer, begins the countdown and moves the focus`, async () => {
     wide = isWide;
     byId(start).click();
     assert.equal(WorkoutTimer.getStatus(), 'countdown');
     assert.ok(UI._isTimerOpen && isOpen());
     assert.equal(document.activeElement, document.querySelector(toggle));
 
-    document.querySelector('#wodTimerDesktopCard [data-timer-action="close"]').click();
-    assert.equal(WorkoutTimer.getStatus(), 'paused');
+    // Nothing was done yet, so nothing is asked.
+    document.querySelector(toggle.replace('toggle', 'stop')).click();
+    await nextTask();
+    assert.ok(!byId('timerResetDialog').open);
+    assert.equal(WorkoutTimer.getStatus(), 'idle');
     assert.ok(!UI._isTimerOpen && !isOpen());
-    assert.match(label(), /^Continue timer, \d+:00 left$/);
+    assert.match(label(), /^Start timer, \d+:00$/);
     assert.equal(document.activeElement, byId(start));
 
     byId(start).click();
@@ -140,8 +139,88 @@ test('closing a finished timer resets it', () => {
   assert.match(label(), /^Start timer/);
 });
 
-test('a hidden timer is cleared when a setting changes, so Roll has nothing to ask', () => {
+/** The timer of the shown AMRAP, paused after a minute. */
+function pausedTimer() {
   WorkoutTimer.restoreState({ elapsedMs: 60_000, countdownMs: 0, rounds: 2 });
+  UI.openWorkoutTimer();
+}
+const inBar = (action) =>
+  document.querySelector(`#wodTimerCompactCard [data-timer-action="${action}"]`);
+const words = () =>
+  ['Title', 'Desc'].map((part) => byId(`timerResetDialog${part}`).textContent.trim());
+
+test('Stop asks first, and the timer is as it was when the user keeps going', async () => {
+  pausedTimer();
+  inBar('stop').click();
+  await nextTask();
+  assert.ok(byId('timerResetDialog').open);
+  assert.deepEqual(words(), [
+    'Stop the workout?',
+    'You are at 1:00 and 2 rounds. Stopping clears the timer.'
+  ]);
+  byId('timerResetKeepBtn').click();
+  await nextTask();
+  assert.equal(WorkoutTimer.getStatus(), 'paused');
+  assert.equal(WorkoutTimer.getSnapshot().rounds, 2);
+  assert.ok(isOpen());
+
+  inBar('stop').click();
+  await nextTask();
+  byId('timerResetConfirmBtn').click();
+  await nextTask();
+  assert.equal(WorkoutTimer.getStatus(), 'idle');
+  assert.ok(!isOpen());
+  assert.equal(document.activeElement.id, 'wodTimeCapBadge');
+});
+
+test('the clock is paused while Stop asks', async () => {
+  pausedTimer();
+  WorkoutTimer.startOrPause();
+  assert.equal(WorkoutTimer.getStatus(), 'running');
+  inBar('stop').click();
+  assert.equal(WorkoutTimer.getStatus(), 'paused');
+  await nextTask();
+  byId('timerResetKeepBtn').click();
+  await nextTask();
+});
+
+test('Restart asks, and then the timer waits for Start', async () => {
+  pausedTimer();
+  inBar('restart').click();
+  await nextTask();
+  assert.deepEqual(words(), [
+    'Start over?',
+    'You are at 1:00 and 2 rounds. The timer goes back to the start.'
+  ]);
+  byId('timerResetConfirmBtn').click();
+  await nextTask();
+  assert.equal(WorkoutTimer.getStatus(), 'idle');
+  assert.ok(isOpen());
+  assert.equal(inBar('toggle').textContent.trim(), 'Start');
+  assert.ok(document.activeElement === inBar('toggle'));
+});
+
+test('pausing the countdown takes it back, and what is over goes back to the start', async () => {
+  UI.startWorkoutTimer();
+  UI.handleTimerAction('toggle');
+  assert.equal(WorkoutTimer.getStatus(), 'idle');
+
+  WorkoutTimer.restoreState({ elapsedMs: 60_000, countdownMs: 0, rounds: 2 });
+  WorkoutTimer.finishNow();
+  UI.handleTimerAction('toggle');
+  await nextTask();
+  assert.equal(WorkoutTimer.getStatus(), 'idle');
+  assert.equal(WorkoutTimer.getSnapshot().rounds, 0);
+});
+
+test('rounds do not count while paused', () => {
+  pausedTimer();
+  UI.handleTimerAction('round-plus');
+  assert.equal(WorkoutTimer.getSnapshot().rounds, 2);
+});
+
+test('the timer is cleared when a setting changes, so Roll has nothing to ask', () => {
+  pausedTimer();
   assert.equal(UI._hasTimerInProgress(), true);
   UI._runWithTimerResetAllowed(() => UI.markWodOutdated(true)); // "Reset timer"
   assert.equal(UI._hasTimerInProgress(), false);

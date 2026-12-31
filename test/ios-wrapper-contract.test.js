@@ -13,7 +13,8 @@ test('the iPhone app finds the places for its buttons', () => {
   assert.ok(document.getElementById('shareWodBtn').parentElement);
   assert.ok(document.querySelector('#wodTimerCompactCard [data-timer-context-btn]'));
   assert.ok(document.getElementById('wodTimerDesktopCard'));
-  assert.ok(document.querySelector('#timerFocusCard [data-timer-action="reset"]'));
+  assert.ok(document.querySelector('.timer-full-controls'));
+  assert.ok(document.getElementById('wodTitle'));
 });
 
 test('the iPhone app finds what it opens a link with', async () => {
@@ -25,7 +26,10 @@ test('the iPhone app finds what it opens a link with', async () => {
     'closeAllModals',
     '_hasTimerInProgress',
     '_confirmTimerReset',
-    '_runWithTimerResetAllowed'
+    '_runWithTimerResetAllowed',
+    'closeWorkoutTimer',
+    'confirmTimerStop',
+    'confirmTimerRestart'
   ]) {
     assert.equal(typeof UI[name], 'function', name);
   }

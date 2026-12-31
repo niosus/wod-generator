@@ -1,8 +1,8 @@
 // RUNNING-TIMER GUARD
-// A started timer (counting down, running or paused, open or hidden) is not thrown away by a
-// settings change or a new roll without asking first. The question is the
-// native <dialog id="timerResetDialog"> in index.html; "Keep timer" is the
-// default (focused, and what Escape or any other close request means).
+// A started timer (counting down, running or paused) is not thrown away without asking
+// first: by a settings change or a new roll, by Stop or by Restart. The question is the native
+// <dialog id="timerResetDialog"> in index.html; keeping the timer is the default (focused, and
+// what Escape or any other close request means).
 import { giveFocus } from '../focus.js';
 import { closeModalEl, openModalEl } from '../modals/modal-base.js';
 
@@ -19,7 +19,7 @@ export const setAcceptedSettings = (settings) => {
 };
 
 /**
- * Whether there is time left to continue, also while the timer is hidden.
+ * Whether there is a timer that can go on.
  * @param {{ getStatus(): string }} timer WorkoutTimer
  */
 export function hasTimerInProgress(timer) {
@@ -105,13 +105,67 @@ export function guardWorkoutReplace({ timerInProgress, rerun, message, onKeep })
   return true;
 }
 
+/** What is lost: "12:34" or "12:34 and 7 rounds". Null while that is nothing. */
+function resultSoFar(timer) {
+  const { status, format, elapsedSec, rounds } = timer.getSnapshot() ?? {};
+  if (status !== 'paused' || !(elapsedSec > 0)) return null;
+  const time = timer.formatClock(elapsedSec).replace(/^0/, '');
+  if (format !== 'AMRAP') return time;
+  return `${time} and ${rounds} ${rounds === 1 ? 'round' : 'rounds'}`;
+}
+
 /**
- * Show the dialog. Resolves true for "Reset timer", false for "Keep
- * timer" (Escape and other close requests count as Keep).
+ * Ask before the paused workout ends. True at once when there is nothing to lose.
+ * @param {object} timer WorkoutTimer
+ * @returns {Promise<boolean>}
+ */
+export async function confirmTimerStop(timer) {
+  const result = resultSoFar(timer);
+  return (
+    result === null ||
+    ask({
+      title: 'Stop the workout?',
+      message: `You are at ${result}. Stopping clears the timer.`,
+      confirm: 'Stop',
+      keep: 'Keep going'
+    })
+  );
+}
+
+/**
+ * Ask before the paused workout begins again. True at once when there is nothing to lose.
+ * @param {object} timer WorkoutTimer
+ * @returns {Promise<boolean>}
+ */
+export async function confirmTimerRestart(timer) {
+  const result = resultSoFar(timer);
+  return (
+    result === null ||
+    ask({
+      title: 'Start over?',
+      message: `You are at ${result}. The timer goes back to the start.`,
+      confirm: 'Start over',
+      keep: 'Keep going'
+    })
+  );
+}
+
+/**
+ * Ask before something else resets the timer. Resolves true for "Reset timer".
  * @param {string} message
  * @returns {Promise<boolean>}
  */
 export function confirmTimerReset(message) {
+  return ask({ title: 'Reset timer?', message, confirm: 'Reset timer', keep: 'Keep timer' });
+}
+
+/**
+ * Show the dialog. Resolves true for `confirm`, false for `keep` (Escape and other close
+ * requests count as that). While it is open, whoever asks next gets the same answer.
+ * @param {{ title: string, message: string, confirm: string, keep: string }} words
+ * @returns {Promise<boolean>}
+ */
+function ask({ title, message, confirm, keep }) {
   if (pendingPrompt) return pendingPrompt;
   const dialog = document.getElementById('timerResetDialog');
   const card = document.getElementById('timerResetCard');
@@ -120,8 +174,10 @@ export function confirmTimerReset(message) {
   if (!dialog || !keepBtn || !resetBtn || typeof dialog.showModal !== 'function') {
     return Promise.resolve(true); // no dialog support: behave as before
   }
-  const desc = document.getElementById('timerResetDialogDesc');
-  if (desc) desc.textContent = message;
+  document.getElementById('timerResetDialogTitle').textContent = title;
+  document.getElementById('timerResetDialogDesc').textContent = message;
+  resetBtn.textContent = confirm;
+  keepBtn.textContent = keep;
 
   pendingPrompt = new Promise((resolve) => {
     const onKeep = () => finish(false);

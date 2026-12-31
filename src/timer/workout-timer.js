@@ -327,8 +327,8 @@ const WorkoutTimer = {
 
   adjustRounds(delta) {
     if (!this._plan || this._plan.format !== 'AMRAP') return;
-    // Rounds can only be counted once the clock has started.
-    if (this._status === 'idle' || this._status === 'countdown') return;
+    // Rounds count while the clock runs, and can be corrected when it is over.
+    if (this._status !== 'running' && this._status !== 'finished') return;
     const next = Math.max(0, this._rounds + delta);
     if (next === this._rounds) return; // e.g. "-1" at zero: nothing changed
     const applied = next - this._rounds;
