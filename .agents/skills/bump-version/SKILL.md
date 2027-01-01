@@ -1,11 +1,10 @@
 ---
-
 name: bump-version
 description: >-
-Bump the WODROLL app version in package.json using SemVer reasoning. Use
-before finishing, committing or opening a PR for any change to code, data,
-styles, assets, tests, tooling or config in this repo. Skip only for
-read-only Q&A. Idempotent: safe to run again after more edits.
+  Bump the WODROLL app version in package.json using SemVer reasoning. Use
+  before finishing, committing or opening a PR for any change to code, data,
+  styles, assets, tests, tooling or config in this repo. Skip only for
+  read-only Q&A. Idempotent: safe to run again after more edits.
 ---
 
 # Bump WODROLL version
