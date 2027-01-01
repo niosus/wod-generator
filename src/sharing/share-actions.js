@@ -197,7 +197,7 @@ export const SHARE_ACTIONS = Object.freeze([
     successLabel: 'Saved!',
     failureMessage: 'Could not save the image.',
     async run(ctx, env = globalThis) {
-      WorkoutSharing.downloadBlob(await ctx.getBlob(), ctx.filename, env);
+      await WorkoutSharing.downloadBlob(await ctx.getBlob(), ctx.filename, env);
       return { message: 'Workout image saved.' };
     }
   })
