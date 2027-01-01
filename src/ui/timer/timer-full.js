@@ -87,6 +87,15 @@ const currentTemplate = (item, now, next) => html`
     </div>
   </div>`;
 
+/** The minute of rest between two rounds of an EMOM. */
+const restTemplate = (now, next) => html`
+  <div class="timer-current">
+    <div class="timer-current-text">
+      <p class="timer-current-name">${now}</p>
+      ${next ? html`<p class="timer-current-next">Next: ${next}</p>` : nothing}
+    </div>
+  </div>`;
+
 const listTemplate = (items) => html`
   <ul>
     ${items.map((item) => {
@@ -117,10 +126,12 @@ export function renderFullTimerMovements(ui, snap) {
   BiomechanicalStickAnimator.unregisterCanvasesIn(area);
   const item = hasStations(snap) ? wod.items[snap.activeItemIndex] : null;
   drawn += 1;
-  renderOwned(
-    keyed(drawn, item?.movement ? currentTemplate(item, now, next) : listTemplate(wod.items)),
-    area
-  );
+  const content = item?.movement
+    ? currentTemplate(item, now, next)
+    : snap.isRest
+      ? restTemplate(now, next)
+      : listTemplate(wod.items);
+  renderOwned(keyed(drawn, content), area);
   const canvas = area.querySelector('canvas');
   if (canvas) {
     BiomechanicalStickAnimator.registerCanvas(canvas, item.movement.poseType, { mode: 'preview' });

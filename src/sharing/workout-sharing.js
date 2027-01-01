@@ -1094,6 +1094,11 @@ const WorkoutSharing = {
     });
 
     const isBenchmark = Boolean(data.ib);
+    // These links don't say that a benchmark rests between its rounds.
+    const roundRestMinutes =
+      isBenchmark &&
+      CLASSICAL_BENCHMARKS.find((bm) => bm.title === data.t && bm.format === data.f)
+        ?.roundRestMinutes;
     const restoredWod = {
       title:
         nameText(data.nn) ||
@@ -1109,6 +1114,7 @@ const WorkoutSharing = {
       badgeType: !isBenchmark && data.bt && data.bt !== 'CHECK FILTERS' ? 'ALGORITHMIC' : data.bt,
       format: data.f,
       minutes: data.m,
+      ...(roundRestMinutes ? { roundRestMinutes } : {}),
       badgeFormat: data.bf,
       difficultyLabel: data.dl,
       prescriptionHeader: data.ph,

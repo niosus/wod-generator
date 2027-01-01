@@ -2412,6 +2412,7 @@ const WorkoutGenerator = {
       badgeType: bm.category.toUpperCase(),
       format: bm.format,
       minutes: bm.minutes,
+      ...(bm.roundRestMinutes ? { roundRestMinutes: bm.roundRestMinutes } : {}),
       intensity: 'standard',
       badgeFormat: `${bm.minutes} MIN ${formatLabel}`,
       difficultyLabel: `Classical Benchmark`,

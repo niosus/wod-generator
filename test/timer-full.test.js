@@ -16,7 +16,9 @@ window.matchMedia = (query) => ({
 window.scrollTo = () => {};
 window.Element.prototype.animate = undefined; // every change happens at once
 
-const { AppState, WorkoutGenerator, WorkoutTimer } = await import('../src/core/index.js');
+const { AppState, CLASSICAL_BENCHMARKS, WorkoutGenerator, WorkoutTimer } = await import(
+  '../src/core/index.js'
+);
 const { UI } = await import('../src/ui/ui.js');
 
 await UI.init();
@@ -156,6 +158,20 @@ test('an EMOM and a Tabata show the current movement, and then that it is over',
     assert.equal(textOf('[data-timer-tap-word]'), 'Workout complete');
     UI.closeWorkoutTimer();
   }
+});
+
+test('a minute of rest says so, and what comes after it', () => {
+  const fightGoneBad = CLASSICAL_BENCHMARKS.find(({ id }) => id === 'fight_gone_bad');
+  UI.displayWod(WorkoutGenerator.formatBenchmarkWod(fightGoneBad));
+  WorkoutTimer.restoreState({ elapsedMs: 5.5 * 60_000, countdownMs: 0, rounds: 0 });
+  UI.openWorkoutTimer();
+  UI.openTimerFocusModal();
+  assert.equal(textOf('.timer-current-name'), 'Rest');
+  assert.match(textOf('.timer-current-next'), /^Next: .*Wall Ball Shots/);
+  assert.equal($('.timer-current canvas'), null);
+  assert.equal(textOf('.timer-phase'), 'Minute 6 of 17');
+  const bar = document.querySelector('[data-timer-active-line]');
+  assert.equal(bar.textContent, 'Rest');
 });
 
 test('a list names every movement with its reps first', () => {
