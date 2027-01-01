@@ -139,6 +139,8 @@ const WorkoutTimer = {
 
       const emomMode = isAscending ? 'ascending' : isEveryMin ? 'every_min' : 'stations';
       const stationsCount = Math.max(1, items.length);
+      // Minutes of rest after the last station, before the next round.
+      const restMinutes = emomMode === 'stations' ? wod.roundRestMinutes || 0 : 0;
 
       return {
         wod,
@@ -146,6 +148,7 @@ const WorkoutTimer = {
         emomMode,
         ascendingRule,
         stationsCount,
+        roundMinutes: stationsCount + restMinutes,
         totalMinutes: minutes,
         totalSeconds: minutes * 60
       };
@@ -200,9 +203,18 @@ const WorkoutTimer = {
       return a.workSec === b.workSec && a.restSec === b.restSec && a.blocksCount === b.blocksCount;
     }
     if (a.format === 'EMOM') {
-      return a.emomMode === b.emomMode && a.stationsCount === b.stationsCount;
+      return (
+        a.emomMode === b.emomMode &&
+        a.stationsCount === b.stationsCount &&
+        a.roundMinutes === b.roundMinutes
+      );
     }
     return true;
+  },
+
+  /** Whether a minute of an EMOM, counted from 0, is rest between two rounds. */
+  _isRestMinute(plan, minuteIndex) {
+    return minuteIndex % plan.roundMinutes >= plan.stationsCount;
   },
 
   startOrPause() {
@@ -448,7 +460,8 @@ const WorkoutTimer = {
       const minKey = `emom-min:${currentMin}`;
       if (currentMin > 0 && secIntoMin === 0 && this._lastCueKey !== minKey) {
         this._lastCueKey = minKey;
-        this._playStartOrWork();
+        if (this._isRestMinute(plan, currentMin)) this._playRest();
+        else this._playStartOrWork();
         this._emitCue({ type: 'minute_change', minuteIndex: currentMin });
         return;
       }
@@ -590,8 +603,12 @@ const WorkoutTimer = {
       const secIntoMin = completed ? 60 : elapsedSec % 60;
       const secLeftInMin = completed ? 0 : 60 - secIntoMin;
       const minNumber = activeMinIdx + 1;
-      const roundNumber = Math.floor(activeMinIdx / plan.stationsCount) + 1;
-      const totalRounds = Math.ceil(plan.totalMinutes / plan.stationsCount);
+      const roundNumber = Math.floor(activeMinIdx / plan.roundMinutes) + 1;
+      const totalRounds = Math.ceil(plan.totalMinutes / plan.roundMinutes);
+
+      const isRest = this._isRestMinute(plan, activeMinIdx);
+      const isRestNext =
+        minNumber < plan.totalMinutes && this._isRestMinute(plan, activeMinIdx + 1);
 
       let activeItemIndex = null;
       let nextItemIndex = null;
@@ -600,9 +617,9 @@ const WorkoutTimer = {
       } else if (plan.emomMode === 'ascending') {
         activeItemIndex = 0;
       } else if (items.length > 0) {
-        activeItemIndex = activeMinIdx % items.length;
-        if (items.length > 1 && minNumber < plan.totalMinutes) {
-          nextItemIndex = (activeMinIdx + 1) % items.length;
+        if (!isRest) activeItemIndex = activeMinIdx % plan.roundMinutes;
+        if (items.length > 1 && minNumber < plan.totalMinutes && !isRestNext) {
+          nextItemIndex = (activeMinIdx + 1) % plan.roundMinutes;
         }
       }
 
@@ -622,14 +639,18 @@ const WorkoutTimer = {
           ? `${plan.ascendingRule.start + activeMinIdx * plan.ascendingRule.step} ${plan.ascendingRule.unit} ${items[0]?.movement?.name || ''}`.trim()
           : activeItemIndex === 'all'
             ? items.map((it) => `${it.repsDisplay} ${it.movement?.name || ''}`).join(' · ')
-            : this._getItemSummary(items[activeItemIndex], plan, activeMinIdx);
+            : isRest
+              ? 'Rest'
+              : this._getItemSummary(items[activeItemIndex], plan, activeMinIdx);
 
       const nextTargetText =
         plan.emomMode === 'ascending' && plan.ascendingRule && minNumber < plan.totalMinutes
           ? `${plan.ascendingRule.start + (activeMinIdx + 1) * plan.ascendingRule.step} ${plan.ascendingRule.unit} ${items[0]?.movement?.name || ''}`.trim()
           : nextItemIndex !== null
             ? this._getItemSummary(items[nextItemIndex], plan, activeMinIdx + 1)
-            : null;
+            : isRestNext
+              ? 'Rest'
+              : null;
 
       return {
         ...common,
@@ -650,8 +671,11 @@ const WorkoutTimer = {
             ? 'warning'
             : this._status === 'idle'
               ? 'idle'
-              : 'work',
+              : isRest
+                ? 'rest'
+                : 'work',
         subPhaseLabel,
+        isRest,
         progressPct: completed ? 100 : (secIntoMin / 60) * 100,
         activeItemIndex:
           this._status === 'idle' ? (plan.emomMode === 'every_min' ? 'all' : 0) : activeItemIndex,

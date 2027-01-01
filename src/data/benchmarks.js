@@ -675,6 +675,7 @@ const CLASSICAL_BENCHMARKS = [
     format: 'EMOM',
     durationCategory: 'medium',
     minutes: 17,
+    roundRestMinutes: 1,
     prescriptionHeader: '3 Rounds (1 Min Max Reps at Each Station, 1 Min Rest Between Rounds):',
     items: [
       { movementId: 'wall_balls', reps: 20, label: 'Min 1: Wall Ball Shots (9/6 kg)' },
