@@ -318,6 +318,14 @@ test('save-image downloads with the safe filename and revokes the object URL', a
   assert.deepEqual(revoked, ['blob:abc']);
 });
 
+test('save-image fails when the download does', async (t) => {
+  t.mock.method(WorkoutSharing, 'downloadBlob', async () => {
+    throw new Error('not saved');
+  });
+  const ctx = createShareContext(wod, fakeSharing());
+  await assert.rejects(getShareActionById('save-image').run(ctx, {}), /not saved/);
+});
+
 test('buildWodText lists the selected movements, and the link only when present', () => {
   const full = {
     ...wod,
