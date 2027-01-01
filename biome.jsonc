@@ -1,8 +1,9 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   // Excluded: build output, snapshots/screenshot baselines, Playwright output,
-  // index.html (Biome's HTML support is not stable), the generated lockfile and
-  // static SVG icons (the a11y SVG-title rule is meaningless for a favicon).
+  // index.html (Biome's HTML support is not stable), the generated lockfile,
+  // static SVG icons (the a11y SVG-title rule is meaningless for a favicon), and
+  // SKILL.md files (Biome's Markdown formatter corrupts YAML frontmatter).
   "files": {
     "includes": [
       "**",
@@ -15,7 +16,8 @@
       "!**/blob-report",
       "!**/index.html",
       "!**/package-lock.json",
-      "!**/*.svg"
+      "!**/*.svg",
+      "!**/.agents/skills/**/SKILL.md"
     ]
   },
   "formatter": {

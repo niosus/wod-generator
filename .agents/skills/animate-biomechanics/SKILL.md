@@ -1,11 +1,10 @@
 ---
-
 name: animate-biomechanics
 description: >-
-Physics, anatomical conventions, rendering z-order rules, and interactive
-visual reviewer workflow for WODROLL stick-figure animations. Use whenever
-creating or tuning poses in src/animator/poses/ (registry in poses/index.js), renderer props in
-src/animator/renderer.js, or presenting animations via HTML reviewers.
+  Physics, anatomical conventions, rendering z-order rules, and interactive
+  visual reviewer workflow for WODROLL stick-figure animations. Use whenever
+  creating or tuning poses in src/animator/poses/ (registry in poses/index.js), renderer props in
+  src/animator/renderer.js, or presenting animations via HTML reviewers.
 ---
 
 # WODROLL Biomechanical Animation & Visual Review
