@@ -90,7 +90,7 @@ test('after a Death By swap the heading gives the new ladder', (t) => {
   const header = document.getElementById('wodPrescriptionHeader');
   assert.match(header.textContent, /Min 1 = 5 Cal/);
   pick('[data-ask="gear"]', '[data-swap-mov-id="run"]');
-  assert.match(header.textContent, /^Ascending EMOM, Min 1 = 80, \+20 m\/Min Until Failure/);
+  assert.match(header.textContent, /^Ascending EMOM, Min 1 = 60, \+20 m\/Min Until Failure/);
 });
 
 test('a new intensity shows the new reps at once, per side in its own element', (t) => {

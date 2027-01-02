@@ -8,7 +8,7 @@ import { leadingNumber, moveShares, rollMany, setups } from './helpers/structure
 
 const core = await import('../src/core/index.js');
 const { WorkoutGenerator } = core;
-const { REP_RULES, moveClass } = await import('../src/generator/rep-rules.js');
+const { REP_RULES, CARDIO_CAP_WEIGHT, moveClass } = await import('../src/generator/rep-rules.js');
 const { bestOrder, scoreSet } = await import('../src/generator/set-score.js');
 const baseline = JSON.parse(
   fs.readFileSync(new URL('./fixtures/structure-baseline.json', import.meta.url), 'utf8')
@@ -16,7 +16,12 @@ const baseline = JSON.parse(
 
 const movesOf = (wod) => wod.items.map((it) => it.movement);
 const workMinutes = (wod) =>
-  (wod.items.reduce((sec, it) => sec + leadingNumber(it) * it.movement.repSec, 0) * wod.rounds) /
+  (wod.items.reduce((sec, it) => {
+    const unit = it.movement.unit ?? 'reps';
+    const weight = unit === 'm' || unit === 'cal' ? CARDIO_CAP_WEIGHT : 1;
+    return sec + leadingNumber(it) * it.movement.repSec * weight;
+  }, 0) *
+    wod.rounds) /
   60;
 const isRounds = (wod) => wod.format === 'FOR_TIME' && wod.rounds > 1;
 const isChipper = (wod) => wod.format === 'FOR_TIME' && wod.rounds === 1;

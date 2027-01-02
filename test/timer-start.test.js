@@ -267,5 +267,5 @@ test('a swap gives a "Death By" timer its new targets and unit and keeps the clo
   byId('wodMovementsList').querySelector('[data-ask="gear"]').click();
   byId('wodMovementsList').querySelector('[data-swap-mov-id="run"]').click();
   const { name } = AppState.currentWod.items[0].movement;
-  assert.deepEqual(deathByTimer(), [`120 m ${name}`, `140 m ${name}`]);
+  assert.deepEqual(deathByTimer(), [`100 m ${name}`, `120 m ${name}`]);
 });

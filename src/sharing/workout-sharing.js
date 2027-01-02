@@ -664,7 +664,12 @@ const WorkoutSharing = {
     const schemes = items.map((it) => {
       const actual = it.customScheme ?? null;
       if (isDescendingCouplet) {
-        const expected = wg.getDescendingCoupletScheme(it.movement, intensity, hasVeryHighSkill);
+        const expected = wg.getDescendingCoupletScheme(
+          it.movement,
+          intensity,
+          hasVeryHighSkill,
+          wod.repRules
+        );
         return actual === expected ? null : actual;
       }
       const shown =
@@ -866,7 +871,7 @@ const WorkoutSharing = {
       const stationIndex = format === 'EMOM' || format === 'INTERVALS' ? idx : null;
       let scheme = customSchemes[idx];
       if ((scheme === null || scheme === undefined) && isDescendingCouplet) {
-        scheme = wg.getDescendingCoupletScheme(mov, intensity, hasVeryHighSkill);
+        scheme = wg.getDescendingCoupletScheme(mov, intensity, hasVeryHighSkill, repRules);
       }
       const built = wg.buildItemPrescription(mov, format, stationIndex, scheme, usedIds, context);
       if (hasOptionalMask && (optionalMask >> idx) & 1) {

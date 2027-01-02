@@ -12,6 +12,20 @@ export const REP_RULES = 2;
 
 export const TIER_FACTOR = { moderate: 0.8, standard: 1, high: 1.25 };
 const EMOM_CALORIES = { moderate: 8, standard: 10, high: 12 };
+/** Target work-time budgets (seconds) for meter-based movements under rules 2. */
+const EMOM_METER_SEC = { moderate: 27, standard: 36, high: 50 };
+const EVERY_MIN_METER_SEC = { moderate: 14, standard: 20, high: 27 };
+const METER_SEC = { moderate: 36, standard: 50, high: 64 };
+const LONG_METER_SEC = { moderate: 75, standard: 100, high: 125 };
+const CHIPPER_METER_SEC = {
+  medium: { moderate: 75, standard: 100, high: 150 },
+  long: { moderate: 100, standard: 150, high: 200 }
+};
+const DESCENDING_METER_SEC = {
+  moderate: [75, 50, 25],
+  standard: [100, 75, 50],
+  high: [125, 100, 75]
+};
 /**
  * Reps of a move of intensity 1 (an air squat) in one round, in every format. They fall
  * as the intensity rises: twice as hard gives 45% fewer.
@@ -28,6 +42,11 @@ const VERY_HARD = 5;
 const VERY_HARD_CHIPPER = { moderate: 15, standard: 20, high: 25 };
 /** Share of a For Time cap to fill with non-stop work. */
 const CAP_SHARE = 0.4;
+/**
+ * Continuous cardio (`m` / `cal`) needs far less intra-set rest than lifting or
+ * gymnastics, so each second counts half as much against CAP_SHARE (1.25x clock vs 2.5x).
+ */
+export const CARDIO_CAP_WEIGHT = 0.5;
 /** How far rules 2 may raise a count: by this factor, up to this many reps. */
 const RAISE = {
   light: { factor: 2, reps: 120 },
@@ -81,8 +100,42 @@ function sharedMuscleFactor(mov, moves = []) {
   return 1 / (1 + SHARED_MUSCLE * sharing.length);
 }
 
-/** One round's count: by intensity for reps; holds, metres and calories as in rules 1. */
+/** Converts a work-time budget (seconds) into a cleanly rounded meter distance using `repSec`. */
+function metersFromTimeBudget(mov, targetSec, minStep = 50, minMeters = 50) {
+  const repSec = mov.repSec || 0.25;
+  const raw = targetSec / repSec;
+  const step = raw >= 500 ? Math.max(minStep, 100) : raw >= 250 ? Math.max(minStep, 50) : minStep;
+  return Math.max(minMeters, Math.round(raw / step) * step);
+}
+
+/** Descending couplet distances derived from `repSec` under rules 2. */
+export function metersDescendingScheme(mov, tier) {
+  const budgets = DESCENDING_METER_SEC[tier] ?? DESCENDING_METER_SEC.standard;
+  return budgets.map((sec) => `${metersFromTimeBudget(mov, sec, 50, 100)}m`).join(' - ');
+}
+
+function metersCount(gen, mov, formatKey, context) {
+  const tier = gen.normalizeIntensity(context.intensity);
+  const duration = context.durationCategory || 'medium';
+  if (formatKey === 'EMOM') {
+    if (gen.isEveryMinEmomContext(formatKey, context)) {
+      return metersFromTimeBudget(mov, EVERY_MIN_METER_SEC[tier], 25, 50);
+    }
+    return metersFromTimeBudget(mov, EMOM_METER_SEC[tier], 25, 50);
+  }
+  if (gen.isChipperContext(formatKey, context)) {
+    const table = duration === 'long' ? CHIPPER_METER_SEC.long : CHIPPER_METER_SEC.medium;
+    return metersFromTimeBudget(mov, table[tier], 50, 100);
+  }
+  if (duration === 'long') {
+    return metersFromTimeBudget(mov, LONG_METER_SEC[tier], 50, 100);
+  }
+  return metersFromTimeBudget(mov, METER_SEC[tier], 50, 50);
+}
+
+/** One round's count: by intensity for reps, by `repSec` for metres; holds and calories as in rules 1. */
 function baseCount(gen, mov, formatKey, context) {
+  if (unitOf(mov) === 'm') return metersCount(gen, mov, formatKey, context);
   if (unitOf(mov) !== 'reps') return gen.repsV1(mov, formatKey, context);
   const tier = gen.normalizeIntensity(context.intensity);
   const duration = context.durationCategory || 'medium';
@@ -105,10 +158,14 @@ function baseCount(gen, mov, formatKey, context) {
   return niceReps(gen, mov, inLength, 3, 100);
 }
 
-/** Seconds of non-stop work in one round, at standard intensity. */
+/** Weighted seconds of work in one round against CAP_SHARE, at standard intensity. */
 function roundSeconds(gen, moves, context) {
   const standard = { ...context, intensity: 'standard' };
-  return moves.reduce((sum, m) => sum + baseCount(gen, m, 'FOR_TIME', standard) * m.repSec, 0);
+  return moves.reduce((sum, m) => {
+    const unit = unitOf(m);
+    const weight = unit === 'm' || unit === 'cal' ? CARDIO_CAP_WEIGHT : 1;
+    return sum + baseCount(gen, m, 'FOR_TIME', standard) * m.repSec * weight;
+  }, 0);
 }
 
 /**
