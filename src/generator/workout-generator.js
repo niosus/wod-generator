@@ -7,7 +7,14 @@ import {
 } from '../data/index.js';
 import { AppState } from '../state/app-state.js';
 import { SelectionQueries } from '../state/selection-queries.js';
-import { REP_RULES, TIER_FACTOR, deathByStep, repsV2, roundsForCap } from './rep-rules.js';
+import {
+  REP_RULES,
+  TIER_FACTOR,
+  deathByStep,
+  metersDescendingScheme,
+  repsV2,
+  roundsForCap
+} from './rep-rules.js';
 import { convertLadder, parseClimb, scaleLadder } from './ladders.js';
 import { bestOrder } from './set-score.js';
 import { nameFits, nameText, pickName } from './workout-names.js';
@@ -642,9 +649,10 @@ const WorkoutGenerator = {
   /**
    * Returns the stepped descending couplet rep or distance scheme for the given tier.
    */
-  getDescendingCoupletScheme(mov, intensityLevel = 'standard', hasVeryHighSkill = false) {
+  getDescendingCoupletScheme(mov, intensityLevel = 'standard', hasVeryHighSkill = false, repRules) {
     const tier = this.normalizeIntensity(intensityLevel);
     if (mov && mov.unit === 'm') {
+      if (repRules === REP_RULES) return metersDescendingScheme(mov, tier);
       if (tier === 'moderate') return '300m - 200m - 100m';
       if (tier === 'high') return '500m - 400m - 300m';
       return '400m - 300m - 200m';
@@ -1955,7 +1963,7 @@ const WorkoutGenerator = {
       if (!isCouplet && !isAscendingEmom) return null;
       const own = (t) =>
         isCouplet
-          ? this.getDescendingCoupletScheme(movement, t, hasVeryHighSkill)
+          ? this.getDescendingCoupletScheme(movement, t, hasVeryHighSkill, wod.repRules)
           : this.getAscendingEmomScheme(movement, t, wod.repRules);
       // A ladder that came with a swap from another unit is not the move's own.
       const isConverted =
@@ -1971,7 +1979,12 @@ const WorkoutGenerator = {
       const schemeSampleMov = roundMovements.every((m) => this.isUnilateral(m))
         ? { unit: 'reps', unilateral: 'split' }
         : { unit: 'reps' };
-      const scheme = this.getDescendingCoupletScheme(schemeSampleMov, tier, hasVeryHighSkill);
+      const scheme = this.getDescendingCoupletScheme(
+        schemeSampleMov,
+        tier,
+        hasVeryHighSkill,
+        wod.repRules
+      );
       wod.badgeFormat = `${scheme} FOR TIME`;
       wod.prescriptionHeader = `${scheme} Reps For Time:`;
     } else if (isAscendingEmom) {
@@ -2492,7 +2505,7 @@ const WorkoutGenerator = {
           : { unit: 'reps' };
         const standardRepScheme =
           schemeOverride ||
-          this.getDescendingCoupletScheme(schemeSampleMov, tier, hasVeryHighSkill);
+          this.getDescendingCoupletScheme(schemeSampleMov, tier, hasVeryHighSkill, repRules);
         return {
           badgeFormat: `${standardRepScheme} FOR TIME`,
           difficultyLabel: 'Descending Couplet',
@@ -2736,7 +2749,12 @@ const WorkoutGenerator = {
         };
 
         const items = selected.map((mov) => {
-          const scheme = this.getDescendingCoupletScheme(mov, initialIntensity, hasVeryHighSkill);
+          const scheme = this.getDescendingCoupletScheme(
+            mov,
+            initialIntensity,
+            hasVeryHighSkill,
+            REP_RULES
+          );
           return this.buildItemPrescription(mov, 'FOR_TIME', null, scheme, usedIds, context);
         });
 

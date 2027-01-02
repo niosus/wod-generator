@@ -20,9 +20,9 @@ for (const setup of ['default', 'full']) {
     );
     const now = shares.reduce((sum, share) => sum + share, 0) / shares.length;
     const before = baseline.bigSwapShare[setup];
-    // One rep number for all formats costs about 0.03: a For Time round starts lower, so
-    // more of it is filled up to the time, which depends on the other moves.
-    assert.ok(now <= before + 0.04, `${now}, was ${before}`);
+    // One rep number for all formats costs about 0.03, and weighting continuous cardio at
+    // 0.5x against CAP_SHARE adds a small shift when swapping cardio with strength moves.
+    assert.ok(now <= before + 0.05, `${now}, was ${before}`);
   });
 }
 

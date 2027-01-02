@@ -134,7 +134,7 @@ test('the classic Death By Calories offers a run and climbers that climb', () =>
   ).items;
   assert.deepEqual(
     item.alternativeOptions.map((o) => o.text),
-    ['80, 100, 120, ... m Run (Outdoor / Treadmill)', '30, 36, 42, ... Mountain Climbers']
+    ['60, 80, 100, ... m Run (Outdoor / Treadmill)', '30, 36, 42, ... Mountain Climbers']
   );
   AppState.initDefaultExclusions();
 });
@@ -151,9 +151,9 @@ test('after a swap the heading, the timer and the link follow the new ladder', a
       context
     );
     take(wod, { movement: byId('run'), repVal });
-    assert.equal(wod.items[0].repsDisplay, '80, 100, 120, ... m');
-    assert.equal(wod.prescriptionHeader, 'Ascending EMOM • Min 1 = 80, +20 m/Min Until Failure:');
-    assert.deepEqual(WorkoutTimer.buildPlan(wod).ascendingRule, { start: 80, step: 20, unit: 'm' });
+    assert.equal(wod.items[0].repsDisplay, '60, 80, 100, ... m');
+    assert.equal(wod.prescriptionHeader, 'Ascending EMOM • Min 1 = 60, +20 m/Min Until Failure:');
+    assert.deepEqual(WorkoutTimer.buildPlan(wod).ascendingRule, { start: 60, step: 20, unit: 'm' });
 
     const opened = await WorkoutSharing.decodeWod(await WorkoutSharing.encodeWod(wod));
     assert.deepEqual(repsShown(opened), repsShown(wod));
@@ -177,7 +177,7 @@ test('21-15-9 stays a scheme when the swap is held or run', () => {
       repRules: REP_RULES
     });
   assert.equal(convert('hollow_rocks', 'hollow_hold', '21 - 15 - 9'), '25s - 20s - 10s');
-  assert.equal(convert('bike_erg_cal', 'run', '21-15-9'), '350m-250m-150m');
+  assert.equal(convert('bike_erg_cal', 'run', '21-15-9'), '250m-200m-100m');
   assert.equal(convert('pullups', 'table_rows', '21 - 15 - 9'), '21 - 15 - 9');
 });
 

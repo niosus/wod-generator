@@ -2068,14 +2068,14 @@
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:run",
-            "repVal": 400,
-            "text": "400m Run (Outdoor / Treadmill)"
+            "repVal": 300,
+            "text": "300m Run (Outdoor / Treadmill)"
           },
           "alternativeOptions": [
             {
               "movement": "movement:run",
-              "repVal": 400,
-              "text": "400m Run (Outdoor / Treadmill)"
+              "repVal": 300,
+              "text": "300m Run (Outdoor / Treadmill)"
             },
             {
               "movement": "movement:mountain_climbers",
@@ -2737,22 +2737,22 @@
           "stationIndex": null,
           "customScheme": null,
           "emomMinuteBadge": null,
-          "repsDisplay": "800m",
+          "repsDisplay": "700m",
           "loadBadge": null,
           "prescriptionText": "Run (Outdoor / Treadmill)",
-          "copyText": "800m Run (Outdoor / Treadmill)",
+          "copyText": "700m Run (Outdoor / Treadmill)",
           "isOptionalGear": true,
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:bike_erg_meters",
-            "repVal": 1800,
-            "text": "1800m BikeErg (Meters)"
+            "repVal": 2400,
+            "text": "2400m BikeErg (Meters)"
           },
           "alternativeOptions": [
             {
               "movement": "movement:bike_erg_meters",
-              "repVal": 1800,
-              "text": "1800m BikeErg (Meters)"
+              "repVal": 2400,
+              "text": "2400m BikeErg (Meters)"
             },
             {
               "movement": "movement:mountain_climbers",
@@ -2788,9 +2788,9 @@
           ],
           "scaleDown": {
             "movement": "movement:kb_deadlifts",
-            "repVal": 45,
+            "repVal": 50,
             "note": "Kettlebell Deadlifts",
-            "text": "45 Kettlebell Deadlifts (24/16 kg)"
+            "text": "50 Kettlebell Deadlifts (24/16 kg)"
           }
         },
         {
@@ -4911,10 +4911,10 @@
           "stationIndex": 1,
           "customScheme": null,
           "emomMinuteBadge": "MIN 2",
-          "repsDisplay": "200m",
+          "repsDisplay": "100m",
           "loadBadge": null,
           "prescriptionText": "Run (Outdoor / Treadmill)",
-          "copyText": "Minute 2: 200m Run (Outdoor / Treadmill)",
+          "copyText": "Minute 2: 100m Run (Outdoor / Treadmill)",
           "isOptionalGear": false,
           "isMissingGear": false,
           "alternative": null,
@@ -5497,14 +5497,14 @@
           "isMissingGear": false,
           "alternative": {
             "movement": "movement:run",
-            "repVal": 200,
-            "text": "200m Run (Outdoor / Treadmill)"
+            "repVal": 150,
+            "text": "150m Run (Outdoor / Treadmill)"
           },
           "alternativeOptions": [
             {
               "movement": "movement:run",
-              "repVal": 200,
-              "text": "200m Run (Outdoor / Treadmill)"
+              "repVal": 150,
+              "text": "150m Run (Outdoor / Treadmill)"
             },
             {
               "movement": "movement:jumping_jacks",

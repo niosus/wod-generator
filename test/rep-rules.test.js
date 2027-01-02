@@ -59,9 +59,9 @@ const CASES = [
     [18, 22, 30],
     [35, 40, 60]
   ],
-  ['FOR_TIME', longChipper, chipperMoves, 'burpees', [30, 35, 45], [20, 25, 40]],
-  ['FOR_TIME', longChipper, chipperMoves, 'pullups', [40, 50, 60], [35, 40, 50]],
-  ['FOR_TIME', longChipper, chipperMoves, 'run', [400, 600, 800], [400, 700, 900]]
+  ['FOR_TIME', longChipper, chipperMoves, 'burpees', [30, 35, 45], [25, 30, 45]],
+  ['FOR_TIME', longChipper, chipperMoves, 'pullups', [40, 50, 60], [35, 45, 50]],
+  ['FOR_TIME', longChipper, chipperMoves, 'run', [400, 600, 800], [400, 500, 700]]
 ];
 
 for (const [format, workout, moves, id, rules1, rules2] of CASES) {
@@ -81,15 +81,16 @@ test('an easier option for a workout of only hard moves has a count', () => {
       const rules1 = reps(id, 'FOR_TIME', moves, workout);
       const rules2 = reps(id, 'FOR_TIME', moves, workout, REP_RULES);
       rules2.forEach((n, i) => {
-        const [min, max] = [0.7 * rules1[i], 2.5 * rules1[i] + 5];
-        assert.ok(n >= min && n <= max, `${n} ${id}, was ${rules1[i]}`);
+        const floor = id === 'run' ? 0.55 * rules1[i] : 0.7 * rules1[i];
+        const max = 2.5 * rules1[i] + 5;
+        assert.ok(n >= floor && n <= max, `${n} ${id}, was ${rules1[i]}`);
       });
     }
   }
 });
 
-test('holds, metres and calories count the same under both rules when short or AMRAP', () => {
-  const moves = ['plank', 'run', 'row_erg_cal'];
+test('holds and calories count the same under both rules when short or AMRAP', () => {
+  const moves = ['plank', 'row_erg_cal'];
   const short = { durationCategory: 'short', totalMinutes: 11, capMinutes: 11, rounds: 4 };
   const amrap = { durationCategory: 'long', totalMinutes: 25 };
   for (const id of moves) {
@@ -107,6 +108,17 @@ test('holds, metres and calories count the same under both rules when short or A
   }
 });
 
+test('run distances scale with repSec under rules 2 across formats', () => {
+  const moves = ['run', 'pushups'];
+  const emom8 = { durationCategory: 'medium', totalMinutes: 16, rounds: 8 };
+  const short = { durationCategory: 'short', totalMinutes: 11, capMinutes: 11, rounds: 4 };
+  const amrapLong = { durationCategory: 'long', totalMinutes: 25 };
+  assert.deepEqual(reps('run', 'EMOM', moves, emom8, REP_RULES), [75, 100, 150]);
+  assert.deepEqual(reps('run', 'FOR_TIME', moves, short, REP_RULES), [100, 150, 200]);
+  assert.deepEqual(reps('run', 'AMRAP', moves, amrapLong, REP_RULES), [200, 300, 350]);
+  assert.deepEqual(reps('run', 'EMOM', moves, emom8), [150, 200, 250], 'rules 1 unchanged');
+});
+
 test('holds and distances grow within their limits', () => {
   const plank = reps('plank', 'FOR_TIME', ['plank', 'pushups'], medium3, REP_RULES);
   assert.ok(Math.max(...plank) <= 90, `${plank}`);
@@ -115,7 +127,10 @@ test('holds and distances grow within their limits', () => {
     run.map((n) => n % 100),
     [0, 0, 0]
   );
-  assert.ok(run[1] > reps('run', 'FOR_TIME', ['run', 'pushups'], medium3)[1]);
+  const baseRun = reps('run', 'AMRAP', ['run', 'pushups'], medium3, REP_RULES);
+  assert.ok(run[1] > baseRun[1], `${run[1]} should exceed base ${baseRun[1]}`);
+  const row = reps('row_erg_meters', 'FOR_TIME', ['row_erg_meters', 'pushups'], medium3, REP_RULES);
+  assert.ok(row[1] > reps('row_erg_meters', 'FOR_TIME', ['row_erg_meters', 'pushups'], medium3)[1]);
 });
 
 test('move classes', () => {
@@ -164,7 +179,7 @@ test('rounds fill about 40% of the cap, between 3 and 8', () => {
       capMinutes: minutes
     });
   assert.equal(rounds(['air_squats', 'pushups', 'situps'], 28, 'long'), 8);
-  assert.equal(rounds(['burpees', 'bb_thrusters', 'run'], 11, 'short'), 3);
+  assert.equal(rounds(['burpees', 'bb_thrusters', 'run'], 11, 'short'), 4);
 });
 
 test('the advice on rotating EMOMs depends on the rules', () => {
