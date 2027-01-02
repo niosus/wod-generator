@@ -8,16 +8,26 @@ import { repsAndSides, withoutInterval } from '../labels.js';
 import { MS, play } from '../motion.js';
 import { renderOwned } from '../render-owned.js';
 import { nameTemplate } from '../wrapping.js';
-import { hasStations, roundWord, setText, targetsOf } from './timer-parts.js';
+import {
+  hasStations,
+  partsOf,
+  roundsOfTarget,
+  roundWord,
+  setText,
+  targetsOf
+} from './timer-parts.js';
 
 const clockText = (seconds) => WorkoutTimer.formatClock(seconds).replace(/^0/, '');
 
 /** What is said when it is over. The number of an AMRAP is the round count. */
-function resultOf({ format, rounds, totalSec, primaryDisplay, phaseTone }) {
+function resultOf(snap) {
+  const { format, rounds, roundTarget, totalSec, primaryDisplay, phaseTone } = snap;
   const total = clockText(totalSec);
   if (format === 'AMRAP') return { word: '', hint: `${roundWord(rounds)} in ${total}` };
   if (format !== 'FOR_TIME') return { word: 'Workout complete', hint: `${total} in total` };
-  if (phaseTone === 'warning') return { word: 'Time cap', hint: `${total} reached` };
+  if (phaseTone === 'warning') {
+    return { word: 'Time cap', hint: roundTarget ? roundsOfTarget(snap) : `${total} reached` };
+  }
   return {
     word: `Finished in ${primaryDisplay.replace(/^0/, '')}`,
     hint: `Under the ${total} cap`
@@ -28,6 +38,17 @@ const HINTS = {
   AMRAP: { waiting: 'Counts once the clock runs', live: 'Tap to add a round', still: 'Paused' },
   FOR_TIME: { waiting: 'Works once the clock runs', live: 'Tap when you are done', still: 'Paused' }
 };
+
+/** For Time with rounds or sets: the count is above it, except on the last, which finishes. */
+function countOf(snap, state) {
+  const { roundTarget, roundWord: word, isLastRound, setNow } = snap;
+  if (isLastRound && state === 'live') {
+    return { word: 'Finish', hint: `${roundsOfTarget(snap)} done` };
+  }
+  const live = setNow ? `Now ${setNow}` : `Tap to add a ${word}`;
+  const next = { waiting: HINTS.AMRAP.waiting, live, still: HINTS.AMRAP.still }[state];
+  return { word: '', hint: `of ${roundTarget}. ${next}` };
+}
 
 /**
  * The large area to tap. It takes taps only while the clock runs, so that a hand on a paused or
@@ -40,6 +61,7 @@ export function tapAreaOf(snap) {
   if (snap.status === 'finished') return { state: 'done', ...resultOf(snap) };
   if (hasStations(snap)) return null;
   const state = { running: 'live', paused: 'still' }[snap.status] ?? 'waiting';
+  if (snap.roundTarget) return { state, ...countOf(snap, state) };
   const word = snap.format === 'FOR_TIME' ? 'Finish' : '';
   return { state, word, hint: HINTS[snap.format][state] };
 }
@@ -50,6 +72,7 @@ export function renderTapArea(modal, snap) {
   const tap = modal.querySelector('[data-timer-tap]');
   const area = tapAreaOf(snap);
   const isAmrap = snap.format === 'AMRAP';
+  const isCounted = isAmrap || Boolean(snap.roundTarget);
   card.dataset.status = snap.status;
   // Nothing is current any more when it is over. A list of all movements stays.
   const isListGone = area !== null && hasStations(snap) && snap.activeItemIndex !== 'all';
@@ -63,14 +86,15 @@ export function renderTapArea(modal, snap) {
   tap.dataset.tone = snap.phaseTone;
   const canTap = state === 'live';
   tap.querySelector('[data-timer-context-btn]').setAttribute('aria-disabled', String(!canTap));
-  tap.querySelector('[data-timer-tap-count]').hidden = !isAmrap;
+  tap.querySelector('[data-timer-tap-count]').hidden = !isAmrap && !(isCounted && !word);
   setText(tap.querySelector('[data-timer-tap-word]'), word);
   setText(tap.querySelector('[data-timer-tap-hint]'), hint);
 
   const [minus, plus] = tap.querySelectorAll('[data-timer-action]');
-  minus.hidden = !isAmrap || !['live', 'done'].includes(state);
+  const canCorrect = partsOf(snap).rounds;
+  minus.hidden = !canCorrect || !['live', 'done'].includes(state);
   minus.setAttribute('aria-disabled', String(!snap.rounds));
-  plus.hidden = !isAmrap || state !== 'done';
+  plus.hidden = !canCorrect || state !== 'done';
 }
 
 /** What to know besides the name: "24 / 16 kg", "6 per side". */

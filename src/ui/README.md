@@ -334,6 +334,9 @@ rest, scrolled and with a sheet open.
   `UI.openWorkoutTimer` only opens it, `UI.closeWorkoutTimer` clears and hides it.
   `UI.stopWorkoutTimer` and `UI.restartWorkoutTimer` ask first (`shell/timer-reset-guard.js`).
   `[data-timer-part]` marks what only some formats show: `rounds`, `finish` and `now`.
+  For Time workouts with rounds or sets (`src/timer/round-target.js`) have `rounds`, and its
+  button finishes on the last one. The iPhone app reads `rounds`, `roundTarget`, `roundWord`,
+  `isLastRound` and `setNow` of the timer's snapshot.
   Functions that need the facade take `ui` first and call back through it, and the
   timer's render keys (`_lastFocusKey`, …) stay on `UI`.
 - `timer/timer-full.js`: the rest of the full-screen timer (`#timerFocusModal`, a `full`
@@ -342,7 +345,8 @@ rest, scrolled and with a sheet open.
   correct the count.
 - `timer/second-tap.js`: the second tap of a double tap does nothing where the first one
   has just put another button under the finger. Taps that count rounds and go on when the
-  time is over do nothing either.
+  time is over do nothing either, and one that comes within a second of the last counted round
+  does not finish a For Time workout.
 - `round-feedback.js`: what a counted round looks like. It writes every
   `[data-round-counter]`, and the wave spreads from the finger.
 - `actions/workout-actions.js`: share setup, roll, and reset

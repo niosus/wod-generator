@@ -58,3 +58,16 @@ test('only the iPhone app gets the native-app class', () => {
     assert.equal(document.documentElement.classList.contains('native-app'), expected);
   }
 });
+
+test('the timer tells the app how many rounds or sets a workout has', async () => {
+  const { CLASSICAL_BENCHMARKS, WorkoutGenerator, WorkoutTimer } = await import(
+    '../src/core/index.js'
+  );
+  const fran = CLASSICAL_BENCHMARKS.find((b) => b.id === 'fran');
+  WorkoutTimer.setWorkout(WorkoutGenerator.formatBenchmarkWod(fran));
+  const { rounds, roundTarget, roundWord, isLastRound, setNow } = WorkoutTimer.getSnapshot();
+  assert.deepEqual(
+    { rounds, roundTarget, roundWord, isLastRound, setNow },
+    { rounds: 0, roundTarget: 3, roundWord: 'set', isLastRound: false, setNow: '21' }
+  );
+});

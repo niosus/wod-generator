@@ -1850,6 +1850,42 @@ body {
     visibility: hidden;
   }
 
+  /* The number, and below it what it goes up to. On the last round the button says Finish, and
+     the count is the small line. */
+  .timer-done {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .timer-rounds .timer-round-target {
+    font-size: 0.8125rem;
+    color: var(--sub);
+  }
+
+  .timer-round-target:not(:empty) + .timer-round-word {
+    color: var(--sub);
+  }
+
+  .timer-bar[data-last]:not([data-paused]) {
+    .timer-rounds {
+      flex-direction: column;
+      gap: 0;
+      padding: 0 18px;
+    }
+
+    .timer-done {
+      flex-direction: row;
+      gap: 0.3em;
+      font-size: 0.8125rem;
+      color: var(--sub);
+    }
+
+    .timer-round-word {
+      display: none;
+    }
+  }
+
   .timer-plus {
     display: grid;
     flex-shrink: 0;
@@ -1918,7 +1954,7 @@ body {
     background: none;
   }
 
-  .timer-rounds[aria-disabled="true"] > .timer-plus {
+  .timer-rounds[aria-disabled="true"] > :is(.timer-plus, [data-timer-last]) {
     display: none;
   }
 
@@ -1977,11 +2013,21 @@ body {
       padding: 0 5px 0 10px;
     }
 
-    .timer-rounds[aria-disabled="true"] {
+    /* "12 of 30" and the buttons stay in one row, running and paused. */
+    .timer-rounds:has(.timer-round-target:not(:empty)) {
+      padding: 0 4px 0 6px;
+    }
+
+    .timer-rounds .timer-round-target {
+      font-size: 0.6875rem;
+    }
+
+    .timer-bar .timer-rounds[aria-disabled="true"] {
       padding: 0 4px;
     }
 
-    .timer-finish {
+    .timer-finish,
+    .timer-bar[data-last]:not([data-paused]) .timer-rounds {
       padding: 0 12px;
     }
   }
@@ -2126,6 +2172,18 @@ body {
     width: 44px;
     height: 44px;
     border-radius: 9999px;
+  }
+
+  .timer-card[data-last] .timer-plus {
+    width: auto;
+    padding: 0 16px;
+  }
+
+  .timer-round-target:empty,
+  [data-timer-last][hidden],
+  .timer-card[data-last] :is(.timer-plus > svg, .timer-round-word),
+  .timer-bar[data-last] .timer-rounds > .timer-plus {
+    display: none;
   }
 
   .timer-step > svg {

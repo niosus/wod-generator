@@ -32,8 +32,8 @@ const textOf = (selector) => $(selector).textContent.replace(/\s+/g, ' ').trim()
 const rounds = () => WorkoutTimer.getSnapshot().rounds;
 /** Taps far enough apart not to be one double tap. */
 let now = 0;
-const tap = (selector, { after = 1000, detail = 1, x = 0, y = 0 } = {}) => {
-  const click = new window.MouseEvent('click', {
+const click = ({ after = 1000, detail = 1, x = 0, y = 0 } = {}) => {
+  const event = new window.MouseEvent('click', {
     bubbles: true,
     cancelable: true,
     detail,
@@ -41,9 +41,10 @@ const tap = (selector, { after = 1000, detail = 1, x = 0, y = 0 } = {}) => {
     clientY: y
   });
   now += after;
-  Object.defineProperty(click, 'timeStamp', { value: now });
-  $(selector).dispatchEvent(click);
+  Object.defineProperty(event, 'timeStamp', { value: now });
+  return event;
 };
+const tap = (selector, options) => $(selector).dispatchEvent(click(options));
 
 const nextTask = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -53,6 +54,18 @@ function show(format, status = 'running', { count = 3 } = {}) {
   let wod;
   do wod = WorkoutGenerator.generate();
   while (wod.isBenchmark || wod.format !== format || wod.items.length < 3);
+  return open(wod, status, count);
+}
+
+/** The same for a benchmark. */
+const showBenchmark = (id, status = 'running', count = 0) =>
+  open(
+    WorkoutGenerator.formatBenchmarkWod(CLASSICAL_BENCHMARKS.find((b) => b.id === id)),
+    status,
+    count
+  );
+
+function open(wod, status, count) {
   UI.displayWod(wod);
   if (status === 'countdown') WorkoutTimer.reset();
   else WorkoutTimer.restoreState({ elapsedMs: 60_000, countdownMs: 0, rounds: count });
@@ -124,7 +137,7 @@ test('the area does not count in the countdown, while paused and when finished',
 });
 
 test('For time has Finish in its place, and then the result', () => {
-  show('FOR_TIME');
+  showBenchmark('angie');
   assert.equal(textOf('[data-timer-tap-word]'), 'Finish');
   assert.ok($('[data-timer-tap-count]').hidden && $(MINUS).hidden && $(PLUS).hidden);
   tap(AREA);
@@ -137,7 +150,7 @@ test('For time has Finish in its place, and then the result', () => {
 
 test('after Finish the timer goes back to the start at once, but not by a double tap', async () => {
   const restart = '[data-timer-action="toggle"]';
-  show('FOR_TIME');
+  showBenchmark('angie');
   tap(AREA, { x: 200, y: 700 });
   tap(restart, { after: 150, x: 200, y: 716 }); // the second tap landed lower
   await nextTask();
@@ -204,4 +217,90 @@ test('going back gives the focus to the timer that shows then', () => {
   tap('#closeTimerFocusBtn');
   assert.ok(document.activeElement.matches('#wodTimerDesktopCard [data-timer-action]'));
   assert.equal(WorkoutTimer.getStatus(), 'running');
+});
+
+test('For time with rounds counts them, and the last one finishes', () => {
+  showBenchmark('helen');
+  const seen = [];
+  const look = () =>
+    seen.push([
+      $('[data-timer-tap-count]').hidden ? '' : textOf('[data-round-counter]'),
+      textOf('[data-timer-tap-word]'),
+      textOf('[data-timer-tap-hint]'),
+      $(MINUS).hidden
+    ]);
+  look();
+  for (let i = 0; i < 3; i++) {
+    tap(AREA);
+    look();
+  }
+  assert.deepEqual(seen, [
+    ['0', '', 'of 3. Tap to add a round', false],
+    ['1', '', 'of 3. Tap to add a round', false],
+    ['', 'Finish', '2 of 3 rounds done', false],
+    ['', 'Finished in 1:00', 'Under the 14:00 cap', true]
+  ]);
+  assert.ok($(PLUS).hidden);
+});
+
+test('sets say what to do now', () => {
+  showBenchmark('fran', 'running', 1);
+  assert.equal(textOf('[data-timer-tap-hint]'), 'of 3. Now 15');
+  UI.closeWorkoutTimer();
+  showBenchmark('jason', 'running', 1);
+  assert.equal(textOf('[data-timer-tap-hint]'), 'of 4. Tap to add a set');
+});
+
+test('a paused count stays in view, and counts nothing', () => {
+  showBenchmark('helen', 'paused', 1);
+  tap(AREA);
+  assert.equal(rounds(), 1);
+  assert.equal(textOf('[data-round-counter]'), '1');
+  assert.equal(textOf('[data-timer-tap-hint]'), 'of 3. Paused');
+});
+
+test('at the time cap the rounds stay and can be corrected', () => {
+  showBenchmark('helen', 'running', 1);
+  WorkoutTimer._stepClock(performance.now() + 14 * 60_000);
+  assert.equal(textOf('[data-timer-tap-word]'), 'Time cap');
+  assert.equal(textOf('[data-timer-tap-hint]'), '1 of 3 rounds');
+  tap(PLUS);
+  assert.equal(textOf('[data-timer-tap-hint]'), '2 of 3 rounds');
+  tap(PLUS);
+  assert.equal(rounds(), 2);
+});
+
+test('taps that come too soon do not put off Finish', () => {
+  showBenchmark('helen', 'running', 1);
+  tap(AREA);
+  tap(AREA, { after: 700 });
+  assert.equal(WorkoutTimer.getStatus(), 'running');
+  tap(AREA, { after: 700 }); // 1.4 s after the one that counted
+  assert.equal(WorkoutTimer.getStatus(), 'finished');
+  assert.equal(rounds(), 3);
+});
+
+test('a second tap too soon after a round does not finish, in any view', () => {
+  for (const button of [AREA, null]) {
+    showBenchmark('helen', 'running', 1);
+    if (!button) UI.closeTimerFocusModal();
+    const press = (after) => {
+      if (button) return tap(button, { after });
+      const plus = document.querySelector('#wodTimerCompactCard [data-timer-action="round-plus"]');
+      plus.dispatchEvent(click({ after }));
+    };
+    press(1000);
+    press(300);
+    assert.deepEqual([rounds(), WorkoutTimer.getStatus()], [2, 'running']);
+    press(1000);
+    assert.equal(WorkoutTimer.getStatus(), 'finished');
+    UI.closeWorkoutTimer();
+  }
+});
+
+test('the keyboard is never held back', () => {
+  showBenchmark('helen', 'running', 1);
+  tap(AREA, { detail: 0, after: 50 });
+  tap(AREA, { detail: 0, after: 50 });
+  assert.equal(WorkoutTimer.getStatus(), 'finished');
 });
