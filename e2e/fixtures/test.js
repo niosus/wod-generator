@@ -2,6 +2,7 @@
 //  - Math.random is replaced by a seeded generator before any app code runs,
 //    so every page load rolls the same workout.
 //  - Every test fails on console errors or uncaught page errors.
+import { CLASSICAL_BENCHMARKS } from '../../src/data/benchmarks.js';
 import { test as base, expect } from '@playwright/test';
 
 export const DEFAULT_SEED = 20261216;
@@ -113,18 +114,33 @@ export async function startTimer(page) {
   await page.waitForTimeout(400); // until then the phone's bar takes a tap for a double tap
 }
 
-/** Show a generated workout of `format`, with three movements or more. */
+/**
+ * Show a generated workout of `format`, with three movements or more, or the benchmark of that
+ * id. One that is for time has no rounds to count: take a benchmark for that.
+ */
 export async function showWorkout(page, format) {
-  await page.evaluate(async (kind) => {
-    const { AppState, UI, WorkoutGenerator } = await new Promise((onInit) => {
-      globalThis.WodrollExtensions.register({ id: 'workout-test', onInit });
-    });
-    AppState.format = kind;
-    let wod;
-    do wod = WorkoutGenerator.generate();
-    while (wod.isBenchmark || wod.format !== kind || wod.items.length < 3);
-    UI.displayWod(wod, { animate: false });
-  }, format);
+  await page.evaluate(
+    async ([kind, benchmark]) => {
+      const { AppState, UI, WorkoutGenerator, WorkoutTimer } = await new Promise((onInit) => {
+        globalThis.WodrollExtensions.register({ id: 'workout-test', onInit });
+      });
+      if (benchmark) {
+        UI.displayWod(WorkoutGenerator.formatBenchmarkWod(benchmark), { animate: false });
+        return;
+      }
+      AppState.format = kind;
+      let wod;
+      do wod = WorkoutGenerator.generate();
+      while (
+        wod.isBenchmark ||
+        wod.format !== kind ||
+        wod.items.length < 3 ||
+        WorkoutTimer.buildPlan(wod).target
+      );
+      UI.displayWod(wod, { animate: false });
+    },
+    [format, CLASSICAL_BENCHMARKS.find((b) => b.id === format)]
+  );
 }
 
 /**

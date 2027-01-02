@@ -10,9 +10,23 @@ import { animateHeight, canMove, MS, play, pop, stop } from '../motion.js';
 import { RoundFeedback, tapOrigin } from '../round-feedback.js';
 import { measureBar } from '../shell/bar-heights.js';
 import { isWide, wideScreen } from '../wide-screen.js';
-import { bindSecondTap, ignoreSecondTap, isStillCounting, noteCountingTap } from './second-tap.js';
+import {
+  bindSecondTap,
+  ignoreSecondTap,
+  isRightAfterCount,
+  isStillCounting,
+  noteCountingTap
+} from './second-tap.js';
 import { renderTapArea } from './timer-full.js';
-import { partsOf, placeOf, roundWord, setText, targetsOf } from './timer-parts.js';
+import {
+  partsOf,
+  placeOf,
+  roundAction,
+  roundCaption,
+  roundsOfTarget,
+  setText,
+  targetsOf
+} from './timer-parts.js';
 import {
   animateTimerClose,
   animateTimerOpen,
@@ -169,11 +183,29 @@ const timerCards = () =>
   ['wodTimerCompactCard', 'wodTimerDesktopCard'].map((id) => document.getElementById(id));
 const shownCard = () => timerCards()[isWide() ? 1 : 0];
 
+/** The count, and what its button does. The last round of a For Time workout finishes it. */
+function renderCount(card, snap) {
+  const { roundTarget, isLastRound } = snap;
+  setText(card.querySelector('[data-timer-round-word]'), roundCaption(snap));
+  setText(card.querySelector('[data-timer-round-target]'), roundTarget ? `of ${roundTarget}` : '');
+  card.toggleAttribute('data-last', Boolean(isLastRound));
+  card.querySelector('[data-timer-last]').hidden = !isLastRound;
+  const plus = card.querySelector('[data-timer-action="round-plus"]');
+  const action = roundAction(snap);
+  // The phone's button has the count in it, the wide card's has not.
+  const hasCount = plus.matches('[data-timer-part]');
+  const count = roundTarget ? roundsOfTarget(snap) : `${snap.rounds} ${roundCaption(snap)}`;
+  // In the order it is read on the screen.
+  const name = isLastRound ? `${action}, ${count}` : `${count}. ${action}`;
+  plus.ariaLabel = hasCount ? name : action;
+  if (!hasCount) plus.title = action;
+}
+
 /** The parts of the phone's bar or the wide card that differ between formats. */
 function renderCardParts(card, snap) {
-  setText(card.querySelector('[data-timer-round-word]'), roundWord(snap.rounds));
   const isPaused = snap.status === 'paused';
   card.toggleAttribute('data-paused', isPaused);
+  renderCount(card, snap);
   for (const button of card.querySelectorAll('[data-timer-action^="round-"]')) {
     button.setAttribute('aria-disabled', String(isPaused));
   }
@@ -258,6 +290,8 @@ export function renderTimerSnapshot(ui, snap) {
     snap.liveTargetText || '',
     snap.nextTargetText || '',
     snap.rounds || 0,
+    snap.roundTarget || 0,
+    snap.setNow || '',
     snap.isMuted ? 1 : 0
   ].join('|');
 
@@ -359,9 +393,16 @@ export function bindTimerDock({ ui }) {
     const actionBtn = e.target.closest('[data-timer-action]');
     const area = e.target.closest('[data-timer-context-btn]');
     // Taps that go on when the time is over change neither the result nor start again.
-    const isAmrap = WorkoutTimer.getPlan()?.format === 'AMRAP';
+    const plan = WorkoutTimer.getPlan();
+    const isCounted = plan?.format === 'AMRAP' || Boolean(plan?.target);
     if (WorkoutTimer.getStatus() !== 'finished') {
-      if (isAmrap && (area || actionBtn?.dataset.timerAction === 'round-plus')) noteCountingTap(e);
+      if (isCounted && (area || actionBtn?.dataset.timerAction === 'round-plus')) {
+        if (WorkoutTimer.getSnapshot().isLastRound) {
+          // One that comes too soon was meant for the round before, and would end the workout.
+          if (isRightAfterCount(e)) return;
+          ignoreSecondTap(e);
+        } else noteCountingTap(e);
+      }
     } else if (area || AFTER_COUNTING.includes(actionBtn?.dataset.timerAction)) {
       if (isStillCounting(e)) return;
     }
@@ -372,7 +413,7 @@ export function bindTimerDock({ ui }) {
       return;
     }
     if (!area || area.getAttribute('aria-disabled') === 'true') return;
-    if (isAmrap) {
+    if (isCounted) {
       WorkoutTimer.adjustRounds(1);
       return;
     }

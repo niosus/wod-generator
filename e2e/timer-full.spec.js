@@ -138,8 +138,15 @@ for (const [width, height, text] of [
     await page.setViewportSize({ width, height });
     await gotoApp(page);
     await setTextSize(page, text);
-    for (const format of ['AMRAP', 'FOR_TIME', 'EMOM', 'INTERVALS']) {
-      await runningTimer(page, format, { rounds: 12 });
+    for (const [format, rounds] of [
+      ['AMRAP', 12],
+      ['FOR_TIME', 0],
+      ['holleyman', 12],
+      ['holleyman', 29],
+      ['EMOM', 0],
+      ['INTERVALS', 0]
+    ]) {
+      await runningTimer(page, format, { rounds });
       await openFull(page);
       for (const status of ['countdown', 'running', 'paused', 'finished']) {
         await drawTimerAs(page, status);

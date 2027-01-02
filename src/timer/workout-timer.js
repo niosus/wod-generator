@@ -4,6 +4,7 @@
  * and live station/interval tracking for AMRAP, EMOM, Tabata, and For Time.
  */
 import { WorkoutGenerator } from '../generator/workout-generator.js';
+import { roundTargetOf } from './round-target.js';
 
 const MUTE_STORAGE_KEY = 'wodroll_timer_muted_v1';
 
@@ -158,6 +159,7 @@ const WorkoutTimer = {
       return {
         wod,
         format: 'FOR_TIME',
+        target: roundTargetOf(wod),
         totalSeconds: minutes * 60
       };
     }
@@ -174,6 +176,7 @@ const WorkoutTimer = {
     if (preserveIfSame && this._plan && nextPlan && this._isSamePlan(this._plan, nextPlan)) {
       // The clock goes on, with what the new plan asks for (the targets of a "Death By").
       this._plan = nextPlan;
+      if (this._finishReason !== 'completed') this._rounds = this._limitRounds(this._rounds);
       this._emitTick();
       return;
     }
@@ -316,7 +319,7 @@ const WorkoutTimer = {
     this._finishReason = null;
     this._countdownMs = countdownMs;
     this._elapsedMs = countdownMs > 0 ? 0 : elapsedMs;
-    this._rounds = Math.max(0, Math.floor(rounds) || 0);
+    this._rounds = this._limitRounds(Math.floor(rounds) || 0);
     this._lastCueKey = null;
     this._emitTick();
     return true;
@@ -331,17 +334,32 @@ const WorkoutTimer = {
     this._releaseWakeLock();
     this._status = 'finished';
     this._finishReason = 'completed';
+    if (this._plan.target) this._rounds = this._plan.target.count;
     this._playComplete();
     this.suspendAudio(1400);
     this._emitCue({ type: 'complete' });
     this._emitTick();
   },
 
+  /** A count that leaves the workout unfinished. */
+  _limitRounds(rounds) {
+    const { target } = this._plan;
+    return Math.max(0, target ? Math.min(rounds, target.count - 1) : rounds);
+  },
+
+  /** The last round of a For Time workout finishes it. */
   adjustRounds(delta) {
-    if (!this._plan || this._plan.format !== 'AMRAP') return;
-    // Rounds count while the clock runs, and can be corrected when it is over.
+    const target = this._plan?.target;
+    if (!target && this._plan?.format !== 'AMRAP') return;
+    // Rounds count while the clock runs, and can be corrected when it is over, but not when all
+    // of them are done.
     if (this._status !== 'running' && this._status !== 'finished') return;
-    const next = Math.max(0, this._rounds + delta);
+    if (target && this._status === 'finished' && this._finishReason === 'completed') return;
+    if (target && this._status === 'running' && this._rounds + delta >= target.count) {
+      this.finishNow();
+      return;
+    }
+    const next = this._limitRounds(this._rounds + delta);
     if (next === this._rounds) return; // e.g. "-1" at zero: nothing changed
     const applied = next - this._rounds;
     this._rounds = next;
@@ -556,6 +574,8 @@ const WorkoutTimer = {
     const elapsedSec = Math.floor(this._elapsedMs / 1000);
     const overallProgressPct =
       totalSec > 0 ? Math.min(100, (this._elapsedMs / (totalSec * 1000)) * 100) : 0;
+    const { target } = plan;
+    const isOver = this._status === 'finished';
     const common = {
       status: this._status,
       format: plan.format,
@@ -563,6 +583,11 @@ const WorkoutTimer = {
       totalSec,
       overallProgressPct,
       rounds: this._rounds,
+      roundTarget: target?.count ?? null,
+      roundWord: target?.word ?? 'round',
+      isLastRound: Boolean(target) && !isOver && this._rounds === target.count - 1,
+      /** The reps of the current set, "15", where all movements have the same. */
+      setNow: (!isOver && target?.steps?.[this._rounds]) || '',
       isMuted: this._isMuted
     };
 

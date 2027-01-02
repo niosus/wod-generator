@@ -11,13 +11,16 @@ export const hasStations = ({ format }) => format === 'EMOM' || format === 'INTE
 
 /** Which part the format needs now, besides the clock. */
 export function partsOf(snap) {
-  const { format, status } = snap;
+  const { format, status, rounds, roundTarget } = snap;
+  const isCounted = format === 'AMRAP' || Boolean(roundTarget);
+  // All rounds of a For Time workout are the finish, and its time says that.
+  const isDone = Boolean(roundTarget) && rounds >= roundTarget;
   const isUnderWay = status === 'running' || status === 'paused';
   return {
     // Counting only starts with the clock, not while it says "Get ready".
-    rounds: format === 'AMRAP' && (isUnderWay || status === 'finished'),
-    // Paused, Stop, Restart and Resume have its place.
-    finish: format === 'FOR_TIME' && status === 'running',
+    rounds: isCounted && (isUnderWay || (status === 'finished' && !isDone)),
+    // With rounds, the last one has it. Paused, Stop, Restart and Resume have its place.
+    finish: format === 'FOR_TIME' && !roundTarget && status === 'running',
     now: hasStations(snap) && (isUnderWay || status === 'countdown')
   };
 }
@@ -37,3 +40,17 @@ export function targetsOf(snap) {
 }
 
 export const roundWord = (rounds) => (rounds === 1 ? 'round' : 'rounds');
+
+/** "2 of 3 rounds", "1 of 3 sets" */
+export const roundsOfTarget = ({ rounds, roundTarget, roundWord: word }) =>
+  `${rounds} of ${roundTarget} ${word}s`;
+
+/** Below the count: "rounds", or the set to do now. */
+export function roundCaption({ rounds, roundTarget, roundWord: word, setNow }) {
+  if (!roundTarget) return roundWord(rounds);
+  return setNow ? `Now ${setNow}` : `${word}s`;
+}
+
+/** What one more round does. */
+export const roundAction = ({ isLastRound, roundWord: word }) =>
+  isLastRound ? 'Finish' : `Add a ${word ?? 'round'}`;

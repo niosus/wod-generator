@@ -99,8 +99,15 @@ test.describe('on a phone', () => {
       await gotoApp(page);
       const stop = page.locator(`${BAR} [data-timer-action="stop"]`);
       const restart = page.locator(`${BAR} [data-timer-action="restart"]`);
-      for (const format of ['AMRAP', 'FOR_TIME', 'EMOM']) {
-        await runningTimer(page, format, { rounds: 12 });
+      for (const [format, rounds] of [
+        ['AMRAP', 12],
+        ['FOR_TIME', 0],
+        ['helen', 2],
+        ['holleyman', 12],
+        ['holleyman', 29],
+        ['EMOM', 0]
+      ]) {
+        await runningTimer(page, format, { rounds });
         await expect(stop).toBeInViewport({ ratio: 1 });
         await expect(restart).toBeHidden();
         const running = await box(page, BAR);
@@ -279,6 +286,31 @@ test('with the keyboard a round is counted, and a workout for time is finished',
   await press('Finish');
   await expect(card.locator('[data-timer-phase]')).toHaveText('Finished');
 });
+
+for (const [name, size, bar] of [
+  ['a phone', PHONE, BAR],
+  ['a wide screen', WIDE, CARD]
+]) {
+  test(`three rounds of Helen finish it on ${name}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await gotoApp(page);
+    await runningTimer(page, 'helen', { rounds: 0, isLive: true });
+    const timer = page.locator(bar);
+    const button = timer.locator('[data-timer-action="round-plus"]');
+    for (const done of [1, 2]) {
+      await button.click();
+      await expect(timer.locator('[data-round-counter]')).toHaveText(String(done));
+      await expect(timer.locator('[data-timer-round-target]')).toHaveText('of 3');
+    }
+    await expect(button).toHaveAccessibleName(/^Finish/);
+    await button.click(); // too soon after the last one
+    await expect(timer.locator('[data-timer-phase]')).toHaveText('For time');
+    await page.waitForTimeout(1100);
+    await button.click();
+    await expect(timer.locator('[data-timer-phase]')).toHaveText('Finished');
+    await expect(button).toBeHidden();
+  });
+}
 
 test('the keyboard can take back Start at once', async ({ page }) => {
   await page.setViewportSize(PHONE);
@@ -472,8 +504,15 @@ for (const [name, size, text] of [
     await page.setViewportSize(size);
     await gotoApp(page);
     await setTextSize(page, text);
-    for (const format of ['AMRAP', 'FOR_TIME', 'EMOM', 'INTERVALS']) {
-      await runningTimer(page, format, { rounds: 12 });
+    for (const [format, rounds] of [
+      ['AMRAP', 12],
+      ['FOR_TIME', 0],
+      ['holleyman', 12],
+      ['holleyman', 29],
+      ['EMOM', 0],
+      ['INTERVALS', 0]
+    ]) {
+      await runningTimer(page, format, { rounds });
       const found = await page.locator(size.width < 1024 ? BAR : CARD).evaluate((el) => {
         const card = el.getBoundingClientRect();
         const bad = [];

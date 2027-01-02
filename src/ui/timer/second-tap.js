@@ -29,9 +29,13 @@ export function noteCountingTap({ detail, timeStamp }) {
   if (detail > 0) lastCount = timeStamp;
 }
 
+/** Whether this tap comes right after one that counted a round. */
+export const isRightAfterCount = ({ detail, timeStamp }) =>
+  detail > 0 && timeStamp - lastCount < COUNTING_MS;
+
 /** Whether this tap is one more of those. The next one is then too, however long it goes on. */
 export function isStillCounting(e) {
-  if (e.detail === 0 || e.timeStamp - lastCount >= COUNTING_MS) return false;
+  if (!isRightAfterCount(e)) return false;
   lastCount = e.timeStamp;
   return true;
 }

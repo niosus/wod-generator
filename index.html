@@ -360,11 +360,13 @@
                   </button>
                   <span class="timer-count">
                     <span data-round-counter aria-live="polite" aria-atomic="true">0</span>
+                    <span data-timer-round-target class="timer-round-target"></span>
                     <span data-timer-round-word class="timer-round-word"></span>
                   </span>
                   <button type="button" data-timer-action="round-plus" aria-label="Add a round" title="Add a round"
                     class="timer-step timer-plus press hover-layer">
                     <i data-lucide="plus"></i>
+                    <span data-timer-last hidden>Finish</span>
                   </button>
                 </div>
                 <button type="button" data-timer-action="finish" data-timer-part="finish" hidden
@@ -505,9 +507,12 @@
         class="timer-finish press hover-layer">Finish</button>
       <button type="button" data-timer-action="round-plus" data-timer-context-btn data-timer-part="rounds" hidden
         class="timer-rounds press hover-layer">
-        <span data-round-counter aria-live="polite" aria-atomic="true">0</span>
+        <span data-timer-last hidden>Finish</span>
+        <span class="timer-done">
+          <span data-round-counter aria-live="polite" aria-atomic="true">0</span>
+          <span data-timer-round-target class="timer-round-target"></span>
+        </span>
         <span data-timer-round-word class="timer-round-word"></span>
-        <span class="sr-only">Add a round</span>
         <span class="timer-plus"><i data-lucide="plus"></i></span>
       </button>
       <button type="button" data-timer-action="restart" data-timer-paused data-away aria-label="Restart" title="Restart"

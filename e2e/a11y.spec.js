@@ -60,6 +60,9 @@ const STATES = {
   },
   'an open row': openQuestion,
   'the timer of an AMRAP': (page) => runningTimer(page, 'AMRAP'),
+  'the timer of Helen': (page) => runningTimer(page, 'helen', { rounds: 1 }),
+  'the timer of Helen on its last round': (page) => runningTimer(page, 'helen', { rounds: 2 }),
+  'the timer of Fran': (page) => runningTimer(page, 'fran', { rounds: 1 }),
   'the timer of an EMOM': (page) => runningTimer(page, 'EMOM'),
   'the timer when finished': (page) => runningTimer(page, 'FOR_TIME', { status: 'finished' }),
   'the full-screen timer': MODALS.timerFocus.open

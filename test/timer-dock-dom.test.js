@@ -190,6 +190,10 @@ test('rounds: the count and its word', () => {
   render('AMRAP', 'running', { rounds: 12 });
   assert.deepEqual(texts('[data-round-counter]'), ['12', '12']);
   assert.deepEqual(texts('[data-timer-round-word]'), ['rounds', 'rounds']);
+  const names = CARDS.map(
+    (card) => card.querySelector('[data-timer-action="round-plus"]').ariaLabel
+  );
+  assert.deepEqual(names, ['12 rounds. Add a round', 'Add a round']);
 });
 
 test('an icon that takes the place of another one pops in, and only that one', (t) => {
@@ -210,4 +214,40 @@ test('an icon that takes the place of another one pops in, and only that one', (
   assert.deepEqual(names(), ['pause', 'pause']);
   render('AMRAP', 'running', { primaryDisplay: '14:58' });
   assert.deepEqual(names(), []);
+});
+
+const HELEN = { roundTarget: 3, roundWord: 'round', isLastRound: false, setNow: '' };
+
+test('a For Time workout with rounds shows its count, and Finish on the last', () => {
+  render('FOR_TIME', 'running', { ...HELEN, rounds: 1 });
+  assert.deepEqual(visible(), ['rounds']);
+  assert.deepEqual(texts('[data-timer-round-target]'), ['of 3', 'of 3']);
+  assert.deepEqual(texts('[data-timer-round-word]'), ['rounds', 'rounds']);
+  const names = () =>
+    CARDS.map((card) => card.querySelector('[data-timer-action="round-plus"]').ariaLabel);
+  const last = () => CARDS.map((card) => card.querySelector('[data-timer-last]').hidden);
+  assert.deepEqual(last(), [true, true]);
+  assert.deepEqual(names(), ['1 of 3 rounds. Add a round', 'Add a round']);
+
+  render('FOR_TIME', 'running', { ...HELEN, rounds: 2, isLastRound: true });
+  assert.deepEqual(visible(), ['rounds']);
+  assert.deepEqual(last(), [false, false]);
+  assert.deepEqual(names(), ['Finish, 2 of 3 rounds', 'Finish']);
+  for (const card of CARDS) assert.ok(card.hasAttribute('data-last'));
+
+  render('FOR_TIME', 'finished', { ...HELEN, rounds: 3 });
+  assert.deepEqual(visible(), []);
+  render('FOR_TIME', 'finished', { ...HELEN, rounds: 2 }); // the time cap
+  assert.deepEqual(visible(), ['rounds']);
+  assert.deepEqual(last(), [true, true]);
+});
+
+test('sets say the current one where it is known', () => {
+  const fran = { ...HELEN, roundWord: 'set', rounds: 1 };
+  render('FOR_TIME', 'running', { ...fran, setNow: '15' });
+  assert.deepEqual(texts('[data-timer-round-word]'), ['Now 15', 'Now 15']);
+  render('FOR_TIME', 'running', fran);
+  assert.deepEqual(texts('[data-timer-round-word]'), ['sets', 'sets']);
+  render('AMRAP', 'running', { rounds: 1 });
+  assert.deepEqual(texts('[data-timer-round-target]'), ['', '']);
 });
